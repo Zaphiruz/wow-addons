@@ -8334,7 +8334,7 @@
     "242498": {
      "levels": {
       "25": {
-       "at": 1795654915,
+       "at": 1795891152,
        "v": {
         "class": "WARRIOR",
         "n": "Reagent Bot",
@@ -15391,6 +15391,17 @@
     },
     "266735": {
      "levels": {
+      "1": {
+       "at": 1795895165,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "20": {
        "at": 1795838317,
        "v": {
@@ -16724,6 +16735,17 @@
         "z": "Undercity"
        }
       },
+      "24": {
+       "at": 1795887008,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Plagued Cockroach",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
+       }
+      },
       "29": {
        "at": 1795664913,
        "v": {
@@ -17244,6 +17266,18 @@
     },
     "2729": {
      "levels": {
+      "39": {
+       "at": 1795886537,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Elder Crag Coyote",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      },
       "40": {
        "at": 1795661384,
        "v": {
@@ -17641,11 +17675,13 @@
        }
       },
       "35": {
-       "at": 1795373753,
+       "at": 1795888917,
        "v": {
         "class": "WARRIOR",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
        }
       },
       "37": {
@@ -18515,6 +18551,18 @@
      "levels": {
       "39": {
        "at": 1795661341,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Giant Buzzard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      },
+      "40": {
+       "at": 1795886526,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -24615,7 +24663,7 @@
     "3369": {
      "levels": {
       "30": {
-       "at": 1795583620,
+       "at": 1795895112,
        "v": {
         "class": "WARRIOR",
         "n": "Gotri",
@@ -24632,7 +24680,7 @@
     "3370": {
      "levels": {
       "45": {
-       "at": 1795583557,
+       "at": 1795894760,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -38224,6 +38272,17 @@
         "z": "Tirisfal Glades"
        }
       },
+      "40": {
+       "at": 1795894611,
+       "v": {
+        "class": "WARRIOR",
+        "n": "White Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "7": {
        "at": 1795548438,
        "v": {
@@ -38264,10 +38323,12 @@
        }
       },
       "30": {
-       "at": 1795572806,
+       "at": 1795887365,
        "v": {
         "class": "WARRIOR",
         "n": "Green Wing Macaw",
+        "run": 8,
+        "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Blackfathom Deeps"
        }
