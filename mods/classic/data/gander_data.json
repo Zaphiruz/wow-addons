@@ -16925,6 +16925,17 @@
         "z": "The Barrens"
        }
       },
+      "38": {
+       "at": 1795900813,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
       "54": {
        "at": 1795659999,
        "v": {
@@ -17155,6 +17166,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stonetalon Mountains"
+       }
+      },
+      "32": {
+       "at": 1795895651,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Durotar"
        }
       },
       "35": {
@@ -26989,6 +27011,17 @@
         "z": "Thousand Needles"
        }
       },
+      "32": {
+       "at": 1795897551,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Tirisfal Glades"
+       }
+      },
       "33": {
        "at": 1795656606,
        "v": {
@@ -30421,6 +30454,18 @@
     },
     "4280": {
      "levels": {
+      "29": {
+       "at": 1795897608,
+       "v": {
+        "class": "PALADIN",
+        "n": "Scarlet Preserver",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      },
       "30": {
        "at": 1795697700,
        "v": {
@@ -30444,6 +30489,18 @@
      "levels": {
       "29": {
        "at": 1795820726,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Scarlet Scout",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      },
+      "30": {
+       "at": 1795897926,
        "v": {
         "class": "WARRIOR",
         "n": "Scarlet Scout",
@@ -30518,7 +30575,20 @@
      }
     },
     "4285": {
-     "levels": {},
+     "levels": {
+      "31": {
+       "at": 1795902089,
+       "v": {
+        "class": "PALADIN",
+        "n": "Scarlet Disciple",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
      "name": "Scarlet Disciple",
      "spells": {
       "6063": {
@@ -34162,7 +34232,7 @@
     "5624": {
      "levels": {
       "55": {
-       "at": 1795820247,
+       "at": 1795896150,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -34236,7 +34306,7 @@
     "5651": {
      "levels": {
       "15": {
-       "at": 1795785951,
+       "at": 1795896102,
        "v": {
         "armor": 685,
         "class": "WARRIOR",
@@ -35810,6 +35880,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "32": {
+       "at": 1795897630,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Flametongue Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Tirisfal Glades"
        }
       }
      },
@@ -38439,6 +38520,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "37": {
+       "at": 1795903437,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Chicken",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
        }
       }
      },
