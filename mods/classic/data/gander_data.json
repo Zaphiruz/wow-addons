@@ -4887,10 +4887,10 @@
      "name": "Vampiric Duskbat",
      "spells": {
       "3242": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 9,
-       "spawns": 6
+       "n": 11,
+       "spawns": 7
       }
      },
      "zones": [
@@ -11336,13 +11336,14 @@
      "name": "Redridge Brute",
      "spells": {
       "7165": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 4
+       "n": 6,
+       "spawns": 6
       }
      },
      "zones": [
+      "Redridge Mountains",
       "Riverglades"
      ]
     },
@@ -17554,10 +17555,10 @@
      "name": "Dark Enforcer",
      "spells": {
       "1320509": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 2,
+       "spawns": 2
       }
      },
      "zones": [
@@ -17912,16 +17913,16 @@
      "name": "Riptear",
      "spells": {
       "1319792": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 2
+       "n": 22,
+       "spawns": 7
       },
       "8599": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 2
+       "n": 12,
+       "spawns": 6
       }
      },
      "zones": [
@@ -18587,7 +18588,10 @@
       }
      },
      "name": "Giant Buzzard",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Badlands"
+     ]
     },
     "2832": {
      "levels": {
@@ -22707,12 +22711,15 @@
      "name": "Stormhide",
      "spells": {
       "5401": {
-       "at": "2026-11-24",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 2
+       "n": 27,
+       "spawns": 5
       }
-     }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "3239": {
      "levels": {
@@ -22742,12 +22749,15 @@
      "name": "Thunderhead",
      "spells": {
       "5401": {
-       "at": "2026-11-24",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 34,
-       "spawns": 5
+       "n": 41,
+       "spawns": 7
       }
-     }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "3240": {
      "levels": {
@@ -22775,7 +22785,17 @@
       }
      },
      "name": "Stormsnout",
-     "spells": {}
+     "spells": {
+      "5401": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "3241": {
      "levels": {
@@ -23338,10 +23358,10 @@
      "name": "Bristleback Thornweaver",
      "spells": {
       "782": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 4,
+       "spawns": 2
       }
      },
      "zones": [
@@ -30415,7 +30435,10 @@
       }
      },
      "name": "Scarlet Preserver",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Tirisfal Glades"
+     ]
     },
     "4281": {
      "levels": {
@@ -30435,16 +30458,16 @@
      "name": "Scarlet Scout",
      "spells": {
       "6660": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 15,
-       "spawns": 6
+       "n": 25,
+       "spawns": 8
       },
       "6979": {
-       "at": "2026-11-27",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 14,
-       "spawns": 5
+       "n": 22,
+       "spawns": 7
       }
      },
      "zones": [
@@ -31203,12 +31226,15 @@
      "name": "Tarantula",
      "spells": {
       "744": {
-       "at": "2026-11-25",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 2,
+       "spawns": 2
       }
-     }
+     },
+     "zones": [
+      "Redridge Mountains"
+     ]
     },
     "4429": {
      "levels": {
@@ -36062,10 +36088,10 @@
      "name": "Earthgrab Totem",
      "spells": {
       "8377": {
-       "at": "2026-11-26",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 46,
+       "spawns": 6
       }
      }
     },
@@ -40576,12 +40602,15 @@
      "name": "Defias Enchanter",
      "spells": {
       "12544": {
-       "at": "2026-11-26",
+       "at": "2026-11-28",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 4
+       "n": 5,
+       "spawns": 5
       }
-     }
+     },
+     "zones": [
+      "Duskwood"
+     ]
     },
     "920": {
      "levels": {
