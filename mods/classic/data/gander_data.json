@@ -193,6 +193,38 @@
      "name": "Brave Moonhorn",
      "spells": {}
     },
+    "1009": {
+     "levels": {},
+     "name": "Mosshide Mistweaver",
+     "spells": {
+      "12544": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 6
+      }
+     },
+     "zones": [
+      "Wetlands"
+     ]
+    },
+    "1010": {
+     "levels": {
+      "22": {
+       "at": 1795886710,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mosshide Fenrunner",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Mosshide Fenrunner",
+     "spells": {}
+    },
     "10136": {
      "levels": {
       "30": {
@@ -436,6 +468,21 @@
      },
      "name": "Sanuye Runetotem",
      "spells": {}
+    },
+    "1040": {
+     "levels": {},
+     "name": "Fen Creeper",
+     "spells": {
+      "22766": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Wetlands"
+     ]
     },
     "10427": {
      "levels": {
@@ -907,6 +954,21 @@
      "name": "Herald of Thrall",
      "spells": {}
     },
+    "1072": {
+     "levels": {},
+     "name": "Roggo Harlbarrow",
+     "spells": {
+      "9008": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Wetlands"
+     ]
+    },
     "10720": {
      "levels": {
       "27": {
@@ -967,6 +1029,40 @@
       }
      },
      "name": "Novice Warrior",
+     "spells": {}
+    },
+    "1073": {
+     "levels": {
+      "27": {
+       "at": 1795886721,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ashlan Stonesmirk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Ashlan Stonesmirk",
+     "spells": {}
+    },
+    "1075": {
+     "levels": {
+      "25": {
+       "at": 1795886720,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rhag Garmason",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Rhag Garmason",
      "spells": {}
     },
     "10756": {
@@ -1238,6 +1334,26 @@
        "spawns": 2
       }
      }
+    },
+    "10879": {
+     "levels": {
+      "3": {
+       "at": 1795896086,
+       "v": {
+        "armor": 46,
+        "class": "WARRIOR",
+        "dmax": 3.74,
+        "dmin": 2.78,
+        "n": "Harbinger Balthazad",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Harbinger Balthazad",
+     "spells": {}
     },
     "1088": {
      "levels": {
@@ -1533,6 +1649,21 @@
      },
      "name": "",
      "spells": {}
+    },
+    "11053": {
+     "levels": {},
+     "name": "High Priestess MacDonnell",
+     "spells": {
+      "10937": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Western Plaguelands"
+     ]
     },
     "11071": {
      "levels": {
@@ -2424,6 +2555,21 @@
      },
      "name": "Taiga Wisemane",
      "spells": {}
+    },
+    "1167": {
+     "levels": {},
+     "name": "Stonesplinter Digger",
+     "spells": {
+      "7164": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 3
+      }
+     },
+     "zones": [
+      "Loch Modan"
+     ]
     },
     "11680": {
      "levels": {
@@ -3842,6 +3988,24 @@
       }
      },
      "name": "Steeljaw Snapper",
+     "spells": {}
+    },
+    "1417": {
+     "levels": {
+      "22": {
+       "at": 1795886682,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Young Wetlands Crocolisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Young Wetlands Crocolisk",
      "spells": {}
     },
     "14182": {
@@ -5621,6 +5785,36 @@
      },
      "zones": [
       "Silverpine Forest"
+     ]
+    },
+    "1787": {
+     "levels": {},
+     "name": "Skeletal Executioner",
+     "spells": {
+      "15623": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Western Plaguelands"
+     ]
+    },
+    "1794": {
+     "levels": {},
+     "name": "Soulless Ghoul",
+     "spells": {
+      "12530": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Western Plaguelands"
      ]
     },
     "1795": {
@@ -13156,6 +13350,21 @@
      "name": "Young Paletusk",
      "spells": {}
     },
+    "2584": {
+     "levels": {},
+     "name": "Stromgarde Defender",
+     "spells": {
+      "7164": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Arathi Highlands"
+     ]
+    },
     "258463": {
      "levels": {
       "35": {
@@ -13356,6 +13565,21 @@
       "The Drowned City"
      ]
     },
+    "2588": {
+     "levels": {},
+     "name": "Syndicate Prowler",
+     "spells": {
+      "22766": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 9
+      }
+     },
+     "zones": [
+      "Arathi Highlands"
+     ]
+    },
     "258804": {
      "in": [
       "2970"
@@ -13508,6 +13732,21 @@
       }
      }
     },
+    "2590": {
+     "levels": {},
+     "name": "Syndicate Conjuror",
+     "spells": {
+      "9613": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Arathi Highlands"
+     ]
+    },
     "259011": {
      "levels": {
       "10": {
@@ -13642,6 +13881,21 @@
      },
      "name": "High Order Mage",
      "spells": {}
+    },
+    "2591": {
+     "levels": {},
+     "name": "Syndicate Magus",
+     "spells": {
+      "12544": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Arathi Highlands"
+     ]
     },
     "259118": {
      "levels": {
@@ -16499,6 +16753,23 @@
      "name": "",
      "spells": {}
     },
+    "269647": {
+     "levels": {
+      "42": {
+       "at": 1795886512,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mus'hale",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Mus'hale",
+     "spells": {}
+    },
     "270038": {
      "levels": {
       "50": {
@@ -16593,6 +16864,21 @@
      },
      "name": "Tor'gan",
      "spells": {}
+    },
+    "271462": {
+     "levels": {},
+     "name": "Golm",
+     "spells": {
+      "18968": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Wetlands"
+     ]
     },
     "271465": {
      "levels": {
@@ -17334,6 +17620,23 @@
      "name": "Fendaal Windstone",
      "spells": {}
     },
+    "273084": {
+     "levels": {
+      "35": {
+       "at": 1795887066,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Chadsworth",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Chadsworth",
+     "spells": {}
+    },
     "273256": {
      "levels": {
       "38": {
@@ -17350,6 +17653,51 @@
      },
      "name": "Arrgrah Stonewall",
      "spells": {}
+    },
+    "2734": {
+     "levels": {
+      "40": {
+       "at": 1795886492,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "n": "Ridge Stalker Patriarch",
+        "run": 10,
+        "spd": 1.3,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      },
+      "41": {
+       "at": 1795886529,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "n": "Ridge Stalker Patriarch",
+        "run": 10,
+        "spd": 1.3,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Ridge Stalker Patriarch",
+     "spells": {}
+    },
+    "2739": {
+     "levels": {},
+     "name": "Shadowforge Tunneler",
+     "spells": {
+      "7164": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
     },
     "274334": {
      "levels": {
@@ -18610,7 +18958,14 @@
       }
      },
      "name": "Giant Buzzard",
-     "spells": {},
+     "spells": {
+      "3427": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
      "zones": [
       "Badlands"
      ]
@@ -23379,6 +23734,12 @@
      },
      "name": "Bristleback Thornweaver",
      "spells": {
+      "12747": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
       "782": {
        "at": "2026-11-28",
        "build": "1.60.1",
@@ -28119,6 +28480,21 @@
      "name": "Caravaneer Ruzzgot",
      "spells": {}
     },
+    "3974": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Houndmaster Loksey",
+     "spells": {
+      "6742": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      }
+     }
+    },
     "3975": {
      "in": [
       "189"
@@ -28146,6 +28522,96 @@
       }
      }
     },
+    "3976": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Commander Mograine",
+     "spells": {
+      "1020": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "1324516": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "14518": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 15,
+       "spawns": 1
+      },
+      "25771": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "5589": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 1
+      },
+      "8990": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 7,
+       "spawns": 1
+      },
+      "9257": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "3977": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "High Inquisitor Whitemane",
+     "spells": {
+      "12039": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "22187": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      },
+      "9232": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "9256": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      },
+      "9481": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 1
+      }
+     }
+    },
     "3982": {
      "levels": {
       "7": {
@@ -28165,6 +28631,21 @@
      },
      "name": "Monika Sengutz",
      "spells": {}
+    },
+    "3983": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Interrogator Vishas",
+     "spells": {
+      "2767": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 1
+      }
+     }
     },
     "3988": {
      "levels": {
@@ -30480,7 +30961,20 @@
       }
      },
      "name": "Scarlet Preserver",
-     "spells": {},
+     "spells": {
+      "1042": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 3
+      },
+      "13953": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 3
+      }
+     },
      "zones": [
       "Tirisfal Glades"
      ]
@@ -30525,6 +31019,40 @@
        "build": "1.60.1",
        "n": 46,
        "spawns": 14
+      }
+     },
+     "zones": [
+      "Tirisfal Glades"
+     ]
+    },
+    "4282": {
+     "levels": {
+      "30": {
+       "at": 1795897923,
+       "v": {
+        "class": "MAGE",
+        "n": "Scarlet Magician",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Scarlet Magician",
+     "spells": {
+      "8457": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      },
+      "9053": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 28,
+       "spawns": 4
       }
      },
      "zones": [
@@ -30635,6 +31163,54 @@
       }
      }
     },
+    "4287": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Gallant",
+     "spells": {
+      "1324516": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 15,
+       "spawns": 15
+      },
+      "14517": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 87,
+       "spawns": 19
+      },
+      "5589": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 31,
+       "spawns": 16
+      }
+     }
+    },
+    "4288": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Beastmaster",
+     "spells": {
+      "6660": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 44,
+       "spawns": 4
+      },
+      "7896": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     }
+    },
     "4289": {
      "in": [
       "189"
@@ -30695,6 +31271,27 @@
       }
      }
     },
+    "4291": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Diviner",
+     "spells": {
+      "8131": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 35,
+       "spawns": 11
+      },
+      "9053": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 91,
+       "spawns": 11
+      }
+     }
+    },
     "4292": {
      "in": [
       "189"
@@ -30716,6 +31313,27 @@
       }
      }
     },
+    "4294": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Sorcerer",
+     "spells": {
+      "6146": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 2
+      },
+      "9672": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 44,
+       "spawns": 3
+      }
+     }
+    },
     "4295": {
      "in": [
       "189"
@@ -30728,6 +31346,27 @@
        "build": "1.60.1",
        "n": 94,
        "spawns": 46
+      }
+     }
+    },
+    "4296": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Adept",
+     "spells": {
+      "6063": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 2
+      },
+      "9734": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 35,
+       "spawns": 4
       }
      }
     },
@@ -30767,6 +31406,126 @@
        "build": "1.60.1",
        "n": 86,
        "spawns": 41
+      }
+     }
+    },
+    "4299": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Chaplain",
+     "spells": {
+      "1006": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 90,
+       "spawns": 22
+      },
+      "6066": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 86,
+       "spawns": 16
+      },
+      "6788": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 43,
+       "spawns": 16
+      },
+      "8362": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 56,
+       "spawns": 15
+      }
+     },
+     "zones": [
+      "Tirisfal Glades"
+     ]
+    },
+    "4300": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Wizard",
+     "spells": {
+      "2601": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 67,
+       "spawns": 12
+      },
+      "8439": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 71,
+       "spawns": 12
+      }
+     }
+    },
+    "4302": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Champion",
+     "spells": {
+      "17143": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 7
+      }
+     }
+    },
+    "4303": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Abbot",
+     "spells": {
+      "1006": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 23,
+       "spawns": 5
+      },
+      "6064": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 4
+      },
+      "8269": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 10,
+       "spawns": 5
+      },
+      "8362": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 4
+      }
+     }
+    },
+    "4306": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Torturer",
+     "spells": {
+      "9275": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
       }
      }
     },
@@ -31312,6 +32071,132 @@
       "Redridge Mountains"
      ]
     },
+    "4420": {
+     "levels": {},
+     "name": "Overlord Ramtusk",
+     "spells": {
+      "15548": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 1
+      },
+      "7165": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      },
+      "9128": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4421": {
+     "levels": {},
+     "name": "Charlga Razorflank",
+     "spells": {
+      "6077": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
+      "8292": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 1
+      },
+      "8361": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4422": {
+     "levels": {},
+     "name": "Agathelos the Raging",
+     "spells": {
+      "8285": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4424": {
+     "levels": {},
+     "name": "Aggem Thorncurse",
+     "spells": {
+      "14900": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "8286": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4427": {
+     "levels": {},
+     "name": "Ward Guardian",
+     "spells": {
+      "959": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4428": {
+     "levels": {},
+     "name": "Death Speaker Jargba",
+     "spells": {
+      "14515": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "9613": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 7,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
     "4429": {
      "levels": {
       "30": {
@@ -31351,6 +32236,117 @@
      },
      "name": "Gnome Pit Crewman",
      "spells": {}
+    },
+    "4436": {
+     "levels": {},
+     "name": "Razorfen Quilguard",
+     "spells": {
+      "15548": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 6
+      },
+      "7165": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 69,
+       "spawns": 10
+      },
+      "8258": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4437": {
+     "levels": {},
+     "name": "Razorfen Warden",
+     "spells": {
+      "6533": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4438": {
+     "levels": {},
+     "name": "Razorfen Spearhide",
+     "spells": {
+      "8148": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 7,
+       "spawns": 2
+      },
+      "8259": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4440": {
+     "levels": {},
+     "name": "Razorfen Totemic",
+     "spells": {
+      "4971": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 7
+      },
+      "8376": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 6
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4442": {
+     "levels": {},
+     "name": "Razorfen Defender",
+     "spells": {
+      "11972": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 23,
+       "spawns": 18
+      },
+      "3248": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 42,
+       "spawns": 17
+      },
+      "7164": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 40,
+       "spawns": 19
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
     },
     "4451": {
      "levels": {
@@ -31707,6 +32703,408 @@
      },
      "name": "Daisy",
      "spells": {}
+    },
+    "4511": {
+     "levels": {},
+     "name": "Agam'ar",
+     "spells": {
+      "6268": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4512": {
+     "levels": {},
+     "name": "Rotting Agam'ar",
+     "spells": {
+      "8267": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 3
+      },
+      "8268": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 3
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4514": {
+     "levels": {},
+     "name": "Raging Agam'ar",
+     "spells": {
+      "8269": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 44,
+       "spawns": 22
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4515": {
+     "levels": {},
+     "name": "Death's Head Acolyte",
+     "spells": {
+      "15785": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
+      "8362": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4516": {
+     "levels": {},
+     "name": "Death's Head Adept",
+     "spells": {
+      "113": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 17,
+       "spawns": 5
+      },
+      "9672": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 48,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4517": {
+     "levels": {},
+     "name": "Death's Head Priest",
+     "spells": {
+      "6063": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 4
+      },
+      "9613": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 33,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4518": {
+     "levels": {},
+     "name": "Death's Head Sage",
+     "spells": {
+      "4971": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      },
+      "8262": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4519": {
+     "levels": {},
+     "name": "Death's Head Seer",
+     "spells": {
+      "8264": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4520": {
+     "levels": {},
+     "name": "Razorfen Geomancer",
+     "spells": {
+      "8270": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 3
+      },
+      "9532": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 15,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4522": {
+     "levels": {},
+     "name": "Razorfen Dustweaver",
+     "spells": {
+      "6728": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4523": {
+     "levels": {},
+     "name": "Razorfen Groundshaker",
+     "spells": {
+      "6524": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 35,
+       "spawns": 5
+      },
+      "8046": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 6
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4525": {
+     "levels": {},
+     "name": "Razorfen Earthbreaker",
+     "spells": {
+      "8046": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 5
+      },
+      "8272": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4530": {
+     "levels": {},
+     "name": "Razorfen Handler",
+     "spells": {
+      "8274": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4531": {
+     "levels": {},
+     "name": "Razorfen Beast Trainer",
+     "spells": {
+      "6660": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 3
+      },
+      "6984": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 15,
+       "spawns": 4
+      },
+      "8274": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4532": {
+     "levels": {},
+     "name": "Razorfen Beastmaster",
+     "spells": {
+      "6660": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 15,
+       "spawns": 4
+      },
+      "8275": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4535": {
+     "levels": {},
+     "name": "Tamed Battleboar",
+     "spells": {
+      "6268": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4539": {
+     "levels": {},
+     "name": "Greater Kraul Bat",
+     "spells": {
+      "8281": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 59,
+       "spawns": 6
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
+    "4540": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Scarlet Monk",
+     "spells": {
+      "11978": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 107,
+       "spawns": 26
+      },
+      "3391": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 69,
+       "spawns": 24
+      }
+     }
+    },
+    "4542": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "High Inquisitor Fairbanks",
+     "spells": {
+      "12039": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "15090": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      },
+      "8282": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 1
+      }
+     }
+    },
+    "4543": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Bloodmage Thalnos",
+     "spells": {
+      "12470": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "8053": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "8814": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 7,
+       "spawns": 1
+      },
+      "9613": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 1
+      }
+     }
     },
     "4545": {
      "levels": {
@@ -32190,6 +33588,26 @@
      "name": "Father Lankester",
      "spells": {}
     },
+    "4608": {
+     "levels": {
+      "50": {
+       "at": 1795887218,
+       "v": {
+        "armor": 3018,
+        "class": "WARRIOR",
+        "dmax": 112.2,
+        "dmin": 84.61,
+        "n": "Father Lazarus",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Father Lazarus",
+     "spells": {}
+    },
     "4611": {
      "levels": {
       "50": {
@@ -32246,6 +33664,33 @@
      },
      "name": "Christopher Drakul",
      "spells": {}
+    },
+    "4623": {
+     "levels": {},
+     "name": "Quilguard Champion",
+     "spells": {
+      "15572": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 27,
+       "spawns": 14
+      },
+      "7164": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 37,
+       "spawns": 16
+      },
+      "8258": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 39,
+       "spawns": 12
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
     },
     "4624": {
      "levels": {
@@ -33331,6 +34776,36 @@
       }
      }
     },
+    "4844": {
+     "levels": {},
+     "name": "Shadowforge Surveyor",
+     "spells": {
+      "12544": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "4846": {
+     "levels": {},
+     "name": "Shadowforge Digger",
+     "spells": {
+      "7164": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
     "4875": {
      "levels": {
       "40": {
@@ -34242,8 +35717,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 124.7,
-        "dmin": 94.04,
+        "dmax": 126.7,
+        "dmin": 96.04,
         "n": "Undercity Guardian",
         "run": 8,
         "spd": 2,
@@ -34327,6 +35802,40 @@
       }
      },
      "name": "Patrick Garrett",
+     "spells": {}
+    },
+    "5654": {
+     "levels": {
+      "20": {
+       "at": 1795887176,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Edward",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Edward",
+     "spells": {}
+    },
+    "5657": {
+     "levels": {
+      "20": {
+       "at": 1795887211,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Marla Fowler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Marla Fowler",
      "spells": {}
     },
     "5658": {
@@ -35020,6 +36529,27 @@
        "spawns": 2
       }
      }
+    },
+    "5839": {
+     "levels": {},
+     "name": "Dark Iron Geologist",
+     "spells": {
+      "20823": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "8858": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Searing Gorge"
+     ]
     },
     "5859": {
      "levels": {
@@ -36170,6 +37700,21 @@
      "name": "Lake Frenzy",
      "spells": {}
     },
+    "6035": {
+     "levels": {},
+     "name": "Razorfen Stalker",
+     "spells": {
+      "22766": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
+    },
     "6066": {
      "levels": {},
      "name": "Earthgrab Totem",
@@ -36180,7 +37725,10 @@
        "n": 46,
        "spawns": 6
       }
-     }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
     },
     "6112": {
      "levels": {
@@ -36251,6 +37799,36 @@
      "name": "Windfury Totem",
      "spells": {}
     },
+    "6132": {
+     "levels": {
+      "23": {
+       "at": 1795890729,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Razorfen Servitor",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      },
+      "24": {
+       "at": 1795890964,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Razorfen Servitor",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      }
+     },
+     "name": "Razorfen Servitor",
+     "spells": {}
+    },
     "6145": {
      "levels": {
       "1": {
@@ -36284,6 +37862,21 @@
      },
      "name": "Chimaera Matriarch",
      "spells": {}
+    },
+    "6168": {
+     "levels": {},
+     "name": "Roogug",
+     "spells": {
+      "9532": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Kraul"
+     ]
     },
     "6176": {
      "levels": {
@@ -36682,6 +38275,23 @@
      "name": "",
      "spells": {}
     },
+    "6395": {
+     "levels": {
+      "62": {
+       "at": 1795887066,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sergeant Rutger",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Sergeant Rutger",
+     "spells": {}
+    },
     "6408": {
      "levels": {
       "35": {
@@ -36715,6 +38325,36 @@
      },
      "name": "",
      "spells": {}
+    },
+    "6426": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Anguished Dead",
+     "spells": {
+      "7068": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 24,
+       "spawns": 8
+      }
+     }
+    },
+    "6427": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Haunting Phantasm",
+     "spells": {
+      "8986": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 4
+      }
+     }
     },
     "6446": {
      "levels": {
@@ -36752,6 +38392,45 @@
      },
      "name": "Gamon",
      "spells": {}
+    },
+    "6487": {
+     "in": [
+      "189"
+     ],
+     "levels": {},
+     "name": "Arcanist Doan",
+     "spells": {
+      "13323": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 1
+      },
+      "8988": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 1
+      },
+      "9433": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 1
+      },
+      "9435": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "9438": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
     },
     "6491": {
      "levels": {
@@ -36840,6 +38519,27 @@
      },
      "name": "Astor Hadren",
      "spells": {}
+    },
+    "6523": {
+     "levels": {},
+     "name": "Dark Iron Rifleman",
+     "spells": {
+      "8995": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      },
+      "8996": {
+       "at": "2026-11-28",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Wetlands"
+     ]
     },
     "6567": {
      "levels": {
@@ -37688,6 +39388,46 @@
       }
      }
     },
+    "6986": {
+     "levels": {
+      "45": {
+       "at": 1795895083,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 100.32,
+        "dmin": 75.65,
+        "n": "Dran Droffers",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Dran Droffers",
+     "spells": {}
+    },
+    "6987": {
+     "levels": {
+      "40": {
+       "at": 1795895083,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 74.32,
+        "dmin": 56.02,
+        "n": "Malton Droffers",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Malton Droffers",
+     "spells": {}
+    },
     "699": {
      "levels": {
       "34": {
@@ -38311,6 +40051,23 @@
       }
      },
      "name": "Orange Tabby",
+     "spells": {}
+    },
+    "7383": {
+     "levels": {
+      "32": {
+       "at": 1795896118,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Black Tabby",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Black Tabby",
      "spells": {}
     },
     "7384": {
@@ -41630,11 +43387,16 @@
     }
    },
    "spells": {
+    "1006": "Inner Fire",
     "10101": "Knock Away",
+    "1020": "Divine Shield",
     "1026": "Holy Light",
     "10277": "Throw",
+    "1042": "Holy Light",
     "10722": "Silithid Swarm",
+    "10937": "Power Word: Fortitude",
     "10966": "Uppercut",
+    "113": "Chains of Ice",
     "11430": "Slam",
     "11824": "Shock",
     "11831": "Frost Nova",
@@ -41647,15 +43409,19 @@
     "11972": "Shield Bash",
     "11976": "Strike",
     "11977": "Rend",
+    "11978": "Kick",
     "11980": "Curse of Weakness",
     "11986": "Healing Wave",
     "12024": "Net",
+    "12039": "Heal",
     "12166": "Muscle Tear",
     "12167": "Lightning Bolt",
     "12169": "Shield Block",
     "122": "Frost Nova",
     "1229741": "Camp Benefits",
+    "12470": "Fire Nova",
     "1251657": "Stoneskin",
+    "12530": "Frailty",
     "12544": "Frost Armor",
     "12548": "Frost Shock",
     "12555": "Pummel",
@@ -41670,6 +43436,7 @@
     "1269457": "Fireball Volley",
     "1270400": "Wind Strike",
     "12746": "Summon Voidwalker",
+    "12747": "Entangling Roots",
     "1282504": "Monstrous Slam",
     "1282511": "Undying Oath",
     "1282519": "Rotted Strike",
@@ -41735,29 +43502,42 @@
     "1320509": "Shadow Shock",
     "1322054": "Summon Skeletal Servant",
     "1324515": "Hammer of Justice",
+    "1324516": "Hammer of Justice",
     "1324558": "Disarm",
     "13322": "Frostbolt",
+    "13323": "Polymorph",
     "134": "Fire Shield",
     "13443": "Rend",
     "13444": "Sunder Armor",
     "13728": "Earth Shock",
     "13730": "Demoralizing Shout",
     "13737": "Mortal Strike",
+    "13953": "Holy Strike",
     "14099": "Mighty Blow",
     "14102": "Head Smash",
+    "14515": "Dominate Mind",
+    "14517": "Crusader Strike",
+    "14518": "Crusader Strike",
     "14868": "Curse of Agony",
     "14873": "Sinister Strike",
+    "14900": "Chain Heal",
     "14907": "Frost Nova",
     "15039": "Flame Shock",
     "15043": "Frostbolt",
     "15062": "Shield Wall",
+    "15090": "Dispel Magic",
     "15284": "Cleave",
     "15531": "Frost Nova",
+    "15548": "Thunderclap",
+    "15572": "Sunder Armor",
     "15613": "Cleave",
+    "15623": "Cleave",
+    "15785": "Mana Burn",
     "15793": "Maul",
     "16458": "Ghoul Plague",
     "16583": "Shadow Shock",
     "17105": "Banshee Curse",
+    "17143": "Holy Strike",
     "172": "Corruption",
     "17207": "Whirlwind",
     "17307": "Knockout",
@@ -41769,6 +43549,7 @@
     "18399": "Flamestrike",
     "184": "Fire Shield II",
     "18670": "Knock Away",
+    "18968": "Fire Shield",
     "19030": "Bear Form",
     "2053": "Lesser Heal",
     "20791": "Shadow Bolt",
@@ -41780,6 +43561,7 @@
     "20823": "Fireball",
     "20825": "Shadow Bolt",
     "21335": "Thorns",
+    "22187": "Power Word: Shield",
     "22540": "Cleave",
     "22766": "Sneak",
     "23038": "Flame Shock",
@@ -41794,10 +43576,12 @@
     "2602": "Fire Shield IV",
     "2606": "Shock",
     "2609": "Shock",
+    "2767": "Shadow Word: Pain",
     "3131": "Frost Breath",
     "3147": "Rend Flesh",
     "3237": "Curse of Thule",
     "3242": "Ravage",
+    "3248": "Improved Blocking",
     "3256": "Plague Cloud",
     "3264": "Blood Howl",
     "332": "Healing Wave",
@@ -41805,6 +43589,7 @@
     "3358": "Leech Poison",
     "3391": "Thrash",
     "3396": "Corrosive Poison",
+    "3427": "Infected Wound",
     "3429": "Plague Mind",
     "3472": "Holy Light",
     "3477": "Spirit Steal",
@@ -41820,6 +43605,7 @@
     "3815": "Poison Cloud",
     "4148": "Growl of Fortitude",
     "4962": "Encasing Webs",
+    "4971": "Healing Ward",
     "4979": "Quick Flame Ward",
     "5106": "Crystal Flash",
     "5164": "Knockdown",
@@ -41829,17 +43615,23 @@
     "5532": "Cleave",
     "5568": "Trample",
     "5588": "Hammer of Justice",
+    "5589": "Hammer of Justice",
     "5605": "Healing Ward",
     "5708": "Swoop",
     "5781": "Threatening Growl",
     "6016": "Pierce Armor",
     "6063": "Heal",
+    "6064": "Heal",
+    "6066": "Power Word: Shield",
+    "6077": "Renew",
     "6136": "Chilled",
+    "6146": "Slow",
     "6205": "Curse of Weakness",
     "6268": "Rushing Charge",
     "6278": "Creeping Mold",
     "642": "Divine Shield",
     "6507": "Battle Roar",
+    "6524": "Ground Tremor",
     "6530": "Sling Dirt",
     "6533": "Net",
     "6535": "Lightning Cloud",
@@ -41849,8 +43641,10 @@
     "6607": "Lash",
     "6660": "Shoot",
     "6713": "Disarm",
+    "6728": "Enveloping Winds",
     "6742": "Bloodlust",
     "676": "Disarm",
+    "6788": "Weakened Soul",
     "6866": "Moss Covered Hands",
     "6870": "Moss Covered Feet",
     "6909": "Curse of Thorns",
@@ -41858,6 +43652,7 @@
     "6958": "Blood Leech",
     "6979": "Fire Shot",
     "6982": "Gust of Wind",
+    "6984": "Frost Shot",
     "7": "Suicide",
     "7054": "Forsaken Skills",
     "7057": "Haunting Spirits",
@@ -41894,18 +43689,36 @@
     "7750": "Consuming Rage",
     "7803": "Thundershock",
     "782": "Thorns",
+    "7896": "Exploding Shot",
     "8014": "Tetanus",
     "8016": "Spirit Decay",
     "8046": "Earth Shock",
     "8052": "Flame Shock",
+    "8053": "Flame Shock",
     "8056": "Frost Shock",
     "8131": "Mana Burn",
     "8139": "Fevered Fatigue",
     "8140": "Befuddlement",
+    "8148": "Thorns Aura",
     "8242": "Shield Slam",
     "8246": "Lightning Bolt",
     "8258": "Devotion Aura",
+    "8259": "Whirling Barrage",
+    "8262": "Elemental Protection Totem",
+    "8264": "Lava Spout Totem",
+    "8267": "Cursed Blood",
+    "8268": "Cursed Blood",
     "8269": "Enrage",
+    "8270": "Summon Earth Rumbler",
+    "8272": "Mind Tremor",
+    "8274": "Summon Tamed Battleboar",
+    "8275": "Poisoned Shot",
+    "8281": "Sonic Burst",
+    "8282": "Curse of Blood",
+    "8285": "Rampage",
+    "8286": "Summon Boar Spirit",
+    "8292": "Chain Bolt",
+    "8361": "Purity",
     "8362": "Renew",
     "8374": "Arcing Smash",
     "8376": "Earthgrab Totem",
@@ -41915,15 +43728,34 @@
     "8398": "Frostbolt Volley",
     "8399": "Sleep",
     "8422": "Flamestrike",
+    "8439": "Arcane Explosion",
+    "8457": "Fire Ward",
     "8599": "Enrage",
     "865": "Frost Nova",
     "8788": "Lightning Shield",
+    "8814": "Flame Spike",
+    "8858": "Bomb",
+    "8986": "Summon Illusionary Phantasm",
+    "8988": "Silence",
     "8989": "Whirlwind",
+    "8990": "Retribution Aura",
+    "8995": "Shoot",
+    "8996": "Shoot",
+    "9008": "Shoot",
     "9053": "Fireball",
     "9080": "Hamstring",
     "9128": "Battle Shout",
     "913": "Healing Wave",
+    "9232": "Scarlet Resurrection",
+    "9256": "Deep Sleep",
+    "9257": "Lay on Hands",
+    "9275": "Immolate",
+    "9433": "Arcane Explosion",
+    "9435": "Detonation",
+    "9438": "Arcane Bubble",
+    "9481": "Holy Smite",
     "9532": "Lightning Bolt",
+    "959": "Healing Wave",
     "9613": "Shadow Bolt",
     "9616": "Wild Regeneration",
     "9672": "Frostbolt",
