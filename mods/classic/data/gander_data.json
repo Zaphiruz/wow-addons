@@ -362,7 +362,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Thrag Stonehoof",
      "spells": {}
     },
     "10306": {
@@ -554,7 +554,7 @@
       "55": {
        "at": 1795900121,
        "v": {
-        "armor": 3292,
+        "armor": 3434,
         "class": "WARRIOR",
         "dmax": 124.7,
         "dmin": 94.04,
@@ -682,6 +682,23 @@
      "name": "Smolderweb Hatchling",
      "spells": {}
     },
+    "10599": {
+     "levels": {
+      "10": {
+       "at": 1795901945,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hulfnar Stonetotem",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Hulfnar Stonetotem",
+     "spells": {}
+    },
     "10600": {
      "levels": {
       "11": {
@@ -757,8 +774,8 @@
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
-        "dmax": 56.32,
-        "dmin": 42.45,
+        "dmax": 60.89,
+        "dmin": 47.02,
         "n": "Kanati Greycloud",
         "run": 8,
         "spd": 2,
@@ -1420,7 +1437,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Bluff Runner Windstrider",
      "spells": {}
     },
     "10896": {
@@ -1665,7 +1682,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Vhan",
      "spells": {}
     },
     "11053": {
@@ -1699,7 +1716,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Mot Dawnstrider",
      "spells": {}
     },
     "11074": {
@@ -1765,7 +1782,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Tarn",
      "spells": {}
     },
     "11098": {
@@ -2710,6 +2727,26 @@
       }
      },
      "name": "",
+     "spells": {}
+    },
+    "11814": {
+     "levels": {
+      "12": {
+       "at": 1795909900,
+       "v": {
+        "armor": 580,
+        "class": "WARRIOR",
+        "dmax": 22.43,
+        "dmin": 16.91,
+        "n": "Kali Remik",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Kali Remik",
      "spells": {}
     },
     "11821": {
@@ -3718,6 +3755,23 @@
       "Swamp of Sorrows"
      ]
     },
+    "12924": {
+     "levels": {
+      "48": {
+       "at": 1795833270,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Badly Injured Soldier",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Badly Injured Soldier",
+     "spells": {}
+    },
     "12961": {
      "levels": {
       "30": {
@@ -4261,6 +4315,24 @@
      "name": "Seeker Nahr",
      "spells": {}
     },
+    "14404": {
+     "levels": {
+      "60": {
+       "at": 1795832868,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Seeker Thompson",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Seeker Thompson",
+     "spells": {}
+    },
     "1442": {
      "levels": {
       "60": {
@@ -4481,7 +4553,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Rumstag Proudstrider",
      "spells": {}
     },
     "14729": {
@@ -5910,6 +5982,24 @@
       }
      },
      "name": "Giant Grizzled Bear",
+     "spells": {}
+    },
+    "1822": {
+     "levels": {
+      "51": {
+       "at": 1795911347,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Venom Mist Lurker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Venom Mist Lurker",
      "spells": {}
     },
     "185317": {
@@ -8016,6 +8106,23 @@
      "name": "Andrew Brownell",
      "spells": {}
     },
+    "2311": {
+     "levels": {
+      "5": {
+       "at": 1795911208,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Doreen Beltis",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Doreen Beltis",
+     "spells": {}
+    },
     "2323": {
      "levels": {
       "17": {
@@ -8748,6 +8855,23 @@
       }
      },
      "name": "Mortimer Montague",
+     "spells": {}
+    },
+    "246394": {
+     "levels": {
+      "20": {
+       "at": 1795910955,
+       "v": {
+        "class": "PALADIN",
+        "n": "Ander Solliden",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Ander Solliden",
      "spells": {}
     },
     "2464": {
@@ -13442,7 +13566,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Boramu",
      "spells": {}
     },
     "258588": {
@@ -14295,6 +14419,24 @@
        "spawns": 4
       }
      }
+    },
+    "260102": {
+     "levels": {
+      "55": {
+       "at": 1795910906,
+       "v": {
+        "class": "PALADIN",
+        "n": "Bandarion Keep Paladin",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Bandarion Keep Paladin",
+     "spells": {}
     },
     "260202": {
      "in": [
@@ -15357,6 +15499,24 @@
       }
      },
      "name": "Gruga Bloodblade",
+     "spells": {}
+    },
+    "263647": {
+     "levels": {
+      "61": {
+       "at": 1795902057,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Borook Gallfist",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Borook Gallfist",
      "spells": {}
     },
     "263742": {
@@ -18070,6 +18230,23 @@
      "name": "Enraged Orgrimmar Grunt",
      "spells": {}
     },
+    "275103": {
+     "levels": {
+      "55": {
+       "at": 1795911066,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Deathguard Veteran",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Deathguard Veteran",
+     "spells": {}
+    },
     "275270": {
      "levels": {
       "10": {
@@ -18469,6 +18646,26 @@
       "Tirisfal Glades"
      ]
     },
+    "276067": {
+     "levels": {
+      "12": {
+       "at": 1795910906,
+       "v": {
+        "armor": 469,
+        "class": "PALADIN",
+        "dmax": 15.65,
+        "dmin": 11.79,
+        "n": "Angus Hammerhand",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Angus Hammerhand",
+     "spells": {}
+    },
     "2761": {
      "levels": {
       "38": {
@@ -18833,6 +19030,23 @@
      "name": "Je'lu",
      "spells": {}
     },
+    "2771": {
+     "levels": {
+      "30": {
+       "at": 1795833176,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Drum Fel",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Drum Fel",
+     "spells": {}
+    },
     "277154": {
      "levels": {
       "12": {
@@ -18965,6 +19179,23 @@
      "name": "Foothills Duskbat",
      "spells": {}
     },
+    "278383": {
+     "levels": {
+      "38": {
+       "at": 1795897270,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ravaging Quake Elemental",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Ravaging Quake Elemental",
+     "spells": {}
+    },
     "2787": {
      "levels": {
       "60": {
@@ -19052,6 +19283,23 @@
       }
      },
      "name": "Slagg",
+     "spells": {}
+    },
+    "2819": {
+     "levels": {
+      "34": {
+       "at": 1795833225,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Tunkk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Tunkk",
      "spells": {}
     },
     "2820": {
@@ -20495,7 +20743,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Tepa",
      "spells": {}
     },
     "3005": {
@@ -20511,7 +20759,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Mahu",
      "spells": {}
     },
     "3011": {
@@ -20582,6 +20830,23 @@
      "name": "",
      "spells": {}
     },
+    "3015": {
+     "levels": {
+      "30": {
+       "at": 1795908767,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kuna Thunderhorn",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Kuna Thunderhorn",
+     "spells": {}
+    },
     "3017": {
      "levels": {
       "30": {
@@ -20595,7 +20860,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Nan Mistrunner",
      "spells": {}
     },
     "3018": {
@@ -20613,6 +20878,60 @@
       }
      },
      "name": "Hogor Thunderhoof",
+     "spells": {}
+    },
+    "3022": {
+     "levels": {
+      "30": {
+       "at": 1795902167,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sunn Ragetotem",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Sunn Ragetotem",
+     "spells": {}
+    },
+    "3024": {
+     "levels": {
+      "30": {
+       "at": 1795902171,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 56.32,
+        "dmin": 42.45,
+        "n": "Tah Winterhoof",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Tah Winterhoof",
+     "spells": {}
+    },
+    "3026": {
+     "levels": {
+      "45": {
+       "at": 1795902260,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Aska Mistrunner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Aska Mistrunner",
      "spells": {}
     },
     "3027": {
@@ -20792,7 +21111,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Veren Tallstrider",
      "spells": {}
     },
     "3051": {
@@ -21064,6 +21383,23 @@
      "name": "Bluffwatcher",
      "spells": {}
     },
+    "3092": {
+     "levels": {
+      "30": {
+       "at": 1795832525,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Tagain",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Tagain",
+     "spells": {}
+    },
     "3093": {
      "levels": {
       "30": {
@@ -21076,6 +21412,23 @@
       }
      },
      "name": "",
+     "spells": {}
+    },
+    "3095": {
+     "levels": {
+      "30": {
+       "at": 1795832107,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Fela",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Fela",
      "spells": {}
     },
     "3098": {
@@ -27344,6 +27697,23 @@
      "name": "Jason Lemieux",
      "spells": {}
     },
+    "3547": {
+     "levels": {
+      "10": {
+       "at": 1795911180,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hamlin Atkins",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Hamlin Atkins",
+     "spells": {}
+    },
     "3549": {
      "levels": {
       "25": {
@@ -30328,7 +30698,7 @@
         "class": "WARRIOR",
         "fam": "Cat",
         "n": "Crag Stalker",
-        "run": 10,
+        "run": 5,
         "spd": 1.6,
         "ty": "Beast",
         "z": "Thousand Needles"
@@ -33593,6 +33963,23 @@
      "name": "Armand Cromwell",
      "spells": {}
     },
+    "4575": {
+     "levels": {
+      "30": {
+       "at": 1795832789,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hannah Akeley",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Hannah Akeley",
+     "spells": {}
+    },
     "4576": {
      "levels": {
       "45": {
@@ -35245,6 +35632,23 @@
      "name": "Thrall",
      "spells": {}
     },
+    "4954": {
+     "levels": {
+      "36": {
+       "at": 1795833176,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Uttnar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Uttnar",
+     "spells": {}
+    },
     "4978": {
      "name": "Aku'mai Servant",
      "spells": {
@@ -35958,8 +36362,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 126.7,
-        "dmin": 96.04,
+        "dmax": 124.7,
+        "dmin": 94.04,
         "n": "Undercity Guardian",
         "run": 8,
         "spd": 2,
@@ -36328,6 +36732,23 @@
      "name": "Reginald Grimsford",
      "spells": {}
     },
+    "5725": {
+     "levels": {
+      "15": {
+       "at": 1795911117,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Deathguard Lundmark",
+        "run": 9,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Deathguard Lundmark",
+     "spells": {}
+    },
     "5731": {
      "levels": {
       "20": {
@@ -36354,6 +36775,23 @@
       }
      },
      "name": "",
+     "spells": {}
+    },
+    "5754": {
+     "levels": {
+      "10": {
+       "at": 1795832817,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zane Bradford",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Zane Bradford",
      "spells": {}
     },
     "5757": {
@@ -36635,6 +37073,26 @@
       }
      },
      "name": "Marcus Bel",
+     "spells": {}
+    },
+    "5814": {
+     "levels": {
+      "30": {
+       "at": 1795902664,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 56.32,
+        "dmin": 42.45,
+        "n": "Innkeeper Thulbek",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Innkeeper Thulbek",
      "spells": {}
     },
     "5815": {
@@ -38844,6 +39302,23 @@
      "name": "Vizzklick",
      "spells": {}
     },
+    "6574": {
+     "levels": {
+      "31": {
+       "at": 1795833270,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jun'ha",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Jun'ha",
+     "spells": {}
+    },
     "660": {
      "levels": {
       "37": {
@@ -39878,7 +40353,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Mooranta",
      "spells": {}
     },
     "709": {
@@ -40304,6 +40779,23 @@
      "name": "Kebok",
      "spells": {}
     },
+    "7380": {
+     "levels": {
+      "46": {
+       "at": 1795832546,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Siamese",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Siamese",
+     "spells": {}
+    },
     "7382": {
      "levels": {
       "1": {
@@ -40608,6 +41100,23 @@
       }
      },
      "name": "Cockroach",
+     "spells": {}
+    },
+    "7404": {
+     "levels": {
+      "30": {
+       "at": 1795899769,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Galak Flame Guard",
+        "run": 8,
+        "spd": 2.6,
+        "ty": "Humanoid",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Galak Flame Guard",
      "spells": {}
     },
     "7408": {
@@ -41568,6 +42077,23 @@
       }
      },
      "name": "Xar'Ti",
+     "spells": {}
+    },
+    "7980": {
+     "levels": {
+      "55": {
+       "at": 1795911206,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Deathguard Elite",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Deathguard Elite",
      "spells": {}
     },
     "8016": {
