@@ -111,7 +111,7 @@
     "10054": {
      "levels": {
       "30": {
-       "at": 1795800664,
+       "at": 1795832636,
        "v": {
         "class": "WARRIOR",
         "n": "Bulrug",
@@ -179,9 +179,12 @@
     "10079": {
      "levels": {
       "30": {
-       "at": 1795805693,
+       "at": 1795834420,
        "v": {
+        "armor": 1212,
         "class": "WARRIOR",
+        "dmax": 56.32,
+        "dmin": 42.45,
         "n": "Brave Moonhorn",
         "run": 8,
         "spd": 2,
@@ -346,11 +349,16 @@
     "10278": {
      "levels": {
       "24": {
-       "at": 1795397994,
+       "at": 1795831001,
        "v": {
+        "armor": 1002,
         "class": "WARRIOR",
+        "dmax": 45.73,
+        "dmin": 34.48,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -397,7 +405,7 @@
     "10377": {
      "levels": {
       "28": {
-       "at": 1795805651,
+       "at": 1795901781,
        "v": {
         "armor": 1142,
         "class": "WARRIOR",
@@ -455,7 +463,7 @@
     "10380": {
      "levels": {
       "15": {
-       "at": 1795749766,
+       "at": 1795834059,
        "v": {
         "class": "WARRIOR",
         "n": "Sanuye Runetotem",
@@ -487,9 +495,12 @@
     "10427": {
      "levels": {
       "30": {
-       "at": 1795655149,
+       "at": 1795896811,
        "v": {
+        "armor": 1212,
         "class": "WARRIOR",
+        "dmax": 56.32,
+        "dmin": 42.45,
         "n": "Pao'ka Swiftmountain",
         "run": 8,
         "spd": 2,
@@ -504,7 +515,7 @@
     "10428": {
      "levels": {
       "28": {
-       "at": 1795659176,
+       "at": 1795896991,
        "v": {
         "armor": 1142,
         "class": "WARRIOR",
@@ -541,7 +552,7 @@
     "10537": {
      "levels": {
       "55": {
-       "at": 1795760646,
+       "at": 1795900121,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -561,7 +572,7 @@
     "10539": {
      "levels": {
       "30": {
-       "at": 1795658529,
+       "at": 1795900177,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -657,7 +668,7 @@
     "10598": {
      "levels": {
       "1": {
-       "at": 1795580133,
+       "at": 1795830655,
        "v": {
         "class": "WARRIOR",
         "n": "Smolderweb Hatchling",
@@ -691,7 +702,7 @@
     "10612": {
      "levels": {
       "45": {
-       "at": 1795759418,
+       "at": 1795895157,
        "v": {
         "class": "WARRIOR",
         "n": "Guard Wachabe",
@@ -708,7 +719,7 @@
     "10617": {
      "levels": {
       "26": {
-       "at": 1795657388,
+       "at": 1795894536,
        "v": {
         "class": "WARRIOR",
         "n": "Galak Messenger",
@@ -725,7 +736,7 @@
     "10636": {
      "levels": {
       "30": {
-       "at": 1795659182,
+       "at": 1795895396,
        "v": {
         "class": "WARRIOR",
         "n": "Pack Kodo",
@@ -742,7 +753,7 @@
     "10638": {
      "levels": {
       "30": {
-       "at": 1795659158,
+       "at": 1795896984,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -779,7 +790,7 @@
     "10645": {
      "levels": {
       "30": {
-       "at": 1795760631,
+       "at": 1795900111,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -799,7 +810,7 @@
     "10646": {
      "levels": {
       "30": {
-       "at": 1795760433,
+       "at": 1795899438,
        "v": {
         "class": "WARRIOR",
         "n": "Lakota Windsong",
@@ -816,7 +827,7 @@
     "10676": {
      "levels": {
       "35": {
-       "at": 1795636421,
+       "at": 1795909707,
        "v": {
         "class": "WARRIOR",
         "n": "Raider Jhash",
@@ -833,7 +844,7 @@
     "10682": {
      "levels": {
       "35": {
-       "at": 1795636421,
+       "at": 1795909704,
        "v": {
         "class": "WARRIOR",
         "n": "Raider Kerr",
@@ -972,7 +983,7 @@
     "10720": {
      "levels": {
       "27": {
-       "at": 1795659158,
+       "at": 1795896109,
        "v": {
         "class": "WARRIOR",
         "n": "Galak Assassin",
@@ -983,7 +994,7 @@
        }
       },
       "28": {
-       "at": 1795659156,
+       "at": 1795896113,
        "v": {
         "class": "WARRIOR",
         "n": "Galak Assassin",
@@ -1068,7 +1079,7 @@
     "10756": {
      "levels": {
       "28": {
-       "at": 1795661291,
+       "at": 1795897306,
        "v": {
         "class": "WARRIOR",
         "n": "Scalding Elemental",
@@ -1079,7 +1090,7 @@
        }
       },
       "29": {
-       "at": 1795661293,
+       "at": 1795899490,
        "v": {
         "class": "WARRIOR",
         "n": "Scalding Elemental",
@@ -1096,7 +1107,7 @@
     "10757": {
      "levels": {
       "27": {
-       "at": 1795661043,
+       "at": 1795897455,
        "v": {
         "class": "WARRIOR",
         "n": "Boiling Elemental",
@@ -1107,7 +1118,7 @@
        }
       },
       "28": {
-       "at": 1795661135,
+       "at": 1795897676,
        "v": {
         "class": "WARRIOR",
         "n": "Boiling Elemental",
@@ -1124,7 +1135,7 @@
     "10758": {
      "levels": {
       "25": {
-       "at": 1795760271,
+       "at": 1795899271,
        "v": {
         "class": "WARRIOR",
         "n": "Grimtotem Bandit",
@@ -1135,7 +1146,7 @@
        }
       },
       "26": {
-       "at": 1795760270,
+       "at": 1795899329,
        "v": {
         "class": "WARRIOR",
         "n": "Grimtotem Bandit",
@@ -1152,7 +1163,7 @@
     "10759": {
      "levels": {
       "26": {
-       "at": 1795760377,
+       "at": 1795898672,
        "v": {
         "class": "PALADIN",
         "n": "Grimtotem Stomper",
@@ -1163,7 +1174,7 @@
        }
       },
       "27": {
-       "at": 1795760250,
+       "at": 1795898372,
        "v": {
         "class": "PALADIN",
         "n": "Grimtotem Stomper",
@@ -1190,7 +1201,7 @@
     "10760": {
      "levels": {
       "25": {
-       "at": 1795759967,
+       "at": 1795899060,
        "v": {
         "class": "MAGE",
         "n": "Grimtotem Geomancer",
@@ -1201,7 +1212,7 @@
        }
       },
       "26": {
-       "at": 1795759960,
+       "at": 1795898901,
        "v": {
         "class": "MAGE",
         "n": "Grimtotem Geomancer",
@@ -1212,7 +1223,7 @@
        }
       },
       "27": {
-       "at": 1795760100,
+       "at": 1795899142,
        "v": {
         "class": "MAGE",
         "n": "Grimtotem Geomancer",
@@ -1229,7 +1240,7 @@
     "10761": {
      "levels": {
       "28": {
-       "at": 1795662004,
+       "at": 1795898630,
        "v": {
         "class": "WARRIOR",
         "n": "Grimtotem Reaver",
@@ -1396,14 +1407,16 @@
     "10881": {
      "levels": {
       "3": {
-       "at": 1795399376,
+       "at": 1795902030,
        "v": {
         "armor": 46,
         "class": "WARRIOR",
         "dmax": 3.74,
         "dmin": 2.78,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -1413,7 +1426,7 @@
     "10896": {
      "levels": {
       "29": {
-       "at": 1795759966,
+       "at": 1795899039,
        "v": {
         "class": "WARRIOR",
         "n": "Arnak Grimtotem",
@@ -1465,7 +1478,7 @@
     "10941": {
      "levels": {
       "31": {
-       "at": 1795659170,
+       "at": 1795896098,
        "v": {
         "armor": 1247,
         "class": "WARRIOR",
@@ -1542,7 +1555,7 @@
     "10992": {
      "levels": {
       "30": {
-       "at": 1795655657,
+       "at": 1795896010,
        "v": {
         "class": "WARRIOR",
         "fam": "Cat",
@@ -1639,11 +1652,16 @@
     "11051": {
      "levels": {
       "26": {
-       "at": 1795399209,
+       "at": 1795832463,
        "v": {
+        "armor": 1072,
         "class": "WARRIOR",
+        "dmax": 48.99,
+        "dmin": 36.95,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -1668,14 +1686,16 @@
     "11071": {
      "levels": {
       "21": {
-       "at": 1795399237,
+       "at": 1795908753,
        "v": {
         "armor": 897,
         "class": "WARRIOR",
         "dmax": 40.47,
         "dmin": 30.51,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -1732,11 +1752,16 @@
     "11084": {
      "levels": {
       "36": {
-       "at": 1795399199,
+       "at": 1795831221,
        "v": {
+        "armor": 1494,
         "class": "WARRIOR",
+        "dmax": 66.01,
+        "dmin": 49.77,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -1803,7 +1828,7 @@
     "11116": {
      "levels": {
       "30": {
-       "at": 1795760744,
+       "at": 1795901745,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -1823,7 +1848,7 @@
     "11117": {
      "levels": {
       "30": {
-       "at": 1795760627,
+       "at": 1795899973,
        "v": {
         "class": "WARRIOR",
         "n": "Awenasa",
@@ -2738,7 +2763,7 @@
     "11833": {
      "levels": {
       "20": {
-       "at": 1795718912,
+       "at": 1795902213,
        "v": {
         "armor": 861,
         "class": "WARRIOR",
@@ -3297,7 +3322,7 @@
     "12296": {
      "levels": {
       "3": {
-       "at": 1795749436,
+       "at": 1795833897,
        "v": {
         "class": "WARRIOR",
         "n": "Sickly Gazelle",
@@ -4443,11 +4468,16 @@
     "14728": {
      "levels": {
       "35": {
-       "at": 1795399202,
+       "at": 1795831222,
        "v": {
+        "armor": 1387,
         "class": "WARRIOR",
+        "dmax": 64.44,
+        "dmin": 48.58,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -4457,7 +4487,7 @@
     "14729": {
      "levels": {
       "35": {
-       "at": 1795820115,
+       "at": 1795832812,
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
@@ -4569,13 +4599,18 @@
     "14990": {
      "levels": {
       "40": {
-       "at": 1795820062,
+       "at": 1795908770,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
         "dmax": 74.32,
         "dmin": 56.02,
         "n": "Defilers Emissary",
+        "r2": 7,
+        "r3": 7,
+        "r4": 7,
+        "r5": 7,
+        "r6": 7,
         "run": 8,
         "spd": 2,
         "ty": "Humanoid",
@@ -4833,7 +4868,7 @@
     "15350": {
      "levels": {
       "60": {
-       "at": 1795760935,
+       "at": 1795902076,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -5179,7 +5214,7 @@
     "15682": {
      "levels": {
       "50": {
-       "at": 1795747030,
+       "at": 1795832839,
        "v": {
         "class": "WARRIOR",
         "n": "Auctioneer Cain",
@@ -13397,11 +13432,13 @@
     "258466": {
      "levels": {
       "30": {
-       "at": 1795399209,
+       "at": 1795832471,
        "v": {
         "class": "WARRIOR",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -14089,6 +14126,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "33": {
+       "at": 1795902008,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Musical Gustjumper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "38": {
@@ -14887,7 +14935,7 @@
        }
       },
       "37": {
-       "at": 1795807020,
+       "at": 1795903111,
        "v": {
         "class": "WARRIOR",
         "n": "Brinescale Skirmisher",
@@ -14898,7 +14946,7 @@
        }
       },
       "38": {
-       "at": 1795808753,
+       "at": 1795903234,
        "v": {
         "class": "WARRIOR",
         "n": "Brinescale Skirmisher",
@@ -15396,7 +15444,7 @@
     "264074": {
      "levels": {
       "35": {
-       "at": 1795826796,
+       "at": 1795908949,
        "v": {
         "armor": 707,
         "class": "MAGE",
@@ -15474,6 +15522,17 @@
         "spd": 2.27,
         "ty": "Beast",
         "z": "Blackfathom Deeps"
+       }
+      },
+      "30": {
+       "at": 1795911418,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "run": 9,
+        "spd": 2.27,
+        "ty": "Beast",
+        "z": "Tirisfal Glades"
        }
       },
       "36": {
@@ -15669,6 +15728,17 @@
         "z": "Orgrimmar"
        }
       },
+      "12": {
+       "at": 1795832711,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "20": {
        "at": 1795838317,
        "v": {
@@ -15688,6 +15758,17 @@
         "spd": 2
        }
       },
+      "31": {
+       "at": 1795894255,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "33": {
        "at": 1795885231,
        "v": {
@@ -15697,6 +15778,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "The Barrens"
+       }
+      },
+      "37": {
+       "at": 1795901112,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thousand Needles"
        }
       },
       "43": {
@@ -15952,7 +16044,7 @@
     "267310": {
      "levels": {
       "40": {
-       "at": 1795831451,
+       "at": 1795908418,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -16469,6 +16561,17 @@
         "spd": 2
        }
       },
+      "30": {
+       "at": 1795897784,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thousand Needles"
+       }
+      },
       "31": {
        "at": 1795761359,
        "v": {
@@ -16522,6 +16625,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Tirisfal Glades"
+       }
+      },
+      "43": {
+       "at": 1795830684,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -16805,7 +16919,7 @@
     "270094": {
      "levels": {
       "30": {
-       "at": 1795759330,
+       "at": 1795901643,
        "v": {
         "class": "WARRIOR",
         "n": "Stormheart",
@@ -17084,6 +17198,17 @@
     },
     "271915": {
      "levels": {
+      "36": {
+       "at": 1795912111,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jungle Boa",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
       "52": {
        "at": 1795877979,
        "v": {
@@ -17146,6 +17271,17 @@
     },
     "272328": {
      "levels": {
+      "1": {
+       "at": 1795832839,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
+       }
+      },
       "10": {
        "at": 1795820094,
        "v": {
@@ -17455,6 +17591,17 @@
         "z": "Thunder Bluff"
        }
       },
+      "23": {
+       "at": 1795832758,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "24": {
        "at": 1795649837,
        "v": {
@@ -17464,6 +17611,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stonetalon Mountains"
+       }
+      },
+      "25": {
+       "at": 1795902108,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "32": {
@@ -17776,7 +17934,7 @@
     "274845": {
      "levels": {
       "20": {
-       "at": 1795831308,
+       "at": 1795833326,
        "v": {
         "class": "PALADIN",
         "n": "Pallwick Boneset",
@@ -18280,7 +18438,7 @@
     "276020": {
      "levels": {
       "13": {
-       "at": 1795820581,
+       "at": 1795911576,
        "v": {
         "class": "WARRIOR",
         "n": "Riptear",
@@ -18499,7 +18657,7 @@
     "276800": {
      "levels": {
       "2": {
-       "at": 1795560147,
+       "at": 1795909756,
        "v": {
         "class": "WARRIOR",
         "n": "Swift Olive Raptor",
@@ -18564,7 +18722,7 @@
        }
       },
       "2": {
-       "at": 1795560154,
+       "at": 1795909755,
        "v": {
         "class": "WARRIOR",
         "n": "Swift Blue Raptor",
@@ -18641,7 +18799,7 @@
     "277055": {
      "levels": {
       "35": {
-       "at": 1795798512,
+       "at": 1795831135,
        "v": {
         "armor": 1387,
         "class": "ROGUE",
@@ -42892,7 +43050,7 @@
     "9525": {
      "levels": {
       "45": {
-       "at": 1795805651,
+       "at": 1795901784,
        "v": {
         "class": "WARRIOR",
         "n": "Freewind Brave",
@@ -42926,7 +43084,7 @@
     "9551": {
      "levels": {
       "37": {
-       "at": 1795760653,
+       "at": 1795901784,
        "v": {
         "class": "WARRIOR",
         "n": "Starn",
@@ -43134,7 +43292,7 @@
        }
       },
       "55": {
-       "at": 1795663871,
+       "at": 1795832749,
        "v": {
         "class": "WARRIOR",
         "n": "Sprite Darter Hatchling",
@@ -43408,7 +43566,7 @@
     "9976": {
      "levels": {
       "30": {
-       "at": 1795746654,
+       "at": 1795833173,
        "v": {
         "class": "WARRIOR",
         "n": "Tharlidun",
@@ -43441,7 +43599,7 @@
     "9983": {
      "levels": {
       "30": {
-       "at": 1795749762,
+       "at": 1795834061,
        "v": {
         "class": "WARRIOR",
         "n": "Kelsuwa",
