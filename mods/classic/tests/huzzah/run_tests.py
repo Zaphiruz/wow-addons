@@ -39,6 +39,8 @@ end
 -- Units the game can name. Each: name, realm (nil = ours), level, and flags.
 units = { player = { name = "Zaphiruz", level = 19, isPlayer = true, guid = "Player-1-00000001" } }
 function UnitGUID(u) local x = units[u]; if x then return x.guid end end
+-- The group changed a while ago: the quiet moment after someone joins is over.
+function joined() fire("GROUP_ROSTER_UPDATE"); advance(10) end
 function GetRealmName() return "Whitemane" end
 function GetNormalizedRealmName() return "Whitemane" end
 function UnitName(u) local x = units[u]; if x then return x.name, x.realm end end
@@ -58,7 +60,7 @@ function Ambiguate(name, how)
 end
 -- A player the game knows under `unit` (party1, target, nameplate3, ...).
 function see(unit, p) units[unit] = { name = p.name, realm = p.realm, level = p.level, isPlayer = true,
-                                      group = p.group, guild = p.guild } end
+                                      group = p.group, guild = p.guild, guid = p.guid } end
 -- That unit's player levels up.
 function ding(unit, level) units[unit].level = level; fire("UNIT_LEVEL", unit) end
 
@@ -88,6 +90,7 @@ blocked = {}
 C_ChatInfo = {
   SendChatMessage = function(msg, chatType, lang, target)
     assert(#msg <= 255, "message too long")
+    if lockdown then table.insert(blocked, msg); return end
     if chatType == "EMOTE" then
       if tocVersion >= 16000 then table.insert(blocked, msg); return end
       if emoteBlocked then error("blocked") end
@@ -98,7 +101,23 @@ C_ChatInfo = {
   end,
   PerformEmote = function(token, target) table.insert(emotes, token .. (target and (" " .. target) or "")); return false end,
   InChatMessagingLockdown = function() return lockdown end,
+  -- Hidden addon messages. The result is one of Enum.SendAddonMessageResult:
+  -- 0 sent, 3 throttled, 11 chat is locked.
+  RegisterAddonMessagePrefix = function(prefix) prefixes[prefix] = true; return 0 end,
+  SendAddonMessage = function(prefix, msg, chatType, target)
+    assert(prefixes[prefix], "sent a hidden message without registering its prefix")
+    assert(#msg <= 255, "hidden message too long")
+    hiddenTries = hiddenTries + 1
+    if lockdown then return 11 end
+    if addonResult ~= 0 then return addonResult end
+    table.insert(hidden, chatType .. ": " .. msg)
+    return 0
+  end,
 }
+hidden, prefixes, hiddenTries, addonResult = {}, {}, 0, 0
+-- A hidden Huzzah message arrives.
+function hear(channel, sender, text) fire("CHAT_MSG_ADDON", "Huzzah", text, channel, sender, "", 0, 0, "", 0) end
+ME, ANN, BOB = "Player-1-00000001", "Player-1-00000002", "Player-1-00000003"
 
 -- Forever hides some values from addons ("secret values").
 SECRET = setmetatable({}, { __index = function() error("read a secret value") end })
@@ -195,7 +214,7 @@ SCENARIOS = {
 "a group member's ding: emote at them and a party message, after a short wait": r'''
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20)
   ok(#said == 0 and #emotes == 0, "waits first")
   advance(3)
@@ -206,7 +225,7 @@ SCENARIOS = {
   login(nil)
   raid = true
   see("raid4", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("raid4", 20)
   advance(3)
   ok(list(said) == "RAID: Gz Bob, 20!", list(said))
@@ -222,7 +241,7 @@ SCENARIOS = {
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
   see("target", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE"); fire("PLAYER_TARGET_CHANGED")
+  joined(); fire("PLAYER_TARGET_CHANGED")
   ding("party1", 20); ding("target", 20)
   advance(3)
   ok(#said == 1 and #emotes == 1, list(said))
@@ -230,7 +249,7 @@ SCENARIOS = {
 "each new level is congratulated": r'''
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ding("party1", 21); advance(3)
   ok(list(said) == "PARTY: Gz Bob, 20! | PARTY: Gz Bob, 21!", list(said))
@@ -400,7 +419,7 @@ SCENARIOS = {
   roster = { { name = "Bob-Whitemane", level = 19, online = true } }
   fire("GUILD_ROSTER_UPDATE")
   see("party1", { name = "Bob", level = 19, group = true, guild = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20)
   roster[1].level = 20
   fire("GUILD_ROSTER_UPDATE")
@@ -488,7 +507,7 @@ SCENARIOS = {
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
   units.target = units.party1
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ok(list(emotes) == "CHEER", "a plain emote aims at the target: " .. list(emotes))
   ok(#emoteLines == 0, list(emoteLines))
@@ -497,7 +516,7 @@ SCENARIOS = {
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
   see("target", { name = "Ann", level = 40 })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ok(#emotes == 0 and list(emoteLines) == "cheers for Bob!", list(emotes) .. " / " .. list(emoteLines))
 ''',
@@ -505,7 +524,7 @@ SCENARIOS = {
   login(nil)
   emoteBlocked = true
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   units.target = { name = "Hogger", level = 11, isPlayer = false }
   ding("party1", 20); advance(3)
   ok(#emotes == 0 and #emoteLines == 0, "cheered at Hogger: " .. list(emotes))
@@ -517,7 +536,7 @@ SCENARIOS = {
 "every emote has its own wording": r'''
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   for i, e in ipairs({ "APPLAUD", "BOW", "CLAP", "DANCE", "FLEX", "GRIN", "HUG", "ROAR", "SALUTE", "WAVE", "LAUGH" }) do
     HuzzahDB.group.emote = e
     ding("party1", 20 + i); advance(3)
@@ -533,7 +552,7 @@ SCENARIOS = {
   login(nil)
   HuzzahDB.group.emote = ""
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ok(#emotes == 0 and #emoteLines == 0 and #said == 1, "no emote")
   HuzzahDB.group.emote, HuzzahDB.group.message = "CHEER", "  "
@@ -544,7 +563,7 @@ SCENARIOS = {
   login(nil)
   HuzzahDB.group.on = false
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ok(#said == 0 and #emotes == 0 and #emoteLines == 0, "reacted while off")
 ''',
@@ -552,7 +571,7 @@ SCENARIOS = {
   login(nil)
   HuzzahDB.group.message = "{name}%1 hit {level}! {name}"
   see("party1", { name = "B%ob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ok(list(said) == "PARTY: B%ob%1 hit 20! B%ob", list(said))
 ''',
@@ -560,23 +579,371 @@ SCENARIOS = {
   login(nil)
   HuzzahDB.group.message = string.rep("{name}", 60)
   see("party1", { name = "Bobbington", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ok(#said == 0, "sent a long message")
   ok(#emoteLines == 1, "the emote still happens")
 ''',
-"while chat is locked the message is skipped": r'''
+"while chat is locked the message waits, and goes out when the lock lifts": r'''
+  login(nil)
+  cmd("debug")
+  lockdown = true
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  out = {}
+  ding("party1", 20); advance(3)
+  ok(#said == 0 and #blocked == 0, "sent during lockdown")
+  ok(table.concat(out, "\n"):find("try 1 of 3 in 5s"), "debug says it waits: " .. table.concat(out, "\n"))
+  advance(5)
+  ok(#said == 0 and #blocked == 0, "sent during lockdown, on the second try")
+  lockdown = false
+  advance(5)
+  ok(list(said) == "PARTY: Gz Bob, 20!", "not sent after the lock lifted: " .. list(said))
+  advance(60)
+  ok(#said == 1, "sent again: " .. list(said))
+''',
+"a message that keeps failing is tried three more times, then dropped": r'''
+  login(nil)
+  cmd("debug")
+  lockdown = true
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  out = {}
+  ding("party1", 20)
+  advance(3 + 15)
+  ok(table.concat(out, "\n"):find("gave up"), "debug says it gave up: " .. table.concat(out, "\n"))
+  lockdown = false
+  advance(60)
+  ok(#said == 0, "sent after giving up: " .. list(said))
+''',
+"a waiting message is dropped if the group is gone by the next try": r'''
   login(nil)
   lockdown = true
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
-  ok(#said == 0, "sent during lockdown")
+  units.party1 = nil
+  lockdown = false
+  advance(20)
+  ok(#said == 0, list(said))
+''',
+
+# ---- joining and rejoining ----
+"someone who rejoins your group at a higher level isn't cheered for the levels in between": r'''
+  login(nil)
+  cmd("debug")
+  see("party1", { name = "Bob", level = 20, group = true })
+  joined()
+  units.party1 = nil
+  fire("GROUP_ROSTER_UPDATE")
+  advance(600)
+  -- Back at 22. The game reports the level before the group change.
+  out = {}
+  see("party1", { name = "Bob", level = 22, group = true })
+  fire("UNIT_LEVEL", "party1")
+  fire("GROUP_ROSTER_UPDATE")
+  advance(10)
+  ok(#said == 0 and #emoteLines == 0, "cheered a level gained outside the group: " .. list(said))
+  ok(table.concat(out, "\n"):find("Bob%-Whitemane joined your group at level 22"), table.concat(out, "\n"))
+  -- A level gained in the group is still cheered.
+  ding("party1", 23); advance(3)
+  ok(list(said) == "PARTY: Gz Bob, 23!", list(said))
+''',
+"a rejoining member whose level the game shows late isn't cheered": r'''
+  login(nil)
+  see("party1", { name = "Bob", level = 20, group = true })
+  joined()
+  units.party1 = nil
+  fire("GROUP_ROSTER_UPDATE")
+  advance(600)
+  -- Far away: no level yet when the group changes, then it arrives.
+  see("party1", { name = "Bob", level = 0, group = true })
+  fire("GROUP_ROSTER_UPDATE")
+  advance(1)
+  ding("party1", 22)
+  advance(10)
+  ok(#said == 0 and #emoteLines == 0, "cheered a level gained outside the group: " .. list(said))
+  ding("party1", 23); advance(3)
+  ok(list(said) == "PARTY: Gz Bob, 23!", list(said))
+''',
+"an older level shown for a moment after joining isn't a ding": r'''
+  login(nil)
+  cmd("debug")
+  see("party1", { name = "Bob", level = 20, group = true })
+  joined()
+  units.party1 = nil
+  fire("GROUP_ROSTER_UPDATE")
+  advance(600)
+  see("party1", { name = "Bob", level = 21, group = true })
+  fire("GROUP_ROSTER_UPDATE")
+  advance(2)
+  out = {}
+  ding("party1", 22)
+  advance(10)
+  ok(#said == 0 and #emoteLines == 0, "cheered 21 then 22 on joining: " .. list(said))
+  ok(table.concat(out, "\n"):find("just after joining"), "debug says why: " .. table.concat(out, "\n"))
+''',
+"joining a raid with someone you saw earlier: their level is only noted": r'''
+  login(nil); allOn()
+  see("target", { name = "Bob", level = 18 })
+  fire("PLAYER_TARGET_CHANGED")
+  units.target = nil
+  advance(600)
+  raid = true
+  see("raid2", { name = "Bob", level = 20, group = true })
+  fire("UNIT_LEVEL", "raid2")
+  fire("GROUP_ROSTER_UPDATE")
+  advance(10)
+  ok(#said == 0 and #emoteLines == 0, list(said))
+  ding("raid2", 21); advance(3)
+  ok(list(said) == "RAID: Gz Bob, 21!", list(said))
+''',
+"someone who rejoins the guild at a higher level isn't cheered": r'''
+  login(nil)
+  roster = { { name = "Ann-Whitemane", level = 10, online = true }, { name = "Cid-Whitemane", level = 30, online = true } }
+  fire("GUILD_ROSTER_UPDATE")
+  roster = { { name = "Cid-Whitemane", level = 30, online = true } }
+  fire("GUILD_ROSTER_UPDATE")
+  roster = { { name = "Ann-Whitemane", level = 12, online = true }, { name = "Cid-Whitemane", level = 30, online = true } }
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(#said == 0, "cheered levels gained outside the guild: " .. list(said))
+  roster[1].level = 13
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 13, Ann!", list(said))
+''',
+"a guild list the game hid for a moment doesn't forget who was on it": r'''
+  login(nil)
+  roster = { { name = "Ann-Whitemane", level = 10, online = true }, { name = "Cid-Whitemane", level = 30, online = true } }
+  fire("GUILD_ROSTER_UPDATE")
+  local full = roster
+  roster = {}
+  fire("GUILD_ROSTER_UPDATE")
+  roster = { { name = SECRET, level = 10, online = true }, { name = "Cid-Whitemane", level = 30, online = true } }
+  fire("GUILD_ROSTER_UPDATE")
+  roster = full
+  roster[1].level = 11
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Ann!", list(said))
+''',
+
+# ---- the hidden message ----
+"your level-up is told to guild and group by hidden message, even with the You line off": r'''
+  login(nil)
+  cmd("debug")
+  ok(HuzzahDB.self.on == false, "the You line is off by default")
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  out = {}
+  units.player.level = 20
+  fire("PLAYER_LEVEL_UP", 20)
+  ok(list(hidden) == "GUILD: 1;ding;" .. ME .. ";20 | PARTY: 1;ding;" .. ME .. ";20", list(hidden))
+  ok(table.concat(out, "\n"):find("told the guild you reached level 20"), table.concat(out, "\n"))
+  advance(3)
+  ok(#said == 0 and #emotes == 0, "the visible line stays off: " .. list(said))
+''',
+"the hidden message goes to raid chat in a raid, and nowhere when alone and guildless": r'''
+  login(nil)
+  raid = true
+  see("raid2", { name = "Bob", level = 19, group = true })
+  joined()
+  fire("PLAYER_LEVEL_UP", 20)
+  ok(list(hidden) == "GUILD: 1;ding;" .. ME .. ";20 | RAID: 1;ding;" .. ME .. ";20", list(hidden))
+  hidden, hiddenTries = {}, 0
+  units.raid2, guild = nil, false
+  fire("PLAYER_LEVEL_UP", 21)
+  advance(60)
+  ok(#hidden == 0 and hiddenTries == 0, list(hidden))
+''',
+"on Forever the hidden message is sent the same way, alongside the You line": r'''
+  tocVersion = 16001
+  login(nil)
+  HuzzahDB.self.on = true
+  fire("PLAYER_LEVEL_UP", 20)
+  ok(list(hidden) == "GUILD: 1;ding;" .. ME .. ";20", list(hidden))
+  advance(3)
+  ok(list(said) == "GUILD: Ding 20!", list(said))
+''',
+"the old send functions are used when C_ChatInfo lacks the hidden message ones": r'''
+  C_ChatInfo.RegisterAddonMessagePrefix, C_ChatInfo.SendAddonMessage = nil, nil
+  function RegisterAddonMessagePrefix(prefix) prefixes[prefix] = true end
+  function SendAddonMessage(prefix, msg, chatType)
+    assert(prefixes[prefix], "prefix not registered")
+    table.insert(hidden, chatType .. ": " .. msg)
+  end
+  login(nil)
+  fire("PLAYER_LEVEL_UP", 20)
+  ok(list(hidden) == "GUILD: 1;ding;" .. ME .. ";20", list(hidden))
+  advance(60)
+  ok(#hidden == 1, "sent again though it went: " .. list(hidden))
+''',
+"a hidden message that fails is tried again every 5 seconds": r'''
+  login(nil)
+  addonResult = 3  -- throttled
+  fire("PLAYER_LEVEL_UP", 20)
+  ok(#hidden == 0 and hiddenTries == 1, "tries: " .. hiddenTries)
+  advance(5)
+  ok(#hidden == 0 and hiddenTries == 2, "tries: " .. hiddenTries)
+  addonResult = 0
+  advance(5)
+  ok(list(hidden) == "GUILD: 1;ding;" .. ME .. ";20", list(hidden))
+  advance(60)
+  ok(hiddenTries == 3, "kept sending: " .. hiddenTries)
+''',
+"a hidden message that keeps failing is dropped after three more tries": r'''
+  login(nil)
+  lockdown = true
+  fire("PLAYER_LEVEL_UP", 20)
+  advance(60)
+  lockdown = false
+  advance(60)
+  ok(#hidden == 0 and hiddenTries == 0, "sent after giving up, or while chat was locked: " .. list(hidden))
+  addonResult = 9  -- the game's "general error"
+  fire("PLAYER_LEVEL_UP", 21)
+  advance(60)
+  ok(hiddenTries == 4, "one try and three more, got " .. hiddenTries)
+  addonResult = 0
+  advance(60)
+  ok(#hidden == 0, "sent after giving up: " .. list(hidden))
+''',
+"an error while sending the hidden message doesn't stop your own You line": r'''
+  login(nil)
+  HuzzahDB.self.on = true
+  C_ChatInfo.SendAddonMessage = function() error("blocked") end
+  fire("PLAYER_LEVEL_UP", 20)
+  advance(3)
+  ok(list(said) == "GUILD: Ding 20!", list(said))
+''',
+"a guildmate's hidden message is cheered at once, and not again when the guild list catches up": r'''
+  login(nil)
+  cmd("debug")
+  roster = { { name = "Ann-Whitemane", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  out = {}
+  hear("GUILD", "Ann-Whitemane", "1;ding;" .. ANN .. ";11")
+  ok(table.concat(out, "\n"):find("Ann%-Whitemane reached level 11 %(guild, from their Huzzah on GUILD%)"), table.concat(out, "\n"))
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Ann!", list(said))
+  roster[1].level = 11
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(#said == 1 and #emoteLines == 1, "cheered twice: " .. list(said))
+''',
+"a level-up seen first and then heard by hidden message is cheered once": r'''
+  login(nil)
+  roster = { { name = "Ann-Whitemane", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  roster[1].level = 11
+  fire("GUILD_ROSTER_UPDATE")
+  hear("GUILD", "Ann-Whitemane", "1;ding;" .. ANN .. ";11")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Ann!", list(said))
+''',
+"a group member's hidden message, heard on party and guild and then seen, is one group cheer": r'''
+  login(nil)
+  roster = { { name = "Bob-Whitemane", level = 19, online = true, guid = BOB } }
+  fire("GUILD_ROSTER_UPDATE")
+  see("party1", { name = "Bob", level = 19, group = true, guild = true, guid = BOB })
+  joined()
+  hear("GUILD", "Bob-Whitemane", "1;ding;" .. BOB .. ";20")
+  hear("PARTY", "Bob-Whitemane", "1;ding;" .. BOB .. ";20")
+  ding("party1", 20)
+  roster[1].level = 20
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(list(said) == "PARTY: Gz Bob, 20!", list(said))
+''',
+"a hidden message from someone who just joined the group is still cheered": r'''
+  login(nil)
+  see("party1", { name = "Bob", level = 19, group = true, guid = BOB })
+  fire("GROUP_ROSTER_UPDATE")
+  advance(1)
+  hear("PARTY", "Bob-Whitemane", "1;ding;" .. BOB .. ";20")
+  ding("party1", 20)
+  advance(3)
+  ok(list(said) == "PARTY: Gz Bob, 20!", list(said))
+''',
+"your own hidden message coming back isn't acted on": r'''
+  login(nil); allOn()
+  roster = { { name = "Zaphiruz-Whitemane", level = 19, online = true, guid = ME } }
+  fire("GUILD_ROSTER_UPDATE")
+  fire("PLAYER_LEVEL_UP", 20)
+  -- Guild and group messages come back to their sender. On Forever the
+  -- sender's name can be written with a surname.
+  hear("GUILD", "Zaphiruz-Whitemane", hidden[1]:gsub("^GUILD: ", ""))
+  hear("GUILD", "Zaphiruz Antikleia", "1;ding;" .. ME .. ";20")
+  advance(3)
+  ok(list(said) == "GUILD: Ding 20!", "cheered yourself: " .. list(said))
+  ok(#emoteLines == 0, list(emoteLines))
+''',
+"a hidden message from someone not in your group or on the guild list is ignored": r'''
+  login(nil); allOn()
+  cmd("debug")
+  roster = { { name = "Ann-Whitemane", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  out = {}
+  hear("GUILD", "Mallory-Whitemane", "1;ding;Player-1-0000BEEF;60")
+  -- Only guild, party and raid are listened to.
+  hear("WHISPER", "Ann-Whitemane", "1;ding;" .. ANN .. ";11")
+  advance(3)
+  ok(#said == 0 and #emoteLines == 0, list(said))
+  ok(table.concat(out, "\n"):find("isn't in your group or on the guild list"), table.concat(out, "\n"))
+''',
+"hidden messages that make no sense are ignored without errors": r'''
+  login(nil); allOn()
+  roster = { { name = "Ann-Whitemane", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  for _, text in ipairs({ "", "hello", "2;ding;" .. ANN .. ";11", "1;dong;" .. ANN .. ";11", "1;ding;" .. ANN,
+                          "1;ding;" .. ANN .. ";eleven", "1;ding;" .. ANN .. ";0", "1;ding;" .. ANN .. ";99999",
+                          "1;ding;Ann;11", "1;ding;" .. ANN .. ";11;extra" }) do
+    hear("GUILD", "Ann-Whitemane", text)
+  end
+  fire("CHAT_MSG_ADDON", "Huzzah", SECRET, "GUILD", "Ann-Whitemane")
+  fire("CHAT_MSG_ADDON", "Huzzah", "1;ding;" .. ANN .. ";11", SECRET, SECRET)
+  fire("CHAT_MSG_ADDON", SECRET, "1;ding;" .. ANN .. ";11", "GUILD", "Ann-Whitemane")
+  fire("CHAT_MSG_ADDON", "Other", "1;ding;" .. ANN .. ";11", "GUILD", "Ann-Whitemane")
+  advance(3)
+  ok(#said == 0 and #emoteLines == 0, list(said))
+''',
+"a guild list without character IDs: the sender is found by name": r'''
+  login(nil)
+  roster = { { name = "Ann-Whitemane", level = 10, online = true } }
+  fire("GUILD_ROSTER_UPDATE")
+  hear("GUILD", "Ann-Whitemane", "1;ding;" .. ANN .. ";11")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Ann!", list(said))
+''',
+"on Forever the sender is found by character ID, however their name is written": r'''
+  tocVersion = 16001
+  login(nil)
+  roster = { { name = "Ann-Whitemane", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  hear("GUILD", "Ann Antikleia", "1;ding;" .. ANN .. ";11")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Ann!", list(said))
+''',
+"a guildmate's hidden message for the level you just reached is still cheered": r'''
+  login(nil)
+  roster = { { name = "Ann-Whitemane", level = 19, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  units.player.level = 20
+  fire("PLAYER_LEVEL_UP", 20)
+  hear("GUILD", "Ann-Whitemane", "1;ding;" .. ANN .. ";20")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 20, Ann!", list(said))
+''',
+"/huzzah debug says whether hidden messages are set up": r'''
+  login(nil)
+  ok(prefixes.Huzzah, "prefix not registered")
+  local o = cmd("debug")
+  ok(o:find("Hidden level%-up messages: ready"), o)
 ''',
 "if the group is gone by then, no party message": r'''
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20)
   units.party1 = nil
   advance(3)
@@ -590,7 +957,7 @@ SCENARIOS = {
   function DoEmote(token, target) table.insert(emotes, token .. (target and (" " .. target) or "")) end
   login(nil)
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20); advance(3)
   ok(list(said) == "EMOTE: cheers for Bob! | PARTY: Gz Bob, 20!", list(said))
 ''',
@@ -599,7 +966,7 @@ SCENARIOS = {
   login(nil)
   cmd("debug")
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   units.target = units.party1
   out = {}
   ding("party1", 20); advance(3)
@@ -615,7 +982,7 @@ SCENARIOS = {
   login(nil)
   cmd("debug")
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   units.target = { name = "Innkeeper Farley", level = 30, isPlayer = false }
   out = {}
   ding("party1", 20); advance(3)
@@ -715,7 +1082,7 @@ SCENARIOS = {
   cmd("debug")
   out = {}
   see("party1", { name = "Bob", level = 19, group = true })
-  fire("GROUP_ROSTER_UPDATE")
+  joined()
   ding("party1", 20)
   ok(table.concat(out, "\n"):find("Bob"), "debug prints dings: " .. table.concat(out, "\n"))
 ''',

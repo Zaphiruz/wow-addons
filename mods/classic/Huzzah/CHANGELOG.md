@@ -1,5 +1,12 @@
 # Huzzah changelog
 
+## 0.2.0 (2026-11-28)
+
+- Fixed congratulating someone for levels they gained while they weren't in your group. Someone who leaves and comes back two levels higher is no longer cheered for both: when a player joins your group, Huzzah just notes their level, and only cheers for a level they gain while grouped with you. The same goes for someone who rejoins the guild.
+- When you level up, Huzzah now quietly tells the other Huzzah users in your guild and group, so they can cheer for you right away instead of noticing a minute later. Nobody sees this message in chat, and it's sent even when your own "You" line is switched off. Players without Huzzah are noticed the same way as before.
+- A congratulation that can't be sent right away (the game blocks addon chat during boss fights) is no longer dropped. Huzzah tries again every 5 seconds, up to three more times.
+- `/huzzah debug` now says when someone's level was only noted, when a hidden message was sent or heard, and when a message is waiting to be tried again.
+
 ## 0.1.7 (2026-11-22)
 
 - Fixed an error when you typed /huzzah during a fight. The game doesn't let addons open the settings window in combat, so Huzzah now tells you and opens it when the fight ends.

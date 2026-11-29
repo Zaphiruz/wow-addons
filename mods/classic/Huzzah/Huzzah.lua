@@ -104,6 +104,23 @@ local function sendChat(text, channel, to)
   return send ~= nil and (pcall(send, text, channel, nil, to))
 end
 
+-- A message that can't go out now (chat is locked during a boss fight, or
+-- the game refuses it) is tried again a few times. attempt() returns true
+-- when it's dealt with, or false and why when it should be tried again.
+local RETRY_EVERY, RETRIES = 5, 3  -- seconds between tries, tries after the first
+
+local function deliver(what, attempt, try)
+  try = try or 0
+  local done, why = attempt()
+  if done then return end
+  if try >= RETRIES then
+    dbg("%s: gave up after %d tries (%s)", what, try + 1, why)
+    return
+  end
+  dbg("%s waits (%s): try %d of %d in %ds", what, why, try + 1, RETRIES, RETRY_EVERY)
+  C_Timer.After(RETRY_EVERY, function() deliver(what, attempt, try + 1) end)
+end
+
 -- The custom emote line for token, naming the player: "cheers for Bob!".
 local function emoteLine(token, name)
   for _, e in ipairs(EMOTES) do
@@ -159,13 +176,14 @@ local function perform(kind, full, level)
     dbg("message for %s is too long for chat, not sent", short)
     return
   end
-  local channel, to = channelFor(kind, target)
-  if not channel then return end
-  if chatLocked() then
-    dbg("chat is locked right now, message for %s not sent", short)
-    return
-  end
-  sendChat(text, channel, to)
+  deliver("message for " .. short, function()
+    -- Looked up at each try: the group or guild may be gone by then.
+    local channel, to = channelFor(kind, target)
+    if not channel then return true end
+    if chatLocked() then return false, "chat is locked" end
+    if not sendChat(text, channel, to) then return false, "the game refused it" end
+    return true
+  end)
 end
 
 local myName, myGUID  -- your name and character ID, remembered while the game shows them
@@ -201,9 +219,10 @@ local function justReached(level)
   return ownDing ~= nil and ownDing.level == level and GetTime() - ownDing.at <= SELF_WINDOW
 end
 
--- source says where the ding was seen, for /huzzah debug.
-local function react(kind, full, level, source)
-  if kind ~= "self" and isMe(full) then return end  -- your own ding is "self" only
+-- source says where the ding was seen, for /huzzah debug. notMe is true when
+-- the player's character ID has already shown it isn't you.
+local function react(kind, full, level, source, notMe)
+  if kind ~= "self" and not notMe and isMe(full) then return end  -- your own ding is "self" only
   local key = full .. ":" .. level
   if reacted[key] then return end
   reacted[key] = true
@@ -212,7 +231,7 @@ local function react(kind, full, level, source)
   -- Checked when the reaction is due: your own PLAYER_LEVEL_UP can come
   -- just after the guild list shows your new level.
   local function skip()
-    if kind ~= "self" and justReached(level) then
+    if kind ~= "self" and not notMe and justReached(level) then
       dbg("not cheering %s: you just reached level %d yourself, so it may be you", full, level)
       return true
     end
@@ -234,27 +253,55 @@ end
 ---------------------------------------------------------------------------
 local ROSTER_EVERY = 30  -- seconds between guild list refreshes
 
-local levels = {}        -- "Name-Realm" -> last level seen
+local SETTLE = 5         -- seconds after a member's level is first read in the group when changes aren't dings
 
--- Name and level of another player under unit, or nil.
+local levels = {}        -- "Name-Realm" -> last level seen
+-- Members of your group: "Name-Realm" -> when their level was first read in
+-- the group, or false while the game hasn't shown it yet. The level
+-- remembered from before someone joined says nothing about a ding: they may
+-- have gained levels elsewhere. So a member's first reading in the group is
+-- only noted, and so is a change just after it (a guess: the game can show
+-- an older level for a moment after someone joins).
+local grouped = {}
+
+-- Name of another player under unit, and their level when the game shows it.
 local function playerAt(unit)
   if not UnitIsPlayer(unit) then return end
   local me = UnitIsUnit(unit, "player")
   if isSecret(me) or me then return end  -- hidden: it might be you
-  local level = UnitLevel(unit)
-  if isSecret(level) or type(level) ~= "number" or level <= 0 then return end
   local full = fullName(unit)
-  if full then return full, level end
+  if not full then return end
+  local level = UnitLevel(unit)
+  if isSecret(level) or type(level) ~= "number" or level <= 0 then level = nil end
+  return full, level
 end
 
 local function remember(unit)
   local full, level = playerAt(unit)
-  if full then levels[full] = level end
+  if full and level then levels[full] = level end
 end
 
 local function rememberGroup()
-  for i = 1, 4 do remember("party" .. i) end
-  for i = 1, 40 do remember("raid" .. i) end
+  local here = {}
+  local function look(unit)
+    local full, level = playerAt(unit)
+    if not full then return end
+    here[full] = true
+    if grouped[full] then
+      if level then levels[full] = level end
+    elseif level then
+      levels[full], grouped[full] = level, GetTime()
+      dbg("%s joined your group at level %d: noted, no cheer", full, level)
+    else
+      grouped[full] = false
+    end
+  end
+  -- Each unit on its own: one hidden value mustn't stop the rest being read.
+  for i = 1, 4 do pcall(look, "party" .. i) end
+  for i = 1, 40 do pcall(look, "raid" .. i) end
+  for full in pairs(grouped) do
+    if not here[full] then grouped[full] = nil end
+  end
 end
 
 local function kindOf(unit)
@@ -266,10 +313,21 @@ end
 local function onUnitLevel(unit)
   if type(unit) ~= "string" or unit == "player" then return end
   local full, level = playerAt(unit)
-  if not full then return end
-  local old = levels[full]
+  if not (full and level) then return end
+  local old, kind = levels[full], kindOf(unit)
   levels[full] = level
-  if old and level > old then react(kindOf(unit), full, level, unit) end
+  if kind == "group" then
+    local since = grouped[full]
+    if not since then
+      grouped[full] = GetTime()
+      dbg("%s joined your group at level %d: noted, no cheer", full, level)
+      return
+    elseif GetTime() - since < SETTLE then
+      if old ~= level then dbg("%s is level %d just after joining: noted, no cheer", full, level) end
+      return
+    end
+  end
+  if old and level > old then react(kind, full, level, unit) end
 end
 
 -- Each readable guild list entry: name ("Name-Realm"), level, online and
@@ -291,14 +349,30 @@ local function guildList()
   return list, total, hidden
 end
 
+-- Names on the guild list at the last look. Someone new to the list (they
+-- joined, or rejoined after levelling elsewhere) is only noted.
+local listed = {}
+
 local function scanGuild()
-  if not IsInGuild() then return end
-  for _, m in ipairs(guildList()) do
+  if not IsInGuild() then
+    listed = {}
+    return
+  end
+  local members, total, hidden = guildList()
+  local seen = {}
+  for _, m in ipairs(members) do
     if not isMeEntry(m) then  -- you're on the list too; your own ding is "self"
-      local old = levels[m.name]
+      seen[m.name] = true
+      local old = listed[m.name] and levels[m.name]
       levels[m.name] = m.level
       if old and m.level > old and m.online then react("guild", m.name, m.level, "the guild list") end
     end
+  end
+  -- A list the game gave empty or partly hidden doesn't say who left.
+  if total > 0 and hidden == 0 then
+    listed = seen
+  else
+    for name in pairs(seen) do listed[name] = true end
   end
 end
 
@@ -312,6 +386,97 @@ end
 local function rosterLoop()
   askForRoster()
   C_Timer.After(ROSTER_EVERY, rosterLoop)
+end
+
+---------------------------------------------------------------------------
+-- The hidden message
+--
+-- Your own level-up is told to the guild and the group by an addon message,
+-- which only other players' Huzzah sees: "1;ding;<your character ID>;<level>".
+-- It goes out whether or not the "You" line is switched on, so they can
+-- cheer at once instead of waiting to notice. Players without Huzzah are
+-- still noticed the usual way.
+---------------------------------------------------------------------------
+local PREFIX, VERSION = "Huzzah", "1"
+local prefixReady = false
+
+local function registerPrefix()
+  local register = (C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix) or RegisterAddonMessagePrefix
+  prefixReady = register ~= nil and (pcall(register, PREFIX)) or false
+end
+
+local ROUTES = {
+  { name = "the guild", channel = function() return IsInGuild() and "GUILD" or nil end },
+  { name = "the group", channel = function() return channelFor("group") end },
+}
+
+local function tellDing(level)
+  rememberMe()
+  local send = (C_ChatInfo and C_ChatInfo.SendAddonMessage) or SendAddonMessage
+  if not (send and prefixReady) then return end
+  if not myGUID then
+    dbg("the game is hiding your character ID: no hidden message for level %d", level)
+    return
+  end
+  local text = table.concat({ VERSION, "ding", myGUID, tostring(level) }, ";")
+  for _, route in ipairs(ROUTES) do
+    deliver("hidden message to " .. route.name, function()
+      local channel = route.channel()
+      if not channel then return true end
+      if chatLocked() then return false, "chat is locked" end
+      local ok, result = pcall(send, PREFIX, text, channel)
+      if not ok then return false, "the game refused it" end
+      -- 0 is sent; the old function returns nothing.
+      if not isSecret(result) and type(result) == "number" and result ~= 0 then
+        return false, "result " .. result
+      end
+      dbg("told %s you reached level %d (hidden message on %s)", route.name, level, channel)
+      return true
+    end)
+  end
+end
+
+-- Who sent it: a group member or a guildmate, found by character ID (names
+-- can be written differently, and on Forever with a surname). A guild list
+-- entry without an ID is matched by the sender's name. Returns the kind and
+-- the name Huzzah knows them by, the same one seen level-ups use.
+local function whoSent(guid, sender)
+  local found
+  local function look(unit)
+    local id = UnitGUID(unit)
+    if not found and not isSecret(id) and id == guid then found = fullName(unit) end
+  end
+  for i = 1, 4 do pcall(look, "party" .. i) end
+  for i = 1, 40 do pcall(look, "raid" .. i) end
+  if found then return "group", found end
+  if not IsInGuild() then return end
+  if sender and not sender:find("-", 1, true) then sender = sender .. "-" .. myRealm end
+  local byName
+  for _, m in ipairs(guildList()) do
+    if m.guid == guid then return "guild", m.name end
+    if not m.guid and m.name == sender then byName = m.name end
+  end
+  if byName then return "guild", byName end
+end
+
+local function onHeard(prefix, text, channel, sender)
+  if isSecret(prefix) or prefix ~= PREFIX then return end
+  if isSecret(text) or type(text) ~= "string" or isSecret(channel) then return end
+  if channel ~= "GUILD" and channel ~= "PARTY" and channel ~= "RAID" then return end
+  local version, guid, level = text:match("^(%d+);ding;(Player%-[%w%-]+);(%d+)$")
+  level = tonumber(level)
+  if version ~= VERSION or not level or level < 2 or level > 999 then return end
+  rememberMe()
+  if guid == myGUID then return end  -- guild and group messages come back to their sender
+  if isSecret(sender) or type(sender) ~= "string" then sender = nil end
+  local kind, full = whoSent(guid, sender)
+  if not kind then
+    dbg("heard a level-up to %d on %s from %s, who isn't in your group or on the guild list: ignored",
+      level, channel, sender or "someone")
+    return
+  end
+  if (levels[full] or 0) < level then levels[full] = level end
+  react(kind, full, level, "their Huzzah on " .. channel, true)
 end
 
 ---------------------------------------------------------------------------
@@ -402,7 +567,7 @@ local function buildPanel()
 
   local note = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   note:SetPoint("TOPLEFT", 16, -96 - #KINDS * 34 - 8)
-  note:SetText("Right-click an emote to go back. The game only aims emotes at your target, so anyone else gets a custom emote line naming them, such as \"cheers for Bob!\". Guildmates who aren't nearby are noticed when the guild list refreshes, so that reaction can come a minute or so late.")
+  note:SetText("Right-click an emote to go back. The game only aims emotes at your target, so anyone else gets a custom emote line naming them, such as \"cheers for Bob!\". Guildmates who aren't nearby are noticed when the guild list refreshes, so that reaction can come a minute or so late; those who use Huzzah too are noticed at once.")
 
   panel:SetScript("OnShow", refreshPanel)
 
@@ -502,6 +667,7 @@ SlashCmdList.HUZZAH = function(msg)
       else
         say("You are %s; not in a guild.", you)
       end
+      say("Hidden level-up messages: %s.", prefixReady and "ready" or "not available, the game didn't take the prefix")
     end
   elseif word == "help" then
     for _, line in ipairs(HELP) do say(line) end
@@ -517,10 +683,10 @@ local events = CreateFrame("Frame")
 for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "PLAYER_LEVEL_UP", "UNIT_LEVEL",
                      "GROUP_ROSTER_UPDATE", "PLAYER_TARGET_CHANGED", "UPDATE_MOUSEOVER_UNIT",
                      "PLAYER_FOCUS_CHANGED", "NAME_PLATE_UNIT_ADDED", "GUILD_ROSTER_UPDATE",
-                     "PLAYER_REGEN_ENABLED" }) do
+                     "PLAYER_REGEN_ENABLED", "CHAT_MSG_ADDON" }) do
   pcall(events.RegisterEvent, events, e)
 end
-events:SetScript("OnEvent", function(_, event, arg1)
+events:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
   if event == "ADDON_LOADED" then
     if arg1 == ADDON then loadSettings() end
     return
@@ -532,8 +698,13 @@ events:SetScript("OnEvent", function(_, event, arg1)
     pcall(onUnitLevel, arg1)
   elseif event == "PLAYER_LEVEL_UP" then
     local full = fullName("player")
-    if type(arg1) == "number" then ownDing = { level = arg1, at = GetTime() } end
+    if type(arg1) == "number" then
+      ownDing = { level = arg1, at = GetTime() }
+      if not isSecret(arg1) then pcall(tellDing, arg1) end
+    end
     if full and type(arg1) == "number" then react("self", full, arg1, "your level-up") end
+  elseif event == "CHAT_MSG_ADDON" then
+    pcall(onHeard, arg1, arg2, arg3, arg4)
   elseif event == "GROUP_ROSTER_UPDATE" then
     pcall(rememberGroup)
   elseif event == "PLAYER_TARGET_CHANGED" then
@@ -552,6 +723,7 @@ events:SetScript("OnEvent", function(_, event, arg1)
     if not db then return end
     myRealm = (GetNormalizedRealmName and GetNormalizedRealmName()) or GetRealmName():gsub("%s", "")
     rememberMe()
+    registerPrefix()
     buildPanel()
     rememberGroup()
     remember("target")
