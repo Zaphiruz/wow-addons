@@ -1358,6 +1358,53 @@ SCENARIOS = {
   ok(playerRows()[1].best:GetText() == "9" and playerRows()[3].best:GetText() == "", playerRows()[1].best:GetText())
 ''',
 
+# ---- the saved debug switch ----
+"the Options tab has a Debug messages box that does what /hop debug does": r"""
+  login(nil); tab("options")
+  ok(win().debugBox:GetChecked() == false and HopscotchDB.debug == false, "off to start")
+  out = {}
+  win().debugBox:Click()
+  local o = table.concat(out, "\n")
+  ok(o:find("debug on") and o:find("the game says you are Zaphiruz"), o)
+  ok(HopscotchDB.debug == true, "saved")
+  out = {}; hop()
+  ok(table.concat(out, "\n"):find("hop 1"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(win().debugBox:GetChecked() == false and HopscotchDB.debug == false, "and unticks the box")
+  ok(cmd("debug"):find("debug on") and win().debugBox:GetChecked() == true, "and ticks it again")
+  out = {}
+  win().debugBox:Click()
+  ok(table.concat(out, "\n"):find("debug off") and HopscotchDB.debug == false, "the box switches it off")
+  out = {}; hop()
+  ok(#out == 0, "nothing more is printed: " .. table.concat(out, "\n"))
+""",
+"debug stays on after a reload, and login says so in one line": r"""
+  login(nil)
+  ok(#out == 0, "nothing is said at login with debug off")
+  cmd("debug")
+  out = {}
+  login(HopscotchDB)
+  local o = table.concat(out, "\n")
+  ok(#out == 1 and o:find("debug is on", 1, true) and o:find("/hop debug", 1, true), o)
+  ok(not o:find("the game says"), "no report at login: " .. o)
+  tab("options")
+  ok(win().debugBox:GetChecked() == true, "the box is ticked")
+  out = {}; hop()
+  ok(table.concat(out, "\n"):find("hop 1"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "off")
+  out = {}
+  login(HopscotchDB)
+  ok(#out == 0 and HopscotchDB.debug == false, "and it stays off")
+""",
+"a saved debug value that isn't on or off counts as off": r"""
+  login({ debug = "yes" })
+  ok(HopscotchDB.debug == false and #out == 0, "off")
+  tab("options")
+  ok(win().debugBox:GetChecked() == false, "unticked")
+  out = {}; hop()
+  ok(#out == 0, "and nothing is printed")
+""",
+
 # ---- commands ----
 "/hop help and unknown words": r'''
   login(nil)

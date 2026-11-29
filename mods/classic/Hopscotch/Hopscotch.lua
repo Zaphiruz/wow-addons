@@ -5,6 +5,7 @@ local db, me          -- HopscotchDB, and this character's entry in it
 local counter, window
 local refreshWindow = function() end  -- replaced once the window exists
 local debugging = false
+local switchDebug     -- switches debug on or off, from /hop debug or the Options tab
 
 local function say(fmt, ...) print("|cff66ccffHopscotch|r: " .. format(fmt, ...)) end
 local function dbg(fmt, ...) if debugging then say("|cff999999" .. fmt .. "|r", ...) end end
@@ -1455,6 +1456,14 @@ do
       .. "With this off you still see what others share.", 50, -310)
     note:SetWidth(520)
     note:SetSpacing(3)
+    label(options, "GameFontNormal", "Help", 20, -356)
+    window.debugBox = checkbox(options, "HopscotchWindowDebug", "Debug messages", 20, -376,
+                               function(on) switchDebug(on) end)
+    local debugNote = label(options, "GameFontDisableSmall",
+      "Prints each jump press, each hop and each shared message in chat, to check what counts.\n"
+      .. "Same as /hop debug. Stays on until you switch it off.", 50, -404)
+    debugNote:SetWidth(520)
+    debugNote:SetSpacing(3)
 
     window.footLeft = window:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     window.footLeft:SetPoint("BOTTOMLEFT", LEFT + 4, 14)
@@ -1491,6 +1500,7 @@ do
     window.lockBox:SetChecked(db.counter.locked and true or false)
     window.showBox:SetChecked(not db.counter.hidden)
     window.shareBox:SetChecked(sharing())
+    window.debugBox:SetChecked(debugging)
     local mode = db.counter.location or "login"
     for key, b in pairs(window.locationButtons) do b:SetEnabled(key ~= mode) end
   end
@@ -1538,8 +1548,23 @@ local HELP = {
   "/hop show  /  /hop hide  -  show or hide the on-screen counter",
   "/hop lock  /  /hop unlock  -  stop or allow dragging the counter",
   "/hop compare <name>  -  ask another Hopscotch player for their jumps",
-  "/hop debug  -  print who the game says you are, then each jump press and shared message",
+  "/hop debug  -  print who the game says you are, then each jump press and shared message, until switched off",
 }
+
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if window then window.debugBox:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+  if debugging then
+    -- What the game says about this character, to check names and IDs.
+    local first, surname, name, realm, guid = whoAmI()
+    say("the game says you are %s: first name %s, surname %s, realm %s, ID %s.", name, first,
+        surname or "(none)", realm ~= "" and realm or "(blank)", guid or "(not given)")
+  end
+end
 
 SLASH_HOPSCOTCH1 = "/hop"
 SLASH_HOPSCOTCH2 = "/hopscotch"
@@ -1560,14 +1585,7 @@ SlashCmdList.HOPSCOTCH = function(msg)
     setLocked(word == "lock")
     say(word == "lock" and "counter locked." or "counter unlocked. Drag it anywhere.")
   elseif word == "debug" then
-    debugging = not debugging
-    say("debug %s.", debugging and "on" or "off")
-    if debugging then
-      -- What the game says about this character, to check names and IDs.
-      local first, surname, name, realm, guid = whoAmI()
-      say("the game says you are %s: first name %s, surname %s, realm %s, ID %s.", name, first,
-          surname or "(none)", realm ~= "" and realm or "(blank)", guid or "(not given)")
-    end
+    switchDebug(not debugging)
   elseif word == "help" then
     for _, line in ipairs(HELP) do say(line) end
   else
@@ -1604,6 +1622,8 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
     db.dungeons = db.dungeons or {}
     db.window = type(db.window) == "table" and db.window or {}
     db.window.sort = type(db.window.sort) == "table" and db.window.sort or {}
+    db.debug = db.debug == true   -- saved, so it is still on after a /reload
+    debugging = db.debug
     forgetOldPlayers()
   elseif event == "PLAYER_LOGIN" then
     local first, _, name, realm, guid = whoAmI()
@@ -1622,6 +1642,7 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
     me.zoneSeconds = me.zoneSeconds or {}
     me.zoneBest = me.zoneBest or {}
     tidyPlayers()
+    if debugging then say("debug is on. /hop debug or the window's Options tab switches it off.") end
     sessionStart, lastTick = GetTime(), GetTime()
 
     -- Where we are, and whether a saved dungeon run continues or is over.

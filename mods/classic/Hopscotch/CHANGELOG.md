@@ -1,5 +1,10 @@
 # Hopscotch changelog
 
+## 0.4.1 (2026-11-28)
+
+- Debug messages can be switched on and off with a "Debug messages" box on the window's Options tab, as well as with `/hop debug`. The box and the command always agree.
+- Debug now stays on after `/reload` or logging out, until you switch it off. While it's on, login says so in one line.
+
 ## 0.4.0 (2026-11-28)
 
 - World of Warcraft: Forever: characters are shown with their full name, and two characters with the same first name are counted apart. Before, they shared one count and looked like one character.
