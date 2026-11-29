@@ -471,25 +471,6 @@
      "name": "Gnome Pit Boss",
      "spells": {}
     },
-    "4502": {
-     "levels": {
-      "44": {
-       "at": 1795907344,
-       "v": {
-        "armor": 2574,
-        "class": "WARRIOR",
-        "dmax": 95.56,
-        "dmin": 72.09,
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Dustwallow Marsh"
-       }
-      }
-     },
-     "name": "Tharg",
-     "spells": {}
-    },
     "4503": {
      "levels": {
       "42": {
@@ -1578,6 +1559,769 @@
     "8245": "Corrosive Acid",
     "9053": "Fireball"
    }
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "255898": {
+     "levels": {
+      "38": {
+       "at": 1795981223,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795981136,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Murloc Oracle",
+     "spells": {}
+    },
+    "255899": {
+     "levels": {
+      "37": {
+       "at": 1795981134,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "38": {
+       "at": 1795981134,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Murloc Tideskimmer",
+     "spells": {}
+    },
+    "255901": {
+     "levels": {
+      "36": {
+       "at": 1795979792,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crab",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "37": {
+       "at": 1795981259,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crab",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Sand Crawler",
+     "spells": {}
+    },
+    "256801": {
+     "levels": {
+      "40": {
+       "at": 1795981242,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "41": {
+       "at": 1795981251,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Murloc Warrior",
+     "spells": {}
+    },
+    "256807": {
+     "levels": {
+      "39": {
+       "at": 1795928958,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crab",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "40": {
+       "at": 1795929002,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crab",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Shore Crawler",
+     "spells": {}
+    },
+    "257001": {
+     "levels": {
+      "42": {
+       "at": 1795980643,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Old Rot-Chum",
+     "spells": {}
+    },
+    "257901": {
+     "levels": {
+      "41": {
+       "at": 1795929051,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "42": {
+       "at": 1795928978,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Eastsea Buccaneer",
+     "spells": {}
+    },
+    "257910": {
+     "levels": {
+      "42": {
+       "at": 1795929014,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "43": {
+       "at": 1795928892,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Eastsea Musketeer",
+     "spells": {}
+    },
+    "258031": {
+     "levels": {
+      "39": {
+       "at": 1795932615,
+       "v": {
+        "armor": 1849,
+        "class": "WARRIOR",
+        "dmax": 79.25,
+        "dmin": 59.75,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Neza Bloodsnout",
+     "spells": {}
+    },
+    "258317": {
+     "levels": {
+      "30": {
+       "at": 1795932759,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Benjy Wheeler",
+     "spells": {}
+    },
+    "258878": {
+     "levels": {
+      "32": {
+       "at": 1795978426,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      }
+     },
+     "name": "Auctioneer Quickcoin",
+     "spells": {}
+    },
+    "259054": {
+     "levels": {
+      "38": {
+       "at": 1795979463,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "run": 8,
+        "spd": 1.3,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795932538,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "run": 8,
+        "spd": 1.3,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Wildplains Patriarch",
+     "spells": {}
+    },
+    "259352": {
+     "levels": {
+      "38": {
+       "at": 1795930342,
+       "v": {
+        "armor": 1724,
+        "class": "WARRIOR",
+        "dmax": 69.85,
+        "dmin": 52.66,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Watcher Cornelius",
+     "spells": {}
+    },
+    "259766": {
+     "levels": {
+      "44": {
+       "at": 1795934289,
+       "v": {
+        "armor": 2574,
+        "class": "WARRIOR",
+        "dmax": 95.56,
+        "dmin": 72.09,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Mika Darby",
+     "spells": {}
+    },
+    "259961": {
+     "levels": {
+      "45": {
+       "at": 1795980270,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 100.32,
+        "dmin": 75.65,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Wharfmaster Whizzbuzz",
+     "spells": {}
+    },
+    "260023": {
+     "levels": {
+      "38": {
+       "at": 1795929238,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "40": {
+       "at": 1795929257,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Farholde Ambusher",
+     "spells": {}
+    },
+    "260067": {
+     "levels": {
+      "40": {
+       "at": 1795932790,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Sentry Kalis",
+     "spells": {}
+    },
+    "260211": {
+     "levels": {
+      "42": {
+       "at": 1795929255,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Scoutmaster Vargas",
+     "spells": {}
+    },
+    "260225": {
+     "levels": {
+      "38": {
+       "at": 1795929240,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Bloodsnout",
+     "spells": {}
+    },
+    "260235": {
+     "levels": {
+      "42": {
+       "at": 1795928413,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crab",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Trapclaw",
+     "spells": {}
+    },
+    "260543": {
+     "levels": {
+      "50": {
+       "at": 1795934194,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Mizzy",
+     "spells": {}
+    },
+    "260561": {
+     "levels": {
+      "39": {
+       "at": 1795980342,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Dina Mite",
+     "spells": {}
+    },
+    "263307": {
+     "levels": {
+      "37": {
+       "at": 1795931032,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "38": {
+       "at": 1795979509,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Glade Viper",
+     "spells": {}
+    },
+    "263315": {
+     "levels": {
+      "41": {
+       "at": 1795932525,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "rk": "ELITE",
+        "run": 10,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Ombassa",
+     "spells": {}
+    },
+    "263316": {
+     "levels": {
+      "35": {
+       "at": 1795979486,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 64.44,
+        "dmin": 48.58,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Picked Carcass",
+     "spells": {}
+    },
+    "263326": {
+     "levels": {
+      "60": {
+       "at": 1795929726,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Madam Swyndle",
+     "spells": {}
+    },
+    "263384": {
+     "levels": {
+      "60": {
+       "at": 1795929707,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Mister Graphed",
+     "spells": {}
+    },
+    "268831": {
+     "levels": {
+      "40": {
+       "at": 1795929357,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Plains Prowler",
+     "spells": {}
+    },
+    "269454": {
+     "levels": {
+      "55": {
+       "at": 1795926041,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      }
+     },
+     "name": "Darkspear Elite",
+     "spells": {}
+    },
+    "272228": {
+     "levels": {
+      "37": {
+       "at": 1795932774,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Mechanical",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Harvest Sentry",
+     "spells": {}
+    },
+    "272313": {
+     "levels": {
+      "39": {
+       "at": 1795980751,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "40": {
+       "at": 1795981024,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Brineshell Clacker",
+     "spells": {}
+    },
+    "272315": {
+     "levels": {
+      "42": {
+       "at": 1795928386,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Brineshell Snapper",
+     "spells": {}
+    },
+    "3007": {
+     "levels": {
+      "46": {
+       "at": 1795924706,
+       "v": {
+        "armor": 2798,
+        "class": "WARRIOR",
+        "dmax": 102.38,
+        "dmin": 77.2,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Una",
+     "spells": {}
+    },
+    "3093": {
+     "levels": {},
+     "name": "Grod",
+     "spells": {}
+    },
+    "3907": {
+     "levels": {
+      "43": {
+       "at": 1795933154,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Healing Stream Totem III",
+     "spells": {}
+    },
+    "4413": {
+     "levels": {
+      "35": {
+       "at": 1795925963,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Darkfang Spider",
+     "spells": {}
+    },
+    "4552": {
+     "levels": {
+      "35": {
+       "at": 1795926922,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Eunice Burch",
+     "spells": {}
+    },
+    "5699": {
+     "levels": {
+      "40": {
+       "at": 1795927063,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Leona Tharpe",
+     "spells": {}
+    },
+    "5923": {
+     "levels": {
+      "42": {
+       "at": 1795931004,
+       "v": {
+        "class": "WARRIOR",
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Poison Cleansing Totem",
+     "spells": {}
+    }
+   },
+   "received": "2026-11-29",
+   "sender": "20c33c38ff5e",
+   "spells": {}
   }
  ],
  "seen": [
@@ -1630,7 +2374,8 @@
   "9896ed65ec062e62",
   "f7cce7ea807b06ad",
   "d82d50c6d352a324",
-  "775bac792533aa07"
+  "775bac792533aa07",
+  "51e574693d0819dd"
  ],
  "version": 1
 }
