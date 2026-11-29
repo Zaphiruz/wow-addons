@@ -27,7 +27,9 @@ local noop = function() end
 local widgetMT = { __index = function() return noop end }
 function widget(kind, name, parent)
   local w = setmetatable({ kind = kind, name = name, parent = parent, scripts = {}, shown = true,
-                           enabled = true, text = "" }, widgetMT)
+                           enabled = true, text = "", checked = false }, widgetMT)
+  function w:SetChecked(v) self.checked = not not v end
+  function w:GetChecked() return self.checked end
   function w:SetScript(s, fn) self.scripts[s] = fn end
   function w:GetScript(s) return self.scripts[s] end
   function w:SetText(t) self.text = t == nil and "" or tostring(t) end
@@ -44,15 +46,22 @@ function widget(kind, name, parent)
   function w:CreateFontString(n) return widget("FontString", n, self) end
   function w:CreateTexture(n) return widget("Texture", n, self) end
   function w:SetTextColor(r, g, b) self.color = { r, g, b } end
-  function w:Click() if self.enabled and self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end end
+  function w:Click()
+    if not self.enabled then return end
+    if self.kind == "CheckButton" then self.checked = not self.checked end
+    if self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end
+  end
   -- Type into an edit box as the player would.
   function w:Type(t) self.text = t; if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, true) end end
   return w
 end
 function CreateFrame(kind, name, parent, template)
-  if kind == "Frame" and not parent and not template then
+  if kind == "Frame" and not parent and not template and not name then
     local f = { scripts = {} }
-    function f:RegisterEvent(e) events[e] = self end
+    function f:RegisterEvent(e)
+      if e ~= "ADDON_LOADED" and e ~= "PLAYER_LOGIN" then error('Attempt to register unknown event "' .. e .. '"') end
+      events[e] = self
+    end
     function f:SetScript(s, fn) self.scripts[s] = fn end
     return f
   end
@@ -64,6 +73,14 @@ function CreateFrame(kind, name, parent, template)
   if name then _G[name] = w end
   return w
 end
+-- The game's settings window: addons add a page to it.
+categories = {}
+Settings = {
+  RegisterCanvasLayoutCategory = function(frame, name) return { frame = frame, name = name } end,
+  RegisterAddOnCategory = function(c) table.insert(categories, c) end,
+}
+function panel() return categories[1].frame end
+
 function StaticPopup_Show(which, a1, a2, data)
   local d = widget("Frame", "StaticPopup1", nil)
   d.which, d.data, d.arg1 = which, data, a1
@@ -90,11 +107,15 @@ StaticPopup_OnClick = press
 
 function load(saved, charSaved)
   HawkerDB, HawkerCharDB = saved, charSaved
-  events = {}
+  events, categories = {}, {}
   assert(loadstring(ADDON_SRC, "Hawker.lua"))("Hawker")
   local f = events.ADDON_LOADED
+  f.scripts.OnEvent(f, "ADDON_LOADED", "SomeOtherAddon")
   f.scripts.OnEvent(f, "ADDON_LOADED", "Hawker")
+  f = events.PLAYER_LOGIN
+  if f then f.scripts.OnEvent(f, "PLAYER_LOGIN") end
 end
+function printed() local s = table.concat(out, "\n"); out = {}; return s end
 function cmd(s) out = {}; SlashCmdList.HAWKER(s); return table.concat(out, "\n") end
 function ok(c, m) if not c then error("FAIL: " .. m, 2) end end
 function ed() return HawkerEditor end
@@ -176,6 +197,95 @@ SCENARIOS = {
   local o = cmd("add"); ok(o:find("usage"), o)
   o = cmd("add " .. string.rep("x", 256)); ok(o:find("too long"), o)
   o = cmd("list"); ok(o:find("no lines yet"), o)
+''',
+# ---- the settings page and debug ----
+"there is a settings page with a Debug messages switch that does what /hawk debug does": r'''
+  load(nil, nil)
+  cmd("add WTS portals"); cmd("add WTS water")
+  ok(#categories == 1 and categories[1].name == "Hawker", "one settings page")
+  panel():Show()
+  ok(panel().debug.checked == false and HawkerDB.debug == false, "off to start")
+  ok(cmd("") == "" and #said == 1, "nothing is printed with debug off")
+  out = {}
+  panel().debug:Click()
+  local o = printed()
+  ok(o:find("debug on") and o:find("default") and o:find("2 lines") and o:find("1 preset"), o)
+  ok(HawkerDB.debug == true, "saved")
+  rolls = { 2 }
+  o = cmd("2")
+  ok(o:find("line 2 of 2") and o:find("default") and o:find("CHANNEL 2") and o:find("SendChatMessage"), o)
+  ok(said[2] == "CHANNEL(2): WTS water", tostring(said[2]))
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(panel().debug.checked == false and HawkerDB.debug == false, "and unticks the box")
+  ok(cmd("debug"):find("debug on") and panel().debug.checked == true, "and ticks it again")
+  out = {}
+  panel().debug:Click()
+  ok(printed():find("debug off") and HawkerDB.debug == false, "the box switches it off")
+  ok(cmd("") == "", "nothing more is printed")
+''',
+"debug says which of the game's chat functions is used": r'''
+  load(nil, nil)
+  cmd("add WTS portals"); cmd("debug")
+  ok(cmd(""):find("with SendChatMessage", 1, true), "Classic Era")
+  local modern = {}
+  C_ChatInfo = { SendChatMessage = function(msg, chan) modern[#modern + 1] = chan .. ": " .. msg end }
+  ok(cmd(""):find("with C_ChatInfo.SendChatMessage", 1, true), "Forever")
+  ok(modern[1] == "SAY: WTS portals", tostring(modern[1]))
+  C_ChatInfo = nil
+''',
+"debug stays on after a reload, and login says so in one line": r'''
+  out = {}
+  load(nil, nil)
+  ok(#out == 0, "nothing is said at login with debug off")
+  cmd("add WTS portals"); cmd("debug")
+  local saved, char = HawkerDB, HawkerCharDB
+  out = {}
+  load(saved, char)
+  ok(#out == 1 and out[1]:find("debug is on", 1, true) and out[1]:find("/hawk debug", 1, true), table.concat(out, "\n"))
+  panel():Show()
+  ok(panel().debug.checked == true, "the box is ticked")
+  ok(cmd(""):find("line 1 of 1"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "off")
+  saved, char = HawkerDB, HawkerCharDB
+  out = {}
+  load(saved, char)
+  ok(#out == 0 and HawkerDB.debug == false, "and it stays off")
+''',
+"a saved debug value that isn't on or off counts as off": r'''
+  out = {}
+  load({ debug = "yes" }, nil)
+  ok(HawkerDB.debug == false and #out == 0, "off")
+  panel():Show()
+  ok(panel().debug.checked == false, "unticked")
+''',
+"debug is a command word: it can't name a new preset, and an old preset of that name is still reachable": r'''
+  load(nil, nil)
+  cmd("edit")
+  ed().newButton:Click()
+  popup.editBox:SetText("debug")
+  out = {}
+  press(popup, 1)
+  ok(printed():find("channel or command word"), "refused as a new name")
+  load({ presets = { { id = 1, name = "debug", lines = { "old line" } } }, nextId = 2 }, nil)
+  local o = cmd("debug")
+  ok(o:find("debug on") and o:find("/hawk use debug", 1, true), "says how to reach the old preset: " .. o)
+  cmd("use debug"); cmd("")
+  ok(said[#said] == "SAY: old line", tostring(said[#said]))
+''',
+"a game that refuses the settings page still gets the addon": r'''
+  local real = Settings
+  Settings = { RegisterCanvasLayoutCategory = function() error("no pages today") end }
+  load(nil, nil)
+  cmd("add WTS portals"); cmd("")
+  ok(said[1] == "SAY: WTS portals", "saying a line works when the page is refused")
+  local o = cmd("debug")
+  ok(o:find("debug on") and o:find("settings page") and o:find("no pages today"), "debug says why there is no page: " .. o)
+  Settings = real
+''',
+"help lists debug and says where the settings are": r'''
+  load(nil, nil)
+  local o = cmd("help")
+  ok(o:find("/hawk debug", 1, true) and o:find("Options > AddOns > Hawker", 1, true), o)
 ''',
 "help lists commands": r'''
   load(nil)

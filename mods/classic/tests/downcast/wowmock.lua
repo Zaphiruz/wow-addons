@@ -1,5 +1,5 @@
 -- Minimal fake WoW API for exercising Downcast.lua outside the game.
-M = { out = {}, timers = {}, events = {}, frames = {}, wraps = {},
+M = { out = {}, timers = {}, events = {}, frames = {}, wraps = {}, categories = {},
       inCombat = false, cursor = nil, actions = {}, book = {}, class = "PRIEST",
       placeCount = 0, optionResult = "player" }
 
@@ -23,7 +23,9 @@ local noop = function() end
 local widgetMT = { __index = function() return noop end }
 function M.widget(kind, name, parent)
   local w = setmetatable({ kind = kind, name = name, parent = parent, scripts = {}, shown = true,
-                           enabled = true, text = "" }, widgetMT)
+                           enabled = true, text = "", checked = false }, widgetMT)
+  function w:SetChecked(v) self.checked = not not v end
+  function w:GetChecked() return self.checked end
   function w:SetScript(s, fn) self.scripts[s] = fn end
   function w:GetScript(s) return self.scripts[s] end
   function w:HookScript(s, fn) self.hooks = self.hooks or {}; self.hooks[s] = fn end
@@ -42,7 +44,11 @@ function M.widget(kind, name, parent)
   function w:SetTexture(t) self.tex = t end
   function w:CreateFontString(n) return M.widget("FontString", n, self) end
   function w:CreateTexture(n) return M.widget("Texture", n, self) end
-  function w:Click(button) if self.enabled and self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end end
+  function w:Click(button)
+    if not self.enabled then return end
+    if self.kind == "CheckButton" then self.checked = not self.checked end
+    if self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end
+  end
   -- Type into an edit box as the player would.
   function w:Type(t) self.text = t; if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, true) end end
   return w
@@ -50,7 +56,7 @@ end
 
 function CreateFrame(kind, name, parent, template)
   local secure = template ~= nil and template:find("Secure") ~= nil
-  local eventFrame = kind == "Frame" and template == nil and parent == nil
+  local eventFrame = kind == "Frame" and template == nil and parent == nil and name == nil
   if not secure and not eventFrame then
     local w = M.widget(kind, name, parent)
     if template and template:find("BasicFrameTemplate") then
@@ -77,6 +83,12 @@ function CreateFrame(kind, name, parent, template)
   table.insert(M.frames, f)
   return f
 end
+
+-- The game's settings window: addons add a page to it.
+Settings = {
+  RegisterCanvasLayoutCategory = function(frame, name) return { frame = frame, name = name } end,
+  RegisterAddOnCategory = function(c) table.insert(M.categories, c) end,
+}
 
 function SecureHandlerWrapScript(frame, script, header, pre)
   protectedCheck(frame, "WrapScript")

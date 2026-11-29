@@ -1,5 +1,10 @@
 # Bushel changelog
 
+## 0.2.0 (2026-11-28)
+
+- Bushel has a page in Options > AddOns now, with a switch for the debug messages. It does the same as /bushel debug.
+- Debug now stays on after a /reload or logging in again, until you switch it off. While it's on, a line at login says so.
+
 ## 0.1.0 (2026-11-07)
 
 - Counts every herb you gather, vein you mine and creature you skin, by type, for each character and your whole account.

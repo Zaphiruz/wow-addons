@@ -6,6 +6,7 @@ local ADDON = ...
 local db              -- HuzzahDB: settings for each kind of level-up
 local category        -- our page in the game's settings window
 local debugging = false
+local switchDebug     -- switches debug on or off, from /huzzah debug or the settings page
 
 local function say(fmt, ...) print("|cffffd100Huzzah|r: " .. format(fmt, ...)) end
 local function dbg(fmt, ...) if debugging then say("|cff999999" .. fmt .. "|r", ...) end end
@@ -56,6 +57,8 @@ local function loadSettings()
       if db[kind][k] == nil then db[kind][k] = v end
     end
   end
+  db.debug = db.debug == true   -- saved, so it is still on after a /reload
+  debugging = db.debug
 end
 
 ---------------------------------------------------------------------------
@@ -502,6 +505,7 @@ local function refreshPanel()
     row.emote:SetText(emoteLabel(cfg.emote))
     row.message:SetText(cfg.message)
   end
+  panel.debug:SetChecked(debugging)
 end
 
 local function stepEmote(kind, step)
@@ -568,6 +572,20 @@ local function buildPanel()
   local note = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   note:SetPoint("TOPLEFT", 16, -96 - #KINDS * 34 - 8)
   note:SetText("Right-click an emote to go back. The game only aims emotes at your target, so anyone else gets a custom emote line naming them, such as \"cheers for Bob!\". Guildmates who aren't nearby are noticed when the guild list refreshes, so that reaction can come a minute or so late; those who use Huzzah too are noticed at once.")
+
+  -- Debug has a box of its own under the note: ticking it does what
+  -- /huzzah debug does.
+  local debugY = -96 - #KINDS * 34 - 44
+  panel.debug = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+  panel.debug:SetPoint("TOPLEFT", x.check, debugY)
+  panel.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
+  local debugLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  debugLabel:SetPoint("TOPLEFT", x.label, debugY - 4)
+  debugLabel:SetText("Debug messages")
+  local debugNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  debugNote:SetPoint("TOPLEFT", x.label, debugY - 22)
+  debugNote:SetText("Print each level-up as it's noticed, and what Huzzah does about it, in grey, in your chat window. "
+                    .. "Same as /huzzah debug. Stays on until you switch it off.")
 
   panel:SetScript("OnShow", refreshPanel)
 
@@ -638,6 +656,31 @@ local function fightEnded()
   if settingsWaiting then openSettings() end
 end
 
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if panel then panel.debug:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+  if not debugging then return end
+  local you, listed = fullName("player") or (myName and myName .. " (name hidden right now)") or "hidden", nil
+  if IsInGuild() then
+    local members, total, hidden = guildList()
+    for _, m in ipairs(members) do
+      if isMeEntry(m) then listed = m.name .. (m.guid and " (matched by character ID)" or "") end
+    end
+    if listed then
+      say("You are %s; the guild list has you as %s.", you, listed)
+    else
+      say("You are %s; not on the guild list (it has %d members, %d hidden).", you, total, hidden)
+    end
+  else
+    say("You are %s; not in a guild.", you)
+  end
+  say("Hidden level-up messages: %s.", prefixReady and "ready" or "not available, the game didn't take the prefix")
+end
+
 SLASH_HUZZAH1 = "/huzzah"
 SlashCmdList.HUZZAH = function(msg)
   if not (db and panel) then
@@ -650,25 +693,7 @@ SlashCmdList.HUZZAH = function(msg)
   elseif word == "test" then
     test()
   elseif word == "debug" then
-    debugging = not debugging
-    say("debug %s.", debugging and "on" or "off")
-    if debugging then
-      local you, listed = fullName("player") or (myName and myName .. " (name hidden right now)") or "hidden", nil
-      if IsInGuild() then
-        local members, total, hidden = guildList()
-        for _, m in ipairs(members) do
-          if isMeEntry(m) then listed = m.name .. (m.guid and " (matched by character ID)" or "") end
-        end
-        if listed then
-          say("You are %s; the guild list has you as %s.", you, listed)
-        else
-          say("You are %s; not on the guild list (it has %d members, %d hidden).", you, total, hidden)
-        end
-      else
-        say("You are %s; not in a guild.", you)
-      end
-      say("Hidden level-up messages: %s.", prefixReady and "ready" or "not available, the game didn't take the prefix")
-    end
+    switchDebug(not debugging)
   elseif word == "help" then
     for _, line in ipairs(HELP) do say(line) end
   else
@@ -725,6 +750,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2, arg3, arg4)
     rememberMe()
     registerPrefix()
     buildPanel()
+    if debugging then say("debug is on. /huzzah debug or the settings page switches it off.") end
     rememberGroup()
     remember("target")
     rosterLoop()

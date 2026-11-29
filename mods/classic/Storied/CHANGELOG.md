@@ -1,5 +1,10 @@
 # Storied changelog
 
+## 0.6.0 (2026-11-28)
+
+- The debug messages can be switched on in Options > AddOns > Storied, as well as with /storied debug.
+- Debug now stays on after a /reload or logging in again, until you switch it off. While it's on, a line at login says so.
+
 ## 0.5.0 (2026-11-26)
 
 - If you also have the Hitched addon, your proposals, weddings and divorces are part of your story (`/storied`), and the line at the top says who you're married to.

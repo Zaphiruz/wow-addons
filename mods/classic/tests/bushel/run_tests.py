@@ -57,7 +57,8 @@ function GetLootSourceInfo(slot) if lootSource then return lootSource, 1 end end
 local noop = function() end
 local widgetMT = { __index = function() return noop end }
 function widget(kind, name)
-  local w = setmetatable({ kind = kind, name = name, scripts = {}, hooks = {}, shown = false, text = "" }, widgetMT)
+  local w = setmetatable({ kind = kind, name = name, scripts = {}, hooks = {}, shown = false, text = "",
+                           checked = false }, widgetMT)
   function w:SetScript(s, fn) self.scripts[s] = fn end
   function w:GetScript(s) return self.scripts[s] end
   function w:HookScript(s, fn) self.hooks[s] = self.hooks[s] or {}; table.insert(self.hooks[s], fn) end
@@ -66,9 +67,26 @@ function widget(kind, name)
   function w:GetName() return self.name end
   function w:SetText(t) self.text = t end
   function w:GetText() return self.text end
+  function w:SetChecked(v) self.checked = not not v end
+  function w:GetChecked() return self.checked end
+  function w:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
+  function w:IsShown() return self.shown end
+  function w:CreateFontString(n) return widget("FontString", n) end
+  function w:Click()
+    if self.kind == "CheckButton" then self.checked = not self.checked end
+    if self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end
+  end
   return w
 end
 function CreateFrame(kind, name) local w = widget(kind, name); if name then _G[name] = w end; return w end
+
+-- The game's settings window: addons add a page to it.
+categories = {}
+Settings = {
+  RegisterCanvasLayoutCategory = function(frame, name) return { frame = frame, name = name } end,
+  RegisterAddOnCategory = function(c) table.insert(categories, c) end,
+}
+function panel() return categories[1].frame end
 
 -- The game tooltip, with the hooks the client offers.
 GameTooltip = widget("GameTooltip", "GameTooltip")
@@ -132,6 +150,7 @@ function fire(e, ...) local f = events[e]; if f then f.scripts.OnEvent(f, e, ...
 function login(saved)
   BushelDB = saved
   events = {}
+  categories = {}
   timers = {}
   postCalls = {}
   GameTooltip.hooks = {}
@@ -328,6 +347,77 @@ SCENARIOS = {
   ok(table.concat(out, "\n"):find("Copper Vein"), "debug prints the gather: " .. table.concat(out, "\n"))
   cmd("")
   ok(true, "bare /bushel works")
+''',
+# ---- the settings page and debug ----
+"there is a settings page with a Debug messages switch that does what /bushel debug does": r'''
+  login(nil)
+  local function mined()
+    out = {}
+    mine("Copper Vein", node())
+    return table.concat(out, "\n")
+  end
+  ok(#categories == 1 and categories[1].name == "Bushel", "one settings page")
+  panel():Show()
+  ok(panel().debug.checked == false and BushelDB.debug == false, "off to start")
+  ok(mined() == "", "nothing is printed with debug off")
+  out = {}
+  panel().debug:Click()
+  ok(table.concat(out, "\n"):find("debug on"), table.concat(out, "\n"))
+  ok(BushelDB.debug == true, "saved")
+  ok(mined():find("Copper Vein"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(panel().debug.checked == false and BushelDB.debug == false, "and unticks the box")
+  ok(cmd("debug"):find("debug on") and panel().debug.checked == true, "and ticks it again")
+  out = {}
+  panel().debug:Click()
+  ok(table.concat(out, "\n"):find("debug off") and BushelDB.debug == false, "the box switches it off")
+  ok(mined() == "", "nothing more is printed")
+''',
+"debug stays on after a reload, and login says so in one line": r'''
+  out = {}
+  login(nil)
+  ok(#out == 0, "nothing is said at login with debug off")
+  cmd("debug")
+  local saved = BushelDB
+  out = {}
+  login(saved)
+  ok(#out == 1 and out[1]:find("debug is on", 1, true) and out[1]:find("/bushel debug", 1, true), table.concat(out, "\n"))
+  panel():Show()
+  ok(panel().debug.checked == true, "the box is ticked")
+  out = {}
+  mine("Copper Vein", node())
+  ok(table.concat(out, "\n"):find("Copper Vein"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "off")
+  saved = BushelDB
+  out = {}
+  login(saved)
+  ok(#out == 0 and BushelDB.debug == false, "and it stays off")
+''',
+"a saved debug value that isn't on or off counts as off": r'''
+  out = {}
+  login({ debug = "yes" })
+  ok(BushelDB.debug == false and #out == 0, "off")
+  panel():Show()
+  ok(panel().debug.checked == false, "unticked")
+''',
+"a game without the settings window, or one that refuses the page, still gets the addon": r'''
+  local real = Settings
+  Settings = nil
+  login(nil)
+  mine("Copper Vein", node())
+  ok(cmd("list"):find("Copper Vein"), "counting works without a settings window")
+  ok(cmd("debug"):find("debug on"), "and so does /bushel debug")
+  Settings = { RegisterCanvasLayoutCategory = function() error("no pages today") end }
+  login(nil)
+  mine("Copper Vein", node())
+  ok(cmd("list"):find("Copper Vein"), "counting works when the page is refused")
+  local o = cmd("debug")
+  ok(o:find("debug on") and o:find("settings page") and o:find("no pages today"), "debug says why there is no page: " .. o)
+  Settings = real
+''',
+"/bushel help says where the settings are": r'''
+  login(nil)
+  ok(cmd("help"):find("Options > AddOns > Bushel", 1, true), cmd("help"))
 ''',
 "/bushel says so if loading failed": r'''
   login(nil)

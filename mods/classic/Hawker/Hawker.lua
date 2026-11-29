@@ -10,6 +10,7 @@
 --   /hawk presets        list presets
 --   /hawk edit           open the editing window
 --   /hawk add <text>, list, remove <n>, clear   edit the active preset's lines
+--   /hawk debug          print what each /hawk does (also in Options > AddOns > Hawker)
 --
 -- /run Hawk(channel, preset) does the same as /hawk; both arguments are optional.
 --
@@ -31,16 +32,19 @@ local CHANNELS = {
   raid = "RAID", ra = "RAID",
 }
 local COMMANDS = { add = true, list = true, remove = true, clear = true, edit = true,
-                   use = true, presets = true, help = true }
+                   use = true, presets = true, help = true, debug = true }
 
 local db        -- HawkerDB: { presets = { { id, name, lines } }, nextId }
 local char      -- HawkerCharDB: { active = preset id }
 local lastIndex = {}   -- preset id -> index of the line said last
 local refreshEditor = function() end  -- replaced once the window exists
+local debugging = false
+local panel, panelError  -- our page in the game's settings window, or why there isn't one
 
 local function say(fmt, ...)
   print(PREFIX .. format(fmt, ...))
 end
+local function dbg(fmt, ...) if debugging then say("|cff999999" .. fmt .. "|r", ...) end end
 
 ---------------------------------------------------------------------------
 -- Presets
@@ -143,7 +147,10 @@ function Hawk(channel, preset)
   lastIndex[p.id] = i
   -- Forever (and modern clients) only have C_ChatInfo.SendChatMessage;
   -- Classic Era has the global.
-  local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+  local modern = C_ChatInfo and C_ChatInfo.SendChatMessage
+  local send = modern or SendChatMessage
+  dbg("saying line %d of %d from %s in %s%s, with %s", i, n, p.name, chatType,
+      target and (" " .. tostring(target)) or "", modern and "C_ChatInfo.SendChatMessage" or "SendChatMessage")
   send(p.lines[i], chatType, nil, target)
 end
 
@@ -225,6 +232,55 @@ local function help()
   print("  /hawk list  - show the active preset's lines")
   print("  /hawk remove <number>  - remove one line")
   print("  /hawk clear  - remove all lines from the active preset")
+  print("  /hawk debug  - print what each /hawk does, for troubleshooting")
+  print("  Options > AddOns > Hawker has a switch for the debug messages too.")
+end
+
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+local function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if panel then panel.debug:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+  if not debugging then return end
+  local p = activePreset()
+  say("the active preset is %s with %s; you have %s.", p.name, plural(#p.lines, "line"), plural(#db.presets, "preset"))
+  -- "debug" became a command word in 0.4.0. A preset made before that can
+  -- still be used, just not by typing its name after /hawk.
+  if findPreset("debug") then say("your preset called debug: type /hawk use debug, then /hawk.") end
+  if panelError then say("the settings page couldn't be made: %s", tostring(panelError)) end
+end
+
+---------------------------------------------------------------------------
+-- Settings page (Options > AddOns > Hawker)
+---------------------------------------------------------------------------
+local function buildPanel()
+  local page = CreateFrame("Frame", "HawkerPanel")
+
+  local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+  title:SetPoint("TOPLEFT", 16, -16)
+  title:SetText("Hawker")
+  local intro = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+  intro:SetText("Keeps lists of advert lines and says a random one with /hawk. /hawk edit opens the window "
+                .. "with your lists, and /hawk help lists the commands.")
+
+  page.debug = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+  page.debug:SetPoint("TOPLEFT", 16, -70)
+  page.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
+  local label = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  label:SetPoint("TOPLEFT", 48, -74)
+  label:SetText("Debug messages")
+  local note = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  note:SetPoint("TOPLEFT", 48, -92)
+  note:SetText("Print which line each /hawk picks and where it sends it, in grey, in your chat window. "
+               .. "Same as /hawk debug. Stays on until you switch it off.")
+
+  page:SetScript("OnShow", function() page.debug:SetChecked(debugging) end)
+
+  Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(page, "Hawker"))
+  panel = page
 end
 
 -- "/hawk 2 portals": any mix of one channel and one preset.
@@ -572,12 +628,22 @@ SlashCmdList.HAWKER = function(msg)
   elseif cmd == "presets" then presets()
   elseif cmd == "edit" then toggleEditor()
   elseif cmd == "help" then help()
+  elseif cmd == "debug" then switchDebug(not debugging)
   else sayFromWords(msg) end
 end
 
 local events = CreateFrame("Frame")
 events:RegisterEvent("ADDON_LOADED")
-events:SetScript("OnEvent", function(_, _, name)
+pcall(events.RegisterEvent, events, "PLAYER_LOGIN")
+events:SetScript("OnEvent", function(_, event, name)
+  if event == "PLAYER_LOGIN" then
+    if not db then return end
+    -- The page is an extra: a game that won't take it still gets the addon.
+    local built, err = pcall(buildPanel)
+    if not built then panelError = err end
+    if debugging then say("debug is on. /hawk debug or the settings page switches it off.") end
+    return
+  end
   if name ~= ADDON then return end
   HawkerDB = HawkerDB or {}
   HawkerCharDB = HawkerCharDB or {}
@@ -591,4 +657,6 @@ events:SetScript("OnEvent", function(_, _, name)
   end
   db.lines = nil
   activePreset()
+  db.debug = db.debug == true   -- saved, so it is still on after a /reload
+  debugging = db.debug
 end)

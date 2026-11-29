@@ -2738,6 +2738,66 @@ SCENARIOS = {
   cmd("debug"); o = cmd("debug")
   ok(o:find("zone Durotar", 1, true) and o:find("not inside an instance", 1, true), o)
 ''',
+"the settings page has a debug switch that does what /gander debug does": r'''
+  login(nil)
+  units.target = PILLAGER()
+  local cast = 0
+  local function casts()
+    cast = cast + 1
+    advance(31)
+    out = {}
+    fire("UNIT_SPELLCAST_START", "target", "Cast-" .. cast, 133)
+    return table.concat(out, " / ")
+  end
+  panel():Show()
+  ok(panel().checks.debug.checked == false and GanderDB.debug == false, "off to start")
+  ok(casts() == "", "nothing is printed with debug off")
+  out = {}
+  panel().checks.debug:Click()
+  local o = table.concat(out, " / ")
+  ok(o:find("debug on") and o:find("watching for mob casts") and o:find("zone "), o)
+  ok(GanderDB.debug == true, "saved")
+  ok(casts():find("Fireball"), "the probe is running")
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(panel().checks.debug.checked == false and GanderDB.debug == false, "and unticks the box")
+  ok(events.UNIT_SPELLCAST_START == nil, "and stops the probe")
+  ok(cmd("debug"):find("debug on") and panel().checks.debug.checked == true, "and ticks it again")
+  out = {}
+  panel().checks.debug:Click()
+  ok(table.concat(out, " / "):find("debug off") and GanderDB.debug == false, "the box switches it off")
+  ok(casts() == "", "nothing more is printed")
+''',
+"debug stays on after a reload: login says so and the probe starts again": r'''
+  out = {}
+  login(nil)
+  ok(not table.concat(out, " / "):find("debug"), "nothing about debug at login when it's off")
+  cmd("debug")
+  local saved = GanderDB
+  out = {}
+  login(saved)
+  local o = table.concat(out, " / ")
+  ok(o:find("debug is on", 1, true) and o:find("/gander debug", 1, true) and o:find("watching for mob casts"), o)
+  ok(not o:find("zone "), "no report at login: " .. o)
+  panel():Show()
+  ok(panel().checks.debug.checked == true, "the box is ticked")
+  units.target = PILLAGER()
+  out = {}
+  fire("UNIT_SPELLCAST_START", "target", "Cast-1", 133)
+  ok(table.concat(out, " / "):find("Fireball"), "the probe is running: " .. table.concat(out, " / "))
+  ok(cmd("debug"):find("debug off"), "off")
+  saved = GanderDB
+  out = {}
+  login(saved)
+  ok(not table.concat(out, " / "):find("debug") and GanderDB.debug == false, "and it stays off")
+  ok(events.UNIT_SPELLCAST_START == nil, "with no probe")
+''',
+"a saved debug value that isn't on or off counts as off": r'''
+  out = {}
+  login({ debug = "yes" })
+  ok(GanderDB.debug == false and not table.concat(out, " / "):find("debug"), "off")
+  panel():Show()
+  ok(panel().checks.debug.checked == false, "unticked")
+''',
 "/gander says so if loading failed": r'''
   login(nil)
   events = {}

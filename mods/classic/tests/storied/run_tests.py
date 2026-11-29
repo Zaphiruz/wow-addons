@@ -1150,6 +1150,56 @@ SCENARIOS = {
   local said = table.concat(out, "\n")
   ok(said:find("Bob") and said:find("Enchant 2H Weapon %- Crusader"), "debug shows the trade: " .. said)
 ''',
+"the settings page has a Debug messages switch that does what /storied debug does": r'''
+  login(nil, nil)
+  local function traded()
+    out = {}
+    trade("Bob", { mine = link(12784), enchant = "Enchant 2H Weapon - Crusader" })
+    return table.concat(out, "\n")
+  end
+  panel():Show()
+  ok(panel().debug.checked == false and StoriedDB.debug == false, "off to start")
+  out = {}
+  panel().debug:Click()
+  ok(table.concat(out, "\n"):find("debug on"), table.concat(out, "\n"))
+  ok(StoriedDB.debug == true, "saved")
+  ok(traded():find("Crusader"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(panel().debug.checked == false and StoriedDB.debug == false, "and unticks the box")
+  ok(cmd("debug"):find("debug on") and panel().debug.checked == true, "and ticks it again")
+  out = {}
+  panel().debug:Click()
+  ok(table.concat(out, "\n"):find("debug off") and StoriedDB.debug == false, "the box switches it off")
+  ok(traded() == "", "nothing more is printed: " .. traded())
+''',
+"debug stays on after a reload, and login says so in one line": r'''
+  out = {}
+  login(nil, nil)
+  ok(not table.concat(out, "\n"):find("debug"), "nothing about debug at login when it's off")
+  cmd("debug")
+  local saved, char = StoriedDB, StoriedCharDB
+  out = {}
+  login(saved, char)
+  local o = table.concat(out, "\n")
+  ok(o:find("debug is on", 1, true) and o:find("/storied debug", 1, true), o)
+  panel():Show()
+  ok(panel().debug.checked == true, "the box is ticked")
+  out = {}
+  trade("Bob", { mine = link(12784), enchant = "Enchant 2H Weapon - Crusader" })
+  ok(table.concat(out, "\n"):find("Crusader"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "off")
+  saved, char = StoriedDB, StoriedCharDB
+  out = {}
+  login(saved, char)
+  ok(not table.concat(out, "\n"):find("debug") and StoriedDB.debug == false, "and it stays off")
+''',
+"a saved debug value that isn't on or off counts as off": r'''
+  out = {}
+  login({ debug = "yes" }, nil)
+  ok(StoriedDB.debug == false and not table.concat(out, "\n"):find("debug"), "off")
+  panel():Show()
+  ok(panel().debug.checked == false, "unticked")
+''',
 "/storied says so if loading failed": r'''
   login(nil, nil)
   events = {}

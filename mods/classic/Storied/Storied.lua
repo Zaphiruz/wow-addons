@@ -9,6 +9,7 @@ local db              -- StoriedDB: settings, shared by the account
 local char            -- StoriedCharDB: this character's item histories
 local category, panel -- our page in the game's settings window
 local debugging = false
+local switchDebug     -- switches debug on or off, from /storied debug or the settings page
 
 local function say(fmt, ...) print("|cffc9a66bStoried|r: " .. format(fmt, ...)) end
 local function dbg(fmt, ...) if debugging then say("|cff999999" .. fmt .. "|r", ...) end end
@@ -54,6 +55,8 @@ local function loadSaved()
   for _, o in ipairs(OPTIONS) do
     if db[o.key] == nil then db[o.key] = o.default ~= false end
   end
+  db.debug = db.debug == true   -- saved, so it is still on after a /reload
+  debugging = db.debug
   for k, v in pairs(TEXTS) do
     if type(db[k]) ~= "string" then db[k] = v end
   end
@@ -1077,8 +1080,23 @@ local function buildPanel()
     end
   end
 
+  -- Debug has a box of its own, a little apart: it isn't one of the settings
+  -- above, and ticking it does what /storied debug does. The page is nearly
+  -- full, so it sits straight under them.
+  panel.debug = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+  panel.debug:SetPoint("TOPLEFT", 16, y)
+  panel.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
+  local debugLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  debugLabel:SetPoint("TOPLEFT", 48, y - 4)
+  debugLabel:SetText("Debug messages")
+  local debugNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  debugNote:SetPoint("TOPLEFT", 48, y - 22)
+  debugNote:SetText("Print each thing Storied records as it happens, in grey, in your chat window. "
+                    .. "Same as /storied debug. Stays on until you switch it off.")
+
   panel:SetScript("OnShow", function()
     for _, o in ipairs(OPTIONS) do panel.checks[o.key]:SetChecked(db[o.key]) end
+    panel.debug:SetChecked(debugging)
     panel.thanksRes:SetText(db.thanksRes)
     panel.thanksSummon:SetText(db.thanksSummon)
   end)
@@ -1195,6 +1213,15 @@ local HELP = {
   "Hover over an item, or a player you've grouped with, to see their history in the tooltip.",
 }
 
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if panel then panel.debug:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+end
+
 SLASH_STORIED1 = "/storied"
 SlashCmdList.STORIED = function(msg)
   if not (db and char and panel) then
@@ -1207,8 +1234,7 @@ SlashCmdList.STORIED = function(msg)
   elseif word == "settings" then
     openSettings()
   elseif word == "debug" then
-    debugging = not debugging
-    say("debug %s.", debugging and "on" or "off")
+    switchDebug(not debugging)
   elseif word == "help" then
     for _, line in ipairs(HELP) do say(line) end
   else
@@ -1294,6 +1320,7 @@ events:SetScript("OnEvent", function(_, event, ...)
     buildPanel()
     hookTooltips()
     hookFunctions()
+    if debugging then say("debug is on. /storied debug or the settings page switches it off.") end
     -- Hitched says when a proposal, wedding or divorce happens, so an open
     -- story window shows it at once.
     local h = rawget(_G, "Hitched")

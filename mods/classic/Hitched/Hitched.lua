@@ -11,6 +11,7 @@ local db              -- HitchedDB: settings, shared by the account
 local char            -- HitchedCharDB: this character's marriage and story
 local category, panel -- our page in the game's settings window
 local debugging = false
+local switchDebug     -- switches debug on or off, from /hitched debug or the settings page
 
 local PINK = "|cffff8fb4"
 local function say(fmt, ...) print(PINK .. "Hitched|r: " .. format(fmt, ...)) end
@@ -47,6 +48,8 @@ local function loadSaved()
   for _, o in ipairs(OPTIONS) do
     if type(db[o.key]) ~= "boolean" then db[o.key] = true end
   end
+  db.debug = db.debug == true   -- saved, so it is still on after a /reload
+  debugging = db.debug
   if type(HitchedCharDB) ~= "table" then HitchedCharDB = {} end
   char = HitchedCharDB
   if type(char.story) ~= "table" then char.story = {} end      -- proposals, weddings and divorces, oldest first
@@ -839,8 +842,23 @@ local function buildPanel()
     y = y - 44
   end
 
+  -- Debug has a box of its own, a little apart: it isn't one of the settings
+  -- above, and ticking it does what /hitched debug does.
+  y = y - 12
+  panel.debug = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+  panel.debug:SetPoint("TOPLEFT", 16, y)
+  panel.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
+  local debugLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  debugLabel:SetPoint("TOPLEFT", 48, y - 4)
+  debugLabel:SetText("Debug messages")
+  local debugNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  debugNote:SetPoint("TOPLEFT", 48, y - 22)
+  debugNote:SetText("Print what Hitched sends to and hears from other games, in grey, in your chat window. "
+                    .. "Same as /hitched debug. Stays on until you switch it off.")
+
   panel:SetScript("OnShow", function()
     for _, o in ipairs(OPTIONS) do panel.checks[o.key]:SetChecked(db[o.key]) end
+    panel.debug:SetChecked(debugging)
   end)
 
   if Settings and Settings.RegisterCanvasLayoutCategory then
@@ -890,6 +908,20 @@ local function status()
   end
 end
 
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if panel then panel.debug:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+  if debugging then
+    rememberMe()
+    say("You are %s (%s) on %s.", myName or "hidden", myGUID or "hidden", onForever and "Forever" or "Classic Era")
+    status()
+  end
+end
+
 SLASH_HITCHED1 = "/hitched"
 SlashCmdList.HITCHED = function(msg)
   if not (db and char and panel) then
@@ -906,13 +938,7 @@ SlashCmdList.HITCHED = function(msg)
   elseif word == "settings" then
     openSettings()
   elseif word == "debug" then
-    debugging = not debugging
-    say("debug %s.", debugging and "on" or "off")
-    if debugging then
-      rememberMe()
-      say("You are %s (%s) on %s.", myName or "hidden", myGUID or "hidden", onForever and "Forever" or "Classic Era")
-      status()
-    end
+    switchDebug(not debugging)
   elseif word == "help" then
     for _, line in ipairs(HELP) do say("%s", line) end
   else
@@ -943,6 +969,7 @@ events:SetScript("OnEvent", function(_, event, ...)
     buildPanel()
     hookTooltips()
     pcall(watchChat)
+    if debugging then say("debug is on. /hitched debug or the settings page switches it off.") end
     C_Timer.After(LOGIN_WAIT, function()
       rememberMe()
       if char.spouse and IsInGuild() then send("GUILD", nil, wedFields()) end

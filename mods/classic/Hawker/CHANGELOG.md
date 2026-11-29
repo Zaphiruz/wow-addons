@@ -1,5 +1,12 @@
 # Hawker changelog
 
+## 0.4.0 (2026-11-28)
+
+- New: /hawk debug prints which line each /hawk picks and where it sends it.
+- Hawker has a page in Options > AddOns now, with a switch for the debug messages. It does the same as /hawk debug.
+- Debug now stays on after a /reload or logging in again, until you switch it off. While it's on, a line at login says so.
+- A preset can no longer be called "debug", now that it's a command. One you already have still works: type /hawk use debug, then /hawk.
+
 ## 0.3.0 (2026-11-01)
 
 - Works on World of Warcraft: Forever as well as Classic Era. The same download covers both.

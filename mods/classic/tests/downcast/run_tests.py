@@ -9,8 +9,9 @@ ADDON = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 PRELUDE = r'''
 function ok(cond, msg) if not cond then error("FAIL: " .. msg, 2) end end
 function entry(key) for _, e in ipairs(DowncastCharDB.spells) do if e.key == key then return e end end end
-function login(db)
-  DowncastCharDB = db
+function login(db, account)
+  DowncastCharDB, DowncastDB = db, account
+  M.categories = {}
   local chunk = assert(loadstring(ADDON_SRC, "Downcast.lua"))
   chunk("Downcast")
   M.fire("ADDON_LOADED", "Downcast")
@@ -19,6 +20,8 @@ function login(db)
   M.runTimers()
 end
 function cmd(s) M.out = {}; SlashCmdList.DOWNCAST(s); M.runTimers(); return table.concat(M.out, "\n") end
+function panel() return M.categories[1].frame end
+function said() local s = table.concat(M.out, "\n"); M.out = {}; return s end
 function priestBook()
   for r = 1, 5 do M.learn("Renew", r, 100 + r) end
   for r = 1, 3 do M.learn("Power Word: Fortitude", r, 200 + r) end
@@ -152,6 +155,79 @@ SCENARIOS = {
   line = table.concat(M.out, "\n")
   ok(line:find("DowncastSpirit click: down=false unit=mouseover type=nil slot=nil"), line)
   out = cmd("debug"); ok(out:find("debug off"), out)
+''',
+"there is a settings page with a Debug messages switch that does what /downcast debug does": r'''
+  priestBook(); login(nil)
+  local function clicked()
+    M.out = {}
+    M.click(DowncastRenew, false, true)
+    return said()
+  end
+  ok(#M.categories == 1 and M.categories[1].name == "Downcast", "one settings page")
+  panel():Show()
+  ok(panel().debug.checked == false and DowncastDB.debug == false, "off to start")
+  ok(clicked() == "", "nothing is printed with debug off")
+  M.out = {}
+  panel().debug:Click()
+  local o = said()
+  ok(o:find("debug on") and o:find("Cast%-on%-key%-press"), o)
+  ok(DowncastDB.debug == true, "saved for the account")
+  ok(clicked():find("DowncastRenew click"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(panel().debug.checked == false and DowncastDB.debug == false, "and unticks the box")
+  ok(cmd("debug"):find("debug on") and panel().debug.checked == true, "and ticks it again")
+  M.out = {}
+  panel().debug:Click()
+  ok(said():find("debug off") and DowncastDB.debug == false, "the box switches it off")
+  ok(clicked() == "", "nothing more is printed")
+''',
+"debug stays on after a reload, and login says so in one line": r'''
+  priestBook()
+  M.out = {}
+  login(nil)
+  ok(not said():find("debug"), "nothing about debug at login when it's off")
+  cmd("debug")
+  local char, account = DowncastCharDB, DowncastDB
+  M.out = {}
+  login(char, account)
+  local o = said()
+  ok(o:find("debug is on", 1, true) and o:find("/downcast debug", 1, true), o)
+  local _, lines = o:gsub("debug is on", "")
+  ok(lines == 1, "said once: " .. o)
+  panel():Show()
+  ok(panel().debug.checked == true, "the box is ticked")
+  M.click(DowncastRenew, false, true)
+  ok(said():find("DowncastRenew click"), "debug lines are printed")
+  M.fire("PLAYER_ENTERING_WORLD")
+  ok(not said():find("debug is on"), "a loading screen doesn't say it again")
+  ok(cmd("debug"):find("debug off"), "off")
+  char, account = DowncastCharDB, DowncastDB
+  M.out = {}
+  login(char, account)
+  ok(not said():find("debug") and DowncastDB.debug == false, "and it stays off")
+''',
+"a saved debug value that isn't on or off counts as off, and so does saved data that isn't a table": r'''
+  priestBook()
+  M.out = {}
+  login(nil, { debug = "yes" })
+  ok(DowncastDB.debug == false and not said():find("debug"), "off")
+  panel():Show()
+  ok(panel().debug.checked == false, "unticked")
+  login(nil, "nonsense")
+  ok(type(DowncastDB) == "table" and DowncastDB.debug == false, "a fresh table")
+''',
+"a game that refuses the settings page still gets the buttons": r'''
+  local real = Settings
+  Settings = { RegisterCanvasLayoutCategory = function() error("no pages today") end }
+  priestBook(); login(nil)
+  ok(DowncastRenew ~= nil and cmd(""):find("DowncastRenew"), "the buttons are made")
+  local o = cmd("debug")
+  ok(o:find("debug on") and o:find("settings page") and o:find("no pages today"), "debug says why there is no page: " .. o)
+  Settings = real
+''',
+"/downcast help says where the settings are": r'''
+  priestBook(); login(nil)
+  ok(cmd("help"):find("Options > AddOns > Downcast", 1, true), cmd("help"))
 ''',
 "slash command speaks up if setup never happened": r'''
   local chunk = assert(loadstring(ADDON_SRC, "Downcast.lua"))

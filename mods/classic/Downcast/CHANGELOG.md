@@ -1,5 +1,10 @@
 # Downcast changelog
 
+## 0.3.0 (2026-11-28)
+
+- Downcast has a page in Options > AddOns now, with a switch for the debug messages. It does the same as /downcast debug.
+- Debug now stays on after a /reload or logging in again, until you switch it off. While it's on, a line at login says so.
+
 ## 0.2.1 (2026-10-31)
 
 - Fixed an error when accepting the game's own confirmation popups, such as using a bind-on-use item like a mount. Downcast was blamed for the blocked action.

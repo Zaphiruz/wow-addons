@@ -35,6 +35,8 @@ local worldReady = false
 local syncQueued = false
 local pendingCombat = false
 local debugOn = false
+local account            -- DowncastDB: shared by the account (the debug switch)
+local panel, panelError  -- our page in the game's settings window, or why there isn't one
 
 local function say(fmt, ...)
   print(PREFIX .. format(fmt, ...))
@@ -254,6 +256,7 @@ local function help()
   print("  /downcast remove <ButtonName>  - remove a button")
   print("  /downcast rename <ButtonName> <NewName>  - rename a button")
   print("  /downcast debug  - print what each click does, for troubleshooting")
+  print("  Options > AddOns > Downcast has a switch for the debug messages too.")
 end
 
 local function list()
@@ -639,6 +642,49 @@ local function toggleEditor()
   editor:SetShown(not editor:IsShown())
 end
 
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+local function switchDebug(on)
+  debugOn = on and true or false
+  account.debug = debugOn
+  if panel then panel.debug:SetChecked(debugOn) end
+  say("debug %s.%s", debugOn and "on" or "off", debugOn
+    and format(" Cast-on-key-press setting is %s. Each click will print a line.", tostring(GetCVarBool("ActionButtonUseKeyDown")))
+    or "")
+  if debugOn and panelError then say("the settings page couldn't be made: %s", tostring(panelError)) end
+end
+
+---------------------------------------------------------------------------
+-- Settings page (Options > AddOns > Downcast)
+---------------------------------------------------------------------------
+local function buildPanel()
+  local page = CreateFrame("Frame", "DowncastPanel")
+
+  local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+  title:SetPoint("TOPLEFT", 16, -16)
+  title:SetText("Downcast")
+  local intro = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+  intro:SetText("Lets your macros cast the best rank of a buff that can land on a low-level player. "
+                .. "/downcast edit opens the window with your buttons, and /downcast help lists the commands.")
+
+  page.debug = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+  page.debug:SetPoint("TOPLEFT", 16, -70)
+  page.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
+  local text = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  text:SetPoint("TOPLEFT", 48, -74)
+  text:SetText("Debug messages")
+  local note = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  note:SetPoint("TOPLEFT", 48, -92)
+  note:SetText("Print what each click of a Downcast button does, in your chat window. Same as /downcast debug. "
+               .. "Stays on until you switch it off.")
+
+  page:SetScript("OnShow", function() page.debug:SetChecked(debugOn) end)
+
+  Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(page, "Downcast"))
+  panel = page
+end
+
 SLASH_DOWNCAST1 = "/downcast"
 SlashCmdList.DOWNCAST = function(msg)
   if not db then
@@ -649,11 +695,7 @@ SlashCmdList.DOWNCAST = function(msg)
   cmd = cmd:lower()
   if cmd == "" or cmd == "list" then list()
   elseif cmd == "spells" then spells()
-  elseif cmd == "debug" then
-    debugOn = not debugOn
-    say("debug %s.%s", debugOn and "on" or "off", debugOn
-      and format(" Cast-on-key-press setting is %s. Each click will print a line.", tostring(GetCVarBool("ActionButtonUseKeyDown")))
-      or "")
+  elseif cmd == "debug" then switchDebug(not debugOn)
   elseif cmd == "edit" then toggleEditor()
   elseif cmd == "add" then if add(rest) then refreshEditor() end
   elseif cmd == "remove" then if remove(rest) then refreshEditor() end
@@ -681,6 +723,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
     DowncastCharDB = DowncastCharDB or {}
     db = DowncastCharDB
     db.spells = db.spells or {}
+    if type(DowncastDB) ~= "table" then DowncastDB = {} end
+    account = DowncastDB
+    account.debug = account.debug == true   -- saved, so it is still on after a /reload
+    debugOn = account.debug
     if not db.seeded then
       db.seeded = true
       local _, class = UnitClass("player")
@@ -693,6 +739,13 @@ events:SetScript("OnEvent", function(_, event, arg1)
   elseif not db then
     return
   elseif event == "PLAYER_ENTERING_WORLD" then
+    if not worldReady then
+      -- First time in the world, not a later loading screen. The page is an
+      -- extra: a game that won't take it still gets the buttons.
+      local built, err = pcall(buildPanel)
+      if not built then panelError = err end
+      if debugOn then say("debug is on. /downcast debug or the settings page switches it off.") end
+    end
     -- Action bar contents are only reliable from here on.
     worldReady = true
     queueSync()

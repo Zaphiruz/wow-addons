@@ -1,5 +1,10 @@
 # Huzzah changelog
 
+## 0.3.0 (2026-11-28)
+
+- The debug messages can be switched on in Options > AddOns > Huzzah, as well as with /huzzah debug.
+- Debug now stays on after a /reload or logging in again, until you switch it off. While it's on, a line at login says so.
+
 ## 0.2.0 (2026-11-28)
 
 - Fixed congratulating someone for levels they gained while they weren't in your group. Someone who leaves and comes back two levels higher is no longer cheered for both: when a player joins your group, Huzzah just notes their level, and only cheers for a level they gain while grouped with you. The same goes for someone who rejoins the guild.

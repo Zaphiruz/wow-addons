@@ -1,5 +1,10 @@
 # Hitched changelog
 
+## 0.2.0 (2026-11-28)
+
+- The debug messages can be switched on in Options > AddOns > Hitched, as well as with /hitched debug.
+- Debug now stays on after a /reload or logging in again, until you switch it off. While it's on, a line at login says so.
+
 ## 0.1.1 (2026-11-27)
 
 - The game's "No player named ... is currently playing." line no longer appears out of nowhere. It showed when a player you pointed at logged out before Hitched had quietly asked their game about them, and when your ex was offline as you divorced. A proposal still shows it, so you know why nothing came back.

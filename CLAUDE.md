@@ -125,6 +125,13 @@ confirmations (`ConfirmBindOnUse`) and Logout in Downcast and Hawker 0.2.0.
   combat it does nothing but log ADDON_ACTION_BLOCKED against the addon
   (`pcall` doesn't catch that). Check `InCombatLockdown()` first.
 - `/<cmd> help` lists every command. An unknown word says so and points to help.
+- Debug is one saved switch per addon: `<Addon>DB.debug`, off unless it is
+  exactly `true`. `/<cmd> debug` and the "Debug messages" box on the addon's
+  page in Options > AddOns both call the addon's `switchDebug`, so the box and
+  the command always agree. It stays on over `/reload`; login says "debug is
+  on" in one line and prints nothing else. (Hopscotch doesn't have this yet.)
+- Bushel, Downcast and Hawker make their settings page under `pcall`: the
+  page is an extra, and `/<cmd> debug` says why if it couldn't be made.
 - Chat lines are capped at 255 characters; refuse longer ones when they're added.
 - Lua 5.1 allows 200 local variables in one function, and a file's top level
   is one function. Over that, the file doesn't load at all ("main function

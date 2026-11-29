@@ -4,6 +4,7 @@ local ADDON = ...
 
 local db, me          -- BushelDB, and this character's entry in it
 local debugging = false
+local panel, panelError  -- our page in the game's settings window, or why there isn't one
 
 local function say(fmt, ...) print("|cff9acd32Bushel|r: " .. format(fmt, ...)) end
 local function dbg(fmt, ...) if debugging then say("|cff999999" .. fmt .. "|r", ...) end end
@@ -184,7 +185,49 @@ local HELP = {
   "/bushel list  -  this character's counts for each kind, most first",
   "/bushel debug  -  print each gather as it's counted",
   "Hover over a node or creature to see its counts in the tooltip.",
+  "Options > AddOns > Bushel has a switch for the debug messages too.",
 }
+
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+local function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if panel then panel.debug:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+  if debugging and panelError then say("the settings page couldn't be made: %s", tostring(panelError)) end
+end
+
+---------------------------------------------------------------------------
+-- Settings page (Options > AddOns > Bushel)
+---------------------------------------------------------------------------
+local function buildPanel()
+  local page = CreateFrame("Frame", "BushelPanel")
+
+  local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+  title:SetPoint("TOPLEFT", 16, -16)
+  title:SetText("Bushel")
+  local intro = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+  intro:SetText("Counts the herbs you gather, ore you mine and creatures you skin. Hover over a node or creature "
+                .. "to see its counts. /bushel help lists the commands.")
+
+  page.debug = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
+  page.debug:SetPoint("TOPLEFT", 16, -70)
+  page.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
+  local label = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  label:SetPoint("TOPLEFT", 48, -74)
+  label:SetText("Debug messages")
+  local note = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  note:SetPoint("TOPLEFT", 48, -92)
+  note:SetText("Print each gather as it's counted, in grey, in your chat window. Same as /bushel debug. "
+               .. "Stays on until you switch it off.")
+
+  page:SetScript("OnShow", function() page.debug:SetChecked(debugging) end)
+
+  Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(page, "Bushel"))
+  panel = page
+end
 
 local function list()
   local any = false
@@ -218,8 +261,7 @@ SlashCmdList.BUSHEL = function(msg)
   if word == "list" or word == "" then
     list()
   elseif word == "debug" then
-    debugging = not debugging
-    say("debug %s.", debugging and "on" or "off")
+    switchDebug(not debugging)
   elseif word == "help" then
     for _, line in ipairs(HELP) do say(line) end
   else
@@ -246,6 +288,8 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
     BushelDB = BushelDB or {}
     db = BushelDB
     db.chars = db.chars or {}
+    db.debug = db.debug == true   -- saved, so it is still on after a /reload
+    debugging = db.debug
   elseif event == "PLAYER_LOGIN" then
     local name, realm = UnitName("player"), GetRealmName()
     local key = charKey(name, realm)
@@ -256,5 +300,9 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
     for _, k in ipairs(KINDS) do me.counts[k.key] = me.counts[k.key] or {} end
     db.chars[key] = me
     hookTooltips()
+    -- The page is an extra: a game that won't take it still gets the counting.
+    local built, err = pcall(buildPanel)
+    if not built then panelError = err end
+    if debugging then say("debug is on. /bushel debug or the settings page switches it off.") end
   end
 end)

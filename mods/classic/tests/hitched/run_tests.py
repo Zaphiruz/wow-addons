@@ -1038,6 +1038,53 @@ SCENARIOS = {
   ok(p:find("heard") and p:find("Dana%-Whitemane") and p:find("sent"), p)
   ok(cmd("debug"):find("debug off"), "off again")
 ''',
+"the settings page has a Debug messages switch that does what /hitched debug does": r'''
+  login(nil, nil)
+  panel():Show()
+  ok(panel().debug.checked == false and HitchedDB.debug == false, "off to start")
+  out = {}
+  panel().debug:Click()
+  local o = printed()
+  ok(o:find("debug on") and o:find("Alice") and o:find("Classic Era"), o)
+  ok(HitchedDB.debug == true, "saved")
+  hear("1;ask;" .. D, "WHISPER", "Dana-Whitemane")
+  ok(printed():find("heard"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(panel().debug.checked == false and HitchedDB.debug == false, "and unticks the box")
+  ok(cmd("debug"):find("debug on") and panel().debug.checked == true, "and ticks it again")
+  panel().debug:Click()
+  ok(printed():find("debug off") and HitchedDB.debug == false, "the box switches it off")
+  hear("1;ask;" .. D, "WHISPER", "Dana-Whitemane")
+  ok(printed() == "", "nothing more is printed")
+''',
+"debug stays on after a reload, and login says so in one line": r'''
+  login(nil, nil)
+  out = {}
+  ok(printed() == "", "nothing is said at login with debug off")
+  cmd("debug")
+  local saved, char = HitchedDB, HitchedCharDB
+  out = {}
+  login(saved, char)
+  local o = printed()
+  ok(o:find("debug is on", 1, true) and o:find("/hitched debug", 1, true), o)
+  ok(not o:find("You are"), "no report at login: " .. o)
+  panel():Show()
+  ok(panel().debug.checked == true, "the box is ticked")
+  hear("1;ask;" .. D, "WHISPER", "Dana-Whitemane")
+  ok(printed():find("heard"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "off")
+  saved, char = HitchedDB, HitchedCharDB
+  out = {}
+  login(saved, char)
+  ok(printed() == "" and HitchedDB.debug == false, "and it stays off")
+''',
+"a saved debug value that isn't on or off counts as off": r'''
+  out = {}
+  login({ debug = "yes" }, nil)
+  ok(HitchedDB.debug == false and printed() == "", "off")
+  panel():Show()
+  ok(panel().debug.checked == false, "unticked")
+''',
 "/hitched says so if loading failed": r'''
   login(nil, nil)
   events = {}

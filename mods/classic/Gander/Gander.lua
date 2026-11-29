@@ -6,6 +6,7 @@ local ADDON = ...
 local db              -- GanderDB
 local panel, category
 local debugging = false
+local switchDebug     -- switches debug on or off, from /gander debug or the settings page
 local myName, myRealm
 local refreshBestiary = function() end  -- replaced once the window exists
 local updateMinimapButton = function() end  -- replaced once the button exists
@@ -49,6 +50,8 @@ local function loadSettings()
   for _, key in ipairs({ "tooltips", "remembered", "share", "channel", "signedOnly" }) do
     if type(db[key]) ~= "boolean" then db[key] = true end
   end
+  db.debug = db.debug == true   -- saved, so it is still on after a /reload
+  debugging = db.debug
   if type(db.lines) ~= "table" then db.lines = {} end
   for _, key in ipairs(LINE_KEYS) do
     if type(db.lines[key]) ~= "boolean" then db.lines[key] = true end
@@ -1387,6 +1390,7 @@ local function refreshPanel()
   panel.checks.autolog:SetChecked(db.autolog)
   panel.checks.autologWorld:SetChecked(db.autologWorld)
   panel.checks.remind:SetChecked(db.remind)
+  panel.checks.debug:SetChecked(debugging)
   drawOrder()
   local n = countMobs()
   local text = format("Remembering %s %s.", commas(n), n == 1 and "mob" or "mobs")
@@ -1570,6 +1574,10 @@ local function buildPanel()
   panel.count:SetPoint("TOPLEFT", 20, -394)
   panel.count:SetWidth(580)
   panel.count:SetJustifyH("LEFT")
+
+  -- Last and a little apart: it isn't a setting like the ones above.
+  addCheck("debug", "Print debug messages in chat (same as /gander debug; stays on until you untick it)", 16, -436,
+           function(on) switchDebug(on) end)
 
   buildOrderPage()
   panel:SetScript("OnShow", refreshPanel)
@@ -2698,6 +2706,32 @@ local function describeChannel()
   end
 end
 
+-- Debug is saved for the account: it stays on over a /reload, so it can show
+-- what happens while the addon loads, until it is switched off again.
+function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if panel then panel.checks.debug:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+  if debugging then
+    describeTarget()
+    describeChannel()
+    -- Where the game says you are: the bestiary files a zone under
+    -- Dungeons when you met a mob there while inside a dungeon or raid.
+    local zone = call("GetRealZoneText")
+    local inside, kind = call("IsInInstance")
+    if isSecret(zone) or isSecret(inside) or isSecret(kind) then
+      say("the game hides where you are right now.")
+    elseif inside then
+      say("you are in zone %s, inside an instance (%s): the bestiary lists it under %s.", tostring(zone),
+          tostring(kind), (kind == "party" or kind == "raid") and "Dungeons" or "Zones")
+    else
+      say("you are in zone %s, not inside an instance.", tostring(zone))
+    end
+  end
+  setProbe(debugging)
+end
+
 SLASH_GANDER1 = "/gander"
 SlashCmdList.GANDER = function(msg)
   if not (db and panel) then
@@ -2712,25 +2746,7 @@ SlashCmdList.GANDER = function(msg)
   elseif word == "send" and (rest == "" or rest == "again") then
     openSend(rest)
   elseif word == "debug" then
-    debugging = not debugging
-    say("debug %s.", debugging and "on" or "off")
-    if debugging then
-      describeTarget()
-      describeChannel()
-      -- Where the game says you are: the bestiary files a zone under
-      -- Dungeons when you met a mob there while inside a dungeon or raid.
-      local zone = call("GetRealZoneText")
-      local inside, kind = call("IsInInstance")
-      if isSecret(zone) or isSecret(inside) or isSecret(kind) then
-        say("the game hides where you are right now.")
-      elseif inside then
-        say("you are in zone %s, inside an instance (%s): the bestiary lists it under %s.", tostring(zone),
-            tostring(kind), (kind == "party" or kind == "raid") and "Dungeons" or "Zones")
-      else
-        say("you are in zone %s, not inside an instance.", tostring(zone))
-      end
-    end
-    setProbe(debugging)
+    switchDebug(not debugging)
   elseif word == "help" then
     for _, line in ipairs(HELP) do say(line) end
   else
@@ -2757,6 +2773,10 @@ events:SetScript("OnEvent", function(_, event, arg1, ...)
     hookTooltips()
     buildPanel()
     pcall(buildMinimapButton)
+    if debugging then
+      say("debug is on. /gander debug or the settings page switches it off.")
+      pcall(setProbe, true)
+    end
     if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then
       pcall(C_ChatInfo.RegisterAddonMessagePrefix, PREFIX)
       C_Timer.After(JOIN_DELAY, joinChannel)

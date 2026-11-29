@@ -1,5 +1,10 @@
 # Gander changelog
 
+## 0.13.0 (2026-11-28)
+
+- The debug messages can be switched on in Options > AddOns > Gander, as well as with /gander debug.
+- Debug now stays on after a /reload or logging in again, until you switch it off. While it's on, a line at login says so. Gander also goes back to watching for mob casts by itself.
+
 ## 0.12.1 (2026-11-27)
 
 - The bestiary's places now also use the zone a combat log caught a mob in, not only its dungeon. With GanderData 1.0.8, about 60 fewer mobs are under "Place not known", and more will be placed as logs come in.

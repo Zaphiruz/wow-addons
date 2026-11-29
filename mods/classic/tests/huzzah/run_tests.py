@@ -1086,6 +1086,65 @@ SCENARIOS = {
   ding("party1", 20)
   ok(table.concat(out, "\n"):find("Bob"), "debug prints dings: " .. table.concat(out, "\n"))
 ''',
+"the settings page has a Debug messages switch that does what /huzzah debug does": r'''
+  login(nil)
+  local level = 30
+  local function dinged()
+    see("target", { name = "Cid", level = level })
+    fire("PLAYER_TARGET_CHANGED")
+    out = {}
+    level = level + 1
+    ding("target", level)
+    return table.concat(out, "\n")
+  end
+  panel():Show()
+  ok(panel().debug.checked == false and HuzzahDB.debug == false, "off to start")
+  ok(not dinged():find("Cid"), "nothing is printed with debug off")
+  out = {}
+  panel().debug:Click()
+  local o = table.concat(out, "\n")
+  ok(o:find("debug on") and o:find("You are") and o:find("Hidden level%-up messages"), o)
+  ok(HuzzahDB.debug == true, "saved")
+  ok(dinged():find("Cid"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "the command switches it off")
+  ok(panel().debug.checked == false and HuzzahDB.debug == false, "and unticks the box")
+  ok(cmd("debug"):find("debug on") and panel().debug.checked == true, "and ticks it again")
+  out = {}
+  panel().debug:Click()
+  ok(table.concat(out, "\n"):find("debug off") and HuzzahDB.debug == false, "the box switches it off")
+  ok(not dinged():find("Cid"), "nothing more is printed")
+''',
+"debug stays on after a reload, and login says so in one line": r'''
+  out = {}
+  login(nil)
+  ok(not table.concat(out, "\n"):find("debug"), "nothing about debug at login when it's off")
+  cmd("debug")
+  local saved = HuzzahDB
+  out = {}
+  login(saved)
+  local o = table.concat(out, "\n")
+  ok(o:find("debug is on", 1, true) and o:find("/huzzah debug", 1, true), o)
+  ok(not o:find("You are"), "no report at login: " .. o)
+  panel():Show()
+  ok(panel().debug.checked == true, "the box is ticked")
+  see("target", { name = "Cid", level = 30 })
+  fire("PLAYER_TARGET_CHANGED")
+  out = {}
+  ding("target", 31)
+  ok(table.concat(out, "\n"):find("Cid"), "debug lines are printed")
+  ok(cmd("debug"):find("debug off"), "off")
+  saved = HuzzahDB
+  out = {}
+  login(saved)
+  ok(not table.concat(out, "\n"):find("debug") and HuzzahDB.debug == false, "and it stays off")
+''',
+"a saved debug value that isn't on or off counts as off": r'''
+  out = {}
+  login({ debug = "yes" })
+  ok(HuzzahDB.debug == false and not table.concat(out, "\n"):find("debug"), "off")
+  panel():Show()
+  ok(panel().debug.checked == false, "unticked")
+''',
 "/huzzah says so if loading failed": r'''
   login(nil)
   events = {}
