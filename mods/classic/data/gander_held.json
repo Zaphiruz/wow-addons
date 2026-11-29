@@ -2449,6 +2449,379 @@
    "received": "2026-11-29",
    "sender": "6a0375c631fa",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "260803": {
+     "levels": {
+      "28": {
+       "at": 1795909293,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Highland Spider",
+     "spells": {}
+    },
+    "260809": {
+     "levels": {
+      "26": {
+       "at": 1795911254,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Highland Tortoise",
+     "spells": {}
+    },
+    "267009": {
+     "levels": {
+      "60": {
+       "at": 1795846599,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Hadric Harlson",
+     "spells": {}
+    },
+    "268682": {
+     "levels": {
+      "1": {
+       "at": 1795825282,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Migi",
+     "spells": {}
+    },
+    "268683": {
+     "levels": {
+      "1": {
+       "at": 1795825398,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 1.76,
+        "dmin": 1.43,
+        "run": 7,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Brog",
+     "spells": {}
+    },
+    "268684": {
+     "levels": {
+      "1": {
+       "at": 1795825390,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 1.76,
+        "dmin": 1.43,
+        "run": 7,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Thra",
+     "spells": {}
+    },
+    "268701": {
+     "levels": {
+      "25": {
+       "at": 1795825167,
+       "v": {
+        "armor": 1037,
+        "class": "WARRIOR",
+        "dmax": 47.5,
+        "dmin": 35.81,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Thatog",
+     "spells": {}
+    },
+    "270589": {
+     "levels": {
+      "32": {
+       "at": 1795909163,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Nightveiled Rotheap",
+     "spells": {}
+    },
+    "271012": {
+     "levels": {
+      "32": {
+       "at": 1795909185,
+       "v": {
+        "class": "WARRIOR",
+        "run": 30,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Bassbeak",
+     "spells": {}
+    },
+    "271460": {
+     "levels": {
+      "32": {
+       "at": 1795909092,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2.4,
+        "ty": "Elemental",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Modr",
+     "spells": {}
+    },
+    "271613": {
+     "levels": {
+      "35": {
+       "at": 1795846030,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 128.88,
+        "dmin": 97.16,
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Unfinished Abomination",
+     "spells": {}
+    },
+    "271636": {
+     "levels": {
+      "1": {
+       "at": 1795903513,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Weevil K. Neevil",
+     "spells": {}
+    },
+    "271914": {
+     "levels": {
+      "13": {
+       "at": 1795826436,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Durotar"
+       }
+      },
+      "21": {
+       "at": 1795846845,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Undercity Cockroach",
+     "spells": {}
+    },
+    "272389": {
+     "levels": {
+      "60": {
+       "at": 1795907614,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bird of Prey",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Alterac Mountains"
+       }
+      }
+     },
+     "name": "Marsh Owl",
+     "spells": {}
+    },
+    "273003": {
+     "levels": {
+      "1": {
+       "at": 1795825294,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Worg Pup",
+     "spells": {}
+    },
+    "273004": {
+     "levels": {
+      "1": {
+       "at": 1795825422,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Cat",
+     "spells": {}
+    },
+    "274734": {
+     "levels": {
+      "55": {
+       "at": 1795883456,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Yiyo Nightwalker",
+     "spells": {}
+    },
+    "274855": {
+     "levels": {
+      "1": {
+       "at": 1795886922,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Nyx",
+     "spells": {}
+    },
+    "274856": {
+     "levels": {
+      "1": {
+       "at": 1795886922,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Poe",
+     "spells": {}
+    },
+    "274930": {
+     "levels": {
+      "12": {
+       "at": 1795822848,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Lyvia Stormsinger",
+     "spells": {}
+    },
+    "275164": {
+     "levels": {
+      "55": {
+       "at": 1795915440,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2.5,
+        "ty": "Elemental",
+        "z": "Hillsbrad Foothills"
+       }
+      }
+     },
+     "name": "Arcane Sentry",
+     "spells": {}
+    }
+   },
+   "received": "2026-11-29",
+   "sender": "6a0375c631fa",
+   "spells": {}
   }
  ],
  "seen": [
@@ -2497,7 +2870,8 @@
   "47ba265288aea7b2",
   "4c391f88ce695813",
   "7e735ec72cd35f1c",
-  "1686a62a95d0d7cf"
+  "1686a62a95d0d7cf",
+  "9896ed65ec062e62"
  ],
  "version": 1
 }

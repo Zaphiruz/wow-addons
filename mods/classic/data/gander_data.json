@@ -15342,7 +15342,7 @@
     "262504": {
      "levels": {
       "55": {
-       "at": 1795818158,
+       "at": 1795912028,
        "v": {
         "class": "WARRIOR",
         "n": "Earthen Ring Shaman",
@@ -15777,7 +15777,7 @@
     "264078": {
      "levels": {
       "30": {
-       "at": 1795708126,
+       "at": 1795823182,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -16011,7 +16011,7 @@
     "266484": {
      "levels": {
       "30": {
-       "at": 1795720527,
+       "at": 1795845681,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -16052,6 +16052,17 @@
         "z": "Thunder Bluff"
        }
       },
+      "19": {
+       "at": 1795833239,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Durotar"
+       }
+      },
       "20": {
        "at": 1795838317,
        "v": {
@@ -16061,6 +16072,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Silverpine Forest"
+       }
+      },
+      "28": {
+       "at": 1795845832,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
        }
       },
       "30": {
@@ -16094,7 +16116,7 @@
        }
       },
       "37": {
-       "at": 1795901112,
+       "at": 1795912216,
        "v": {
         "class": "WARRIOR",
         "n": "Excitable Slime",
@@ -16113,6 +16135,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "7": {
+       "at": 1795819492,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
        }
       }
      },
@@ -16865,6 +16898,17 @@
         "z": "Durotar"
        }
       },
+      "24": {
+       "at": 1795833485,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
       "29": {
        "at": 1795399235,
        "v": {
@@ -16942,6 +16986,17 @@
       },
       "43": {
        "at": 1795830684,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
+      "60": {
+       "at": 1795889451,
        "v": {
         "class": "WARRIOR",
         "n": "Prairie Wolf Pup",
@@ -17212,7 +17267,7 @@
     "270038": {
      "levels": {
       "50": {
-       "at": 1795840687,
+       "at": 1795896752,
        "v": {
         "armor": 2444,
         "class": "PALADIN",
@@ -17424,6 +17479,17 @@
         "z": "Zephras Isle"
        }
       },
+      "14": {
+       "at": 1795822533,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Zephras Isle"
+       }
+      },
       "41": {
        "at": 1795662821,
        "v": {
@@ -17483,6 +17549,17 @@
         "z": "Orgrimmar"
        }
       },
+      "30": {
+       "at": 1795832035,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Plagued Cockroach",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "34": {
        "at": 1795658781,
        "v": {
@@ -17511,6 +17588,17 @@
     },
     "271915": {
      "levels": {
+      "19": {
+       "at": 1795894613,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jungle Boa",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
+       }
+      },
       "36": {
        "at": 1795912111,
        "v": {
@@ -17567,6 +17655,17 @@
     },
     "272012": {
      "levels": {
+      "33": {
+       "at": 1795908990,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cat Familiar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Arathi Highlands"
+       }
+      },
       "40": {
        "at": 1795806065,
        "v": {
@@ -17606,6 +17705,17 @@
         "z": "Undercity"
        }
       },
+      "11": {
+       "at": 1795841244,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
       "12": {
        "at": 1795701600,
        "v": {
@@ -17615,6 +17725,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "14": {
+       "at": 1795846239,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
        }
       },
       "16": {
@@ -17637,6 +17758,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "23": {
+       "at": 1795819341,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
        }
       },
       "30": {
@@ -17681,6 +17813,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Tirisfal Glades"
+       }
+      },
+      "39": {
+       "at": 1795895032,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
        }
       },
       "54": {
@@ -17821,6 +17964,17 @@
         "z": "Orgrimmar"
        }
       },
+      "33": {
+       "at": 1795911457,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "34": {
        "at": 1795375384,
        "v": {
@@ -17841,6 +17995,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "41": {
+       "at": 1795887284,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
        }
       },
       "45": {
@@ -17891,6 +18056,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Durotar"
+       }
+      },
+      "15": {
+       "at": 1795832686,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
        }
       },
       "16": {
@@ -17970,6 +18146,17 @@
         "z": "Orgrimmar"
        }
       },
+      "39": {
+       "at": 1795908978,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Arathi Highlands"
+       }
+      },
       "40": {
        "at": 1795697773,
        "v": {
@@ -18021,9 +18208,12 @@
     "272526": {
      "levels": {
       "55": {
-       "at": 1795746974,
+       "at": 1795913444,
        "v": {
+        "armor": 3292,
         "class": "WARRIOR",
+        "dmax": 117.03,
+        "dmin": 101.7,
         "n": "Glix Xizzix",
         "run": 8,
         "spd": 2,
@@ -18369,7 +18559,7 @@
     "274974": {
      "levels": {
       "55": {
-       "at": 1795754296,
+       "at": 1795830094,
        "v": {
         "class": "WARRIOR",
         "n": "Enraged Orgrimmar Grunt",
@@ -18503,6 +18693,17 @@
         "z": "The Barrens"
        }
       },
+      "16": {
+       "at": 1795882202,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Durotar"
+       }
+      },
       "25": {
        "at": 1795378588,
        "v": {
@@ -18545,8 +18746,19 @@
         "z": "Hillsbrad Foothills"
        }
       },
+      "33": {
+       "at": 1795808242,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
       "35": {
-       "at": 1795888917,
+       "at": 1795901359,
        "v": {
         "class": "WARRIOR",
         "run": 8,
@@ -18881,7 +19093,7 @@
     "276171": {
      "levels": {
       "35": {
-       "at": 1795818161,
+       "at": 1795823175,
        "v": {
         "armor": 707,
         "class": "MAGE",
@@ -18976,7 +19188,7 @@
     "276795": {
      "levels": {
       "52": {
-       "at": 1795720410,
+       "at": 1795831350,
        "v": {
         "class": "MAGE",
         "n": "Anya Rince",
@@ -19305,7 +19517,7 @@
     "277882": {
      "levels": {
       "12": {
-       "at": 1795642874,
+       "at": 1795835910,
        "v": {
         "class": "WARRIOR",
         "fam": "Bat",
