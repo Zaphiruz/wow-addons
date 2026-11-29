@@ -496,7 +496,7 @@
     "10378": {
      "levels": {
       "55": {
-       "at": 1795749773,
+       "at": 1795916149,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -4145,7 +4145,7 @@
     "13839": {
      "levels": {
       "60": {
-       "at": 1795906545,
+       "at": 1795915042,
        "v": {
         "class": "WARRIOR",
         "n": "Royal Dreadguard",
@@ -4223,7 +4223,7 @@
     "1387": {
      "levels": {
       "55": {
-       "at": 1795814690,
+       "at": 1795915684,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -4650,7 +4650,7 @@
     "14440": {
      "levels": {
       "60": {
-       "at": 1795800699,
+       "at": 1795924270,
        "v": {
         "class": "WARRIOR",
         "n": "Hunter Sagewind",
@@ -4668,7 +4668,7 @@
     "14441": {
      "levels": {
       "60": {
-       "at": 1795573874,
+       "at": 1795923158,
        "v": {
         "class": "WARRIOR",
         "n": "Hunter Ragetotem",
@@ -4686,7 +4686,7 @@
     "14442": {
      "levels": {
       "60": {
-       "at": 1795794407,
+       "at": 1795923926,
        "v": {
         "class": "WARRIOR",
         "n": "Hunter Thunderhorn",
@@ -5432,7 +5432,7 @@
        }
       },
       "7": {
-       "at": 1795846640,
+       "at": 1795914650,
        "v": {
         "class": "WARRIOR",
         "fam": "Bat",
@@ -5736,7 +5736,7 @@
     "16096": {
      "levels": {
       "55": {
-       "at": 1795803191,
+       "at": 1795915554,
        "v": {
         "class": "WARRIOR",
         "n": "Steamwheedle Bruiser",
@@ -8218,7 +8218,7 @@
     "2227": {
      "levels": {
       "25": {
-       "at": 1795720501,
+       "at": 1795915090,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -9591,7 +9591,7 @@
     "2425": {
      "levels": {
       "-1": {
-       "at": 1795906526,
+       "at": 1795915085,
        "v": {
         "armor": 2978,
         "class": "PALADIN",
@@ -10018,7 +10018,7 @@
     "2488": {
      "levels": {
       "34": {
-       "at": 1795814798,
+       "at": 1795915860,
        "v": {
         "armor": 1353,
         "class": "WARRIOR",
@@ -11482,7 +11482,7 @@
        }
       },
       "42": {
-       "at": 1795560166,
+       "at": 1795921366,
        "v": {
         "class": "WARRIOR",
         "n": "Searing Totem",
@@ -15306,6 +15306,17 @@
         "z": "Tirisfal Glades"
        }
       },
+      "20": {
+       "at": 1795924222,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Musical Gustjumper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "26": {
        "at": 1795908992,
        "v": {
@@ -16952,6 +16963,17 @@
         "run": 8,
         "spd": 2
        }
+      },
+      "39": {
+       "at": 1795921812,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rat Familiar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
       }
      },
      "name": "Rat Familiar",
@@ -16994,7 +17016,7 @@
     "266484": {
      "levels": {
       "30": {
-       "at": 1795845681,
+       "at": 1795915088,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -18805,6 +18827,17 @@
         "z": "Tirisfal Glades"
        }
       },
+      "45": {
+       "at": 1795912548,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jungle Boa",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
       "52": {
        "at": 1795877979,
        "v": {
@@ -19146,6 +19179,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "23": {
+       "at": 1795922641,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "30": {
@@ -20091,7 +20135,7 @@
        }
       },
       "35": {
-       "at": 1795901359,
+       "at": 1795922642,
        "v": {
         "class": "WARRIOR",
         "run": 8,
@@ -21272,7 +21316,7 @@
     "2858": {
      "levels": {
       "55": {
-       "at": 1795808583,
+       "at": 1795916011,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -25550,7 +25594,7 @@
        }
       },
       "23": {
-       "at": 1795752335,
+       "at": 1795916359,
        "v": {
         "class": "WARRIOR",
         "n": "Stormhide",
@@ -25626,7 +25670,7 @@
        }
       },
       "19": {
-       "at": 1795817778,
+       "at": 1795921590,
        "v": {
         "class": "WARRIOR",
         "n": "Stormsnout",
@@ -26860,7 +26904,7 @@
     "3300": {
      "levels": {
       "1": {
-       "at": 1795749455,
+       "at": 1795916130,
        "v": {
         "class": "WARRIOR",
         "n": "Adder",
@@ -31227,7 +31271,7 @@
     "3934": {
      "levels": {
       "30": {
-       "at": 1795716535,
+       "at": 1795916032,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -32337,7 +32381,7 @@
     "4075": {
      "levels": {
       "1": {
-       "at": 1795802524,
+       "at": 1795914654,
        "v": {
         "class": "WARRIOR",
         "n": "Rat",
@@ -36858,7 +36902,7 @@
     "4624": {
      "levels": {
       "57": {
-       "at": 1795808496,
+       "at": 1795915966,
        "v": {
         "class": "WARRIOR",
         "n": "Booty Bay Bruiser",
@@ -40716,6 +40760,15 @@
         "ty": "Totem",
         "z": "Tirisfal Glades"
        }
+      },
+      "42": {
+       "at": 1795920796,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Strength of Earth Totem III",
+        "ty": "Totem",
+        "z": "The Barrens"
+       }
       }
      },
      "name": "Strength of Earth Totem III",
@@ -43793,7 +43846,7 @@
        }
       },
       "35": {
-       "at": 1795376375,
+       "at": 1795920522,
        "v": {
         "class": "WARRIOR",
         "n": "Withered Spearhide",
@@ -43810,8 +43863,20 @@
     },
     "7335": {
      "levels": {
+      "35": {
+       "at": 1795920488,
+       "v": {
+        "class": "MAGE",
+        "n": "Death's Head Geomancer",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Razorfen Downs"
+       }
+      },
       "36": {
-       "at": 1795376379,
+       "at": 1795917610,
        "v": {
         "class": "MAGE",
         "n": "Death's Head Geomancer",
@@ -43866,6 +43931,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "42": {
+       "at": 1795921178,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem IV",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "The Barrens"
        }
       }
      },
@@ -44043,6 +44119,17 @@
         "z": "Tirisfal Glades"
        }
       },
+      "32": {
+       "at": 1795922908,
+       "v": {
+        "class": "WARRIOR",
+        "n": "White Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "39": {
        "at": 1795897273,
        "v": {
@@ -44132,6 +44219,17 @@
     },
     "7389": {
      "levels": {
+      "50": {
+       "at": 1795922029,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Senegal",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "57": {
        "at": 1795614524,
        "v": {
@@ -44858,7 +44956,7 @@
     "773": {
      "levels": {
       "35": {
-       "at": 1795814840,
+       "at": 1795915816,
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
@@ -45156,7 +45254,7 @@
     "7873": {
      "levels": {
       "33": {
-       "at": 1795375979,
+       "at": 1795921283,
        "v": {
         "class": "WARRIOR",
         "n": "Razorfen Battleguard",
@@ -45168,7 +45266,7 @@
        }
       },
       "34": {
-       "at": 1795375420,
+       "at": 1795921366,
        "v": {
         "class": "WARRIOR",
         "n": "Razorfen Battleguard",
@@ -45185,8 +45283,20 @@
     },
     "7874": {
      "levels": {
+      "33": {
+       "at": 1795921366,
+       "v": {
+        "class": "MAGE",
+        "n": "Razorfen Thornweaver",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      },
       "34": {
-       "at": 1795375563,
+       "at": 1795921175,
        "v": {
         "class": "MAGE",
         "n": "Razorfen Thornweaver",
@@ -45730,7 +45840,7 @@
     "8359": {
      "levels": {
       "30": {
-       "at": 1795800682,
+       "at": 1795924277,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
