@@ -61,6 +61,15 @@ end
 -- A player the game knows under `unit` (party1, target, nameplate3, ...).
 function see(unit, p) units[unit] = { name = p.name, realm = p.realm, level = p.level, isPlayer = true,
                                       group = p.group, guild = p.guild, guid = p.guid } end
+-- World of Warcraft: Forever. The second value of UnitName is the surname
+-- there, not a realm (see() keeps it in `realm`), the realm name is blank,
+-- and the guild list writes a member "First Surname".
+function forever()
+  tocVersion = 16001
+  function GetRealmName() return "" end
+  function GetNormalizedRealmName() return "" end
+  units.player = { name = "Brann", realm = "Quickfoot", level = 19, isPlayer = true, guid = ME }
+end
 -- That unit's player levels up.
 function ding(unit, level) units[unit].level = level; fire("UNIT_LEVEL", unit) end
 
@@ -438,6 +447,91 @@ SCENARIOS = {
   fire("GUILD_ROSTER_UPDATE")
   advance(3)
   ok(list(said) == "GUILD: Grats on 11, Ann!", list(said))
+''',
+
+# ---- Forever: one player, written two ways ----
+"Forever: a guild mate in your group who dings gets one reaction": r'''
+  forever(); login(nil); allOn()
+  roster = { { name = "Tobbin Greywhistle", level = 19, online = true, guid = ANN },
+             { name = "Brann Quickfoot", level = 19, online = true, guid = ME } }
+  fire("GUILD_ROSTER_UPDATE")
+  see("party1", { name = "Tobbin", realm = "Greywhistle", level = 19, group = true, guild = true, guid = ANN })
+  joined()
+  ding("party1", 20)
+  roster[1].level = 20
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(list(said) == "PARTY: Gz Tobbin, 20!", list(said))
+''',
+"Forever: a guild mate you're looking at is congratulated once": r'''
+  forever(); login(nil); allOn()
+  roster = { { name = "Tobbin Greywhistle", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  see("target", { name = "Tobbin", realm = "Greywhistle", level = 10, guild = true, guid = ANN })
+  fire("PLAYER_TARGET_CHANGED")
+  ding("target", 11)
+  advance(3)
+  roster[1].level = 11
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Tobbin!", list(said))
+''',
+"Forever: the guild list's ding is seen first, the unit's second: still once": r'''
+  forever(); login(nil); allOn()
+  roster = { { name = "Tobbin Greywhistle", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  see("target", { name = "Tobbin", realm = "Greywhistle", level = 10, guild = true, guid = ANN })
+  fire("PLAYER_TARGET_CHANGED")
+  roster[1].level = 11
+  fire("GUILD_ROSTER_UPDATE")
+  ding("target", 11)
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Tobbin!", list(said))
+  ok(list(emotes) == "CONGRATULATE", "they're your target, so the real emote plays: " .. list(emotes))
+''',
+"Forever: a guild mate seen only on the guild list is named by first name": r'''
+  forever(); login(nil); allOn()
+  roster = { { name = "Tobbin Greywhistle", level = 10, online = true, guid = ANN } }
+  fire("GUILD_ROSTER_UPDATE")
+  roster[1].level = 11
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  ok(list(said) == "GUILD: Grats on 11, Tobbin!", list(said))
+''',
+"Forever: a group member who shares your first name is still cheered": r'''
+  forever(); login(nil); allOn()
+  see("party1", { name = "Brann", realm = "Oakfist", level = 19, group = true, guid = BOB })
+  joined()
+  ding("party1", 20)
+  advance(3)
+  ok(list(said) == "PARTY: Gz Brann, 20!", list(said))
+''',
+"Forever: your own nameplate isn't cheered, whatever the game says it is": r'''
+  forever(); login(nil); allOn()
+  -- UnitIsUnit(unit, "player") came back false, but the character ID is yours.
+  see("nameplate1", { name = "Brann", realm = "Quickfoot", level = 19, guild = true, guid = ME })
+  fire("NAME_PLATE_UNIT_ADDED", "nameplate1")
+  ding("nameplate1", 20)
+  advance(3)
+  ok(#said == 0 and #emotes == 0, "cheered yourself: " .. list(said) .. " / " .. list(emotes))
+''',
+"Forever: a stranger is whispered with their surname, and named by first name": r'''
+  forever(); login(nil); allOn()
+  see("target", { name = "Mirelle", realm = "Ashdown", level = 10, guid = BOB })
+  fire("PLAYER_TARGET_CHANGED")
+  ding("target", 11)
+  advance(3)
+  ok(list(said) == "WHISPER:Mirelle-Ashdown: Gz on 11!", list(said))
+''',
+"two players with one name on different realms are each cheered": r'''
+  login(nil); allOn()
+  see("target", { name = "Eve", realm = "Mograine", level = 40, guid = ANN })
+  fire("PLAYER_TARGET_CHANGED")
+  see("mouseover", { name = "Eve", level = 40, guid = BOB })
+  fire("UPDATE_MOUSEOVER_UNIT")
+  ding("target", 41); ding("mouseover", 41)
+  advance(3)
+  ok(#said == 2, list(said))
 ''',
 
 # ---- strangers ----

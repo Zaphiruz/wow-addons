@@ -72,14 +72,31 @@ local DELAY_MIN, DELAY_MAX = 1, 3  -- seconds before reacting
 local MAX_CHAT = 255               -- the game's limit for one chat line
 
 local myRealm
-local reacted = {}                 -- "Name-Realm:level" -> true
+-- Who has been cheered for a level: "<character ID>:level" and
+-- "Name-Realm:level" -> true. The ID is what counts when the game gives one:
+-- the same player's name is written differently from place to place.
+local reacted = {}
 
--- "Name-Realm" for the player under unit, or nil.
+-- "Name-Realm" for the player under unit, or nil. On Forever the second
+-- value of UnitName is the surname, so there this is "First-Surname", while
+-- the guild list writes the same player "First Surname".
 local function fullName(unit)
   local name, realm = UnitName(unit)
   if isSecret(name) or isSecret(realm) or type(name) ~= "string" or name == "" then return end
   if type(realm) ~= "string" or realm == "" then realm = myRealm end
   return name .. "-" .. realm
+end
+
+-- The character ID of the player under unit, or nil when the game won't say.
+local function idOf(unit)
+  local ok, id = pcall(UnitGUID, unit)
+  if ok and not isSecret(id) and type(id) == "string" and id ~= "" then return id end
+end
+
+-- The name to call a player in a message: the first name, without realm or surname.
+local function firstName(full)
+  local short = Ambiguate(full, "short")
+  return short:match("^[^%s%-]+") or short
 end
 
 local function fill(message, name, level)
@@ -132,8 +149,10 @@ local function emoteLine(token, name)
   return format("%ss at %s.", token:lower(), name)
 end
 
--- Is full the player you have targeted?
-local function isTarget(full)
+-- Is this player the one you have targeted? By character ID when both are known.
+local function isTarget(full, guid)
+  local id = guid and idOf("target")
+  if id then return id == guid end
   local ok, name = pcall(fullName, "target")
   return ok and name == full
 end
@@ -147,9 +166,9 @@ local emoteLinesBlocked = (select(4, GetBuildInfo()) or 0) >= 16000
 -- is ignored. So the player who dinged gets the real emote if they're your
 -- target, and otherwise a custom emote line naming them. A plain emote never
 -- plays while someone else (or nobody) is targeted: it would cheer at them.
-local function emoteAt(kind, token, full, short)
+local function emoteAt(kind, token, full, short, guid)
   local emote = (C_ChatInfo and C_ChatInfo.PerformEmote) or DoEmote
-  if kind ~= "self" and not isTarget(full) then
+  if kind ~= "self" and not isTarget(full, guid) then
     if emoteLinesBlocked then
       dbg("no emote: %s is not your target (Forever blocks emote lines)", short)
       return
@@ -166,12 +185,12 @@ local function emoteAt(kind, token, full, short)
   if emote then pcall(emote, token) end
 end
 
-local function perform(kind, full, level)
+local function perform(kind, full, level, guid)
   local cfg = db[kind]
   if not cfg.on then return end
-  local short, target = Ambiguate(full, "short"), Ambiguate(full, "none")
+  local short, target = firstName(full), Ambiguate(full, "none")
 
-  if cfg.emote ~= "" then emoteAt(kind, cfg.emote, full, short) end
+  if cfg.emote ~= "" then emoteAt(kind, cfg.emote, full, short, guid) end
 
   local text = fill(cfg.message, short, level)
   if strtrim(text) == "" then return end
@@ -223,12 +242,15 @@ local function justReached(level)
 end
 
 -- source says where the ding was seen, for /huzzah debug. notMe is true when
--- the player's character ID has already shown it isn't you.
-local function react(kind, full, level, source, notMe)
+-- the player's character ID has already shown it isn't you. guid is their
+-- character ID when it's known: one level-up then gets one reaction, however
+-- the name was written where it was seen.
+local function react(kind, full, level, source, notMe, guid)
   if kind ~= "self" and not notMe and isMe(full) then return end  -- your own ding is "self" only
-  local key = full .. ":" .. level
-  if reacted[key] then return end
-  reacted[key] = true
+  local byName, byID = full .. ":" .. level, guid and (guid .. ":" .. level)
+  if reacted[byName] or (byID and reacted[byID]) then return end
+  reacted[byName] = true
+  if byID then reacted[byID] = true end
   dbg("%s reached level %d (%s, from %s)", full, level, kind, source)
   if not db[kind].on then return end
   -- Checked when the reaction is due: your own PLAYER_LEVEL_UP can come
@@ -241,7 +263,7 @@ local function react(kind, full, level, source, notMe)
   end
   if skip() then return end
   C_Timer.After(DELAY_MIN + math.random() * (DELAY_MAX - DELAY_MIN), function()
-    if not skip() then perform(kind, full, level) end
+    if not skip() then perform(kind, full, level, guid) end
   end)
 end
 
@@ -267,16 +289,20 @@ local levels = {}        -- "Name-Realm" -> last level seen
 -- an older level for a moment after someone joins).
 local grouped = {}
 
--- Name of another player under unit, and their level when the game shows it.
+-- Name of another player under unit, their level when the game shows it,
+-- and their character ID when it does.
 local function playerAt(unit)
   if not UnitIsPlayer(unit) then return end
   local me = UnitIsUnit(unit, "player")
   if isSecret(me) or me then return end  -- hidden: it might be you
   local full = fullName(unit)
   if not full then return end
+  local guid = idOf(unit)
+  rememberMe()
+  if guid and guid == myGUID then return end  -- you, whatever UnitIsUnit said
   local level = UnitLevel(unit)
   if isSecret(level) or type(level) ~= "number" or level <= 0 then level = nil end
-  return full, level
+  return full, level, guid
 end
 
 local function remember(unit)
@@ -315,7 +341,7 @@ end
 
 local function onUnitLevel(unit)
   if type(unit) ~= "string" or unit == "player" then return end
-  local full, level = playerAt(unit)
+  local full, level, guid = playerAt(unit)
   if not (full and level) then return end
   local old, kind = levels[full], kindOf(unit)
   levels[full] = level
@@ -330,7 +356,9 @@ local function onUnitLevel(unit)
       return
     end
   end
-  if old and level > old then react(kind, full, level, unit) end
+  -- With both character IDs known the game has shown it isn't you: a player
+  -- who shares your first name is cheered like anyone else.
+  if old and level > old then react(kind, full, level, unit, guid ~= nil and myGUID ~= nil, guid) end
 end
 
 -- Each readable guild list entry: name ("Name-Realm"), level, online and
@@ -368,7 +396,7 @@ local function scanGuild()
       seen[m.name] = true
       local old = listed[m.name] and levels[m.name]
       levels[m.name] = m.level
-      if old and m.level > old and m.online then react("guild", m.name, m.level, "the guild list") end
+      if old and m.level > old and m.online then react("guild", m.name, m.level, "the guild list", nil, m.guid) end
     end
   end
   -- A list the game gave empty or partly hidden doesn't say who left.
@@ -479,7 +507,7 @@ local function onHeard(prefix, text, channel, sender)
     return
   end
   if (levels[full] or 0) < level then levels[full] = level end
-  react(kind, full, level, "their Huzzah on " .. channel, true)
+  react(kind, full, level, "their Huzzah on " .. channel, true, guid)
 end
 
 ---------------------------------------------------------------------------

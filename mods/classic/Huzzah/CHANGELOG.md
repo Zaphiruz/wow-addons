@@ -1,5 +1,12 @@
 # Huzzah changelog
 
+## 0.3.1 (2026-11-28)
+
+- World of Warcraft: Forever: a guildmate in your group, or one you're looking at, is congratulated once for a level. Before, they could get two messages: the game writes their name one way on the guild list and another way in the world, and Huzzah took them for two players.
+- Forever: a player who shares your first name is now cheered like anyone else. Before, Huzzah took them for you and stayed quiet.
+- Forever: `{name}` in your messages is always the first name. From the guild list it used to be the full name.
+- Forever: a guildmate who is your target gets the real emote even when Huzzah noticed their level on the guild list first.
+
 ## 0.3.0 (2026-11-28)
 
 - The debug messages can be switched on in Options > AddOns > Huzzah, as well as with /huzzah debug.
