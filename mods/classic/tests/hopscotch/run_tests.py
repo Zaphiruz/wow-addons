@@ -17,9 +17,18 @@ StaticPopupDialogs = {}
 RAID_CLASS_COLORS = { PRIEST = { r = 1, g = 1, b = 1 }, MAGE = { r = 0.4, g = 0.8, b = 0.9 } }
 
 -- The player, as the movement code sees them.
-player = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST",
+player = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", guid = "Player-1-000000A1",
+           surname = nil, noid = false,
            falling = false, swimming = false, dead = false, taxi = false,
            zone = "Elwynn Forest", instance = "none" }
+-- World of Warcraft: Forever. A character has a first name and a surname, the
+-- realm name is blank, and some values can be secret.
+SECRET = {}
+function forever(first, surname, class, guid)
+  player.name, player.surname, player.realm = first, surname, ""
+  player.class, player.guid = class or player.class, guid or player.guid
+  issecretvalue = function(v) return rawequal(v, SECRET) end
+end
 function GetRealZoneText() return player.zone end
 function IsInInstance() return player.instance ~= "none", player.instance end
 -- Walk (or port) into another zone.
@@ -27,7 +36,9 @@ function goTo(zone, instance)
   player.zone, player.instance = zone, instance or "none"
   fire("ZONE_CHANGED_NEW_AREA")
 end
-function UnitName(u) if u == "player" then return player.name end end
+-- On Classic Era the second value is the realm, nil for yourself. On Forever
+-- it's the surname (Blizzard's Camelot NameUtil reads it that way).
+function UnitName(u) if u == "player" then return player.name, player.surname end end
 function GetRealmName() return player.realm end
 function UnitClass(u) if u == "player" then return player.class:sub(1, 1) .. player.class:sub(2):lower(), player.class end end
 function IsFalling() return player.falling end
@@ -74,7 +85,23 @@ function IsInGuild() return guild end
 function IsInGroup() return #group > 0 end
 function IsInRaid() return raid and #group > 0 end
 function GetNumGroupMembers() return #group > 0 and #group + 1 or 0 end
-local function inGroup(name) for _, n in ipairs(group) do if n == name then return true end end return false end
+-- A member is a name, or { name = , guid = } for one whose character ID matters.
+local function inGroup(name)
+  for _, n in ipairs(group) do
+    if (type(n) == "table" and n.name or n) == name then return true end
+  end
+  return false
+end
+function UnitGUID(u)
+  if u == "player" then
+    if player.noid then return SECRET end
+    return player.guid
+  end
+  local kind, i = u:match("^(%a+)(%d+)$")
+  if not kind or (kind == "raid") ~= (raid and true or false) then return nil end
+  local member = group[tonumber(i)]
+  if type(member) == "table" then return member.guid end
+end
 function UnitInParty(name) return not raid and inGroup(name) end
 function UnitInRaid(name) if raid and inGroup(name) then return 1 end end
 function Ambiguate(name, how) return (name:gsub("%-.*$", "")) end
@@ -103,8 +130,27 @@ end
 local noop = function() end
 local widgetMT = { __index = function() return noop end }
 function widget(kind, name, parent)
-  local w = setmetatable({ kind = kind, name = name, parent = parent, scripts = {}, shown = true,
-                           enabled = true, text = "", points = {}, moving = false, checked = false }, widgetMT)
+  local w = setmetatable({ kind = kind, name = name, parent = parent, scripts = {}, hooks = {}, shown = true,
+                           enabled = true, text = "", points = {}, moving = false, checked = false,
+                           value = 0, low = 0, high = 0 }, widgetMT)
+  function w:HookScript(s, fn) self.hooks[s] = self.hooks[s] or {}; table.insert(self.hooks[s], fn) end
+  -- The player types into an edit box.
+  function w:Type(t)
+    self.text = t
+    if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, true) end
+    for _, fn in ipairs(self.hooks.OnTextChanged or {}) do fn(self, true) end
+  end
+  -- A slider: setting a new value tells its script, as the game does.
+  function w:SetMinMaxValues(low, high) self.low, self.high = low, high end
+  function w:GetValue() return self.value end
+  function w:SetValue(v)
+    v = math.max(self.low, math.min(self.high, v))
+    if v == self.value then return end
+    self.value = v
+    if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self, v) end
+  end
+  -- Turn the mouse wheel over a frame: 1 is up, -1 is down.
+  function w:Wheel(delta) self.scripts.OnMouseWheel(self, delta) end
   function w:SetScript(s, fn) self.scripts[s] = fn end
   function w:GetScript(s) return self.scripts[s] end
   function w:SetText(t) self.text = t == nil and "" or tostring(t) end
@@ -201,6 +247,12 @@ function CreateFrame(kind, name, parent, template)
     w.TitleText = widget("FontString", nil, w)
     w.CloseButton = widget("Button", nil, w)
   end
+  -- The game's search box has its own script for typing: it hides the grey
+  -- hint and shows the clear button. An addon must hook it, not replace it.
+  if template == "SearchBoxTemplate" then
+    w.Instructions = widget("FontString", nil, w)
+    w.scripts.OnTextChanged = function(self) self.templateSaw = self.text end
+  end
   if name then _G[name] = w end
   return w
 end
@@ -243,18 +295,38 @@ function login(saved)
 end
 function cmd(s) out = {}; SlashCmdList.HOPSCOTCH(s); return table.concat(out, "\n") end
 function ok(c, m) if not c then error("FAIL: " .. m, 2) end end
-function mine() return HopscotchDB.chars["Zaphiruz-Whitemane"] end
+function mine() return HopscotchDB.chars[player.guid] end
+-- The numbers message this character sends: kind is S or SQ.
+function numbers(kind, char, total, best)
+  return format("1:%s:%d:%d:%d:%s:%s", kind, char, total, best or 0, player.guid, player.class)
+end
+function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
 function win() return HopscotchWindow end
-function shownRows(list)
+-- Open the window if need be and go to a tab: chars, players, places, runs or options.
+function tab(name) if not (win() and win():IsShown()) then cmd("") end; win().tabs[name]:Click() end
+-- The rows a table is showing: chars, players, places or runs.
+function rowsOf(name)
   local t = {}
-  for _, r in ipairs(list or win().rows) do if r:IsShown() then t[#t+1] = r end end
+  for _, r in ipairs(win().tables[name].rows) do if r:IsShown() then t[#t+1] = r end end
   return t
 end
-function playerRows() return shownRows(win().playerRows) end
-function placesTab() if not (win() and win():IsShown()) then cmd("") end; win().tabs.places:Click() end
+function shownRows() return rowsOf("chars") end
+function playerRows() return rowsOf("players") end
+function placeRows() return rowsOf("places") end
+function runRows() return rowsOf("runs") end
+-- The names a table shows, top to bottom, without colour codes or "(you)".
+function namesOf(name)
+  local t = {}
+  for _, r in ipairs(rowsOf(name)) do
+    t[#t+1] = (r.name:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub(" %(you%)", ""))
+  end
+  return table.concat(t, ", ")
+end
+function heading(name, key) return win().tables[name].headers[key] end
+function placesTab() tab("places") end
 function where() return HopscotchCounter.where:IsShown() and HopscotchCounter.where:GetText() or nil end
 function hops(n) for i = 1, n do hop() end end
-function playersTab() if not (win() and win():IsShown()) then cmd("") end; win().tabs.players:Click() end
+function playersTab() tab("players") end
 '''
 
 SCENARIOS = {
@@ -512,7 +584,7 @@ SCENARIOS = {
   ok(#shownRows() == 1 and win().total:GetText() == "5", "list and total update")
 ''',
 "window checkboxes lock and hide the counter": r'''
-  login(nil); cmd("")
+  login(nil); tab("options")
   ok(not win().lockBox:GetChecked() and win().showBox:GetChecked(), "start state")
   win().lockBox:Click()
   ok(HopscotchDB.counter.locked, "locked")
@@ -528,6 +600,172 @@ SCENARIOS = {
   ok(found, "in UISpecialFrames")
 ''',
 
+"Forever: the window shows full names, so same-name characters can be told apart": r'''
+  forever("Brann", "Oakfist", "HUNTER", "Player-7-00000B01")
+  login(nil); hops(3)
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(HopscotchDB); hop()
+  cmd("")
+  ok(namesOf("chars") == "Brann Oakfist, Brann Quickfoot", namesOf("chars"))
+  ok(shownRows()[2].name:GetText():find("%(you%)") and shownRows()[2].you:IsShown(), "you are marked")
+  ok(not shownRows()[1].you:IsShown(), "the other isn't")
+  ok(shownRows()[1].class:GetText() == "Hunter", shownRows()[1].class:GetText())
+  ok(win().summary.char.label:GetText() == "Brann Quickfoot", win().summary.char.label:GetText())
+  playersTab()
+  ok(namesOf("players") == "Brann Quickfoot", "you, in full, on the players tab: " .. namesOf("players"))
+''',
+"the summary strip shows this character, the session, perfect hops and the account": r'''
+  login({ chars = { ["Bankalt-Whitemane"] = { name = "Bankalt", realm = "Whitemane", class = "MAGE", jumps = 1000 },
+                    ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 4000 } } })
+  hops(10); advance(30 * 60); cmd("")
+  local s = win().summary
+  ok(s.char.label:GetText() == "Zaphiruz" and s.char.value:GetText() == "4,010", s.char.value:GetText())
+  ok(s.session.label:GetText() == "This session" and s.session.value:GetText() == "10" and s.session.note:GetText() == "20/h", s.session.note:GetText())
+  ok(s.account.label:GetText() == "Account, 2 characters" and s.account.value:GetText() == "5,010", s.account.label:GetText())
+  tab("places")
+  hop()
+  ok(s.char.value:GetText() == "4,011" and s.account.value:GetText() == "5,011", "it follows jumps on every tab")
+''',
+"the tabs show one view at a time, and the window opens on the tab used last": r'''
+  login(nil); cmd("")
+  ok(win().tab == "chars" and win().tabs.chars.selected and not win().tabs.runs.selected, "opens on Characters")
+  for _, name in ipairs({ "players", "places", "runs", "options", "chars" }) do
+    tab(name)
+    for key, view in pairs(win().views) do
+      ok(view:IsShown() == (key == name), name .. " picked: " .. key .. " is " .. tostring(view:IsShown()))
+    end
+    ok(win().tabs[name].selected, name .. " is marked")
+  end
+  tab("runs")
+  login(HopscotchDB); cmd("")
+  ok(win().tab == "runs" and win().views.runs:IsShown(), "remembered: " .. tostring(win().tab))
+''',
+"clicking a heading sorts by it, a second click turns it round, and it's remembered": r'''
+  login({ chars = {
+    ["Bankalt-Whitemane"] = { name = "Bankalt", realm = "Whitemane", class = "MAGE", jumps = 1904, bestStreak = 2 },
+    ["Lowbie-Doomhowl"] = { name = "Lowbie", realm = "Doomhowl", class = "MAGE", jumps = 377, bestStreak = 9 },
+    ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 4217 } } })
+  cmd("")
+  ok(namesOf("chars") == "Zaphiruz - Whitemane, Bankalt - Whitemane, Lowbie - Doomhowl", "most jumps first: " .. namesOf("chars"))
+  ok(heading("chars", "jumps").arrow:IsShown() and not heading("chars", "name").arrow:IsShown(), "the arrow is on Jumps")
+  heading("chars", "name"):Click()
+  ok(namesOf("chars") == "Bankalt - Whitemane, Lowbie - Doomhowl, Zaphiruz - Whitemane", "by name: " .. namesOf("chars"))
+  ok(heading("chars", "name").arrow:IsShown() and not heading("chars", "jumps").arrow:IsShown(), "the arrow moved")
+  heading("chars", "name"):Click()
+  ok(namesOf("chars") == "Zaphiruz - Whitemane, Lowbie - Doomhowl, Bankalt - Whitemane", "turned round: " .. namesOf("chars"))
+  heading("chars", "best"):Click()
+  ok(namesOf("chars") == "Lowbie - Doomhowl, Bankalt - Whitemane, Zaphiruz - Whitemane", "numbers start largest first: " .. namesOf("chars"))
+  login(HopscotchDB); cmd("")
+  ok(namesOf("chars") == "Lowbie - Doomhowl, Bankalt - Whitemane, Zaphiruz - Whitemane", "remembered: " .. namesOf("chars"))
+''',
+"a value that isn't known sorts last, whichever way round": r'''
+  login({ chars = {
+    ["Aa-Whitemane"] = { name = "Aa", realm = "Whitemane", class = "MAGE", jumps = 5, timedJumps = 600, seconds = 3600 },
+    ["Bb-Whitemane"] = { name = "Bb", realm = "Whitemane", class = "MAGE", jumps = 6, timedJumps = 100, seconds = 3600 },
+    ["Cc-Whitemane"] = { name = "Cc", realm = "Whitemane", class = "MAGE", jumps = 7 } } })
+  cmd("")
+  heading("chars", "rate"):Click()
+  local r = shownRows()
+  ok(r[1].rate:GetText() == "600/h" and r[2].rate:GetText() == "100/h" and r[#r].rate:GetText() == "", "fastest first")
+  heading("chars", "rate"):Click()
+  r = shownRows()
+  ok(r[1].rate:GetText() == "100/h" and r[2].rate:GetText() == "600/h" and r[#r].rate:GetText() == "", "slowest first, unknown still last")
+''',
+"a long list scrolls with the mouse wheel and the bar": r'''
+  login(nil)
+  for i = 1, 40 do hear(format("Player%02d-Whitemane", i), format("1:S:%d:%d", 100 - i, 100 - i), "GUILD") end
+  playersTab()
+  local t = win().tables.players
+  ok(#playerRows() == 15 and t.bar:IsShown(), "15 rows and a bar: " .. #playerRows())
+  ok(playerRows()[1].name:GetText() == "Player01" and playerRows()[1].rank:GetText() == "1", playerRows()[1].name:GetText())
+  t.frame:Wheel(-1)
+  ok(playerRows()[1].name:GetText() == "Player04" and t.bar:GetValue() == 3, "the wheel moves three rows: " .. playerRows()[1].name:GetText())
+  t.bar:SetValue(26)
+  ok(playerRows()[1].name:GetText() == "Player27" and playerRows()[15].name:GetText():find("Zaphiruz"), "the bar goes to the end")
+  for i = 1, 5 do t.frame:Wheel(-1) end
+  ok(playerRows()[15].name:GetText():find("Zaphiruz") and #playerRows() == 15, "it stops at the end")
+  for i = 1, 20 do t.frame:Wheel(1) end
+  ok(playerRows()[1].name:GetText() == "Player01", "and at the top")
+  win().filters.group:Click()
+  ok(#playerRows() == 1 and not t.bar:IsShown(), "a short list has no bar")
+''',
+"search narrows the players and the places": r'''
+  login({ chars = { ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 30,
+                    zones = { ["Elwynn Forest"] = 10, ["Stormwind City"] = 20 } } } })
+  hear("Grimbolt-Whitemane", "1:S:10:50", "GUILD")
+  hear("Mirelle-Whitemane", "1:S:20:40", "GUILD")
+  playersTab()
+  win().playerSearch:Type("  MIR ")
+  ok(namesOf("players") == "Mirelle", namesOf("players"))
+  ok(playerRows()[1].rank:GetText() == "2", "the rank is still theirs among everyone")
+  ok(win().playerSearch.templateSaw == "  MIR ", "the search box's own script still runs")
+  ok(win().footLeft:GetText() == "1 of 3 players", win().footLeft:GetText())
+  win().playerSearch:Type("zzz")
+  ok(#playerRows() == 0 and win().tables.players.empty:IsShown(), "nobody matches")
+  win().playerSearch:Type("")
+  ok(#playerRows() == 3 and not win().tables.players.empty:IsShown() and win().footLeft:GetText() == "3 players", "cleared")
+  placesTab()
+  win().placeSearch:Type("storm")
+  ok(namesOf("places") == "Stormwind City", namesOf("places"))
+''',
+"players show in their class colour once their Hopscotch sends it": r'''
+  login(nil)
+  hear("Grimbolt-Whitemane", "1:S:10:50:2:Player-1-0000AA01:MAGE", "GUILD")
+  hear("Oldie-Whitemane", "1:S:5:5", "GUILD")
+  playersTab()
+  local rows = playerRows()
+  ok(rows[1].name:GetText() == "Grimbolt" and rows[1].name.color[1] == 0.4, "mage blue")
+  ok(rows[2].name:GetText() == "Oldie" and rows[2].name.color[1] == 1 and rows[2].name.color[3] == 1, "white when not known")
+''',
+"Forever: the group filter finds players by character ID": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(nil)
+  hear("Tobbin Greywhistle", "1:S:10:50:2:Player-7-0000AA01:PALADIN", "GUILD")
+  hear("Tobbin Marrowick", "1:S:20:60:3:Player-7-0000AA02:HUNTER", "GUILD")
+  -- the game names the group member by first name only
+  group = { { name = "Tobbin", guid = "Player-7-0000AA01" } }
+  playersTab()
+  win().filters.group:Click()
+  ok(namesOf("players") == "Tobbin Greywhistle, Brann Quickfoot", namesOf("players"))
+''',
+"clicking a player asks them for fresh numbers": r'''
+  login(nil)
+  hear("Grimbolt-Whitemane", "1:S:10:50", "GUILD")
+  playersTab(); sent = {}; out = {}
+  playerRows()[1]:Click()
+  local w = sentTo("WHISPER", "Grimbolt")
+  ok(#w == 1 and w[1] == "1:Q", "asked: " .. #w)
+  ok(table.concat(out, "\n"):find("Grimbolt"), "says it asked")
+  out = {}
+  hear("Grimbolt-Whitemane", "1:S:11:51", "WHISPER")
+  ok(table.concat(out, "\n"):find("11") and playerRows()[1].charJumps:GetText() == "11", "the answer is printed and listed")
+  sent = {}
+  playerRows()[2]:Click()
+  ok(#sent == 0, "clicking yourself asks nobody")
+''',
+"the rank is by account total, whatever the list is sorted by": r'''
+  login(nil)
+  hear("Grimbolt-Whitemane", "1:S:10:50", "GUILD")
+  hear("Mirelle-Whitemane", "1:S:20:40", "GUILD")
+  playersTab()
+  heading("players", "name"):Click()
+  ok(namesOf("players") == "Grimbolt, Mirelle, Zaphiruz", namesOf("players"))
+  local rows = playerRows()
+  ok(rows[1].rank:GetText() == "1" and rows[2].rank:GetText() == "2" and rows[3].rank:GetText() == "3", "ranks")
+  heading("players", "charJumps"):Click()
+  ok(namesOf("players") == "Mirelle, Grimbolt, Zaphiruz" and playerRows()[1].rank:GetText() == "2", namesOf("players"))
+''',
+"a blank realm isn't shown, and removing an old character names it": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login({ chars = { ["Ilsa-"] = { name = "Ilsa", realm = "", class = "ROGUE", jumps = 60 } } })
+  cmd("")
+  ok(namesOf("chars") == "Ilsa, Brann Quickfoot", namesOf("chars"))
+  shownRows()[1].remove:Click()
+  ok(popup and popup.text:find("Remove Ilsa from Hopscotch") and popup.data == "Ilsa-", popup and popup.text or "no popup")
+  press(popup, 1)
+  ok(namesOf("chars") == "Brann Quickfoot" and win().footLeft:GetText() == "1 character", namesOf("chars"))
+''',
+
 # ---- sharing with other players ----
 "login tells the guild and asks for theirs, after a short wait": r'''
   login({ chars = { ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 40 },
@@ -536,7 +774,7 @@ SCENARIOS = {
   ok(#sent == 0, "nothing straight away")
   advance(15)
   local g = sentTo("GUILD")
-  ok(#g == 1 and g[1] == "1:SQ:40:42:0", "guild got " .. table.concat(g, ","))
+  ok(#g == 1 and g[1] == numbers("SQ", 40, 42), "guild got " .. table.concat(g, ","))
 ''',
 "not in a guild or group: sends nothing": r'''
   guild = false
@@ -546,7 +784,7 @@ SCENARIOS = {
 "login while grouped tells the group too": r'''
   group = { "Mirelle" }
   login(nil); advance(15)
-  ok(#sentTo("PARTY") == 1 and sentTo("PARTY")[1] == "1:SQ:0:0:0", "party")
+  ok(#sentTo("PARTY") == 1 and sentTo("PARTY")[1] == numbers("SQ", 0, 0), "party")
 ''',
 "joining a group or raid tells it, once": r'''
   login(nil); advance(15); sent = {}
@@ -562,7 +800,7 @@ SCENARIOS = {
   advance(15); sent = {}
   hear("Grimbolt-Whitemane", "1:SQ:9102:21540", "GUILD")
   local w = sentTo("WHISPER", "Grimbolt-Whitemane")
-  ok(#w == 1 and w[1] == "1:S:7:7:0", "whispered back: " .. table.concat(w, ","))
+  ok(#w == 1 and w[1] == numbers("S", 7, 7), "whispered back: " .. table.concat(w, ","))
   ok(#sentTo("GUILD") == 0, "guild not flooded")
   hear("Grimbolt-Whitemane", "1:Q", "WHISPER")
   ok(#sentTo("WHISPER") == 1, "no second answer straight away")
@@ -577,21 +815,22 @@ SCENARIOS = {
   playersTab()
   local rows = playerRows()
   ok(#rows == 3, "3 rows with you, got " .. #rows)
-  ok(rows[1].name:GetText():find("Grimbolt") and rows[1].name:GetText():find("guild"), rows[1].name:GetText())
+  ok(rows[1].name:GetText():find("Grimbolt") and rows[1].heard:GetText():find("guild"), rows[1].heard:GetText())
   ok(rows[1].charJumps:GetText() == "9,102" and rows[1].total:GetText() == "21,540", "numbers")
   ok(rows[2].name:GetText():find("Zaphiruz") and rows[2].name:GetText():find("you"), "you second: " .. rows[2].name:GetText())
   ok(rows[2].total:GetText() == "6,499", "your total " .. rows[2].total:GetText())
-  ok(rows[3].name:GetText():find("Mirelle") and rows[3].name:GetText():find("group"), "group third")
-  ok(not win().rows[1]:IsShown() or not win().mineView:IsShown(), "my characters view hidden")
+  ok(rows[3].name:GetText():find("Mirelle") and rows[3].heard:GetText():find("group"), "group third")
+  ok(rows[1].rank:GetText() == "1" and rows[3].rank:GetText() == "3", "ranked")
+  ok(win().views.players:IsShown() and not win().views.chars:IsShown(), "only the players view is shown")
 ''',
 "list shows how long ago we heard": r'''
   login(nil)
   hear("Tobbin-Whitemane", "1:S:1045:1045", "GUILD")
   advance(3 * 86400)
   playersTab()
-  ok(playerRows()[1].name:GetText():find("3 days ago"), playerRows()[1].name:GetText())
+  ok(playerRows()[1].heard:GetText() == "guild, 3 days ago", playerRows()[1].heard:GetText())
   hear("Tobbin-Whitemane", "1:S:1046:1046", "GUILD")
-  ok(playerRows()[1].name:GetText():find("just now"), "refreshes: " .. playerRows()[1].name:GetText())
+  ok(playerRows()[1].heard:GetText() == "guild, just now", "refreshes: " .. playerRows()[1].heard:GetText())
 ''',
 "guild and group filters": r'''
   login(nil)
@@ -639,10 +878,10 @@ SCENARIOS = {
   hop(); hop()
   advance(61)
   local g = sentTo("GUILD")
-  ok(#g == 1 and g[1] == "1:S:2:2:0", "update: " .. table.concat(g, ","))
+  ok(#g == 1 and g[1] == numbers("S", 2, 2), "update: " .. table.concat(g, ","))
 ''',
 "sharing off: send nothing, answer nothing, still listen": r'''
-  login(nil); playersTab()
+  login(nil); tab("options")
   ok(win().shareBox:GetChecked(), "on by default")
   win().shareBox:Click()
   ok(HopscotchDB.share == false, "saved")
@@ -679,6 +918,160 @@ SCENARIOS = {
   ok(o:find("/hop compare <name>"), o)
 ''',
 
+# ---- who is who: character IDs, surnames, old saved data ----
+"Forever: two characters with the same first name are counted apart": r'''
+  forever("Brann", "Oakfist", "HUNTER", "Player-7-00000B01")
+  login(nil); hops(3)
+  local saved = HopscotchDB
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(saved); hop()
+  local a, b = saved.chars["Player-7-00000B01"], saved.chars["Player-7-00000B02"]
+  ok(a and a.jumps == 3, "the hunter keeps 3: " .. tostring(a and a.jumps))
+  ok(b and b.jumps == 1, "the priest has 1: " .. tostring(b and b.jumps))
+  ok(a.name == "Brann Oakfist" and b.name == "Brann Quickfoot", "full names: " .. tostring(a.name) .. ", " .. tostring(b.name))
+  ok(count(saved.chars) == 2, "two entries, got " .. count(saved.chars))
+''',
+"Classic Era: the name is as before, and old saved data moves to the character's ID": r'''
+  login({ chars = { ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 41,
+                                               zones = { ["Elwynn Forest"] = 41 }, bestStreak = 4 } } })
+  hop()
+  ok(mine() and mine().jumps == 42 and mine().zones["Elwynn Forest"] == 42, "jumps and zones carried over")
+  ok(mine().name == "Zaphiruz" and mine().realm == "Whitemane" and mine().bestStreak == 4, "who: " .. tostring(mine().name))
+  ok(not HopscotchDB.chars["Zaphiruz-Whitemane"] and count(HopscotchDB.chars) == 1, "the old entry is gone")
+''',
+"another character's old entry is left alone until they log in": r'''
+  login({ chars = { ["Bankalt-Whitemane"] = { name = "Bankalt", realm = "Whitemane", class = "MAGE", jumps = 10 },
+                    ["Zaphiruz-Doomhowl"] = { name = "Zaphiruz", realm = "Doomhowl", class = "PRIEST", jumps = 7 } } })
+  ok(HopscotchDB.chars["Bankalt-Whitemane"].jumps == 10, "the alt is kept")
+  ok(HopscotchDB.chars["Zaphiruz-Doomhowl"].jumps == 7 and mine().jumps == 0, "same name on another realm isn't me")
+''',
+"Forever: a character saved twice when the realm name went blank is put back together": r'''
+  forever("Brann", "Oakfist", "HUNTER", "Player-7-00000B01")
+  login({ chars = {
+    ["Brann-"] = { name = "Brann", realm = "", class = "HUNTER", jumps = 60, timedJumps = 60, seconds = 2000,
+                   perfectHops = 1, bestStreak = 1, zones = { Mulgore = 60 }, zoneSeconds = { Mulgore = 2000 },
+                   zoneBest = { Mulgore = 1 } },
+    ["Brann-Realm One"] = { name = "Brann", realm = "Realm One", class = "HUNTER", jumps = 40, timedJumps = 30,
+                            seconds = 1000, perfectHops = 5, bestStreak = 4, zones = { Mulgore = 10, Durotar = 30 },
+                            zoneSeconds = { Durotar = 1000 }, zoneBest = { Mulgore = 4 } } } })
+  local m = mine()
+  ok(count(HopscotchDB.chars) == 1, "one entry, got " .. count(HopscotchDB.chars))
+  ok(m.jumps == 100 and m.timedJumps == 90 and m.seconds == 3000 and m.perfectHops == 6, "sums: " .. m.jumps)
+  ok(m.bestStreak == 4 and m.zoneBest.Mulgore == 4, "the best of the two")
+  ok(m.zones.Mulgore == 70 and m.zones.Durotar == 30 and m.zoneSeconds.Mulgore == 2000 and m.zoneSeconds.Durotar == 1000, "zones")
+  ok(m.name == "Brann Oakfist", "named in full: " .. m.name)
+''',
+"an old entry shared by same-name characters goes to the one of its class": r'''
+  local saved = { chars = { ["Brann-"] = { name = "Brann", realm = "", class = "HUNTER", jumps = 100 } } }
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(saved)
+  ok(mine().jumps == 0 and saved.chars["Brann-"].jumps == 100, "the priest starts at 0 and the old entry stays")
+  forever("Brann", "Oakfist", "HUNTER", "Player-7-00000B01")
+  login(saved)
+  ok(mine().jumps == 100 and not saved.chars["Brann-"], "the hunter takes it")
+  ok(count(saved.chars) == 2, "two characters, got " .. count(saved.chars))
+''',
+"no character ID from the game: counted by name as before": r'''
+  player.guid = nil
+  login({ chars = { ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 5 } } })
+  hop()
+  ok(HopscotchDB.chars["Zaphiruz-Whitemane"].jumps == 6, "old key still used")
+  advance(15)
+  ok(sentTo("GUILD")[1] == "1:SQ:6:6:0", "sent without an ID: " .. tostring(sentTo("GUILD")[1]))
+''',
+"Forever: my own message coming back with my surname isn't another player": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(nil); advance(15)
+  local mineText = sentTo("GUILD")[1]
+  ok(mineText == numbers("SQ", 0, 0, 0), "sent " .. tostring(mineText))
+  sent = {}
+  hear("Brann Quickfoot", mineText, "GUILD")
+  ok(next(HopscotchDB.players) == nil, "not listed")
+  ok(#sent == 0, "and no answer to myself")
+''',
+"saved entries for myself are taken off the players list": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login({ players = {
+    ["Brann Quickfoot-"] = { name = "Brann Quickfoot", charJumps = 5, total = 9, seen = time(), guild = time() },
+    ["Brann Quickfoot-Realm One"] = { name = "Brann Quickfoot", charJumps = 2, total = 4, seen = time() - 86400, guild = time() },
+    ["Mirelle Ashdown-"] = { name = "Mirelle Ashdown", charJumps = 1, total = 1, seen = time(), guild = time() } } })
+  ok(count(HopscotchDB.players) == 1 and HopscotchDB.players["Mirelle Ashdown-"], "only the other player is left")
+''',
+"a player saved twice when the realm name went blank is listed once": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  local t = time()
+  login({ players = {
+    ["Tobbin Greywhistle-Realm One"] = { name = "Tobbin Greywhistle", charJumps = 50, total = 100, seen = t - 5 * 86400,
+                                         guild = t - 5 * 86400, source = "guild" },
+    ["Tobbin Greywhistle-"] = { name = "Tobbin Greywhistle", charJumps = 90, total = 200, seen = t - 3600,
+                                group = t - 3600, source = "group" } } })
+  ok(count(HopscotchDB.players) == 1, "one entry, got " .. count(HopscotchDB.players))
+  local _, p = next(HopscotchDB.players)
+  ok(p.total == 200 and p.source == "group", "the newer numbers are kept")
+  ok(p.guild == t - 5 * 86400 and p.group == t - 3600, "and where they were heard")
+''',
+"players are told apart by character ID, not by name": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(nil)
+  hear("Tobbin Greywhistle", "1:S:10:50:2:Player-7-0000AA01:PALADIN", "GUILD")
+  hear("Tobbin Marrowick", "1:S:20:50:3:Player-7-0000AA02:HUNTER", "GUILD")
+  local a, b = HopscotchDB.players["Player-7-0000AA01"], HopscotchDB.players["Player-7-0000AA02"]
+  ok(a and a.name == "Tobbin Greywhistle" and a.charJumps == 10 and a.class == "PALADIN", "first")
+  ok(b and b.name == "Tobbin Marrowick" and b.charJumps == 20 and b.class == "HUNTER", "second")
+  -- the same character, written with a realm this time
+  hear("Tobbin Greywhistle-Realm One", "1:S:11:51:2:Player-7-0000AA01:PALADIN", "PARTY")
+  ok(count(HopscotchDB.players) == 2 and a.charJumps == 11 and a.guild and a.group, "still two players")
+''',
+"an older Hopscotch sends no ID: listed by name, and taken over when it updates": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(nil)
+  hear("Mirelle Ashdown", "1:S:5:5:1", "GUILD")
+  ok(count(HopscotchDB.players) == 1 and HopscotchDB.players["Mirelle Ashdown-"], "listed by name")
+  hear("Mirelle Ashdown", "1:S:6:6:1:Player-7-0000AA03:ROGUE", "PARTY")
+  local p = HopscotchDB.players["Player-7-0000AA03"]
+  ok(count(HopscotchDB.players) == 1 and p and p.charJumps == 6, "one entry, by ID")
+  ok(p.guild and p.group, "where they were heard is kept")
+  -- and an old copy on their other computer doesn't split them again
+  hear("Mirelle Ashdown", "1:S:7:7:1", "GUILD")
+  ok(count(HopscotchDB.players) == 1 and p.charJumps == 7 and p.class == "ROGUE", "still one entry")
+''',
+"a bad ID or class in a message is left out, the numbers still count": r'''
+  login(nil)
+  hear("Sly-Whitemane", "1:S:5:5:1:not an id:<b>", "GUILD")
+  local p = HopscotchDB.players["Sly-Whitemane"]
+  ok(p and p.charJumps == 5 and p.class == nil, "kept by name, no class")
+  hear("Sly-Whitemane", "1:S:6:6:1:Player-1-0000BEEF:priest", "GUILD")
+  p = HopscotchDB.players["Player-1-0000BEEF"]
+  ok(p and p.charJumps == 6 and p.class == nil, "class must be the game's word for it")
+''',
+"a secret name or ID doesn't break loading": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  player.noid = true
+  login(nil); hop()
+  ok(HopscotchDB.chars["Brann Quickfoot-"] and HopscotchDB.chars["Brann Quickfoot-"].jumps == 1, "counted by name")
+  fire("CHAT_MSG_ADDON", "Hopscotch", SECRET, "GUILD", SECRET)
+  fire("CHAT_MSG_ADDON", "Hopscotch", "1:S:1:1", "GUILD", SECRET)
+  ok(next(HopscotchDB.players) == nil, "secret messages ignored")
+  -- once the game gives the ID, what was counted by name moves to it
+  player.noid = false
+  login(HopscotchDB)
+  ok(mine() and mine().jumps == 1 and count(HopscotchDB.chars) == 1, "moved to the ID")
+''',
+"dungeon runs are saved under the full name": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(nil)
+  goTo("The Deadmines", "party"); hops(2)
+  goTo("Westfall"); advance(16 * 60)
+  ok(HopscotchDB.runs[1] and HopscotchDB.runs[1].char == "Brann Quickfoot", tostring(HopscotchDB.runs[1] and HopscotchDB.runs[1].char))
+''',
+"/hop debug says who the game says you are": r'''
+  forever("Brann", "Quickfoot", "PRIEST", "Player-7-00000B02")
+  login(nil)
+  local o = cmd("debug")
+  ok(o:find("Brann") and o:find("Quickfoot") and o:find("Player%-7%-00000B02"), o)
+  ok(o:find("realm %(blank%)"), o)
+''',
+
 # ---- zones and dungeon runs ----
 "jumps are counted per zone for each character": r'''
   login(nil)
@@ -700,15 +1093,16 @@ SCENARIOS = {
   ok(where() == "Elwynn Forest  0", "new session starts again: " .. tostring(where()))
 ''',
 "location line setting: this visit, and off": r'''
-  login(nil); cmd("")
-  ok(win().locationButton:GetText():find("Since login"), win().locationButton:GetText())
-  win().locationButton:Click()
-  ok(HopscotchDB.counter.location == "visit" and win().locationButton:GetText():find("This visit"), "visit")
+  login(nil); tab("options")
+  local b = win().locationButtons
+  ok(not b.login:IsEnabled() and b.visit:IsEnabled() and b.off:IsEnabled(), "since login is picked to start with")
+  b.visit:Click()
+  ok(HopscotchDB.counter.location == "visit" and not b.visit:IsEnabled() and b.login:IsEnabled(), "visit")
   hops(2); goTo("Stormwind City"); goTo("Elwynn Forest"); hop()
   ok(where() == "Elwynn Forest  1", "resets per visit: " .. tostring(where()))
-  win().locationButton:Click()
+  b.off:Click()
   ok(HopscotchDB.counter.location == "off" and where() == nil, "off hides the line")
-  win().locationButton:Click()
+  b.login:Click()
   ok(HopscotchDB.counter.location == nil and where() == "Elwynn Forest  3", "back to since login: " .. tostring(where()))
 ''',
 "a dungeon run counts from entering to leaving": r'''
@@ -779,25 +1173,39 @@ SCENARIOS = {
   local d = HopscotchDB.dungeons["The Deadmines"]
   ok(d.fewest == 1 and d.most == 5 and d.runs == 22, "fewest " .. d.fewest .. " most " .. d.most .. " runs " .. d.runs)
 ''',
-"Places tab: zones for this character or the account, and runs": r'''
+"Places tab: zones for this character or the account": r'''
   login({ chars = {
     ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 30,
-                               zones = { ["Elwynn Forest"] = 10, ["Stormwind City"] = 20 } },
+                               zones = { ["Elwynn Forest"] = 10, ["Stormwind City"] = 20, ["The Deadmines"] = 5 } },
     ["Bankalt-Whitemane"] = { name = "Bankalt", realm = "Whitemane", class = "MAGE", jumps = 50,
                               zones = { ["Elwynn Forest"] = 50 } } },
-    dungeons = { ["The Deadmines"] = { fewest = 120, most = 300, runs = 3 } },
-    runs = { { dungeon = "The Deadmines", char = "Zaphiruz", ended = time() - 2 * 86400, jumps = 214, seconds = 38 * 60 } } })
+    dungeons = { ["The Deadmines"] = { fewest = 120, most = 300, runs = 3 } } })
   placesTab()
-  local z = shownRows(win().zoneRows)
-  ok(#z == 2 and z[1].name:GetText():find("Stormwind City") and z[1].jumps:GetText() == "20", "this character")
+  local z = placeRows()
+  ok(#z == 3 and z[1].name:GetText() == "Stormwind City" and z[1].jumps:GetText() == "20", "this character")
+  ok(z[3].name:GetText() == "The Deadmines" and z[3].kind:GetText() == "Dungeon" and z[1].kind:GetText() == "", "dungeons are marked")
+  ok(win().footLeft:GetText() == "3 places", win().footLeft:GetText())
   win().scopeButtons.account:Click()
-  z = shownRows(win().zoneRows)
-  ok(z[1].name:GetText():find("Elwynn Forest") and z[1].jumps:GetText() == "60", "account sums: " .. z[1].jumps:GetText())
-  local r = shownRows(win().runRows)
-  ok(#r == 1 and r[1].name:GetText():find("The Deadmines") and r[1].name:GetText():find("Zaphiruz")
-     and r[1].name:GetText():find("2 days ago"), r[1] and r[1].name:GetText() or "no run row")
-  ok(r[1].info:GetText():find("214") and r[1].info:GetText():find("38 min"), r[1].info:GetText())
-  ok(r[1].name:GetText():find("fewest 120") and r[1].name:GetText():find("most 300"), "record on the run")
+  z = placeRows()
+  ok(z[1].name:GetText() == "Elwynn Forest" and z[1].jumps:GetText() == "60", "account sums: " .. z[1].jumps:GetText())
+''',
+"Runs tab: each run, with the dungeon's fewest and most": r'''
+  login({ dungeons = { ["The Deadmines"] = { fewest = 120, most = 300, runs = 3 } },
+    runs = { { dungeon = "The Deadmines", char = "Zaphiruz", ended = time() - 2 * 86400, jumps = 214, seconds = 38 * 60 },
+             { dungeon = "Wailing Caverns", char = "Bankalt", ended = time() - 5 * 86400, jumps = 90, seconds = 50 * 60 } } })
+  tab("runs")
+  local r = runRows()
+  ok(#r == 2 and r[1].name:GetText() == "The Deadmines" and r[1].char:GetText() == "Zaphiruz", "newest first: " .. namesOf("runs"))
+  ok(r[1].when:GetText() == "2 days ago" and r[1].jumps:GetText() == "214" and r[1].time:GetText() == "38 min", "when, jumps and time")
+  ok(r[1].rate:GetText() == "338/h", "rate " .. r[1].rate:GetText())
+  ok(r[1].record:GetText() == "120 - 300" and r[2].record:GetText() == "", "record: " .. r[1].record:GetText())
+  ok(win().footLeft:GetText() == "2 runs", win().footLeft:GetText())
+  ok(not win().tables.runs.empty:IsShown(), "no empty message")
+''',
+"Runs tab says so when there are no runs yet": r'''
+  login(nil); tab("runs")
+  ok(#runRows() == 0 and win().tables.runs.empty:IsShown(), "empty")
+  ok(win().tables.runs.empty:GetText():find("No dungeon runs yet"), win().tables.runs.empty:GetText())
 ''',
 
 # ---- jumps per hour ----
@@ -837,7 +1245,7 @@ SCENARIOS = {
   ok(rows[2].rate:GetText() == "", "too little time: '" .. rows[2].rate:GetText() .. "'")
   ok(rows[3].rate:GetText() == "", "no time yet")
   ok(win().totalRate:GetText() == "681/h", "account " .. win().totalRate:GetText())
-  ok(win().session:GetText():find("This session: 0 jumps"), win().session:GetText())
+  ok(win().summary.session.value:GetText() == "0", win().summary.session.value:GetText())
 ''',
 "jumps from before time was tracked don't inflate the rate": r'''
   login({ chars = { ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 5000 } } })
@@ -849,17 +1257,17 @@ SCENARIOS = {
   login({ chars = { ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 60,
                     zones = { ["Elwynn Forest"] = 60 }, zoneSeconds = { ["Elwynn Forest"] = 1800 } } } })
   placesTab()
-  local z = shownRows(win().zoneRows)[1]
+  local z = placeRows()[1]
   ok(z.jumps:GetText() == "60" and z.rate:GetText() == "120/h", "zone rate " .. z.rate:GetText())
 ''',
 "each run shows its rate": r'''
   login(nil)
   goTo("The Deadmines", "party"); hops(50); advance(30 * 60)
   goTo("Westfall"); advance(16 * 60)
-  placesTab()
-  local r = shownRows(win().runRows)[1]
-  local rate = tonumber(r.info:GetText():match("(%d+)/h"))
-  ok(r.info:GetText():find("50 jumps, 30 min") and rate and rate >= 98 and rate <= 100, r.info:GetText())
+  tab("runs")
+  local r = runRows()[1]
+  local rate = tonumber(r.rate:GetText():match("^(%d+)/h$"))
+  ok(r.jumps:GetText() == "50" and r.time:GetText() == "30 min" and rate and rate >= 98 and rate <= 100, r.rate:GetText())
 ''',
 
 # ---- perfect hops and streaks ----
@@ -922,9 +1330,8 @@ SCENARIOS = {
   goTo("Stormwind City"); perfect(5); chainHop(0.5)
   ok(mine().zoneBest["Elwynn Forest"] == 3 and mine().zoneBest["Stormwind City"] == 5, "zone bests")
   placesTab()
-  local z = shownRows(win().zoneRows)
   local found
-  for _, r in ipairs(z) do if r.name:GetText():find("Stormwind City") and r.name:GetText():find("best streak 5") then found = true end end
+  for _, r in ipairs(placeRows()) do if r.name:GetText() == "Stormwind City" and r.best:GetText() == "5" then found = true end end
   ok(found, "places shows the zone's best streak")
 ''',
 "my characters tab shows best streaks and perfect hops": r'''
@@ -934,26 +1341,28 @@ SCENARIOS = {
   local rows = shownRows()
   local byName = {}
   for _, r in ipairs(rows) do byName[r.name:GetText():match("^(%a+)")] = r end
-  ok(byName.Bankalt.best:GetText() == "best 12", "alt best " .. byName.Bankalt.best:GetText())
-  ok(byName.Zaphiruz.best:GetText() == "best 3", "my best")
-  ok(win().perfect:GetText():find("Perfect hops: 3") and win().perfect:GetText():find("best streak 3"), win().perfect:GetText())
+  ok(byName.Bankalt.best:GetText() == "12", "alt best " .. byName.Bankalt.best:GetText())
+  ok(byName.Zaphiruz.best:GetText() == "3" and byName.Zaphiruz.perfect:GetText() == "3", "my best and perfect hops")
+  ok(byName.Bankalt.perfect:GetText() == "", "no perfect hops shows nothing")
+  local box = win().summary.perfect
+  ok(box.value:GetText() == "3" and box.note:GetText() == "best streak 3", box.value:GetText() .. " " .. box.note:GetText())
 ''',
 "best streak is shared and shown for other players": r'''
   login({ chars = { ["Zaphiruz-Whitemane"] = { name = "Zaphiruz", realm = "Whitemane", class = "PRIEST", jumps = 7, bestStreak = 4 } } })
   advance(15)
-  ok(sentTo("GUILD")[1] == "1:SQ:7:7:4", "sent " .. tostring(sentTo("GUILD")[1]))
+  ok(sentTo("GUILD")[1] == numbers("SQ", 7, 7, 4), "sent " .. tostring(sentTo("GUILD")[1]))
   hear("Grimbolt-Whitemane", "1:S:10:20:9", "GUILD")
   hear("Oldie-Whitemane", "1:S:5:5", "GUILD")
   ok(HopscotchDB.players["Grimbolt-Whitemane"].best == 9 and not HopscotchDB.players["Oldie-Whitemane"].best, "stored")
   playersTab()
-  ok(playerRows()[1].name:GetText():find("best streak 9"), playerRows()[1].name:GetText())
+  ok(playerRows()[1].best:GetText() == "9" and playerRows()[3].best:GetText() == "", playerRows()[1].best:GetText())
 ''',
 
 # ---- commands ----
 "/hop help and unknown words": r'''
   login(nil)
   local o = cmd("help")
-  ok(o:find("/hop lock") and o:find("/hop hide") and o:find("/hop compare"), o)
+  ok(o:find("/hop lock") and o:find("/hop hide") and o:find("/hop compare") and o:find("/hop debug"), o)
   o = cmd("banana")
   ok(o:find("banana") and o:find("/hop help"), o)
 ''',

@@ -1,5 +1,21 @@
 # Hopscotch changelog
 
+## 0.4.0 (2026-11-28)
+
+- World of Warcraft: Forever: characters are shown with their full name, and two characters with the same first name are counted apart. Before, they shared one count and looked like one character.
+- Jumps that same-name characters already counted together can't be split. They stay with the character of the class that was played last, the others start at 0, and the account total doesn't change.
+- A character that was listed twice (Forever's realm name went blank a while ago) is put back together when you log in on it.
+- Players tab: you no longer show up in your own list on Forever, and a player who was listed twice is listed once.
+- Players are told apart by their character, not by how their name is written. Your Hopscotch now sends your character's ID and class with your numbers for this. Players on an older version are still listed by name until they update.
+- A new window, wider and easier to read. A strip at the top shows this character's jumps, this session, perfect hops and the account total, whichever tab you're on.
+- Five tabs: Characters, Players, Places, Runs and Options. The window opens on the tab you used last.
+- Every list is a table. Click a heading to sort by it, click again to turn it round. Each table remembers how you sorted it. Long lists scroll with the mouse wheel or the bar.
+- Players and Places have a search box.
+- Players are shown in their class colour once their Hopscotch sends it. Click a player to ask them for fresh numbers.
+- Dungeon runs have their own tab, with each dungeon's fewest and most jumps beside the run.
+- The counter settings and "Share my jumps" moved to the Options tab. The second line on the counter is picked with three buttons: since login, this visit, or off.
+- `/hop debug` also prints the name, surname, realm and ID the game reports for your character.
+
 ## 0.3.2 (2026-11-07)
 
 - A hop pressed on the exact frame you land is now counted, and counts as a perfect hop. The game lands and jumps again in that one frame, so these hops used to go missing. It's counted when you land again, once Hopscotch has timed a few of your normal jumps.
