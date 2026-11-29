@@ -385,6 +385,244 @@
    "received": "2026-11-29",
    "sender": "af198126f0aa",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "10278": {
+     "levels": {},
+     "name": "Thrag Stonehoof",
+     "spells": {}
+    },
+    "10537": {
+     "levels": {
+      "55": {
+       "at": 1795900121,
+       "v": {
+        "armor": 3434
+       }
+      }
+     },
+     "name": "Cliffwatcher Longhorn",
+     "spells": {}
+    },
+    "10599": {
+     "levels": {
+      "10": {
+       "at": 1795901945,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Hulfnar Stonetotem",
+     "spells": {}
+    },
+    "10638": {
+     "levels": {
+      "30": {
+       "at": 1795896984,
+       "v": {
+        "dmax": 60.89,
+        "dmin": 47.02
+       }
+      }
+     },
+     "name": "Kanati Greycloud",
+     "spells": {}
+    },
+    "10881": {
+     "levels": {},
+     "name": "Bluff Runner Windstrider",
+     "spells": {}
+    },
+    "11051": {
+     "levels": {},
+     "name": "Vhan",
+     "spells": {}
+    },
+    "11071": {
+     "levels": {},
+     "name": "Mot Dawnstrider",
+     "spells": {}
+    },
+    "11084": {
+     "levels": {},
+     "name": "Tarn",
+     "spells": {}
+    },
+    "11814": {
+     "levels": {
+      "12": {
+       "at": 1795909900,
+       "v": {
+        "armor": 580,
+        "class": "WARRIOR",
+        "dmax": 22.43,
+        "dmin": 16.91,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Kali Remik",
+     "spells": {}
+    },
+    "12924": {
+     "levels": {
+      "48": {
+       "at": 1795833270,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Badly Injured Soldier",
+     "spells": {}
+    },
+    "14404": {
+     "levels": {
+      "60": {
+       "at": 1795832868,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Seeker Thompson",
+     "spells": {}
+    },
+    "14728": {
+     "levels": {},
+     "name": "Rumstag Proudstrider",
+     "spells": {}
+    },
+    "246394": {
+     "levels": {
+      "20": {
+       "at": 1795910955,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Ander Solliden",
+     "spells": {}
+    },
+    "258466": {
+     "levels": {},
+     "name": "Boramu",
+     "spells": {}
+    },
+    "260102": {
+     "levels": {
+      "55": {
+       "at": 1795910906,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Bandarion Keep Paladin",
+     "spells": {}
+    },
+    "263647": {
+     "levels": {
+      "61": {
+       "at": 1795902057,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Borook Gallfist",
+     "spells": {}
+    },
+    "275103": {
+     "levels": {
+      "55": {
+       "at": 1795911066,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Deathguard Veteran",
+     "spells": {}
+    },
+    "276067": {
+     "levels": {
+      "12": {
+       "at": 1795910906,
+       "v": {
+        "armor": 469,
+        "class": "PALADIN",
+        "dmax": 15.65,
+        "dmin": 11.79,
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Angus Hammerhand",
+     "spells": {}
+    },
+    "278383": {
+     "levels": {
+      "38": {
+       "at": 1795897270,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Ravaging Quake Elemental",
+     "spells": {}
+    }
+   },
+   "received": "2026-11-29",
+   "sender": "af198126f0aa",
+   "spells": {}
   }
  ],
  "seen": [
@@ -430,7 +668,8 @@
   "fd638793f72a29d2",
   "eb4b391805d09893",
   "c1fac97f0cf46a5c",
-  "47ba265288aea7b2"
+  "47ba265288aea7b2",
+  "4c391f88ce695813"
  ],
  "version": 1
 }
