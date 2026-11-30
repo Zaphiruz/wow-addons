@@ -1275,6 +1275,78 @@
    "received": "2026-11-30",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "10756": {
+     "levels": {},
+     "name": "Scalding Elemental",
+     "spells": {
+      "17276": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      }
+     }
+    },
+    "216474": {
+     "levels": {},
+     "name": "Ravaging Tempest",
+     "spells": {
+      "10987": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "11538": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Thousand Needles"
+     ]
+    },
+    "3250": {
+     "levels": {},
+     "name": "Silithid Creeper",
+     "spells": {
+      "6587": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "3927": {
+     "levels": {},
+     "name": "Wolf Master Nandos",
+     "spells": {
+      "7488": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    }
+   },
+   "received": "2026-11-30",
+   "sender": "acd0d078eb62",
+   "spells": {
+    "10987": "Geyser",
+    "11538": "Frostbolt",
+    "17276": "Scald",
+    "6587": "Silithid Creeper Egg",
+    "7488": "Call Slavering Worg"
+   }
   }
  ],
  "seen": [
@@ -1330,7 +1402,8 @@
   "775bac792533aa07",
   "51e574693d0819dd",
   "1f85ede3b7ef13ed",
-  "ea1e1543a80bcb79"
+  "ea1e1543a80bcb79",
+  "dfe37fef15a003b6"
  ],
  "version": 1
 }

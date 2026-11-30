@@ -15,7 +15,7 @@
      "name": "Ruins of Lordaeron"
     },
     "33": {
-     "minutes": 52.786,
+     "minutes": 98.836,
      "name": "Shadowfang Keep"
     },
     "389": {
@@ -29,14 +29,17 @@
    },
    "mobs": {
     "10000": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Arugal",
      "spells": {
       "7741": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 2
+       "n": 3,
+       "spawns": 3
       }
      }
     },
@@ -1207,7 +1210,10 @@
       }
      },
      "name": "Scalding Elemental",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Thousand Needles"
+     ]
     },
     "10757": {
      "levels": {
@@ -6300,10 +6306,10 @@
      "name": "Vile Fin Tidehunter",
      "spells": {
       "12544": {
-       "at": "2026-11-28",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 27,
-       "spawns": 24
+       "n": 32,
+       "spawns": 28
       }
      },
      "zones": [
@@ -6338,10 +6344,10 @@
      "name": "Moonrage Whitescalp",
      "spells": {
       "12544": {
-       "at": "2026-11-27",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 139,
-       "spawns": 97
+       "n": 182,
+       "spawns": 136
       },
       "6136": {
        "at": "2026-11-27",
@@ -6937,16 +6943,16 @@
      "name": "Dalaran Apprentice",
      "spells": {
       "12544": {
-       "at": "2026-11-27",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 85,
-       "spawns": 53
+       "n": 122,
+       "spawns": 89
       },
       "13322": {
-       "at": "2026-11-27",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 14,
-       "spawns": 5
+       "n": 25,
+       "spawns": 8
       },
       "6136": {
        "at": "2026-11-27",
@@ -12400,14 +12406,17 @@
      ]
     },
     "2529": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Son of Arugal",
      "spells": {
       "7124": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 24,
-       "spawns": 7
+       "n": 45,
+       "spawns": 15
       }
      }
     },
@@ -27420,16 +27429,16 @@
      "name": "Stormhide",
      "spells": {
       "5401": {
-       "at": "2026-11-28",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 31,
-       "spawns": 6
+       "n": 47,
+       "spawns": 9
       },
       "6730": {
-       "at": "2026-11-28",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 3,
+       "spawns": 2
       }
      },
      "zones": [
@@ -27464,10 +27473,10 @@
      "name": "Thunderhead",
      "spells": {
       "5401": {
-       "at": "2026-11-28",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 41,
-       "spawns": 7
+       "n": 51,
+       "spawns": 10
       }
      },
      "zones": [
@@ -27775,10 +27784,10 @@
      "name": "Greater Thunderhawk",
      "spells": {
       "8078": {
-       "at": "2026-11-28",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 6,
+       "spawns": 3
       }
      },
      "zones": [
@@ -27813,7 +27822,10 @@
       }
      },
      "name": "Silithid Creeper",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "The Barrens"
+     ]
     },
     "3251": {
      "levels": {
@@ -32812,188 +32824,233 @@
      "spells": {}
     },
     "3850": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Sorcerer Ashcrombe",
      "spells": {
       "122": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
-      }
-     }
-    },
-    "3851": {
-     "levels": {},
-     "name": "Shadowfang Whitescalp",
-     "spells": {
-      "12544": {
-       "at": "2026-11-25",
-       "build": "1.60.1",
-       "n": 23,
-       "spawns": 14
-      },
-      "6136": {
-       "at": "2026-11-25",
-       "build": "1.60.1",
-       "n": 24,
-       "spawns": 7
-      }
-     }
-    },
-    "3853": {
-     "levels": {},
-     "name": "Shadowfang Moonwalker",
-     "spells": {
-      "7121": {
-       "at": "2026-11-25",
-       "build": "1.60.1",
-       "n": 72,
-       "spawns": 10
-      }
-     }
-    },
-    "3854": {
-     "levels": {},
-     "name": "Shadowfang Wolfguard",
-     "spells": {
-      "7107": {
-       "at": "2026-11-25",
-       "build": "1.60.1",
-       "n": 2,
+       "n": 3,
        "spawns": 2
       }
      }
     },
+    "3851": {
+     "in": [
+      "33"
+     ],
+     "levels": {},
+     "name": "Shadowfang Whitescalp",
+     "spells": {
+      "12544": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 38,
+       "spawns": 21
+      },
+      "6136": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 54,
+       "spawns": 14
+      }
+     },
+     "zones": [
+      "Silverpine Forest"
+     ]
+    },
+    "3853": {
+     "in": [
+      "33"
+     ],
+     "levels": {},
+     "name": "Shadowfang Moonwalker",
+     "spells": {
+      "7121": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 125,
+       "spawns": 22
+      }
+     }
+    },
+    "3854": {
+     "in": [
+      "33"
+     ],
+     "levels": {},
+     "name": "Shadowfang Wolfguard",
+     "spells": {
+      "7107": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 3
+      }
+     }
+    },
     "3855": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Shadowfang Darksoul",
      "spells": {
       "8140": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 13,
-       "spawns": 4
+       "n": 21,
+       "spawns": 8
       },
       "970": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 19,
-       "spawns": 4
+       "n": 30,
+       "spawns": 7
       }
      }
     },
     "3857": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Shadowfang Glutton",
      "spells": {
       "7122": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 27,
-       "spawns": 4
+       "n": 56,
+       "spawns": 8
       }
      }
     },
     "3859": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Shadowfang Ragetooth",
      "spells": {
       "7072": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 17,
-       "spawns": 8
+       "n": 33,
+       "spawns": 16
       }
      }
     },
     "3861": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Bleak Worg",
      "spells": {
       "7127": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 62,
-       "spawns": 8
+       "n": 126,
+       "spawns": 16
       }
      }
     },
     "3863": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Lupine Horror",
      "spells": {
       "7132": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 16,
-       "spawns": 8
+       "n": 30,
+       "spawns": 15
       }
      }
     },
     "3866": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Vile Bat",
      "spells": {
       "6713": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 1
+       "n": 5,
+       "spawns": 2
       },
       "7145": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 6,
+       "spawns": 2
       }
      }
     },
     "3868": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Blood Seeker",
      "spells": {
       "7140": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 1
+       "n": 22,
+       "spawns": 2
       }
      }
     },
     "3873": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Tormented Officer",
      "spells": {
       "7054": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 17,
-       "spawns": 4
+       "n": 41,
+       "spawns": 9
       }
      }
     },
     "3875": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Haunted Servitor",
      "spells": {
       "7057": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 28,
-       "spawns": 11
+       "n": 55,
+       "spawns": 24
       }
      }
     },
     "3877": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Wailing Guardsman",
      "spells": {
       "7074": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 127,
-       "spawns": 11
+       "n": 266,
+       "spawns": 20
       }
      }
     },
@@ -33046,14 +33103,17 @@
      "spells": {}
     },
     "3887": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Baron Silverlaine",
      "spells": {
       "7068": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 1
+       "n": 8,
+       "spawns": 2
       }
      }
     },
@@ -33186,14 +33246,17 @@
      "spells": {}
     },
     "3914": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Rethilgore",
      "spells": {
       "7295": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 8,
-       "spawns": 1
+       "n": 16,
+       "spawns": 2
       }
      }
     },
@@ -33215,6 +33278,9 @@
      "spells": {}
     },
     "3927": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Wolf Master Nandos",
      "spells": {
@@ -35014,7 +35080,17 @@
       }
      },
      "name": "Crag Stalker",
-     "spells": {}
+     "spells": {
+      "22766": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Thousand Needles"
+     ]
     },
     "4127": {
      "levels": {
@@ -35777,98 +35853,110 @@
      "spells": {}
     },
     "4274": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Fenrus the Devourer",
      "spells": {
       "7125": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 1
+       "n": 7,
+       "spawns": 2
       }
      }
     },
     "4275": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Archmage Arugal",
      "spells": {
       "7588": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 51,
-       "spawns": 1
+       "n": 70,
+       "spawns": 2
       },
       "7621": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 1
+       "n": 9,
+       "spawns": 2
       },
       "7803": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 10,
-       "spawns": 1
+       "n": 15,
+       "spawns": 2
       }
      }
     },
     "4278": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Commander Springvale",
      "spells": {
       "1026": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 1
+       "n": 9,
+       "spawns": 2
       },
       "1324515": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 2,
+       "spawns": 2
       },
       "25771": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 2,
+       "spawns": 2
       },
       "5588": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 4,
+       "spawns": 2
       },
       "642": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 4,
+       "spawns": 2
       }
      }
     },
     "4279": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Odo the Blindwatcher",
      "spells": {
       "7481": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 10,
+       "spawns": 2
       },
       "7483": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 8,
+       "spawns": 2
       },
       "7484": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 7,
+       "spawns": 2
       }
      }
     },
@@ -39230,14 +39318,17 @@
      "spells": {}
     },
     "4627": {
+     "in": [
+      "33"
+     ],
      "levels": {},
      "name": "Arugal's Voidwalker",
      "spells": {
       "7154": {
-       "at": "2026-11-25",
+       "at": "2026-11-29",
        "build": "1.60.1",
-       "n": 18,
-       "spawns": 4
+       "n": 22,
+       "spawns": 7
       }
      }
     },
