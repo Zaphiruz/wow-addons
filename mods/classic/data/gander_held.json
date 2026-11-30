@@ -1347,6 +1347,321 @@
     "6587": "Silithid Creeper Egg",
     "7488": "Call Slavering Worg"
    }
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "256797": {
+     "levels": {
+      "42": {
+       "at": 1796005427,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "43": {
+       "at": 1796005450,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Corrupter",
+     "spells": {}
+    },
+    "256800": {
+     "levels": {
+      "45": {
+       "at": 1796005393,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Enforcer",
+     "spells": {}
+    },
+    "256881": {
+     "levels": {
+      "46": {
+       "at": 1796005604,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Overlord Kilgar",
+     "spells": {}
+    },
+    "256891": {
+     "levels": {
+      "46": {
+       "at": 1796004888,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Executioner Morg",
+     "spells": {}
+    },
+    "256904": {
+     "levels": {
+      "38": {
+       "at": 1796004842,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "41": {
+       "at": 1796004858,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Farholde Scout",
+     "spells": {}
+    },
+    "257292": {
+     "levels": {
+      "50": {
+       "at": 1796000126,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Brakkit",
+     "spells": {}
+    },
+    "257294": {
+     "levels": {
+      "50": {
+       "at": 1796000280,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Lizi Pinchwhistle",
+     "spells": {}
+    },
+    "257450": {
+     "levels": {
+      "38": {
+       "at": 1796004848,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1796004055,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Rog'mar Scout",
+     "spells": {}
+    },
+    "258570": {
+     "levels": {
+      "44": {
+       "at": 1796005776,
+       "v": {
+        "armor": 2574,
+        "class": "WARRIOR",
+        "dmax": 105.12,
+        "dmin": 79.3,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Da'grosh",
+     "spells": {}
+    },
+    "258573": {
+     "levels": {
+      "36": {
+       "at": 1796005910,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Mudfin Oracle",
+     "spells": {}
+    },
+    "258595": {
+     "levels": {
+      "44": {
+       "at": 1796002689,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Snufflesnout",
+     "spells": {}
+    },
+    "260244": {
+     "levels": {
+      "42": {
+       "at": 1796000483,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Monstrous Threshadon",
+     "spells": {}
+    },
+    "260993": {
+     "levels": {
+      "42": {
+       "at": 1796003749,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 99.29,
+        "dmin": 74.88,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Crag'rog",
+     "spells": {}
+    },
+    "260995": {
+     "levels": {
+      "42": {
+       "at": 1796003735,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 82.74,
+        "dmin": 62.4,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "43": {
+       "at": 1796003737,
+       "v": {
+        "armor": 2414,
+        "class": "WARRIOR",
+        "dmax": 88.27,
+        "dmin": 66.56,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Ogre Miner",
+     "spells": {}
+    },
+    "260996": {
+     "levels": {
+      "41": {
+       "at": 1796003738,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "42": {
+       "at": 1796003735,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Subjugator",
+     "spells": {}
+    }
+   },
+   "received": "2026-11-30",
+   "sender": "20c33c38ff5e",
+   "spells": {}
   }
  ],
  "seen": [
@@ -1403,7 +1718,8 @@
   "51e574693d0819dd",
   "1f85ede3b7ef13ed",
   "ea1e1543a80bcb79",
-  "dfe37fef15a003b6"
+  "dfe37fef15a003b6",
+  "97b943e5de9feff8"
  ],
  "version": 1
 }
