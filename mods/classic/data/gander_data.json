@@ -14723,7 +14723,7 @@
     "257648": {
      "levels": {
       "10": {
-       "at": 1795926940,
+       "at": 1796016390,
        "v": {
         "armor": 264,
         "class": "MAGE",
@@ -16342,6 +16342,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Desolace"
+       }
+      },
+      "39": {
+       "at": 1796008231,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Musical Gustjumper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
        }
       },
       "60": {
@@ -20675,6 +20686,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Tirisfal Glades"
+       }
+      },
+      "29": {
+       "at": 1796017025,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
        }
       },
       "30": {
@@ -36175,7 +36197,7 @@
     "4284": {
      "levels": {
       "30": {
-       "at": 1795898022,
+       "at": 1796009020,
        "v": {
         "class": "PALADIN",
         "n": "Scarlet Augur",
@@ -44106,7 +44128,7 @@
        }
       },
       "34": {
-       "at": 1795915536,
+       "at": 1796008929,
        "v": {
         "class": "WARRIOR",
         "n": "Windfury Totem",
@@ -44884,7 +44906,7 @@
     "6411": {
      "levels": {
       "45": {
-       "at": 1795896673,
+       "at": 1796016391,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -47082,6 +47104,17 @@
     },
     "7366": {
      "levels": {
+      "34": {
+       "at": 1796008909,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem IV",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Tirisfal Glades"
+       }
+      },
       "37": {
        "at": 1795807029,
        "v": {
@@ -49747,7 +49780,7 @@
     "8721": {
      "levels": {
       "50": {
-       "at": 1795901131,
+       "at": 1796016876,
        "v": {
         "class": "WARRIOR",
         "n": "Auctioneer Epitwee",
