@@ -4491,7 +4491,7 @@
     "1420": {
      "levels": {
       "1": {
-       "at": 1795838406,
+       "at": 1795988445,
        "v": {
         "class": "WARRIOR",
         "n": "Toad",
@@ -11896,6 +11896,28 @@
         "ty": "Totem",
         "z": "Stranglethorn Vale"
        }
+      },
+      "43": {
+       "at": 1795989314,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Searing Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      },
+      "44": {
+       "at": 1795997586,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Searing Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Searing Totem",
@@ -12914,7 +12936,7 @@
     "254560": {
      "levels": {
       "39": {
-       "at": 1795732267,
+       "at": 1795992174,
        "v": {
         "class": "MAGE",
         "n": "Twilight Shadowmancer",
@@ -12925,7 +12947,7 @@
        }
       },
       "40": {
-       "at": 1795732411,
+       "at": 1795990730,
        "v": {
         "class": "MAGE",
         "n": "Twilight Shadowmancer",
@@ -13076,7 +13098,30 @@
      "spells": {}
     },
     "255769": {
-     "levels": {},
+     "levels": {
+      "37": {
+       "at": 1795985584,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "38": {
+       "at": 1795985600,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
      "name": "Redridge Brute",
      "spells": {
       "7165": {
@@ -13214,9 +13259,12 @@
     "255895": {
      "levels": {
       "42": {
-       "at": 1795934140,
+       "at": 1795987737,
        "v": {
+        "armor": 2262,
         "class": "WARRIOR",
+        "dmax": 82.74,
+        "dmin": 62.4,
         "n": "Grizzek",
         "run": 8,
         "spd": 2,
@@ -13767,13 +13815,18 @@
     "256418": {
      "levels": {
       "42": {
-       "at": 1795932582,
+       "at": 1795999581,
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
         "dmax": 99.29,
         "dmin": 74.88,
         "n": "Krom'rosh",
+        "r2": 12,
+        "r3": 12,
+        "r4": 12,
+        "r5": 12,
+        "r6": 12,
         "run": 8,
         "spd": 2,
         "ty": "Humanoid",
@@ -14023,7 +14076,7 @@
     "256655": {
      "levels": {
       "38": {
-       "at": 1795732685,
+       "at": 1795988219,
        "v": {
         "armor": 1724,
         "class": "WARRIOR",
@@ -14100,7 +14153,7 @@
     "256675": {
      "levels": {
       "38": {
-       "at": 1795731569,
+       "at": 1795989718,
        "v": {
         "armor": 1724,
         "class": "WARRIOR",
@@ -14120,7 +14173,7 @@
     "256710": {
      "levels": {
       "39": {
-       "at": 1795804548,
+       "at": 1795993241,
        "v": {
         "armor": 942,
         "class": "MAGE",
@@ -14157,7 +14210,7 @@
     "256798": {
      "levels": {
       "37": {
-       "at": 1795732468,
+       "at": 1795990884,
        "v": {
         "class": "PALADIN",
         "n": "Twilight Neophyte",
@@ -14168,7 +14221,7 @@
        }
       },
       "38": {
-       "at": 1795732395,
+       "at": 1795992120,
        "v": {
         "class": "PALADIN",
         "n": "Twilight Neophyte",
@@ -14278,7 +14331,7 @@
     "256952": {
      "levels": {
       "39": {
-       "at": 1795732190,
+       "at": 1795992100,
        "v": {
         "class": "WARRIOR",
         "n": "Twilight Raider",
@@ -14289,7 +14342,7 @@
        }
       },
       "40": {
-       "at": 1795732519,
+       "at": 1795992138,
        "v": {
         "class": "WARRIOR",
         "n": "Twilight Raider",
@@ -14432,7 +14485,32 @@
      "spells": {}
     },
     "257017": {
-     "levels": {},
+     "levels": {
+      "37": {
+       "at": 1795990674,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Twilight Worg",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "38": {
+       "at": 1795982775,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Twilight Worg",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
      "name": "Twilight Worg",
      "spells": {
       "3604": {
@@ -15308,10 +15386,34 @@
     "258588": {
      "levels": {
       "38": {
-       "at": 1795732489,
+       "at": 1795999510,
        "v": {
         "class": "WARRIOR",
         "n": "Jumbo Crawfish",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795992045,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jumbo Crawfish",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "40": {
+       "at": 1795992054,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jumbo Crawfish",
+        "run": 8,
+        "spd": 2,
         "ty": "Humanoid",
         "z": "Riverglades"
        }
@@ -15364,7 +15466,7 @@
     "258686": {
      "levels": {
       "46": {
-       "at": 1795661816,
+       "at": 1795983022,
        "v": {
         "class": "WARRIOR",
         "n": "Farholde Lookout",
@@ -15710,7 +15812,19 @@
     "259046": {
      "levels": {
       "38": {
-       "at": 1795661637,
+       "at": 1795992053,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Freshwater Crocolisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795990164,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -15907,7 +16021,22 @@
      "spells": {}
     },
     "259158": {
-     "levels": {},
+     "levels": {
+      "38": {
+       "at": 1795982915,
+       "v": {
+        "armor": 1724,
+        "class": "WARRIOR",
+        "dmax": 76.83,
+        "dmin": 57.92,
+        "n": "Fuzzle",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
      "name": "Fuzzle",
      "spells": {
       "7165": {
@@ -15939,7 +16068,7 @@
     "259269": {
      "levels": {
       "38": {
-       "at": 1795705427,
+       "at": 1795984787,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -15951,7 +16080,7 @@
        }
       },
       "39": {
-       "at": 1795705417,
+       "at": 1795984937,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -16635,7 +16764,7 @@
     "260343": {
      "levels": {
       "38": {
-       "at": 1795732668,
+       "at": 1795992032,
        "v": {
         "class": "WARRIOR",
         "n": "Maka",
@@ -16983,7 +17112,7 @@
     "261313": {
      "levels": {
       "36": {
-       "at": 1795732673,
+       "at": 1795993198,
        "v": {
         "class": "WARRIOR",
         "n": "Naluk",
@@ -17068,7 +17197,22 @@
      "spells": {}
     },
     "261710": {
-     "levels": {},
+     "levels": {
+      "40": {
+       "at": 1795993141,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 74.32,
+        "dmin": 56.02,
+        "n": "Twilight Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
      "name": "Twilight Brute",
      "spells": {
       "14102": {
@@ -17080,7 +17224,36 @@
      }
     },
     "261711": {
-     "levels": {},
+     "levels": {
+      "38": {
+       "at": 1795993023,
+       "v": {
+        "armor": 1724,
+        "class": "WARRIOR",
+        "dmax": 83.81,
+        "dmin": 63.19,
+        "n": "Empowered Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795993051,
+       "v": {
+        "armor": 1849,
+        "class": "WARRIOR",
+        "dmax": 86.45,
+        "dmin": 65.18,
+        "n": "Empowered Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
      "name": "Empowered Brute",
      "spells": {
       "1286699": {
@@ -17152,7 +17325,47 @@
      "spells": {}
     },
     "262169": {
-     "levels": {},
+     "levels": {
+      "39": {
+       "at": 1795992686,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Ritualist",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "40": {
+       "at": 1795992867,
+       "v": {
+        "armor": 1009,
+        "class": "MAGE",
+        "dmax": 54.26,
+        "dmin": 40.89,
+        "n": "Twilight Ritualist",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "41": {
+       "at": 1795992859,
+       "v": {
+        "armor": 1079,
+        "class": "MAGE",
+        "dmax": 56.85,
+        "dmin": 42.85,
+        "n": "Twilight Ritualist",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
      "name": "Twilight Ritualist",
      "spells": {
       "1287573": {
@@ -17246,7 +17459,30 @@
      ]
     },
     "262477": {
-     "levels": {},
+     "levels": {
+      "41": {
+       "at": 1795983749,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cinderscale Warrior",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Riverglades"
+       }
+      },
+      "42": {
+       "at": 1795983656,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cinderscale Warrior",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Riverglades"
+       }
+      }
+     },
      "name": "Cinderscale Warrior",
      "spells": {
       "2602": {
@@ -19339,6 +19575,18 @@
     },
     "268831": {
      "levels": {
+      "39": {
+       "at": 1795994001,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Plains Prowler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
       "40": {
        "at": 1795929357,
        "v": {
@@ -20164,6 +20412,17 @@
         "ty": "Non-combat Pet",
         "z": "Stranglethorn Vale"
        }
+      },
+      "42": {
+       "at": 1795991746,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cat Familiar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Cat Familiar",
@@ -20218,6 +20477,17 @@
      "levels": {
       "42": {
        "at": 1795928386,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Brineshell Snapper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "43": {
+       "at": 1795995830,
        "v": {
         "class": "WARRIOR",
         "n": "Brineshell Snapper",
@@ -31790,6 +32060,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "42": {
+       "at": 1795983585,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
        }
       }
      },
@@ -43682,6 +43963,17 @@
         "ty": "Totem",
         "z": "Riverglades"
        }
+      },
+      "44": {
+       "at": 1795999173,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Windfury Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Windfury Totem",
@@ -46584,6 +46876,17 @@
         "ty": "Totem",
         "z": "Riverglades"
        }
+      },
+      "44": {
+       "at": 1795999192,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem IV",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Stoneskin Totem IV",
@@ -47140,6 +47443,17 @@
       },
       "43": {
        "at": 1795980909,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      },
+      "44": {
+       "at": 1795999192,
        "v": {
         "class": "WARRIOR",
         "n": "Mana Spring Totem II",
