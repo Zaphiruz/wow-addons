@@ -3701,7 +3701,7 @@
     "12576": {
      "levels": {
       "25": {
-       "at": 1795752132,
+       "at": 1796000317,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -6753,7 +6753,7 @@
     "1860": {
      "levels": {
       "10": {
-       "at": 1795885467,
+       "at": 1795998356,
        "v": {
         "class": "PALADIN",
         "fam": "Voidwalker",
@@ -16247,6 +16247,17 @@
         "z": "Tirisfal Glades"
        }
       },
+      "16": {
+       "at": 1796003779,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Musical Gustjumper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Silverpine Forest"
+       }
+      },
       "20": {
        "at": 1795924222,
        "v": {
@@ -18496,6 +18507,17 @@
         "z": "Orgrimmar"
        }
       },
+      "40": {
+       "at": 1795967416,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "43": {
        "at": 1795562973,
        "v": {
@@ -18724,6 +18746,17 @@
         "spd": 2,
         "ty": "Beast",
         "z": "Silverpine Forest"
+       }
+      },
+      "31": {
+       "at": 1795999681,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mechanical Squirrel",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Durotar"
        }
       },
       "32": {
@@ -20945,7 +20978,7 @@
        }
       },
       "15": {
-       "at": 1795832686,
+       "at": 1796000468,
        "v": {
         "class": "WARRIOR",
         "n": "Panda Cub",
@@ -21055,7 +21088,7 @@
        }
       },
       "43": {
-       "at": 1795585380,
+       "at": 1796005146,
        "v": {
         "class": "WARRIOR",
         "n": "Panda Cub",
@@ -21855,6 +21888,17 @@
       },
       "42": {
        "at": 1795489594,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
+      "59": {
+       "at": 1795967485,
        "v": {
         "class": "WARRIOR",
         "n": "Unknown",
@@ -29194,7 +29238,7 @@
     "3341": {
      "levels": {
       "18": {
-       "at": 1795834256,
+       "at": 1795999516,
        "v": {
         "armor": 791,
         "class": "WARRIOR",
@@ -33098,6 +33142,17 @@
         "z": "Thousand Needles"
        }
       },
+      "31": {
+       "at": 1795967563,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Healing Stream Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Orgrimmar"
+       }
+      },
       "36": {
        "at": 1795395407,
        "v": {
@@ -34946,7 +35001,7 @@
        }
       },
       "26": {
-       "at": 1795834504,
+       "at": 1796000027,
        "v": {
         "class": "WARRIOR",
         "fam": "Cat",
@@ -35006,7 +35061,7 @@
        }
       },
       "23": {
-       "at": 1795578500,
+       "at": 1795999575,
        "v": {
         "class": "WARRIOR",
         "fam": "Hyena",
@@ -41713,7 +41768,7 @@
     "5706": {
      "levels": {
       "20": {
-       "at": 1795491245,
+       "at": 1796007399,
        "v": {
         "class": "WARRIOR",
         "n": "Davitt Hickson",
@@ -41730,7 +41785,7 @@
     "5707": {
      "levels": {
       "20": {
-       "at": 1795491245,
+       "at": 1796007400,
        "v": {
         "class": "WARRIOR",
         "n": "Reginald Grimsford",
@@ -41847,7 +41902,7 @@
     "5754": {
      "levels": {
       "10": {
-       "at": 1795832817,
+       "at": 1796004419,
        "v": {
         "class": "WARRIOR",
         "n": "Zane Bradford",
@@ -42807,9 +42862,12 @@
     "5899": {
      "levels": {
       "23": {
-       "at": 1795919702,
+       "at": 1795999361,
        "v": {
+        "armor": 783,
         "class": "PALADIN",
+        "dmax": 40.77,
+        "dmin": 30.75,
         "n": "Brine",
         "run": 8,
         "spd": 2,
@@ -43061,6 +43119,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "Arathi Highlands"
+       }
+      },
+      "31": {
+       "at": 1795967564,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem III",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Orgrimmar"
        }
       },
       "32": {
@@ -45354,7 +45423,7 @@
     "6741": {
      "levels": {
       "30": {
-       "at": 1795978998,
+       "at": 1796000445,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -47076,6 +47145,17 @@
       },
       "18": {
        "at": 1795841929,
+       "v": {
+        "class": "WARRIOR",
+        "n": "White Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
+      "19": {
+       "at": 1796007571,
        "v": {
         "class": "WARRIOR",
         "n": "White Kitten",
@@ -50326,9 +50406,12 @@
     "9564": {
      "levels": {
       "45": {
-       "at": 1795833265,
+       "at": 1795999685,
        "v": {
+        "armor": 2742,
         "class": "WARRIOR",
+        "dmax": 50.16,
+        "dmin": 37.82,
         "n": "Frezza",
         "run": 8,
         "spd": 1,
