@@ -1676,6 +1676,45 @@
    "received": "2026-11-30",
    "sender": "f6b5e0cad630",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "2359": {
+     "levels": {},
+     "name": "Elemental Slave",
+     "spells": {
+      "3671": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "2423": {
+     "levels": {},
+     "name": "Lord Aliden Perenolde",
+     "spells": {
+      "11974": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Alterac Mountains"
+     ]
+    }
+   },
+   "received": "2026-11-30",
+   "sender": "acd0d078eb62",
+   "spells": {
+    "11974": "Power Word: Shield",
+    "3671": "Cracking Stone"
+   }
   }
  ],
  "seen": [
@@ -1735,7 +1774,8 @@
   "dfe37fef15a003b6",
   "97b943e5de9feff8",
   "b4eb3c72154c803d",
-  "eb6ef29d456a9729"
+  "eb6ef29d456a9729",
+  "6ff9aac653d7dac4"
  ],
  "version": 1
 }
