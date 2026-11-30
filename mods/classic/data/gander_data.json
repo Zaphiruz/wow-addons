@@ -1210,7 +1210,14 @@
       }
      },
      "name": "Scalding Elemental",
-     "spells": {},
+     "spells": {
+      "17276": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      }
+     },
      "zones": [
       "Thousand Needles"
      ]
@@ -8379,6 +8386,27 @@
      "name": "",
      "spells": {}
     },
+    "216474": {
+     "levels": {},
+     "name": "Ravaging Tempest",
+     "spells": {
+      "10987": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "11538": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Thousand Needles"
+     ]
+    },
     "217589": {
      "levels": {
       "1": {
@@ -9472,6 +9500,12 @@
      },
      "name": "Elemental Slave",
      "spells": {
+      "3671": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
       "3672": {
        "at": "2026-11-30",
        "build": "1.60.1",
@@ -9981,6 +10015,21 @@
      },
      "name": "Deathguard Humbert",
      "spells": {}
+    },
+    "2423": {
+     "levels": {},
+     "name": "Lord Aliden Perenolde",
+     "spells": {
+      "11974": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Alterac Mountains"
+     ]
     },
     "242498": {
      "levels": {
@@ -13156,6 +13205,111 @@
       "Riverglades"
      ]
     },
+    "255770": {
+     "levels": {
+      "36": {
+       "at": 1795985570,
+       "v": {
+        "class": "MAGE",
+        "n": "Redridge Mystic",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "37": {
+       "at": 1795985656,
+       "v": {
+        "class": "MAGE",
+        "n": "Redridge Mystic",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Redridge Mystic",
+     "spells": {}
+    },
+    "255772": {
+     "levels": {
+      "36": {
+       "at": 1795985632,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Trapper",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "37": {
+       "at": 1795985611,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Trapper",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Redridge Trapper",
+     "spells": {}
+    },
+    "255774": {
+     "levels": {
+      "35": {
+       "at": 1795985676,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Scout",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "36": {
+       "at": 1795984765,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Scout",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Redridge Scout",
+     "spells": {}
+    },
+    "255829": {
+     "levels": {
+      "50": {
+       "at": 1795998849,
+       "v": {
+        "armor": 3018,
+        "class": "WARRIOR",
+        "dmax": 336.6,
+        "dmin": 253.83,
+        "n": "Clugfist",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Clugfist",
+     "spells": {}
+    },
     "255830": {
      "levels": {
       "12": {
@@ -13209,6 +13363,73 @@
       "Zephras Isle"
      ]
     },
+    "255849": {
+     "levels": {
+      "40": {
+       "at": 1795997711,
+       "v": {
+        "class": "MAGE",
+        "n": "Bolder'ok Magus",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "41": {
+       "at": 1795997711,
+       "v": {
+        "class": "MAGE",
+        "n": "Bolder'ok Magus",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Bolder'ok Magus",
+     "spells": {}
+    },
+    "255850": {
+     "levels": {
+      "42": {
+       "at": 1795999330,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bolder'ok Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "43": {
+       "at": 1795997872,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bolder'ok Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "44": {
+       "at": 1795999178,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bolder'ok Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Bolder'ok Brute",
+     "spells": {}
+    },
     "255851": {
      "levels": {
       "38": {
@@ -13254,6 +13475,24 @@
       }
      },
      "name": "Powderfuse Bruiser",
+     "spells": {}
+    },
+    "255892": {
+     "levels": {
+      "42": {
+       "at": 1795999133,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bonegnaw",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Bonegnaw",
      "spells": {}
     },
     "255894": {
@@ -13430,6 +13669,24 @@
       }
      },
      "name": "Sand Crawler",
+     "spells": {}
+    },
+    "255906": {
+     "levels": {
+      "40": {
+       "at": 1795985650,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Snargl",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Snargl",
      "spells": {}
     },
     "255940": {
@@ -13707,6 +13964,34 @@
       }
      }
     },
+    "256383": {
+     "levels": {
+      "35": {
+       "at": 1795987058,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Meadowsbrook Farmhand",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "36": {
+       "at": 1795987214,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Meadowsbrook Farmhand",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Meadowsbrook Farmhand",
+     "spells": {}
+    },
     "256384": {
      "levels": {
       "30": {
@@ -13832,6 +14117,24 @@
      "name": "Okamache",
      "spells": {}
     },
+    "256410": {
+     "levels": {
+      "38": {
+       "at": 1795987099,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Reginald Holmsby",
+        "rk": "RARE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Reginald Holmsby",
+     "spells": {}
+    },
     "256418": {
      "levels": {
       "42": {
@@ -13855,6 +14158,82 @@
       }
      },
      "name": "Krom'rosh",
+     "spells": {}
+    },
+    "256433": {
+     "levels": {
+      "32": {
+       "at": 1795986016,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Woodworker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "33": {
+       "at": 1795986703,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Woodworker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Woodworker",
+     "spells": {}
+    },
+    "256434": {
+     "levels": {
+      "37": {
+       "at": 1795986772,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Turner's Mill Lumberjack",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "38": {
+       "at": 1795986840,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Turner's Mill Lumberjack",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Turner's Mill Lumberjack",
+     "spells": {}
+    },
+    "256438": {
+     "levels": {
+      "39": {
+       "at": 1795986289,
+       "v": {
+        "armor": 1849,
+        "class": "WARRIOR",
+        "dmax": 82.85,
+        "dmin": 62.46,
+        "n": "Halligan Turner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Halligan Turner",
      "spells": {}
     },
     "2565": {
@@ -14210,6 +14589,54 @@
      "name": "Tran'gul",
      "spells": {}
     },
+    "256728": {
+     "levels": {
+      "40": {
+       "at": 1795996692,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 74.32,
+        "dmin": 56.02,
+        "n": "Na'zok",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Na'zok",
+     "spells": {}
+    },
+    "256749": {
+     "levels": {
+      "38": {
+       "at": 1795999515,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rog'mar Trainee",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795988176,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rog'mar Trainee",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Rog'mar Trainee",
+     "spells": {}
+    },
     "256795": {
      "levels": {
       "42": {
@@ -14236,6 +14663,34 @@
       }
      },
      "name": "Twilight Fanatic",
+     "spells": {}
+    },
+    "256797": {
+     "levels": {
+      "42": {
+       "at": 1796005427,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Corrupter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "43": {
+       "at": 1796005450,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Corrupter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Corrupter",
      "spells": {}
     },
     "256798": {
@@ -14301,6 +14756,24 @@
      "name": "Twilight Champion",
      "spells": {}
     },
+    "256800": {
+     "levels": {
+      "45": {
+       "at": 1796005393,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Twilight Enforcer",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Enforcer",
+     "spells": {}
+    },
     "256801": {
      "levels": {
       "40": {
@@ -14357,6 +14830,88 @@
       }
      },
      "name": "Shore Crawler",
+     "spells": {}
+    },
+    "256881": {
+     "levels": {
+      "46": {
+       "at": 1796005604,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Overlord Kilgar",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Overlord Kilgar",
+     "spells": {}
+    },
+    "256891": {
+     "levels": {
+      "46": {
+       "at": 1796004888,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Executioner Morg",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Executioner Morg",
+     "spells": {}
+    },
+    "256899": {
+     "levels": {
+      "41": {
+       "at": 1795993042,
+       "v": {
+        "class": "PALADIN",
+        "n": "Chogg'Zac",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Chogg'Zac",
+     "spells": {}
+    },
+    "256904": {
+     "levels": {
+      "38": {
+       "at": 1796004842,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Farholde Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "41": {
+       "at": 1796004858,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Farholde Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Farholde Scout",
      "spells": {}
     },
     "256952": {
@@ -14589,6 +15144,121 @@
      "name": "Zelena Favorbreeze",
      "spells": {}
     },
+    "257056": {
+     "levels": {
+      "41": {
+       "at": 1795998963,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Buzzbeak",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 0.67,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Buzzbeak",
+     "spells": {}
+    },
+    "257058": {
+     "levels": {
+      "42": {
+       "at": 1795999288,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 82.74,
+        "dmin": 62.4,
+        "n": "Gobam",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Gobam",
+     "spells": {}
+    },
+    "257059": {
+     "levels": {
+      "45": {
+       "at": 1795999242,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 250.81,
+        "dmin": 189.11,
+        "n": "Chub'chob",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Chub'chob",
+     "spells": {}
+    },
+    "257062": {
+     "levels": {
+      "41": {
+       "at": 1795999276,
+       "v": {
+        "armor": 2117,
+        "class": "WARRIOR",
+        "dmax": 85.64,
+        "dmin": 64.59,
+        "n": "Jezap Jinglesprocket",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Jezap Jinglesprocket",
+     "spells": {}
+    },
+    "257079": {
+     "levels": {
+      "45": {
+       "at": 1795989612,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cavalry Scout Alturin",
+        "rk": "ELITE",
+        "run": 9.03,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Cavalry Scout Alturin",
+     "spells": {}
+    },
+    "257080": {
+     "levels": {
+      "42": {
+       "at": 1795989609,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cavalry Guard",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Cavalry Guard",
+     "spells": {}
+    },
     "257196": {
      "levels": {
       "10": {
@@ -14663,6 +15333,40 @@
      "name": "Alan Sneeks",
      "spells": {}
     },
+    "257292": {
+     "levels": {
+      "50": {
+       "at": 1796000126,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Brakkit",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Brakkit",
+     "spells": {}
+    },
+    "257294": {
+     "levels": {
+      "50": {
+       "at": 1796000280,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lizi Pinchwhistle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Lizi Pinchwhistle",
+     "spells": {}
+    },
     "257422": {
      "levels": {
       "10": {
@@ -14678,6 +15382,34 @@
       }
      },
      "name": "Railee Thriceforged",
+     "spells": {}
+    },
+    "257450": {
+     "levels": {
+      "38": {
+       "at": 1796004848,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rog'mar Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1796004055,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rog'mar Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Rog'mar Scout",
      "spells": {}
     },
     "257551": {
@@ -14768,6 +15500,23 @@
       }
      },
      "name": "Young Mesa Buzzard",
+     "spells": {}
+    },
+    "257861": {
+     "levels": {
+      "45": {
+       "at": 1795995931,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Admiral Lamora",
+        "run": 8,
+        "spd": 1.3,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Admiral Lamora",
      "spells": {}
     },
     "257862": {
@@ -14894,6 +15643,90 @@
      "name": "Eastsea Musketeer",
      "spells": {}
     },
+    "257915": {
+     "levels": {
+      "44": {
+       "at": 1795996172,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Eastsea Raider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "45": {
+       "at": 1795996199,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Eastsea Raider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Eastsea Raider",
+     "spells": {}
+    },
+    "257916": {
+     "levels": {
+      "43": {
+       "at": 1795996960,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Eastsea Bombardier",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "44": {
+       "at": 1795995930,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Eastsea Bombardier",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Eastsea Bombardier",
+     "spells": {}
+    },
+    "257926": {
+     "levels": {
+      "38": {
+       "at": 1795989326,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Farholde Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795989448,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Farholde Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Farholde Scout",
+     "spells": {}
+    },
     "257944": {
      "levels": {
       "10": {
@@ -14932,6 +15765,26 @@
       }
      },
      "name": "Neza Bloodsnout",
+     "spells": {}
+    },
+    "258048": {
+     "levels": {
+      "41": {
+       "at": 1795998508,
+       "v": {
+        "armor": 2117,
+        "class": "WARRIOR",
+        "dmax": 109,
+        "dmin": 82.2,
+        "n": "Jom-jom",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Jom-jom",
      "spells": {}
     },
     "258130": {
@@ -15414,6 +16267,100 @@
      "name": "Boramu",
      "spells": {}
     },
+    "258491": {
+     "levels": {
+      "42": {
+       "at": 1795999077,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kronk",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 1.8,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Kronk",
+     "spells": {}
+    },
+    "258570": {
+     "levels": {
+      "44": {
+       "at": 1796005776,
+       "v": {
+        "armor": 2574,
+        "class": "WARRIOR",
+        "dmax": 105.12,
+        "dmin": 79.3,
+        "n": "Da'grosh",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Da'grosh",
+     "spells": {}
+    },
+    "258573": {
+     "levels": {
+      "36": {
+       "at": 1796005910,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mudfin Oracle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "37": {
+       "at": 1795987259,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mudfin Oracle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Mudfin Oracle",
+     "spells": {}
+    },
+    "258574": {
+     "levels": {
+      "37": {
+       "at": 1795989964,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mudfin Warrior",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "38": {
+       "at": 1795988435,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mudfin Warrior",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Mudfin Warrior",
+     "spells": {}
+    },
     "258588": {
      "levels": {
       "38": {
@@ -15451,6 +16398,24 @@
       }
      },
      "name": "Jumbo Crawfish",
+     "spells": {}
+    },
+    "258595": {
+     "levels": {
+      "44": {
+       "at": 1796002689,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Snufflesnout",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Snufflesnout",
      "spells": {}
     },
     "2586": {
@@ -15493,6 +16458,42 @@
        "spawns": 5
       }
      }
+    },
+    "258617": {
+     "levels": {
+      "38": {
+       "at": 1795999289,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Snort",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Snort",
+     "spells": {}
+    },
+    "258626": {
+     "levels": {
+      "43": {
+       "at": 1795999206,
+       "v": {
+        "class": "MAGE",
+        "n": "Mog'thar",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Mog'thar",
+     "spells": {}
     },
     "258686": {
      "levels": {
@@ -15791,6 +16792,26 @@
       }
      }
     },
+    "258963": {
+     "levels": {
+      "36": {
+       "at": 1795985175,
+       "v": {
+        "armor": 1494,
+        "class": "WARRIOR",
+        "dmax": 66.01,
+        "dmin": 49.77,
+        "n": "Hurley",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Hurley",
+     "spells": {}
+    },
     "2590": {
      "levels": {},
      "name": "Syndicate Conjuror",
@@ -15958,6 +16979,24 @@
      "name": "Wildplains Huntress",
      "spells": {}
     },
+    "259056": {
+     "levels": {
+      "45": {
+       "at": 1795997874,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Komuk",
+        "rk": "ELITE",
+        "run": 10,
+        "spd": 2.2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Komuk",
+     "spells": {}
+    },
     "259058": {
      "levels": {
       "10": {
@@ -16094,6 +17133,40 @@
       }
      },
      "name": "Docile Galestrider",
+     "spells": {}
+    },
+    "259179": {
+     "levels": {
+      "38": {
+       "at": 1795982924,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Thug",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Redridge Thug",
+     "spells": {}
+    },
+    "259254": {
+     "levels": {
+      "37": {
+       "at": 1795989579,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lost Horse",
+        "run": 9,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Lost Horse",
      "spells": {}
     },
     "259269": {
@@ -16497,6 +17570,23 @@
       }
      }
     },
+    "259988": {
+     "levels": {
+      "42": {
+       "at": 1795999367,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gorgegut",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Gorgegut",
+     "spells": {}
+    },
     "260023": {
      "levels": {
       "38": {
@@ -16814,6 +17904,23 @@
       "The Drowned City"
      ]
     },
+    "260244": {
+     "levels": {
+      "42": {
+       "at": 1796000483,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Monstrous Threshadon",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Monstrous Threshadon",
+     "spells": {}
+    },
     "260343": {
      "levels": {
       "38": {
@@ -16870,6 +17977,46 @@
       }
      },
      "name": "Sadi",
+     "spells": {}
+    },
+    "260390": {
+     "levels": {
+      "44": {
+       "at": 1795995680,
+       "v": {
+        "armor": 2574,
+        "class": "WARRIOR",
+        "dmax": 95.56,
+        "dmin": 72.09,
+        "n": "Captain Bentcoin",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Captain Bentcoin",
+     "spells": {}
+    },
+    "260391": {
+     "levels": {
+      "44": {
+       "at": 1795995724,
+       "v": {
+        "armor": 2574,
+        "class": "WARRIOR",
+        "dmax": 95.56,
+        "dmin": 72.09,
+        "n": "Captain Haynes",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Captain Haynes",
      "spells": {}
     },
     "260405": {
@@ -17144,6 +18291,181 @@
      "name": "Highland Tortoise",
      "spells": {}
     },
+    "260931": {
+     "levels": {
+      "35": {
+       "at": 1795993141,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 128.88,
+        "dmin": 97.16,
+        "n": "Clubtoe",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Clubtoe",
+     "spells": {}
+    },
+    "260968": {
+     "levels": {
+      "41": {
+       "at": 1795998484,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Twilight Mauler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "42": {
+       "at": 1795998518,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Twilight Mauler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Mauler",
+     "spells": {}
+    },
+    "260969": {
+     "levels": {
+      "39": {
+       "at": 1795998389,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Instigator",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "40": {
+       "at": 1795998316,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Instigator",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Instigator",
+     "spells": {}
+    },
+    "260973": {
+     "levels": {
+      "42": {
+       "at": 1795998240,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Klunk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Klunk",
+     "spells": {}
+    },
+    "260993": {
+     "levels": {
+      "42": {
+       "at": 1796003749,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 99.29,
+        "dmin": 74.88,
+        "n": "Crag'rog",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Crag'rog",
+     "spells": {}
+    },
+    "260995": {
+     "levels": {
+      "42": {
+       "at": 1796003735,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 82.74,
+        "dmin": 62.4,
+        "n": "Ogre Miner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "43": {
+       "at": 1796003737,
+       "v": {
+        "armor": 2414,
+        "class": "WARRIOR",
+        "dmax": 88.27,
+        "dmin": 66.56,
+        "n": "Ogre Miner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Ogre Miner",
+     "spells": {}
+    },
+    "260996": {
+     "levels": {
+      "41": {
+       "at": 1796003738,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Subjugator",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "42": {
+       "at": 1796003735,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Subjugator",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Subjugator",
+     "spells": {}
+    },
     "2611": {
      "levels": {
       "42": {
@@ -17160,6 +18482,37 @@
       }
      },
      "name": "Fozruk",
+     "spells": {}
+    },
+    "261208": {
+     "levels": {
+      "36": {
+       "at": 1795992934,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Twilight Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "37": {
+       "at": 1795992945,
+       "v": {
+        "armor": 1607,
+        "class": "WARRIOR",
+        "dmax": 68.07,
+        "dmin": 51.34,
+        "n": "Twilight Brute",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Brute",
      "spells": {}
     },
     "261313": {
@@ -17247,6 +18600,34 @@
       }
      },
      "name": "",
+     "spells": {}
+    },
+    "261497": {
+     "levels": {
+      "40": {
+       "at": 1795998452,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Firecaller",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "41": {
+       "at": 1795998449,
+       "v": {
+        "class": "MAGE",
+        "n": "Twilight Firecaller",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Firecaller",
      "spells": {}
     },
     "261710": {
@@ -17344,6 +18725,26 @@
       }
      },
      "name": "Prairie Dog",
+     "spells": {}
+    },
+    "262006": {
+     "levels": {
+      "1": {
+       "at": 1795992841,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 1.76,
+        "dmin": 1.43,
+        "n": "Twilight Ritual Circle",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Twilight Ritual Circle",
      "spells": {}
     },
     "2621": {
@@ -17510,6 +18911,54 @@
       "Durotar",
       "Stranglethorn Vale"
      ]
+    },
+    "262399": {
+     "levels": {
+      "40": {
+       "at": 1795983841,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 74.32,
+        "dmin": 56.02,
+        "n": "Gelinda Coppergleam",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Gelinda Coppergleam",
+     "spells": {}
+    },
+    "262473": {
+     "levels": {
+      "39": {
+       "at": 1795983772,
+       "v": {
+        "class": "PALADIN",
+        "n": "Cinderscale Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Riverglades"
+       }
+      },
+      "40": {
+       "at": 1795983823,
+       "v": {
+        "class": "PALADIN",
+        "n": "Cinderscale Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Cinderscale Whelp",
+     "spells": {}
     },
     "262477": {
      "levels": {
@@ -17799,6 +19248,23 @@
       "The Drowned City"
      ]
     },
+    "263230": {
+     "levels": {
+      "41": {
+       "at": 1795997688,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dorb",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Dorb",
+     "spells": {}
+    },
     "263307": {
      "levels": {
       "37": {
@@ -17980,6 +19446,25 @@
      "name": "G45-B4G",
      "spells": {}
     },
+    "263380": {
+     "levels": {
+      "42": {
+       "at": 1795992051,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Ghostmaw",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Ghostmaw",
+     "spells": {}
+    },
     "263384": {
      "levels": {
       "60": {
@@ -17995,6 +19480,43 @@
       }
      },
      "name": "Mister Graphed",
+     "spells": {}
+    },
+    "263440": {
+     "levels": {
+      "42": {
+       "at": 1795998812,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 82.74,
+        "dmin": 62.4,
+        "n": "Hamur",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Hamur",
+     "spells": {}
+    },
+    "263455": {
+     "levels": {
+      "43": {
+       "at": 1795997698,
+       "v": {
+        "class": "MAGE",
+        "n": "Bal'mog",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Bal'mog",
      "spells": {}
     },
     "2635": {
@@ -18691,6 +20213,36 @@
       }
      },
      "name": "Galestrider Chick",
+     "spells": {}
+    },
+    "266862": {
+     "levels": {
+      "33": {
+       "at": 1795996905,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Juvenile Paletusk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "34": {
+       "at": 1795996679,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Juvenile Paletusk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Juvenile Paletusk",
      "spells": {}
     },
     "266881": {
@@ -20001,6 +21553,34 @@
      "name": "Zengu",
      "spells": {}
     },
+    "270310": {
+     "levels": {
+      "34": {
+       "at": 1795987196,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Farholde Steed",
+        "run": 9,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "35": {
+       "at": 1795987009,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Farholde Steed",
+        "run": 9,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Farholde Steed",
+     "spells": {}
+    },
     "2704": {
      "levels": {
       "50": {
@@ -20057,6 +21637,64 @@
       }
      },
      "name": "Tor'gan",
+     "spells": {}
+    },
+    "270664": {
+     "levels": {
+      "37": {
+       "at": 1795985927,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Venomweb Spitter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      },
+      "38": {
+       "at": 1795986507,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Venomweb Spitter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Venomweb Spitter",
+     "spells": {}
+    },
+    "270667": {
+     "levels": {
+      "38": {
+       "at": 1795989230,
+       "v": {
+        "class": "PALADIN",
+        "n": "Farholde Priest",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
+      "39": {
+       "at": 1795989426,
+       "v": {
+        "class": "PALADIN",
+        "n": "Farholde Priest",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Farholde Priest",
      "spells": {}
     },
     "271012": {
@@ -27877,7 +29515,14 @@
       }
      },
      "name": "Silithid Creeper",
-     "spells": {},
+     "spells": {
+      "6587": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
      "zones": [
       "The Barrens"
      ]
@@ -28933,6 +30578,26 @@
       }
      },
      "name": "Ollanus",
+     "spells": {}
+    },
+    "3318": {
+     "levels": {
+      "45": {
+       "at": 1795967489,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 100.32,
+        "dmin": 75.65,
+        "n": "Koma",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Koma",
      "spells": {}
     },
     "3319": {
@@ -33350,6 +35015,12 @@
      "levels": {},
      "name": "Wolf Master Nandos",
      "spells": {
+      "7488": {
+       "at": "2026-11-29",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
       "7489": {
        "at": "2026-11-25",
        "build": "1.60.1",
@@ -35723,6 +37394,24 @@
       }
      },
      "name": "Gazelle",
+     "spells": {}
+    },
+    "417": {
+     "levels": {
+      "40": {
+       "at": 1796007472,
+       "v": {
+        "class": "PALADIN",
+        "fam": "Felhunter",
+        "n": "Khiighun",
+        "run": 8,
+        "spd": 1.74,
+        "ty": "Demon",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Khiighun",
      "spells": {}
     },
     "4196": {
@@ -38780,6 +40469,23 @@
      "name": "Thomas Mordan",
      "spells": {}
     },
+    "4570": {
+     "levels": {
+      "30": {
+       "at": 1796007433,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sydney Upton",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Sydney Upton",
+     "spells": {}
+    },
     "4571": {
      "levels": {
       "30": {
@@ -40697,6 +42403,23 @@
       }
      },
      "name": "Thrall",
+     "spells": {}
+    },
+    "4953": {
+     "levels": {
+      "1": {
+       "at": 1795988589,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Moccasin",
+        "run": 6,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Moccasin",
      "spells": {}
     },
     "4954": {
@@ -47634,7 +49357,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Ancona Chicken",
      "spells": {}
     },
     "7395": {
@@ -51232,8 +52955,10 @@
     "10722": "Silithid Swarm",
     "10937": "Power Word: Fortitude",
     "10966": "Uppercut",
+    "10987": "Geyser",
     "113": "Chains of Ice",
     "11430": "Slam",
+    "11538": "Frostbolt",
     "11824": "Shock",
     "11829": "Flamestrike",
     "11831": "Frost Nova",
@@ -51244,6 +52969,7 @@
     "11970": "Fire Nova",
     "11971": "Sunder Armor",
     "11972": "Shield Bash",
+    "11974": "Power Word: Shield",
     "11976": "Strike",
     "11977": "Rend",
     "11978": "Kick",
@@ -51377,6 +53103,7 @@
     "17143": "Holy Strike",
     "172": "Corruption",
     "17207": "Whirlwind",
+    "17276": "Scald",
     "17307": "Knockout",
     "1776": "Gouge",
     "1785": "Stealth",
@@ -51449,6 +53176,7 @@
     "3639": "Improved Blocking",
     "3652": "Summon Spirit of Old",
     "3658": "Summon Theurgist",
+    "3671": "Cracking Stone",
     "3672": "Crumbling Stone",
     "3673": "Reduced to Rubble",
     "3815": "Poison Cloud",
@@ -51502,6 +53230,7 @@
     "6533": "Net",
     "6535": "Lightning Cloud",
     "6548": "Rend",
+    "6587": "Silithid Creeper Egg",
     "6588": "Summon Silithid Grub",
     "6589": "Silithid Swarm",
     "6607": "Lash",
@@ -51549,6 +53278,7 @@
     "7481": "Howling Rage",
     "7483": "Howling Rage",
     "7484": "Howling Rage",
+    "7488": "Call Slavering Worg",
     "7489": "Call Lupine Horror",
     "7588": "Void Bolt",
     "7621": "Arugal's Curse",
