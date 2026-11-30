@@ -6369,7 +6369,7 @@ GanderData = {
         [31] = { at = 1795901659, v = { class = "WARRIOR", n = "Scarlet Sentry", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [4284] = {
-        [30] = { at = 1795898022, v = { class = "PALADIN", n = "Scarlet Augur", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+        [30] = { at = 1796009020, v = { class = "PALADIN", n = "Scarlet Augur", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
         [31] = { at = 1795697935, v = { class = "PALADIN", n = "Scarlet Augur", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [4285] = {
@@ -7293,7 +7293,7 @@ GanderData = {
       },
       [6112] = {
         [33] = { at = 1795655457, v = { class = "WARRIOR", n = "Windfury Totem", run = 7, spd = 2, ty = "Totem", z = "Thousand Needles" } },
-        [34] = { at = 1795915536, v = { class = "WARRIOR", n = "Windfury Totem", run = 7, spd = 2, ty = "Totem", z = "Alterac Mountains" } },
+        [34] = { at = 1796008929, v = { class = "WARRIOR", n = "Windfury Totem", run = 7, spd = 2, ty = "Totem", z = "Alterac Mountains" } },
         [36] = { at = 1795736037, v = { class = "WARRIOR", n = "Windfury Totem", ty = "Totem", z = "Stranglethorn Vale" } },
         [37] = { at = 1795662392, v = { class = "WARRIOR", run = 7, spd = 2, ty = "Totem", z = "Thousand Needles" } },
         [38] = { at = 1795825754, v = { class = "WARRIOR", n = "Windfury Totem", run = 7, spd = 2, ty = "Totem", z = "Tirisfal Glades" } },
@@ -7374,7 +7374,7 @@ GanderData = {
         [45] = { at = 1795895763, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [6411] = {
-        [45] = { at = 1795896673, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Velora Nitely", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [45] = { at = 1796016391, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Velora Nitely", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [6446] = {
         [20] = { at = 1795584018, v = { armor = 861, class = "WARRIOR", dmax = 39.02, dmin = 29.39, n = "Therzok", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -7547,6 +7547,7 @@ GanderData = {
         [36] = { at = 1795917610, v = { class = "MAGE", n = "Death's Head Geomancer", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Razorfen Downs" } },
       },
       [7366] = {
+        [34] = { at = 1796008909, v = { class = "WARRIOR", n = "Stoneskin Totem IV", run = 7, spd = 2, ty = "Totem", z = "Tirisfal Glades" } },
         [37] = { at = 1795807029, v = { class = "WARRIOR", run = 7, spd = 2, ty = "Totem", z = "Stranglethorn Vale" } },
         [42] = { at = 1795921178, v = { class = "WARRIOR", n = "Stoneskin Totem IV", run = 7, spd = 2, ty = "Totem", z = "The Barrens" } },
         [43] = { at = 1795980953, v = { class = "WARRIOR", n = "Stoneskin Totem IV", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
@@ -7884,7 +7885,7 @@ GanderData = {
         [50] = { at = 1795902584, v = { class = "WARRIOR", n = "Auctioneer Stampi", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [8721] = {
-        [50] = { at = 1795901131, v = { class = "WARRIOR", n = "Auctioneer Epitwee", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [50] = { at = 1796016876, v = { class = "WARRIOR", n = "Auctioneer Epitwee", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [8722] = {
         [50] = { at = 1795924839, v = { class = "WARRIOR", n = "Auctioneer Gullem", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -9239,7 +9240,7 @@ GanderData = {
         [10] = { at = 1795440942, v = { armor = 419, class = "PALADIN", dmax = 16.18, dmin = 12.17, n = "Halaan Hawk-Eye", run = 6, spd = 2, ty = "Humanoid", z = "Zephras Isle" } },
       },
       [257648] = {
-        [10] = { at = 1795926940, v = { armor = 264, class = "MAGE", dmax = 12.69, dmin = 9.56, n = "Tanis Alderwood", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [10] = { at = 1796016390, v = { armor = 264, class = "MAGE", dmax = 12.69, dmin = 9.56, n = "Tanis Alderwood", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [257862] = {
         [-1] = { at = 1795792772, v = { armor = 3566, class = "WARRIOR", def = 300, dmax = 137.86, dmin = 103.95, n = "Earthen Ring Shaman", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Zephras Isle" } },
@@ -9414,6 +9415,7 @@ GanderData = {
         [32] = { at = 1795921241, v = { class = "WARRIOR", n = "Musical Gustjumper", run = 8, spd = 2, ty = "Non-combat Pet", z = "Tirisfal Glades" } },
         [33] = { at = 1795902008, v = { class = "WARRIOR", n = "Musical Gustjumper", run = 8, spd = 2, ty = "Non-combat Pet", z = "Thunder Bluff" } },
         [38] = { at = 1795577438, v = { class = "WARRIOR", n = "Musical Gustjumper", run = 8, spd = 2, ty = "Non-combat Pet", z = "Desolace" } },
+        [39] = { at = 1796008231, v = { class = "WARRIOR", n = "Musical Gustjumper", run = 8, spd = 2, ty = "Non-combat Pet", z = "Tirisfal Glades" } },
         [60] = { at = 1795581938, v = { class = "WARRIOR", n = "Musical Gustjumper", run = 8, spd = 2, ty = "Non-combat Pet", z = "Orgrimmar" } },
       },
       [259897] = {
@@ -9922,6 +9924,7 @@ GanderData = {
         [19] = { at = 1795754279, v = { class = "WARRIOR", n = "Mini Diablo", run = 8, spd = 2, ty = "Non-combat Pet", z = "Orgrimmar" } },
         [23] = { at = 1795819341, v = { class = "WARRIOR", n = "Mini Diablo", run = 8, spd = 2, ty = "Non-combat Pet", z = "Tirisfal Glades" } },
         [25] = { at = 1795921262, v = { class = "WARRIOR", n = "Mini Diablo", run = 8, spd = 2, ty = "Non-combat Pet", z = "Tirisfal Glades" } },
+        [29] = { at = 1796017025, v = { class = "WARRIOR", n = "Mini Diablo", run = 8, spd = 2, ty = "Non-combat Pet", z = "Undercity" } },
         [30] = { at = 1795818880, v = { class = "WARRIOR", n = "Mini Diablo", run = 8, spd = 2, ty = "Non-combat Pet", z = "Orgrimmar" } },
         [32] = { at = 1795566862, v = { class = "WARRIOR", n = "Mini Diablo", run = 8, spd = 2, ty = "Non-combat Pet", z = "Ashenvale" } },
         [34] = { at = 1795808204, v = { class = "WARRIOR", n = "Mini Diablo", run = 8, spd = 2, ty = "Non-combat Pet", z = "The Barrens" } },
