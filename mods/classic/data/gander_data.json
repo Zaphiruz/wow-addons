@@ -5726,7 +5726,7 @@
     "15676": {
      "levels": {
       "50": {
-       "at": 1795887419,
+       "at": 1796001093,
        "v": {
         "class": "WARRIOR",
         "run": 8,
@@ -11924,6 +11924,17 @@
         "ty": "Totem",
         "z": "Riverglades"
        }
+      },
+      "45": {
+       "at": 1796004570,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Searing Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Searing Totem",
@@ -14201,8 +14212,19 @@
     },
     "256795": {
      "levels": {
+      "42": {
+       "at": 1796005138,
+       "v": {
+        "class": "ROGUE",
+        "n": "Twilight Fanatic",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      },
       "43": {
-       "at": 1795661428,
+       "at": 1796005710,
        "v": {
         "class": "ROGUE",
         "n": "Twilight Fanatic",
@@ -14254,7 +14276,7 @@
     "256799": {
      "levels": {
       "43": {
-       "at": 1795661776,
+       "at": 1796005449,
        "v": {
         "class": "WARRIOR",
         "n": "Twilight Champion",
@@ -14265,7 +14287,7 @@
        }
       },
       "44": {
-       "at": 1795661818,
+       "at": 1796005449,
        "v": {
         "class": "WARRIOR",
         "n": "Twilight Champion",
@@ -18214,6 +18236,17 @@
         "spd": 2.23,
         "ty": "Beast",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "45": {
+       "at": 1796005326,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "run": 9,
+        "spd": 2.21,
+        "ty": "Beast",
+        "z": "Riverglades"
        }
       }
      },
@@ -33174,6 +33207,17 @@
     },
     "3904": {
      "levels": {
+      "41": {
+       "at": 1796009781,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Searing Totem IV",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      },
       "45": {
        "at": 1795920968,
        "v": {
@@ -43364,6 +43408,17 @@
         "ty": "Totem",
         "z": "The Barrens"
        }
+      },
+      "44": {
+       "at": 1796000488,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Strength of Earth Totem III",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Strength of Earth Totem III",
@@ -44126,6 +44181,17 @@
       },
       "44": {
        "at": 1795999173,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Windfury Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      },
+      "45": {
+       "at": 1796004572,
        "v": {
         "class": "WARRIOR",
         "n": "Windfury Totem",
@@ -47047,6 +47113,17 @@
         "ty": "Totem",
         "z": "Riverglades"
        }
+      },
+      "45": {
+       "at": 1796005259,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem IV",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Stoneskin Totem IV",
@@ -47625,6 +47702,17 @@
       },
       "44": {
        "at": 1795999192,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      },
+      "45": {
+       "at": 1796005574,
        "v": {
         "class": "WARRIOR",
         "n": "Mana Spring Totem II",
