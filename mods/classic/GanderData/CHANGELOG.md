@@ -1,5 +1,9 @@
 # GanderData changelog
 
+## 1.0.13 (2026-11-30)
+
+- Forever: what 37 more mobs cast and stats for 87 more mobs.
+
 ## 1.0.12 (2026-11-29)
 
 - Forever: what 9 more mobs cast and stats for 6 more mobs.
