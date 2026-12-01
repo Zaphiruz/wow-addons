@@ -1318,6 +1318,851 @@
    "received": "2026-12-01",
    "sender": "f1a10150a67c",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "10760": {
+     "levels": {},
+     "name": "Grimtotem Geomancer",
+     "spells": {
+      "20811": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     }
+    },
+    "12865": {
+     "levels": {},
+     "name": "Ambassador Malcin",
+     "spells": {
+      "12279": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     }
+    },
+    "228610": {
+     "levels": {},
+     "name": "Blackrock Bootlegger",
+     "spells": {
+      "462666": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Burning Steppes"
+     ]
+    },
+    "2716": {
+     "levels": {},
+     "name": "Dustbelcher Wyrmhunter",
+     "spells": {
+      "9483": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 21,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2717": {
+     "levels": {},
+     "name": "Dustbelcher Mauler",
+     "spells": {
+      "3391": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2718": {
+     "levels": {},
+     "name": "Dustbelcher Shaman",
+     "spells": {
+      "9532": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2725": {
+     "levels": {},
+     "name": "Scalding Whelp",
+     "spells": {
+      "9053": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2728": {
+     "levels": {},
+     "name": "Feral Crag Coyote",
+     "spells": {
+      "3391": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 50,
+       "spawns": 36
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2731": {
+     "levels": {},
+     "name": "Ridge Stalker",
+     "spells": {
+      "22766": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 29,
+       "spawns": 21
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2739": {
+     "levels": {},
+     "name": "Shadowforge Tunneler",
+     "spells": {
+      "8380": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 24,
+       "spawns": 10
+      }
+     }
+    },
+    "2740": {
+     "levels": {},
+     "name": "Shadowforge Darkweaver",
+     "spells": {
+      "20825": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 23,
+       "spawns": 8
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2742": {
+     "levels": {},
+     "name": "Shadowforge Chanter",
+     "spells": {
+      "700": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2743": {
+     "levels": {},
+     "name": "Shadowforge Warrior",
+     "spells": {
+      "17207": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2830": {
+     "levels": {},
+     "name": "Buzzard",
+     "spells": {
+      "3427": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 6
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2894": {
+     "levels": {},
+     "name": "Stonevault Shaman",
+     "spells": {
+      "5605": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "3268": {
+     "levels": {},
+     "name": "Razormane Thornweaver",
+     "spells": {
+      "6950": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "428": {
+     "levels": {},
+     "name": "Dire Condor",
+     "spells": {
+      "5708": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Redridge Mountains"
+     ]
+    },
+    "4846": {
+     "levels": {},
+     "name": "Shadowforge Digger",
+     "spells": {
+      "8380": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
+       "spawns": 10
+      }
+     }
+    },
+    "5829": {
+     "levels": {},
+     "name": "Snort the Heckler",
+     "spells": {
+      "3604": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "7951": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
+    },
+    "7328": {
+     "levels": {},
+     "name": "Withered Reaver",
+     "spells": {
+      "11427": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 9
+      },
+      "8599": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 26,
+       "spawns": 13
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7329": {
+     "levels": {},
+     "name": "Withered Quilguard",
+     "spells": {
+      "11442": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 11
+      },
+      "8599": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 48,
+       "spawns": 24
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7332": {
+     "levels": {},
+     "name": "Withered Spearhide",
+     "spells": {
+      "11397": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 2
+      },
+      "12245": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 9
+      }
+     }
+    },
+    "7335": {
+     "levels": {},
+     "name": "Death's Head Geomancer",
+     "spells": {
+      "11436": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 8
+      }
+     }
+    },
+    "7337": {
+     "levels": {},
+     "name": "Death's Head Necromancer",
+     "spells": {
+      "11443": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 8
+      },
+      "11445": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 9
+      },
+      "9613": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
+       "spawns": 9
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7340": {
+     "levels": {},
+     "name": "Skeletal Shadowcaster",
+     "spells": {
+      "12248": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "9613": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7341": {
+     "levels": {},
+     "name": "Skeletal Frostweaver",
+     "spells": {
+      "9672": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 41,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7342": {
+     "levels": {},
+     "name": "Skeletal Summoner",
+     "spells": {
+      "11980": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 5
+      },
+      "12258": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 4
+      },
+      "9532": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 56,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7344": {
+     "levels": {},
+     "name": "Splinterbone Warrior",
+     "spells": {
+      "11971": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 45,
+       "spawns": 17
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7345": {
+     "levels": {},
+     "name": "Splinterbone Captain",
+     "spells": {
+      "12461": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 2
+      },
+      "9128": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 18,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7346": {
+     "levels": {},
+     "name": "Splinterbone Centurion",
+     "spells": {
+      "8078": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 178,
+       "spawns": 32
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7347": {
+     "levels": {},
+     "name": "Boneflayer Ghoul",
+     "spells": {
+      "11427": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 37,
+       "spawns": 16
+      },
+      "12541": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 7
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7348": {
+     "levels": {},
+     "name": "Thorn Eater Ghoul",
+     "spells": {
+      "12538": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 13
+      },
+      "12541": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 9
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7349": {
+     "levels": {},
+     "name": "Tomb Fiend",
+     "spells": {
+      "744": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7351": {
+     "levels": {},
+     "name": "Tomb Reaver",
+     "spells": {
+      "12251": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "745": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7352": {
+     "levels": {},
+     "name": "Frozen Soul",
+     "spells": {
+      "12528": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
+       "spawns": 8
+      },
+      "12531": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 31,
+       "spawns": 8
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7353": {
+     "levels": {},
+     "name": "Freezing Spirit",
+     "spells": {
+      "12531": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 45,
+       "spawns": 9
+      },
+      "15532": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 86,
+       "spawns": 9
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7355": {
+     "levels": {},
+     "name": "Tuten'kash",
+     "spells": {
+      "12252": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
+      "12255": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7356": {
+     "levels": {},
+     "name": "Plaguemaw the Rotting",
+     "spells": {
+      "11442": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "12946": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7357": {
+     "levels": {},
+     "name": "Mordresh Fire Eye",
+     "spells": {
+      "12466": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 1
+      },
+      "12470": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7358": {
+     "levels": {},
+     "name": "Amnennar the Coldbringer",
+     "spells": {
+      "12642": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "13009": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "15530": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 1
+      },
+      "15531": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      },
+      "6136": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7872": {
+     "levels": {},
+     "name": "Death's Head Cultist",
+     "spells": {
+      "11433": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 46,
+       "spawns": 7
+      }
+     }
+    },
+    "7874": {
+     "levels": {},
+     "name": "Razorfen Thornweaver",
+     "spells": {
+      "11431": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 9
+      },
+      "7966": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
+       "spawns": 11
+      }
+     }
+    },
+    "8567": {
+     "levels": {},
+     "name": "Glutton",
+     "spells": {
+      "12627": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "12795": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "9695": {
+     "levels": {},
+     "name": "Deathlash Scorpid",
+     "spells": {
+      "5416": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Burning Steppes"
+     ]
+    }
+   },
+   "received": "2026-12-01",
+   "sender": "acd0d078eb62",
+   "spells": {
+    "11397": "Diseased Shot",
+    "11427": "Cleave",
+    "11431": "Healing Touch",
+    "11436": "Slow",
+    "11442": "Withered Touch",
+    "11443": "Cripple",
+    "11445": "Bone Armor",
+    "11971": "Sunder Armor",
+    "11980": "Curse of Weakness",
+    "12245": "Infected Spine",
+    "12248": "Amplify Damage",
+    "12251": "Virulent Poison",
+    "12252": "Web Spray",
+    "12255": "Curse of Tuten'kash",
+    "12258": "Summon Shadowcaster",
+    "12279": "Curse of Blood",
+    "12461": "Backhand",
+    "12466": "Fireball",
+    "12470": "Fire Nova",
+    "12528": "Silence",
+    "12531": "Chilling Touch",
+    "12538": "Ravenous Claw",
+    "12541": "Ghoul Rot",
+    "12627": "Disease Cloud",
+    "12642": "Summon Frost Spectres",
+    "12795": "Enrage",
+    "12946": "Putrid Stench",
+    "13009": "Amnennar's Wrath",
+    "15530": "Frostbolt",
+    "15531": "Frost Nova",
+    "15532": "Frost Nova",
+    "17207": "Whirlwind",
+    "20811": "Fireball",
+    "20825": "Shadow Bolt",
+    "22766": "Sneak",
+    "3391": "Thrash",
+    "3427": "Infected Wound",
+    "3604": "Tendon Rip",
+    "462666": "Scatter Shot",
+    "5416": "Venom Sting",
+    "5605": "Healing Ward",
+    "5708": "Swoop",
+    "6136": "Chilled",
+    "6950": "Faerie Fire",
+    "700": "Sleep",
+    "744": "Poison",
+    "745": "Web",
+    "7951": "Toxic Spit",
+    "7966": "Thorns Aura",
+    "8078": "Thunderclap",
+    "8380": "Sunder Armor",
+    "8599": "Enrage",
+    "9053": "Fireball",
+    "9128": "Battle Shout",
+    "9483": "Boulder",
+    "9532": "Lightning Bolt",
+    "9613": "Shadow Bolt",
+    "9672": "Frostbolt"
+   }
   }
  ],
  "seen": [
@@ -1379,7 +2224,8 @@
   "b4eb3c72154c803d",
   "eb6ef29d456a9729",
   "6ff9aac653d7dac4",
-  "ca5ec3c40553a4af"
+  "ca5ec3c40553a4af",
+  "19e0414772f99fcc"
  ],
  "version": 1
 }
