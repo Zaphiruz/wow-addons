@@ -1353,7 +1353,14 @@
       }
      },
      "name": "Grimtotem Geomancer",
-     "spells": {},
+     "spells": {
+      "20811": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
      "zones": [
       "The Barrens"
      ]
@@ -3354,6 +3361,26 @@
      "name": "Magga",
      "spells": {}
     },
+    "11944": {
+     "levels": {
+      "5": {
+       "at": 1796090081,
+       "v": {
+        "armor": 126,
+        "class": "WARRIOR",
+        "dmax": 6.87,
+        "dmin": 5.15,
+        "n": "Vorn Skyseer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Vorn Skyseer",
+     "spells": {}
+    },
     "11956": {
      "levels": {
       "60": {
@@ -3984,6 +4011,12 @@
      },
      "name": "Ambassador Malcin",
      "spells": {
+      "12279": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
       "9613": {
        "at": "2026-11-30",
        "build": "1.60.1",
@@ -9172,6 +9205,21 @@
      "name": "Melisara",
      "spells": {}
     },
+    "228610": {
+     "levels": {},
+     "name": "Blackrock Bootlegger",
+     "spells": {
+      "462666": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Burning Steppes"
+     ]
+    },
     "2287": {
      "levels": {
       "39": {
@@ -11037,6 +11085,24 @@
       }
      }
     },
+    "250868": {
+     "levels": {
+      "6": {
+       "at": 1796085300,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Fox",
+        "n": "Vuldren",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Vuldren",
+     "spells": {}
+    },
     "250873": {
      "levels": {
       "1": {
@@ -11174,6 +11240,24 @@
       }
      }
     },
+    "250937": {
+     "levels": {
+      "4": {
+       "at": 1796083349,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Ursera Scavenger",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Ursera Scavenger",
+     "spells": {}
+    },
     "251001": {
      "levels": {
       "55": {
@@ -11192,6 +11276,24 @@
       }
      },
      "name": "Deathguard Kristof",
+     "spells": {}
+    },
+    "251115": {
+     "levels": {
+      "5": {
+       "at": 1796083136,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Urs'anah",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Urs'anah",
      "spells": {}
     },
     "251143": {
@@ -11220,6 +11322,23 @@
       }
      },
      "name": "Roiling Winds",
+     "spells": {}
+    },
+    "251145": {
+     "levels": {
+      "4": {
+       "at": 1796084104,
+       "v": {
+        "class": "PALADIN",
+        "n": "Al'Aketh Brute",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Al'Aketh Brute",
      "spells": {}
     },
     "251160": {
@@ -11628,6 +11747,40 @@
      "name": "Fireflies",
      "spells": {}
     },
+    "251448": {
+     "levels": {
+      "4": {
+       "at": 1796084055,
+       "v": {
+        "class": "PALADIN",
+        "n": "Al'Aketh Neophyte",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Al'Aketh Neophyte",
+     "spells": {}
+    },
+    "251451": {
+     "levels": {
+      "5": {
+       "at": 1796084114,
+       "v": {
+        "class": "PALADIN",
+        "n": "Al'Aketh Ambusher",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Al'Aketh Ambusher",
+     "spells": {}
+    },
     "251487": {
      "levels": {
       "5": {
@@ -11646,6 +11799,26 @@
       }
      },
      "name": "Ventaari Brightwish",
+     "spells": {}
+    },
+    "251523": {
+     "levels": {
+      "20": {
+       "at": 1796085730,
+       "v": {
+        "armor": 697,
+        "class": "PALADIN",
+        "dmax": 36.29,
+        "dmin": 27.33,
+        "n": "Constable Aonda",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Constable Aonda",
      "spells": {}
     },
     "251537": {
@@ -11683,6 +11856,26 @@
       }
      },
      "name": "Hoarder",
+     "spells": {}
+    },
+    "251617": {
+     "levels": {
+      "1": {
+       "at": 1796081812,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 1.76,
+        "dmin": 1.43,
+        "n": "Peeps",
+        "run": 6,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Peeps",
      "spells": {}
     },
     "251661": {
@@ -11839,6 +12032,106 @@
      "name": "Kin'weelay",
      "spells": {}
     },
+    "251902": {
+     "levels": {
+      "20": {
+       "at": 1796085610,
+       "v": {
+        "armor": 697,
+        "class": "PALADIN",
+        "dmax": 36.29,
+        "dmin": 27.33,
+        "n": "Illaya Amberwind",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Illaya Amberwind",
+     "spells": {}
+    },
+    "251904": {
+     "levels": {
+      "7": {
+       "at": 1796084714,
+       "v": {
+        "armor": 198,
+        "class": "PALADIN",
+        "dmax": 11,
+        "dmin": 8.28,
+        "n": "Sania Silverstream",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Sania Silverstream",
+     "spells": {}
+    },
+    "251905": {
+     "levels": {
+      "20": {
+       "at": 1796085791,
+       "v": {
+        "armor": 697,
+        "class": "PALADIN",
+        "dmax": 36.29,
+        "dmin": 27.33,
+        "n": "Zerril Softbreeze",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Zerril Softbreeze",
+     "spells": {}
+    },
+    "251906": {
+     "levels": {
+      "20": {
+       "at": 1796085747,
+       "v": {
+        "armor": 697,
+        "class": "PALADIN",
+        "dmax": 36.29,
+        "dmin": 27.33,
+        "n": "Teeri Wellwind",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Teeri Wellwind",
+     "spells": {}
+    },
+    "251913": {
+     "levels": {
+      "20": {
+       "at": 1796085106,
+       "v": {
+        "armor": 697,
+        "class": "PALADIN",
+        "dmax": 36.29,
+        "dmin": 27.33,
+        "n": "Aedi Thriceforged",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Aedi Thriceforged",
+     "spells": {}
+    },
     "251965": {
      "levels": {
       "5": {
@@ -11881,6 +12174,26 @@
      "name": "Ayessa Dawnsinger",
      "spells": {}
     },
+    "251991": {
+     "levels": {
+      "20": {
+       "at": 1796085756,
+       "v": {
+        "armor": 697,
+        "class": "PALADIN",
+        "dmax": 36.29,
+        "dmin": 27.33,
+        "n": "Taleen Shimmerthread",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Taleen Shimmerthread",
+     "spells": {}
+    },
     "251992": {
      "levels": {
       "5": {
@@ -11899,6 +12212,66 @@
       }
      },
      "name": "Fenn Fairweather",
+     "spells": {}
+    },
+    "251993": {
+     "levels": {
+      "5": {
+       "at": 1796085752,
+       "v": {
+        "armor": 102,
+        "class": "PALADIN",
+        "dmax": 6.4,
+        "dmin": 4.79,
+        "n": "Indari Sunseam",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Indari Sunseam",
+     "spells": {}
+    },
+    "252095": {
+     "levels": {
+      "10": {
+       "at": 1796084080,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Hanaa Nightwind",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Hanaa Nightwind",
+     "spells": {}
+    },
+    "252172": {
+     "levels": {
+      "10": {
+       "at": 1796084720,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Danarii Bellowveil",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Danarii Bellowveil",
      "spells": {}
     },
     "2523": {
@@ -12184,6 +12557,30 @@
       }
      },
      "name": "Daeann Steelwind",
+     "spells": {}
+    },
+    "252481": {
+     "levels": {
+      "7": {
+       "at": 1796085492,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Wind Sprite",
+        "ty": "Elemental",
+        "z": "Zephras Isle"
+       }
+      },
+      "8": {
+       "at": 1796085513,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Wind Sprite",
+        "ty": "Elemental",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Wind Sprite",
      "spells": {}
     },
     "252664": {
@@ -12874,6 +13271,86 @@
      "name": "",
      "spells": {}
     },
+    "254082": {
+     "levels": {
+      "10": {
+       "at": 1796085788,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Aarnor Galestrike",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Aarnor Galestrike",
+     "spells": {}
+    },
+    "254084": {
+     "levels": {
+      "10": {
+       "at": 1796084721,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Elayaa Easewind",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Elayaa Easewind",
+     "spells": {}
+    },
+    "254087": {
+     "levels": {
+      "10": {
+       "at": 1796085638,
+       "v": {
+        "armor": 518,
+        "class": "ROGUE",
+        "dmax": 17.37,
+        "dmin": 13.11,
+        "n": "Miriaan Mistblade",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Miriaan Mistblade",
+     "spells": {}
+    },
+    "254089": {
+     "levels": {
+      "10": {
+       "at": 1796085624,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Coriella Calmbreeze",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Coriella Calmbreeze",
+     "spells": {}
+    },
     "254100": {
      "levels": {
       "10": {
@@ -13026,6 +13503,23 @@
       }
      },
      "name": "Endaria Mistgaze",
+     "spells": {}
+    },
+    "254358": {
+     "levels": {
+      "10": {
+       "at": 1796084713,
+       "v": {
+        "class": "PALADIN",
+        "n": "Veena Vericloud",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Veena Vericloud",
      "spells": {}
     },
     "254560": {
@@ -14954,6 +15448,43 @@
      "name": "Farholde Scout",
      "spells": {}
     },
+    "256930": {
+     "levels": {
+      "10": {
+       "at": 1796084847,
+       "v": {
+        "armor": 518,
+        "class": "WARRIOR",
+        "dmax": 19.11,
+        "dmin": 14.42,
+        "n": "Captured Bandit",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Captured Bandit",
+     "spells": {}
+    },
+    "256935": {
+     "levels": {
+      "5": {
+       "at": 1796083930,
+       "v": {
+        "class": "PALADIN",
+        "n": "Malduko Cloudcrush",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Malduko Cloudcrush",
+     "spells": {}
+    },
     "256952": {
      "levels": {
       "39": {
@@ -15146,6 +15677,106 @@
        "spawns": 3
       }
      }
+    },
+    "257018": {
+     "levels": {
+      "10": {
+       "at": 1796084869,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Naleeia Tattermend",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Naleeia Tattermend",
+     "spells": {}
+    },
+    "257019": {
+     "levels": {
+      "10": {
+       "at": 1796084683,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Nyassa Swiftdraught",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Nyassa Swiftdraught",
+     "spells": {}
+    },
+    "257021": {
+     "levels": {
+      "10": {
+       "at": 1796085694,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Halassa Fernbreeze",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Halassa Fernbreeze",
+     "spells": {}
+    },
+    "257022": {
+     "levels": {
+      "10": {
+       "at": 1796085113,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Messana Crestwind",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Messana Crestwind",
+     "spells": {}
+    },
+    "257024": {
+     "levels": {
+      "10": {
+       "at": 1796085095,
+       "v": {
+        "armor": 419,
+        "class": "PALADIN",
+        "dmax": 16.18,
+        "dmin": 12.17,
+        "n": "Mendalass Tattermend",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Mendalass Tattermend",
+     "spells": {}
     },
     "257036": {
      "levels": {
@@ -15407,6 +16038,23 @@
      "name": "Lizi Pinchwhistle",
      "spells": {}
     },
+    "257421": {
+     "levels": {
+      "7": {
+       "at": 1796085761,
+       "v": {
+        "class": "PALADIN",
+        "n": "Tephri Thriceforged",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Tephri Thriceforged",
+     "spells": {}
+    },
     "257422": {
      "levels": {
       "10": {
@@ -15450,6 +16098,34 @@
       }
      },
      "name": "Rog'mar Scout",
+     "spells": {}
+    },
+    "257521": {
+     "levels": {
+      "5": {
+       "at": 1796085493,
+       "v": {
+        "class": "PALADIN",
+        "n": "High Order Apprentice",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      },
+      "6": {
+       "at": 1796085536,
+       "v": {
+        "class": "PALADIN",
+        "n": "High Order Apprentice",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "High Order Apprentice",
      "spells": {}
     },
     "257551": {
@@ -19635,6 +20311,26 @@
      "name": "Borook Gallfist",
      "spells": {}
     },
+    "263664": {
+     "levels": {
+      "12": {
+       "at": 1796085061,
+       "v": {
+        "armor": 580,
+        "class": "WARRIOR",
+        "dmax": 16.83,
+        "dmin": 12.68,
+        "n": "Raan Wildwind",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Raan Wildwind",
+     "spells": {}
+    },
     "263742": {
      "in": [
       "2970"
@@ -20572,7 +21268,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Karne Grayhoof",
      "spells": {}
     },
     "267322": {
@@ -20649,6 +21345,26 @@
      "name": "Zor'la",
      "spells": {}
     },
+    "267330": {
+     "levels": {
+      "8": {
+       "at": 1796087970,
+       "v": {
+        "armor": 322,
+        "class": "WARRIOR",
+        "dmax": 13.74,
+        "dmin": 10.35,
+        "n": "Nawka Wildsong",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Nawka Wildsong",
+     "spells": {}
+    },
     "267331": {
      "levels": {
       "10": {
@@ -20665,7 +21381,27 @@
        }
       }
      },
-     "name": "",
+     "name": "Vartha Rockmane",
+     "spells": {}
+    },
+    "267332": {
+     "levels": {
+      "8": {
+       "at": 1796087975,
+       "v": {
+        "armor": 322,
+        "class": "WARRIOR",
+        "dmax": 13.74,
+        "dmin": 10.35,
+        "n": "Garan Sunstrider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Garan Sunstrider",
      "spells": {}
     },
     "267936": {
@@ -21885,6 +22621,21 @@
      "name": "Ergaan Eastwind",
      "spells": {}
     },
+    "2716": {
+     "levels": {},
+     "name": "Dustbelcher Wyrmhunter",
+     "spells": {
+      "9483": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 21,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
     "271613": {
      "levels": {
       "35": {
@@ -21921,6 +22672,36 @@
      },
      "name": "Weevil K. Neevil",
      "spells": {}
+    },
+    "2717": {
+     "levels": {},
+     "name": "Dustbelcher Mauler",
+     "spells": {
+      "3391": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2718": {
+     "levels": {},
+     "name": "Dustbelcher Shaman",
+     "spells": {
+      "9532": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
     },
     "271866": {
      "levels": {
@@ -22938,6 +23719,21 @@
      "name": "Marsh Owl",
      "spells": {}
     },
+    "2725": {
+     "levels": {},
+     "name": "Scalding Whelp",
+     "spells": {
+      "9053": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
     "272526": {
      "levels": {
       "55": {
@@ -22978,6 +23774,21 @@
      },
      "name": "Nuara Tremorhoof",
      "spells": {}
+    },
+    "2728": {
+     "levels": {},
+     "name": "Feral Crag Coyote",
+     "spells": {
+      "3391": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 50,
+       "spawns": 36
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
     },
     "2729": {
      "levels": {
@@ -23077,6 +23888,21 @@
      "name": "Chadsworth",
      "spells": {}
     },
+    "2731": {
+     "levels": {},
+     "name": "Ridge Stalker",
+     "spells": {
+      "22766": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 29,
+       "spawns": 21
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
     "273256": {
      "levels": {
       "38": {
@@ -23092,6 +23918,23 @@
       }
      },
      "name": "Arrgrah Stonewall",
+     "spells": {}
+    },
+    "273264": {
+     "levels": {
+      "12": {
+       "at": 1796085786,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Talisara Valewind",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Zephras Isle"
+       }
+      }
+     },
+     "name": "Talisara Valewind",
      "spells": {}
     },
     "2734": {
@@ -23133,6 +23976,12 @@
        "build": "1.60.1",
        "n": 61,
        "spawns": 34
+      },
+      "8380": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 24,
+       "spawns": 10
       }
      },
      "zones": [
@@ -23155,6 +24004,51 @@
      },
      "name": "Condor Hatchling",
      "spells": {}
+    },
+    "2740": {
+     "levels": {},
+     "name": "Shadowforge Darkweaver",
+     "spells": {
+      "20825": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 23,
+       "spawns": 8
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2742": {
+     "levels": {},
+     "name": "Shadowforge Chanter",
+     "spells": {
+      "700": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
+    "2743": {
+     "levels": {},
+     "name": "Shadowforge Warrior",
+     "spells": {
+      "17207": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
     },
     "274334": {
      "levels": {
@@ -23423,6 +24317,23 @@
       }
      },
      "name": "Enraged Orgrimmar Grunt",
+     "spells": {}
+    },
+    "275102": {
+     "levels": {
+      "55": {
+       "at": 1796090148,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mesa Brave",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Mesa Brave",
      "spells": {}
     },
     "275103": {
@@ -24625,6 +25536,21 @@
      "name": "Keena",
      "spells": {}
     },
+    "2830": {
+     "levels": {},
+     "name": "Buzzard",
+     "spells": {
+      "3427": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 6
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
     "2831": {
      "levels": {
       "39": {
@@ -24885,6 +25811,21 @@
       "Badlands"
      ]
     },
+    "2894": {
+     "levels": {},
+     "name": "Stonevault Shaman",
+     "spells": {
+      "5605": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Badlands"
+     ]
+    },
     "2914": {
      "levels": {
       "1": {
@@ -25022,6 +25963,92 @@
      "name": "",
      "spells": {}
     },
+    "2952": {
+     "levels": {
+      "3": {
+       "at": 1796089948,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bristleback Quilboar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      },
+      "4": {
+       "at": 1796089916,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bristleback Quilboar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Bristleback Quilboar",
+     "spells": {}
+    },
+    "2953": {
+     "levels": {
+      "3": {
+       "at": 1796089778,
+       "v": {
+        "class": "PALADIN",
+        "n": "Bristleback Shaman",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      },
+      "4": {
+       "at": 1796089678,
+       "v": {
+        "class": "PALADIN",
+        "n": "Bristleback Shaman",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Bristleback Shaman",
+     "spells": {}
+    },
+    "2954": {
+     "levels": {
+      "4": {
+       "at": 1796089624,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Bristleback Battleboar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Mulgore"
+       }
+      },
+      "5": {
+       "at": 1796089826,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Bristleback Battleboar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Bristleback Battleboar",
+     "spells": {}
+    },
     "2955": {
      "levels": {
       "1": {
@@ -25047,7 +26074,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Plainstrider",
      "spells": {}
     },
     "2956": {
@@ -25207,6 +26234,24 @@
      "name": "Prairie Wolf Alpha",
      "spells": {}
     },
+    "2961": {
+     "levels": {
+      "3": {
+       "at": 1796090138,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "n": "Mountain Cougar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Mountain Cougar",
+     "spells": {}
+    },
     "2962": {
      "levels": {
       "7": {
@@ -25344,6 +26389,36 @@
       "Mulgore",
       "Thunder Bluff"
      ]
+    },
+    "2966": {
+     "levels": {
+      "3": {
+       "at": 1796089960,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Battleboar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Mulgore"
+       }
+      },
+      "4": {
+       "at": 1796089119,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Battleboar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Battleboar",
+     "spells": {}
     },
     "2967": {
      "levels": {
@@ -25732,7 +26807,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Grull Hawkwind",
      "spells": {}
     },
     "2981": {
@@ -25751,7 +26826,27 @@
        }
       }
      },
-     "name": "",
+     "name": "Chief Hawkwind",
+     "spells": {}
+    },
+    "2982": {
+     "levels": {
+      "8": {
+       "at": 1796087480,
+       "v": {
+        "armor": 322,
+        "class": "WARRIOR",
+        "dmax": 13.74,
+        "dmin": 10.35,
+        "n": "Seer Graytongue",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Seer Graytongue",
      "spells": {}
     },
     "2984": {
@@ -25790,7 +26885,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Ruul Eagletalon",
      "spells": {}
     },
     "2986": {
@@ -25907,6 +27002,26 @@
       }
      },
      "name": "Bael'dun Appraiser",
+     "spells": {}
+    },
+    "2991": {
+     "levels": {
+      "9": {
+       "at": 1796089054,
+       "v": {
+        "armor": 412,
+        "class": "WARRIOR",
+        "dmax": 15.75,
+        "dmin": 11.88,
+        "n": "Greatmother Hawkwind",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Greatmother Hawkwind",
      "spells": {}
     },
     "2993": {
@@ -26148,6 +27263,26 @@
       }
      },
      "name": "Una",
+     "spells": {}
+    },
+    "3008": {
+     "levels": {
+      "24": {
+       "at": 1796016616,
+       "v": {
+        "armor": 1002,
+        "class": "WARRIOR",
+        "dmax": 45.73,
+        "dmin": 34.48,
+        "n": "Mak",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Mak",
      "spells": {}
     },
     "3011": {
@@ -26756,6 +27891,66 @@
      "name": "Cairne Bloodhoof",
      "spells": {}
     },
+    "3059": {
+     "levels": {
+      "10": {
+       "at": 1796090066,
+       "v": {
+        "armor": 518,
+        "class": "WARRIOR",
+        "dmax": 17.37,
+        "dmin": 13.11,
+        "n": "Harutt Thunderhorn",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Harutt Thunderhorn",
+     "spells": {}
+    },
+    "3060": {
+     "levels": {
+      "9": {
+       "at": 1796087037,
+       "v": {
+        "armor": 412,
+        "class": "WARRIOR",
+        "dmax": 15.75,
+        "dmin": 11.88,
+        "n": "Gart Mistrunner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Gart Mistrunner",
+     "spells": {}
+    },
+    "3062": {
+     "levels": {
+      "10": {
+       "at": 1796086616,
+       "v": {
+        "armor": 518,
+        "class": "WARRIOR",
+        "dmax": 17.37,
+        "dmin": 13.11,
+        "n": "Meela Dawnstrider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Meela Dawnstrider",
+     "spells": {}
+    },
     "3063": {
      "levels": {
       "14": {
@@ -26842,6 +28037,57 @@
       }
      },
      "name": "",
+     "spells": {}
+    },
+    "3072": {
+     "levels": {
+      "8": {
+       "at": 1796087047,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kawnie Softbreeze",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Kawnie Softbreeze",
+     "spells": {}
+    },
+    "3073": {
+     "levels": {
+      "9": {
+       "at": 1796086987,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Marjak Keenblade",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Marjak Keenblade",
+     "spells": {}
+    },
+    "3075": {
+     "levels": {
+      "10": {
+       "at": 1796090092,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bronk Steelrage",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Bronk Steelrage",
      "spells": {}
     },
     "3080": {
@@ -28758,7 +30004,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Brave Windfeather",
      "spells": {}
     },
     "3210": {
@@ -28774,7 +30020,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Brave Proudsnout",
      "spells": {}
     },
     "3211": {
@@ -29011,6 +30257,23 @@
       }
      },
      "name": "Corrupted Surf Crawler",
+     "spells": {}
+    },
+    "3229": {
+     "levels": {
+      "5": {
+       "at": 1796089748,
+       "v": {
+        "class": "WARRIOR",
+        "n": "\"Squealer\" Thornmantle",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "\"Squealer\" Thornmantle",
      "spells": {}
     },
     "3230": {
@@ -30026,7 +31289,14 @@
       }
      },
      "name": "Razormane Thornweaver",
-     "spells": {},
+     "spells": {
+      "6950": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
      "zones": [
       "The Barrens"
      ]
@@ -34944,6 +36214,23 @@
      "name": "Zlagk",
      "spells": {}
     },
+    "3883": {
+     "levels": {
+      "11": {
+       "at": 1796089021,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Moodan Sungrain",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Moodan Sungrain",
+     "spells": {}
+    },
     "3884": {
      "levels": {
       "13": {
@@ -37850,6 +39137,21 @@
        "spawns": 2
       }
      }
+    },
+    "428": {
+     "levels": {},
+     "name": "Dire Condor",
+     "spells": {
+      "5708": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Redridge Mountains"
+     ]
     },
     "4280": {
      "levels": {
@@ -41301,6 +42603,40 @@
      "name": "Wharfmaster Lozgil",
      "spells": {}
     },
+    "4638": {
+     "levels": {
+      "33": {
+       "at": 1796015172,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magram Scout",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Magram Scout",
+     "spells": {}
+    },
+    "4639": {
+     "levels": {
+      "33": {
+       "at": 1796015176,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magram Outrunner",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Magram Outrunner",
+     "spells": {}
+    },
     "464": {
      "levels": {
       "30": {
@@ -41316,6 +42652,85 @@
       }
      },
      "name": "Guard Parker",
+     "spells": {}
+    },
+    "4640": {
+     "levels": {
+      "34": {
+       "at": 1796015202,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magram Wrangler",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Magram Wrangler",
+     "spells": {}
+    },
+    "4641": {
+     "levels": {
+      "34": {
+       "at": 1796015165,
+       "v": {
+        "class": "PALADIN",
+        "n": "Magram Windchaser",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Magram Windchaser",
+     "spells": {}
+    },
+    "4642": {
+     "levels": {
+      "34": {
+       "at": 1796015218,
+       "v": {
+        "class": "PALADIN",
+        "n": "Magram Stormer",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      },
+      "35": {
+       "at": 1796015269,
+       "v": {
+        "class": "PALADIN",
+        "n": "Magram Stormer",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Magram Stormer",
+     "spells": {}
+    },
+    "4643": {
+     "levels": {
+      "34": {
+       "at": 1796015177,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magram Pack Runner",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Magram Pack Runner",
      "spells": {}
     },
     "4646": {
@@ -41412,6 +42827,24 @@
       }
      },
      "name": "Gelkis Rumbler",
+     "spells": {}
+    },
+    "4662": {
+     "levels": {
+      "37": {
+       "at": 1796015216,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Hyena",
+        "n": "Magram Bonepaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Magram Bonepaw",
      "spells": {}
     },
     "4668": {
@@ -42040,6 +43473,23 @@
       }
      }
     },
+    "4728": {
+     "levels": {
+      "32": {
+       "at": 1796014969,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gritjaw Basilisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Desolace"
+       }
+      }
+     },
+     "name": "Gritjaw Basilisk",
+     "spells": {}
+    },
     "4775": {
      "levels": {
       "30": {
@@ -42388,6 +43838,12 @@
        "build": "1.60.1",
        "n": 29,
        "spawns": 17
+      },
+      "8380": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
+       "spawns": 10
       }
      },
      "zones": [
@@ -42810,6 +44266,24 @@
      "name": "Apothecary Zinge",
      "spells": {}
     },
+    "5260": {
+     "levels": {
+      "42": {
+       "at": 1796015906,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Gorilla",
+        "n": "Groddoc Ape",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Groddoc Ape",
+     "spells": {}
+    },
     "5268": {
      "levels": {
       "41": {
@@ -42981,6 +44455,24 @@
       }
      },
      "name": "Rogue Vale Screecher",
+     "spells": {}
+    },
+    "5320": {
+     "levels": {
+      "62": {
+       "at": 1796015610,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jademir Boughguard",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Jademir Boughguard",
      "spells": {}
     },
     "5411": {
@@ -44442,6 +45934,27 @@
      "name": "Brontus",
      "spells": {}
     },
+    "5829": {
+     "levels": {},
+     "name": "Snort the Heckler",
+     "spells": {
+      "3604": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "7951": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
+    },
     "5835": {
      "levels": {},
      "name": "Foreman Grills",
@@ -44866,7 +46379,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Seer Ravenfeather",
      "spells": {}
     },
     "589": {
@@ -47593,7 +49106,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Antur Fallow",
      "spells": {}
     },
     "6776": {
@@ -48946,6 +50459,48 @@
       "Razorfen Downs"
      ]
     },
+    "7328": {
+     "levels": {},
+     "name": "Withered Reaver",
+     "spells": {
+      "11427": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 9
+      },
+      "8599": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 26,
+       "spawns": 13
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7329": {
+     "levels": {},
+     "name": "Withered Quilguard",
+     "spells": {
+      "11442": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 11
+      },
+      "8599": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 48,
+       "spawns": 24
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
     "7332": {
      "levels": {
       "34": {
@@ -48975,6 +50530,18 @@
      },
      "name": "Withered Spearhide",
      "spells": {
+      "11397": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 2
+      },
+      "12245": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 9
+      },
       "6660": {
        "at": "2026-11-30",
        "build": "1.60.1",
@@ -49021,6 +50588,12 @@
      },
      "name": "Death's Head Geomancer",
      "spells": {
+      "11436": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 8
+      },
       "8814": {
        "at": "2026-11-30",
        "build": "1.60.1",
@@ -49032,6 +50605,369 @@
        "build": "1.60.1",
        "n": 50,
        "spawns": 13
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7337": {
+     "levels": {},
+     "name": "Death's Head Necromancer",
+     "spells": {
+      "11443": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 8
+      },
+      "11445": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 9
+      },
+      "9613": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
+       "spawns": 9
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7340": {
+     "levels": {},
+     "name": "Skeletal Shadowcaster",
+     "spells": {
+      "12248": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "9613": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7341": {
+     "levels": {},
+     "name": "Skeletal Frostweaver",
+     "spells": {
+      "9672": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 41,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7342": {
+     "levels": {},
+     "name": "Skeletal Summoner",
+     "spells": {
+      "11980": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 5
+      },
+      "12258": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 4
+      },
+      "9532": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 56,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7344": {
+     "levels": {},
+     "name": "Splinterbone Warrior",
+     "spells": {
+      "11971": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 45,
+       "spawns": 17
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7345": {
+     "levels": {},
+     "name": "Splinterbone Captain",
+     "spells": {
+      "12461": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 2
+      },
+      "9128": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 18,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7346": {
+     "levels": {},
+     "name": "Splinterbone Centurion",
+     "spells": {
+      "8078": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 178,
+       "spawns": 32
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7347": {
+     "levels": {},
+     "name": "Boneflayer Ghoul",
+     "spells": {
+      "11427": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 37,
+       "spawns": 16
+      },
+      "12541": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 7
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7348": {
+     "levels": {},
+     "name": "Thorn Eater Ghoul",
+     "spells": {
+      "12538": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 13
+      },
+      "12541": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 9
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7349": {
+     "levels": {},
+     "name": "Tomb Fiend",
+     "spells": {
+      "744": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7351": {
+     "levels": {},
+     "name": "Tomb Reaver",
+     "spells": {
+      "12251": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "745": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7352": {
+     "levels": {},
+     "name": "Frozen Soul",
+     "spells": {
+      "12528": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
+       "spawns": 8
+      },
+      "12531": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 31,
+       "spawns": 8
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7353": {
+     "levels": {},
+     "name": "Freezing Spirit",
+     "spells": {
+      "12531": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 45,
+       "spawns": 9
+      },
+      "15532": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 86,
+       "spawns": 9
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7355": {
+     "levels": {},
+     "name": "Tuten'kash",
+     "spells": {
+      "12252": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
+      "12255": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7356": {
+     "levels": {},
+     "name": "Plaguemaw the Rotting",
+     "spells": {
+      "11442": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "12946": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7357": {
+     "levels": {},
+     "name": "Mordresh Fire Eye",
+     "spells": {
+      "12466": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 1
+      },
+      "12470": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
+    },
+    "7358": {
+     "levels": {},
+     "name": "Amnennar the Coldbringer",
+     "spells": {
+      "12642": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "13009": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "15530": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 1
+      },
+      "15531": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      },
+      "6136": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 1
       }
      },
      "zones": [
@@ -50528,6 +52464,22 @@
      "name": "Trenton Lighthammer",
      "spells": {}
     },
+    "7807": {
+     "levels": {
+      "42": {
+       "at": 1796015799,
+       "v": {
+        "class": "WARRIOR",
+        "run": 5,
+        "spd": 2,
+        "ty": "Mechanical",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "",
+     "spells": {}
+    },
     "7823": {
      "levels": {
       "55": {
@@ -50733,10 +52685,22 @@
      },
      "name": "Razorfen Thornweaver",
      "spells": {
+      "11431": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 9
+      },
       "11922": {
        "at": "2026-11-30",
        "build": "1.60.1",
        "n": 51,
+       "spawns": 11
+      },
+      "7966": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 36,
        "spawns": 11
       }
      },
@@ -50891,6 +52855,26 @@
       }
      },
      "name": "Orwin Gizzmick",
+     "spells": {}
+    },
+    "8115": {
+     "levels": {
+      "50": {
+       "at": 1796016113,
+       "v": {
+        "armor": 1539,
+        "class": "MAGE",
+        "dmax": 1183.68,
+        "dmin": 892.34,
+        "n": "Witch Doctor Uzer'i",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Witch Doctor Uzer'i",
      "spells": {}
     },
     "8119": {
@@ -51262,6 +53246,23 @@
      "name": "Tarban Hearthgrain",
      "spells": {}
     },
+    "8356": {
+     "levels": {
+      "45": {
+       "at": 1796084393,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Chesmu",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Chesmu",
+     "spells": {}
+    },
     "8357": {
      "levels": {
       "45": {
@@ -51565,6 +53566,23 @@
      "name": "Young Stranglethorn Raptor",
      "spells": {}
     },
+    "8554": {
+     "levels": {
+      "5": {
+       "at": 1796089587,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Chief Sharptusk Thornmantle",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Chief Sharptusk Thornmantle",
+     "spells": {}
+    },
     "856": {
      "levels": {
       "33": {
@@ -51594,6 +53612,27 @@
      },
      "name": "Young Lashtail Raptor",
      "spells": {}
+    },
+    "8567": {
+     "levels": {},
+     "name": "Glutton",
+     "spells": {
+      "12627": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "12795": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Razorfen Downs"
+     ]
     },
     "858": {
      "levels": {
@@ -52868,6 +54907,21 @@
      "name": "Windwall Totem",
      "spells": {}
     },
+    "9695": {
+     "levels": {},
+     "name": "Deathlash Scorpid",
+     "spells": {
+      "5416": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Burning Steppes"
+     ]
+    },
     "9706": {
      "levels": {
       "53": {
@@ -53229,7 +55283,14 @@
     "10966": "Uppercut",
     "10987": "Geyser",
     "113": "Chains of Ice",
+    "11397": "Diseased Shot",
+    "11427": "Cleave",
     "11430": "Slam",
+    "11431": "Healing Touch",
+    "11436": "Slow",
+    "11442": "Withered Touch",
+    "11443": "Cripple",
+    "11445": "Bone Armor",
     "11538": "Frostbolt",
     "11824": "Shock",
     "11829": "Flamestrike",
@@ -53253,16 +55314,31 @@
     "12167": "Lightning Bolt",
     "12169": "Shield Block",
     "122": "Frost Nova",
+    "12245": "Infected Spine",
+    "12248": "Amplify Damage",
+    "12251": "Virulent Poison",
+    "12252": "Web Spray",
+    "12255": "Curse of Tuten'kash",
+    "12258": "Summon Shadowcaster",
+    "12279": "Curse of Blood",
     "1229741": "Camp Benefits",
+    "12461": "Backhand",
+    "12466": "Fireball",
     "12470": "Fire Nova",
     "1251657": "Stoneskin",
+    "12528": "Silence",
     "12530": "Frailty",
+    "12531": "Chilling Touch",
+    "12538": "Ravenous Claw",
+    "12541": "Ghoul Rot",
     "12544": "Frost Armor",
     "12548": "Frost Shock",
     "12555": "Pummel",
     "1259652": "Shock",
+    "12627": "Disease Cloud",
     "1263629": "Battle Snort",
     "1263979": "Wind Cleave",
+    "12642": "Summon Frost Spectres",
     "1266011": "Life Drain",
     "1266395": "Zephras Finale Convo Trigger",
     "1266401": "Elemental Smite",
@@ -53272,6 +55348,7 @@
     "1270400": "Wind Strike",
     "12746": "Summon Voidwalker",
     "12747": "Entangling Roots",
+    "12795": "Enrage",
     "1282504": "Monstrous Slam",
     "1282511": "Undying Oath",
     "1282519": "Rotted Strike",
@@ -53321,8 +55398,10 @@
     "1290980": "Freeze Water",
     "1290983": "Freeze Water",
     "1291730": "Pierce Armor",
+    "12946": "Putrid Stench",
     "1300715": "Frostbolt",
     "1300716": "Frost Nova",
+    "13009": "Amnennar's Wrath",
     "1301265": "Restorative Essence",
     "1301404": "Lightning Cloud",
     "1301635": "Anti-Magic Shield",
@@ -53362,7 +55441,9 @@
     "15062": "Shield Wall",
     "15090": "Dispel Magic",
     "15284": "Cleave",
+    "15530": "Frostbolt",
     "15531": "Frost Nova",
+    "15532": "Frost Nova",
     "15548": "Thunderclap",
     "15572": "Sunder Armor",
     "15613": "Cleave",
@@ -53395,6 +55476,7 @@
     "20800": "Immolate",
     "20801": "Firebolt",
     "20802": "Lightning Bolt",
+    "20811": "Fireball",
     "20815": "Fireball",
     "20819": "Frostbolt",
     "20821": "Acid Spit",
@@ -53453,6 +55535,7 @@
     "3673": "Reduced to Rubble",
     "3815": "Poison Cloud",
     "4148": "Growl of Fortitude",
+    "462666": "Scatter Shot",
     "4962": "Encasing Webs",
     "4971": "Healing Ward",
     "4979": "Quick Flame Ward",
@@ -53518,11 +55601,13 @@
     "6870": "Moss Covered Feet",
     "6909": "Curse of Thorns",
     "6920": "Hide",
+    "6950": "Faerie Fire",
     "6958": "Blood Leech",
     "6979": "Fire Shot",
     "6982": "Gust of Wind",
     "6984": "Frost Shot",
     "7": "Suicide",
+    "700": "Sleep",
     "7054": "Forsaken Skills",
     "7057": "Haunting Spirits",
     "7068": "Veil of Shadow",
@@ -53547,6 +55632,7 @@
     "7357": "Poisonous Stab",
     "7399": "Terrify",
     "744": "Poison",
+    "745": "Web",
     "7481": "Howling Rage",
     "7483": "Howling Rage",
     "7484": "Howling Rage",
@@ -53561,6 +55647,8 @@
     "7803": "Thundershock",
     "782": "Thorns",
     "7896": "Exploding Shot",
+    "7951": "Toxic Spit",
+    "7966": "Thorns Aura",
     "8014": "Tetanus",
     "8016": "Spirit Decay",
     "8046": "Earth Shock",
@@ -53597,6 +55685,7 @@
     "8374": "Arcing Smash",
     "8376": "Earthgrab Totem",
     "8377": "Earthgrab",
+    "8380": "Sunder Armor",
     "8382": "Leech Poison",
     "8391": "Ravage",
     "8398": "Frostbolt Volley",
@@ -53628,6 +55717,7 @@
     "9435": "Detonation",
     "9438": "Arcane Bubble",
     "9481": "Holy Smite",
+    "9483": "Boulder",
     "9532": "Lightning Bolt",
     "959": "Healing Wave",
     "9613": "Shadow Bolt",
