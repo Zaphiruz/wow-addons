@@ -148,7 +148,7 @@
     "10060": {
      "levels": {
       "46": {
-       "at": 1795536948,
+       "at": 1796187815,
        "v": {
         "class": "WARRIOR",
         "n": "Grimestack",
@@ -1674,7 +1674,7 @@
        }
       },
       "36": {
-       "at": 1795396285,
+       "at": 1796188134,
        "v": {
         "class": "PALADIN",
         "n": "Venture Co. Geologist",
@@ -1699,7 +1699,19 @@
      ]
     },
     "1097": {
-     "levels": {},
+     "levels": {
+      "34": {
+       "at": 1796188075,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Venture Co. Mechanic",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
      "name": "Venture Co. Mechanic",
      "spells": {
       "6660": {
@@ -1989,7 +2001,7 @@
     "11098": {
      "levels": {
       "55": {
-       "at": 1796016181,
+       "at": 1796184808,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -2626,7 +2638,7 @@
        }
       },
       "36": {
-       "at": 1795563146,
+       "at": 1796188167,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -5808,7 +5820,7 @@
     "15677": {
      "levels": {
       "50": {
-       "at": 1795394260,
+       "at": 1796187672,
        "v": {
         "class": "WARRIOR",
         "n": "Auctioneer Graves",
@@ -5989,7 +6001,7 @@
     "16227": {
      "levels": {
       "55": {
-       "at": 1795918767,
+       "at": 1796187492,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -8397,7 +8409,7 @@
     "214954": {
      "levels": {
       "45": {
-       "at": 1795394264,
+       "at": 1796187673,
        "v": {
         "class": "WARRIOR",
         "n": "Rix Xizzix",
@@ -10512,7 +10524,7 @@
     "2486": {
      "levels": {
       "42": {
-       "at": 1795528957,
+       "at": 1796187812,
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
@@ -10589,7 +10601,7 @@
     "2490": {
      "levels": {
       "44": {
-       "at": 1796102073,
+       "at": 1796187803,
        "v": {
         "armor": 2574,
         "class": "WARRIOR",
@@ -10769,7 +10781,7 @@
     "2499": {
      "levels": {
       "38": {
-       "at": 1795808433,
+       "at": 1796187680,
        "v": {
         "class": "WARRIOR",
         "n": "Markel Smythe",
@@ -10838,7 +10850,7 @@
     "2502": {
      "levels": {
       "44": {
-       "at": 1795814884,
+       "at": 1796187657,
        "v": {
         "class": "WARRIOR",
         "n": "\"Shaky\" Phillipe",
@@ -14035,7 +14047,7 @@
     "255894": {
      "levels": {
       "40": {
-       "at": 1795979273,
+       "at": 1796173077,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -14055,7 +14067,7 @@
     "255895": {
      "levels": {
       "42": {
-       "at": 1795987737,
+       "at": 1796173307,
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
@@ -14075,7 +14087,7 @@
     "255897": {
      "levels": {
       "41": {
-       "at": 1795980240,
+       "at": 1796181020,
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
@@ -14281,7 +14293,7 @@
     "255993": {
      "levels": {
       "55": {
-       "at": 1795932581,
+       "at": 1796182917,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -15032,7 +15044,7 @@
     "256657": {
      "levels": {
       "40": {
-       "at": 1795932631,
+       "at": 1796182893,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -17941,7 +17953,7 @@
     "2594": {
      "levels": {
       "37": {
-       "at": 1795814964,
+       "at": 1796187653,
        "v": {
         "armor": 1607,
         "class": "WARRIOR",
@@ -18001,7 +18013,7 @@
     "259766": {
      "levels": {
       "44": {
-       "at": 1795934289,
+       "at": 1796173129,
        "v": {
         "armor": 2574,
         "class": "WARRIOR",
@@ -18769,7 +18781,7 @@
     "260429": {
      "levels": {
       "39": {
-       "at": 1795390480,
+       "at": 1796188145,
        "v": {
         "class": "WARRIOR",
         "n": "Venture Co. Agent",
@@ -18914,7 +18926,7 @@
     "260566": {
      "levels": {
       "41": {
-       "at": 1795981299,
+       "at": 1796181198,
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
@@ -18934,7 +18946,7 @@
     "260568": {
      "levels": {
       "39": {
-       "at": 1795980350,
+       "at": 1796173295,
        "v": {
         "armor": 1849,
         "class": "WARRIOR",
@@ -18971,9 +18983,12 @@
     "260570": {
      "levels": {
       "41": {
-       "at": 1795929660,
+       "at": 1796173303,
        "v": {
+        "armor": 2117,
         "class": "WARRIOR",
+        "dmax": 93.42,
+        "dmin": 70.47,
         "n": "Stitch Pinwizzle",
         "run": 8,
         "spd": 2,
@@ -20778,6 +20793,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Silverpine Forest"
+       }
+      },
+      "24": {
+       "at": 1796187003,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "28": {
@@ -22745,6 +22771,17 @@
         "z": "Zephras Isle"
        }
       },
+      "13": {
+       "at": 1796186989,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "14": {
        "at": 1795822533,
        "v": {
@@ -22754,6 +22791,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Zephras Isle"
+       }
+      },
+      "27": {
+       "at": 1796187334,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "41": {
@@ -23248,6 +23296,17 @@
         "z": "Dustwallow Marsh"
        }
       },
+      "37": {
+       "at": 1796185745,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "38": {
        "at": 1795900813,
        "v": {
@@ -23279,6 +23338,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "50": {
+       "at": 1796185182,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "54": {
@@ -23496,6 +23566,17 @@
         "z": "Durotar"
        }
       },
+      "49": {
+       "at": 1796185770,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "60": {
        "at": 1795583620,
        "v": {
@@ -23603,6 +23684,17 @@
       },
       "25": {
        "at": 1795902108,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
+      "27": {
+       "at": 1796185411,
        "v": {
         "class": "WARRIOR",
         "n": "Panda Cub",
@@ -24231,7 +24323,7 @@
     "274911": {
      "levels": {
       "40": {
-       "at": 1795804119,
+       "at": 1796187932,
        "v": {
         "class": "PALADIN",
         "n": "Eshka P'ari",
@@ -24627,6 +24719,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "43": {
+       "at": 1796185204,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "59": {
@@ -25651,7 +25754,7 @@
     "2834": {
      "levels": {
       "43": {
-       "at": 1795559516,
+       "at": 1796187815,
        "v": {
         "armor": 2414,
         "class": "WARRIOR",
@@ -27147,7 +27250,7 @@
     "2998": {
      "levels": {
       "35": {
-       "at": 1795798635,
+       "at": 1796187379,
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
@@ -27167,7 +27270,7 @@
     "2999": {
      "levels": {
       "30": {
-       "at": 1795794517,
+       "at": 1796187380,
        "v": {
         "class": "WARRIOR",
         "n": "Taur Stonehoof",
@@ -28164,7 +28267,7 @@
     "3084": {
      "levels": {
       "55": {
-       "at": 1795918413,
+       "at": 1796187377,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -33182,7 +33285,7 @@
     "3397": {
      "levels": {
       "14": {
-       "at": 1795832204,
+       "at": 1796184237,
        "v": {
         "class": "PALADIN",
         "n": "Kolkar Bloodcharger",
@@ -36551,6 +36654,20 @@
         "class": "WARRIOR",
         "dmax": 62.74,
         "dmin": 47.3,
+        "n": "Caravaneer Ruzzgot",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      },
+      "37": {
+       "at": 1796188373,
+       "v": {
+        "armor": 1607,
+        "class": "WARRIOR",
+        "dmax": 81.69,
+        "dmin": 61.6,
         "n": "Caravaneer Ruzzgot",
         "run": 8,
         "spd": 2,
@@ -49258,7 +49375,7 @@
     "681": {
      "levels": {
       "30": {
-       "at": 1795739579,
+       "at": 1796188527,
        "v": {
         "class": "WARRIOR",
         "fam": "Cat",
@@ -49408,7 +49525,7 @@
     "686": {
      "levels": {
       "35": {
-       "at": 1795804701,
+       "at": 1796188004,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -49420,7 +49537,7 @@
        }
       },
       "36": {
-       "at": 1795804729,
+       "at": 1796188506,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -52614,7 +52731,7 @@
     "7854": {
      "levels": {
       "49": {
-       "at": 1796016294,
+       "at": 1796184757,
        "v": {
         "armor": 2963,
         "class": "WARRIOR",
@@ -53355,7 +53472,7 @@
     "8359": {
      "levels": {
       "30": {
-       "at": 1795924277,
+       "at": 1796186966,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -54257,7 +54374,7 @@
     "905": {
      "levels": {
       "31": {
-       "at": 1795739652,
+       "at": 1796188166,
        "v": {
         "class": "WARRIOR",
         "n": "Sharptooth Frenzy",
@@ -54268,7 +54385,7 @@
        }
       },
       "32": {
-       "at": 1795702517,
+       "at": 1796188033,
        "v": {
         "class": "WARRIOR",
         "n": "Sharptooth Frenzy",
@@ -54336,6 +54453,17 @@
     },
     "921": {
      "levels": {
+      "34": {
+       "at": 1796188127,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Venture Co. Lumberjack",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      },
       "35": {
        "at": 1795391323,
        "v": {

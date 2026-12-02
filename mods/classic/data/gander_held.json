@@ -247,6 +247,412 @@
    "received": "2026-12-02",
    "sender": "ff0d20319f9f",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "11098": {
+     "levels": {
+      "55": {
+       "at": 1796184808,
+       "v": {
+        "dmax": 149.63,
+        "dmin": 112.85
+       }
+      }
+     },
+     "name": "Hahrana Ironhide",
+     "spells": {}
+    },
+    "14730": {
+     "levels": {
+      "55": {
+       "at": 1796184136,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Revantusk Watcher",
+     "spells": {}
+    },
+    "14731": {
+     "levels": {
+      "48": {
+       "at": 1796183770,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Lard",
+     "spells": {}
+    },
+    "14736": {
+     "levels": {
+      "60": {
+       "at": 1796183776,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Primal Torntusk",
+     "spells": {}
+    },
+    "14737": {
+     "levels": {
+      "47": {
+       "at": 1796183782,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Smith Slagtree",
+     "spells": {}
+    },
+    "14738": {
+     "levels": {
+      "48": {
+       "at": 1796183806,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Otho Moji'ko",
+     "spells": {}
+    },
+    "14739": {
+     "levels": {
+      "48": {
+       "at": 1796183797,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Mystic Yayo'jin",
+     "spells": {}
+    },
+    "14740": {
+     "levels": {
+      "42": {
+       "at": 1796183756,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Katoom the Angler",
+     "spells": {}
+    },
+    "14741": {
+     "levels": {
+      "45": {
+       "at": 1796183799,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Huntsman Markhor",
+     "spells": {}
+    },
+    "15105": {
+     "levels": {
+      "30": {
+       "at": 1796187385,
+       "v": {
+        "armor": 981,
+        "class": "PALADIN",
+        "dmax": 52.37,
+        "dmin": 39.49,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Warsong Emissary",
+     "spells": {}
+    },
+    "2490": {
+     "levels": {
+      "44": {
+       "at": 1796187803,
+       "v": {
+        "dmax": 114.68,
+        "dmin": 86.5
+       }
+      }
+     },
+     "name": "First Mate Crazz",
+     "spells": {}
+    },
+    "2505": {
+     "levels": {
+      "49": {
+       "at": 1796184076,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      },
+      "50": {
+       "at": 1796184120,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Saltwater Snapjaw",
+     "spells": {}
+    },
+    "255891": {
+     "levels": {
+      "43": {
+       "at": 1796173130,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Grungle",
+     "spells": {}
+    },
+    "255894": {
+     "levels": {
+      "40": {
+       "at": 1796173077,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Innkeeper Zizplink",
+     "spells": {}
+    },
+    "255895": {
+     "levels": {
+      "42": {
+       "at": 1796173307,
+       "v": {
+        "dmax": 99.3,
+        "dmin": 74.87
+       }
+      }
+     },
+     "name": "Grizzek",
+     "spells": {}
+    },
+    "255897": {
+     "levels": {
+      "41": {
+       "at": 1796181020,
+       "v": {
+        "dmax": 93.42,
+        "dmin": 70.47
+       }
+      }
+     },
+     "name": "Friz Frazzlespark",
+     "spells": {}
+    },
+    "255993": {
+     "levels": {
+      "55": {
+       "at": 1796182917,
+       "v": {
+        "dmax": 523.7,
+        "dmin": 394.97
+       }
+      }
+     },
+     "name": "Grakna",
+     "spells": {}
+    },
+    "256657": {
+     "levels": {
+      "40": {
+       "at": 1796182893,
+       "v": {
+        "dmax": 78.32,
+        "dmin": 60.02
+       }
+      }
+     },
+     "name": "Kreza Darkthorn",
+     "spells": {}
+    },
+    "259766": {
+     "levels": {
+      "44": {
+       "at": 1796173129,
+       "v": {
+        "dmax": 114.68,
+        "dmin": 86.5
+       }
+      }
+     },
+     "name": "Mika Darby",
+     "spells": {}
+    },
+    "260560": {
+     "levels": {
+      "39": {
+       "at": 1796173305,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Krikshank",
+     "spells": {}
+    },
+    "260568": {
+     "levels": {
+      "39": {
+       "at": 1796173295,
+       "v": {
+        "dmax": 86.43,
+        "dmin": 65.19
+       }
+      }
+     },
+     "name": "Jazzle Cheapshot",
+     "spells": {}
+    },
+    "270780": {
+     "levels": {
+      "48": {
+       "at": 1796183795,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Qujo",
+     "spells": {}
+    },
+    "7854": {
+     "levels": {
+      "49": {
+       "at": 1796184757,
+       "v": {
+        "dmax": 131.41,
+        "dmin": 99.13
+       }
+      }
+     },
+     "name": "Jangdor Swiftstrider",
+     "spells": {}
+    },
+    "7875": {
+     "levels": {
+      "57": {
+       "at": 1796184480,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Hadoken Swiftstrider",
+     "spells": {}
+    },
+    "8359": {
+     "levels": {
+      "30": {
+       "at": 1796186966,
+       "v": {
+        "dmax": 59.32,
+        "dmin": 45.45
+       }
+      }
+     },
+     "name": "Ahanu",
+     "spells": {}
+    },
+    "8885": {
+     "levels": {
+      "2": {
+       "at": 1796183780,
+       "v": {
+        "class": "WARRIOR",
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Riding Raptor",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-02",
+   "sender": "ff0d20319f9f",
+   "spells": {}
   }
  ],
  "seen": [
@@ -310,7 +716,8 @@
   "6ff9aac653d7dac4",
   "ca5ec3c40553a4af",
   "19e0414772f99fcc",
-  "0bc14d5a32fa519a"
+  "0bc14d5a32fa519a",
+  "b0543bd7cbb1c65f"
  ],
  "version": 1
 }
