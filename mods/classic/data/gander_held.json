@@ -20,6 +20,233 @@
    "received": "2026-12-01",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "220984": {
+     "levels": {
+      "35": {
+       "at": 1796100407,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 64.44,
+        "dmin": 48.58,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Fizbuz Mithril",
+     "spells": {}
+    },
+    "260419": {
+     "levels": {
+      "38": {
+       "at": 1796100523,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Slugjaw",
+     "spells": {}
+    },
+    "260857": {
+     "levels": {
+      "40": {
+       "at": 1796100525,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 74.32,
+        "dmin": 56.02,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Tazzik",
+     "spells": {}
+    },
+    "277368": {
+     "levels": {
+      "42": {
+       "at": 1796097964,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Gevreka",
+     "spells": {}
+    },
+    "3447": {
+     "levels": {
+      "24": {
+       "at": 1796097962,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Pawe Mistrunner",
+     "spells": {}
+    },
+    "3464": {
+     "levels": {
+      "25": {
+       "at": 1796171840,
+       "v": {
+        "dmax": 57.01,
+        "dmin": 42.96
+       }
+      }
+     },
+     "name": "Gazrog",
+     "spells": {}
+    },
+    "3615": {
+     "levels": {
+      "55": {
+       "at": 1796171906,
+       "v": {
+        "dmax": 523.7,
+        "dmin": 394.97
+       }
+      }
+     },
+     "name": "Devrak",
+     "spells": {}
+    },
+    "3934": {
+     "levels": {
+      "30": {
+       "at": 1796171787,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Innkeeper Boorand Plainswind",
+     "spells": {}
+    },
+    "4252": {
+     "levels": {
+      "32": {
+       "at": 1796101115,
+       "v": {
+        "run": 20
+       }
+      }
+     },
+     "name": "Gnome Racer",
+     "spells": {}
+    },
+    "4502": {
+     "levels": {
+      "44": {
+       "at": 1796099524,
+       "v": {
+        "armor": 2837,
+        "dmax": 95.71,
+        "dmin": 72.23
+       }
+      }
+     },
+     "name": "Tharg",
+     "spells": {}
+    },
+    "5616": {
+     "levels": {
+      "41": {
+       "at": 1796100329,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Wastewander Thief",
+     "spells": {}
+    },
+    "6546": {
+     "levels": {
+      "62": {
+       "at": 1796099661,
+       "v": {
+        "armor": 1875,
+        "class": "MAGE",
+        "dmax": 104.46,
+        "dmin": 78.78,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Tabetha",
+     "spells": {}
+    },
+    "6741": {
+     "levels": {
+      "30": {
+       "at": 1796171482,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Innkeeper Norman",
+     "spells": {}
+    },
+    "7876": {
+     "levels": {
+      "45": {
+       "at": 1796100085,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 100.32,
+        "dmin": 75.65,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Tran'rek",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-02",
+   "sender": "ff0d20319f9f",
+   "spells": {}
   }
  ],
  "seen": [
@@ -82,7 +309,8 @@
   "eb6ef29d456a9729",
   "6ff9aac653d7dac4",
   "ca5ec3c40553a4af",
-  "19e0414772f99fcc"
+  "19e0414772f99fcc",
+  "0bc14d5a32fa519a"
  ],
  "version": 1
 }
