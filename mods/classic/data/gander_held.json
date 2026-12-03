@@ -1,5 +1,27 @@
 {
- "pending": [],
+ "pending": [
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "7872": {
+     "levels": {},
+     "name": "Death's Head Cultist",
+     "spells": {
+      "11433": {
+       "at": "2026-11-30",
+       "build": "1.60.1",
+       "n": 46,
+       "spawns": 7
+      }
+     }
+    }
+   },
+   "received": "2026-12-01",
+   "sender": "acd0d078eb62",
+   "spells": {}
+  }
+ ],
  "seen": [
   "6aeebeba80aca3df",
   "d546a197f4d54166",
@@ -47,7 +69,22 @@
   "4c391f88ce695813",
   "7e735ec72cd35f1c",
   "1686a62a95d0d7cf",
-  "9896ed65ec062e62"
+  "9896ed65ec062e62",
+  "f7cce7ea807b06ad",
+  "d82d50c6d352a324",
+  "775bac792533aa07",
+  "51e574693d0819dd",
+  "1f85ede3b7ef13ed",
+  "ea1e1543a80bcb79",
+  "dfe37fef15a003b6",
+  "97b943e5de9feff8",
+  "b4eb3c72154c803d",
+  "eb6ef29d456a9729",
+  "6ff9aac653d7dac4",
+  "ca5ec3c40553a4af",
+  "19e0414772f99fcc",
+  "0bc14d5a32fa519a",
+  "b0543bd7cbb1c65f"
  ],
  "version": 1
 }
