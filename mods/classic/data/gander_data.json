@@ -4389,7 +4389,7 @@
     "13476": {
      "levels": {
       "43": {
-       "at": 1795925873,
+       "at": 1796084580,
        "v": {
         "class": "WARRIOR",
         "n": "Balai Lok'Wein",
@@ -5076,7 +5076,7 @@
     "14720": {
      "levels": {
       "62": {
-       "at": 1795819429,
+       "at": 1796177727,
        "v": {
         "armor": 3677,
         "class": "WARRIOR",
@@ -5509,7 +5509,7 @@
     "15105": {
      "levels": {
       "30": {
-       "at": 1796304464,
+       "at": 1796334474,
        "v": {
         "armor": 981,
         "class": "PALADIN",
@@ -6147,7 +6147,7 @@
     "15683": {
      "levels": {
       "50": {
-       "at": 1796012491,
+       "at": 1796015809,
        "v": {
         "class": "WARRIOR",
         "n": "Auctioneer Naxxremis",
@@ -8730,9 +8730,12 @@
     "214529": {
      "levels": {
       "50": {
-       "at": 1795740567,
+       "at": 1796066837,
        "v": {
+        "armor": 3293,
         "class": "WARRIOR",
+        "dmax": 112.2,
+        "dmin": 84.61,
         "n": "Brave Stonetorch",
         "run": 8,
         "spd": 2,
@@ -9637,7 +9640,7 @@
     "230317": {
      "levels": {
       "60": {
-       "at": 1795883580,
+       "at": 1796333897,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -15037,7 +15040,7 @@
     "256388": {
      "levels": {
       "30": {
-       "at": 1795978438,
+       "at": 1796336686,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -15108,7 +15111,7 @@
     "256400": {
      "levels": {
       "30": {
-       "at": 1795832709,
+       "at": 1796267225,
        "v": {
         "class": "WARRIOR",
         "n": "Okamache",
@@ -16642,7 +16645,7 @@
     "257648": {
      "levels": {
       "10": {
-       "at": 1796016390,
+       "at": 1796083099,
        "v": {
         "armor": 264,
         "class": "MAGE",
@@ -18606,6 +18609,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Thunder Bluff"
+       }
+      },
+      "35": {
+       "at": 1796337714,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Musical Gustjumper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
        }
       },
       "38": {
@@ -21088,7 +21102,7 @@
     "265574": {
      "levels": {
       "22": {
-       "at": 1795807979,
+       "at": 1796084881,
        "v": {
         "class": "WARRIOR",
         "n": "Winklespark",
@@ -21183,6 +21197,17 @@
         "z": "Durotar"
        }
       },
+      "15": {
+       "at": 1795936382,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rat Familiar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Silverpine Forest"
+       }
+      },
       "20": {
        "at": 1795405317,
        "v": {
@@ -21210,7 +21235,7 @@
     "266216": {
      "levels": {
       "24": {
-       "at": 1795787560,
+       "at": 1796069729,
        "v": {
         "class": "WARRIOR",
         "n": "Lord Tomas",
@@ -21329,6 +21354,17 @@
         "z": "Silverpine Forest"
        }
       },
+      "23": {
+       "at": 1795998993,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Silverpine Forest"
+       }
+      },
       "24": {
        "at": 1796187003,
        "v": {
@@ -21423,6 +21459,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "46": {
+       "at": 1796267729,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Excitable Slime",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "7": {
@@ -21801,7 +21848,7 @@
     "267310": {
      "levels": {
       "40": {
-       "at": 1795908418,
+       "at": 1796336225,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -22436,6 +22483,17 @@
         "z": "Durotar"
        }
       },
+      "23": {
+       "at": 1796334403,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "24": {
        "at": 1796304726,
        "v": {
@@ -22490,7 +22548,7 @@
        }
       },
       "33": {
-       "at": 1795666461,
+       "at": 1795939983,
        "v": {
         "class": "WARRIOR",
         "n": "Prairie Wolf Pup",
@@ -22542,6 +22600,28 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Thunder Bluff"
+       }
+      },
+      "50": {
+       "at": 1795930030,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Durotar"
+       }
+      },
+      "52": {
+       "at": 1796083942,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "60": {
@@ -22637,14 +22717,16 @@
     "269068": {
      "levels": {
       "55": {
-       "at": 1795399373,
+       "at": 1796018984,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
         "dmax": 124.7,
         "dmin": 94.04,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
        }
       }
      },
@@ -22654,7 +22736,7 @@
     "269127": {
      "levels": {
       "60": {
-       "at": 1795915293,
+       "at": 1795937834,
        "v": {
         "armor": 1818,
         "class": "MAGE",
@@ -22768,14 +22850,16 @@
     "269166": {
      "levels": {
       "9": {
-       "at": 1795375056,
+       "at": 1796179622,
        "v": {
         "armor": 412,
         "class": "WARRIOR",
         "dmax": 15.75,
         "dmin": 11.88,
         "run": 7,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
        }
       }
      },
@@ -22835,11 +22919,13 @@
     "269452": {
      "levels": {
       "1": {
-       "at": 1795382111,
+       "at": 1796328867,
        "v": {
         "class": "WARRIOR",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Undercity"
        }
       }
      },
@@ -22884,7 +22970,7 @@
     "270038": {
      "levels": {
       "50": {
-       "at": 1795896752,
+       "at": 1796238572,
        "v": {
         "armor": 2444,
         "class": "PALADIN",
@@ -23304,6 +23390,17 @@
         "ty": "Non-combat Pet",
         "z": "Tirisfal Glades"
        }
+      },
+      "42": {
+       "at": 1796335935,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Weevil K. Neevil",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
       }
      },
      "name": "Weevil K. Neevil",
@@ -23440,6 +23537,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Undercity"
+       }
+      },
+      "25": {
+       "at": 1795938274,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "27": {
@@ -23601,6 +23709,17 @@
         "z": "Orgrimmar"
        }
       },
+      "11": {
+       "at": 1795927051,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jungle Boa",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "19": {
        "at": 1795894613,
        "v": {
@@ -23621,6 +23740,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Tirisfal Glades"
+       }
+      },
+      "39": {
+       "at": 1795934268,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jungle Boa",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Silverpine Forest"
        }
       },
       "45": {
@@ -23935,7 +24065,7 @@
        }
       },
       "34": {
-       "at": 1795808204,
+       "at": 1795938490,
        "v": {
         "class": "WARRIOR",
         "n": "Mini Diablo",
@@ -24020,6 +24150,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Thunder Bluff"
+       }
+      },
+      "53": {
+       "at": 1795938041,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "54": {
@@ -24191,6 +24332,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "31": {
+       "at": 1795995207,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Hillsbrad Foothills"
        }
       },
       "33": {
@@ -24453,7 +24605,7 @@
        }
       },
       "40": {
-       "at": 1795697773,
+       "at": 1796179012,
        "v": {
         "class": "WARRIOR",
         "n": "Panda Cub",
@@ -24494,6 +24646,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Tanaris"
+       }
+      },
+      "60": {
+       "at": 1796085401,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       }
      },
@@ -25235,7 +25398,7 @@
     "274974": {
      "levels": {
       "55": {
-       "at": 1795830094,
+       "at": 1796333529,
        "v": {
         "class": "WARRIOR",
         "n": "Enraged Orgrimmar Grunt",
@@ -25406,7 +25569,7 @@
        }
       },
       "15": {
-       "at": 1795562541,
+       "at": 1796333469,
        "v": {
         "class": "WARRIOR",
         "n": "Unknown",
@@ -26018,7 +26181,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Malus",
      "spells": {}
     },
     "276800": {
