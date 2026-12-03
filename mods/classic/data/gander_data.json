@@ -204,10 +204,10 @@
      "name": "Mosshide Mistweaver",
      "spells": {
       "12544": {
-       "at": "2026-11-28",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 6
+       "n": 11,
+       "spawns": 11
       }
      },
      "zones": [
@@ -552,14 +552,26 @@
      "spells": {}
     },
     "1040": {
-     "levels": {},
+     "levels": {
+      "24": {
+       "at": 1796305053,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Fen Creeper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Wetlands"
+       }
+      }
+     },
      "name": "Fen Creeper",
      "spells": {
       "22766": {
-       "at": "2026-11-28",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 2
+       "n": 3,
+       "spawns": 3
       }
      },
      "zones": [
@@ -742,7 +754,7 @@
     "10598": {
      "levels": {
       "1": {
-       "at": 1795830655,
+       "at": 1796171894,
        "v": {
         "class": "WARRIOR",
         "n": "Smolderweb Hatchling",
@@ -1078,10 +1090,10 @@
      "name": "Roggo Harlbarrow",
      "spells": {
       "9008": {
-       "at": "2026-11-28",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 4,
+       "spawns": 2
       }
      },
      "zones": [
@@ -1355,10 +1367,10 @@
      "name": "Grimtotem Geomancer",
      "spells": {
       "20811": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 9,
+       "spawns": 2
       }
      },
      "zones": [
@@ -1385,7 +1397,7 @@
     "10781": {
      "levels": {
       "40": {
-       "at": 1795964174,
+       "at": 1796304585,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -1535,7 +1547,7 @@
     "10880": {
      "levels": {
       "3": {
-       "at": 1795833243,
+       "at": 1796180200,
        "v": {
         "armor": 46,
         "class": "WARRIOR",
@@ -1586,7 +1598,23 @@
       }
      },
      "name": "Arnak Grimtotem",
-     "spells": {}
+     "spells": {
+      "10966": {
+       "at": "2026-12-01",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      },
+      "11977": {
+       "at": "2026-12-01",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "10928": {
      "levels": {
@@ -2970,11 +2998,12 @@
     "11798": {
      "levels": {
       "60": {
-       "at": 1795398343,
+       "at": 1796179843,
        "v": {
         "class": "PALADIN",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid"
        }
       }
      },
@@ -2984,11 +3013,12 @@
     "11800": {
      "levels": {
       "60": {
-       "at": 1795398341,
+       "at": 1796179842,
        "v": {
         "class": "PALADIN",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid"
        }
       }
      },
@@ -3052,11 +3082,12 @@
     "11822": {
      "levels": {
       "55": {
-       "at": 1795398321,
+       "at": 1796179836,
        "v": {
         "class": "PALADIN",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid"
        }
       }
      },
@@ -3299,7 +3330,7 @@
     "11899": {
      "levels": {
       "55": {
-       "at": 1795925917,
+       "at": 1796177579,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -3430,11 +3461,12 @@
     "12024": {
      "levels": {
       "51": {
-       "at": 1795398305,
+       "at": 1796179790,
        "v": {
         "class": "WARRIOR",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid"
        }
       }
      },
@@ -3549,11 +3581,12 @@
     "12042": {
      "levels": {
       "51": {
-       "at": 1795398300,
+       "at": 1796179782,
        "v": {
         "class": "WARRIOR",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid"
        }
       }
      },
@@ -4012,7 +4045,7 @@
     "12865": {
      "levels": {
       "36": {
-       "at": 1795921000,
+       "at": 1796176319,
        "v": {
         "class": "PALADIN",
         "n": "Ambassador Malcin",
@@ -4027,16 +4060,16 @@
      "name": "Ambassador Malcin",
      "spells": {
       "12279": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 1
+       "n": 11,
+       "spawns": 3
       },
       "9613": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 9,
-       "spawns": 1
+       "n": 29,
+       "spawns": 3
       }
      },
      "zones": [
@@ -4046,7 +4079,7 @@
     "12866": {
      "levels": {
       "35": {
-       "at": 1795921485,
+       "at": 1796170003,
        "v": {
         "armor": 1123,
         "class": "PALADIN",
@@ -4192,13 +4225,14 @@
      "name": "Imp Minion",
      "spells": {
       "20801": {
-       "at": "2026-11-27",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 59,
-       "spawns": 4
+       "n": 60,
+       "spawns": 5
       }
      },
      "zones": [
+      "Felwood",
       "Swamp of Sorrows"
      ]
     },
@@ -4452,7 +4486,7 @@
     "1387": {
      "levels": {
       "55": {
-       "at": 1795915684,
+       "at": 1796303056,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -4746,7 +4780,7 @@
     "14392": {
      "levels": {
       "60": {
-       "at": 1795803377,
+       "at": 1796216678,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -5420,7 +5454,7 @@
     "15105": {
      "levels": {
       "30": {
-       "at": 1796187385,
+       "at": 1796304464,
        "v": {
         "armor": 981,
         "class": "PALADIN",
@@ -5880,10 +5914,10 @@
      "name": "Vampiric Duskbat",
      "spells": {
       "3242": {
-       "at": "2026-11-29",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 17,
-       "spawns": 10
+       "n": 19,
+       "spawns": 11
       }
      },
      "zones": [
@@ -6061,7 +6095,7 @@
     "15686": {
      "levels": {
       "50": {
-       "at": 1795831215,
+       "at": 1796174157,
        "v": {
         "class": "WARRIOR",
         "n": "Auctioneer Rhyker",
@@ -6540,10 +6574,10 @@
      "name": "Vile Fin Tidehunter",
      "spells": {
       "12544": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 43,
-       "spawns": 36
+       "n": 47,
+       "spawns": 40
       }
      },
      "zones": [
@@ -8602,11 +8636,12 @@
     "216289": {
      "levels": {
       "62": {
-       "at": 1795398341,
+       "at": 1796179864,
        "v": {
         "class": "WARRIOR",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid"
        }
       }
      },
@@ -8838,7 +8873,7 @@
     "2229": {
      "levels": {
       "25": {
-       "at": 1795886735,
+       "at": 1796304810,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -9343,10 +9378,10 @@
      "name": "Dalaran Theurgist",
      "spells": {
       "20819": {
-       "at": "2026-11-28",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 5,
+       "spawns": 2
       },
       "3652": {
        "at": "2026-11-28",
@@ -9719,16 +9754,16 @@
      "name": "Dalaran Summoner",
      "spells": {
       "20815": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 16,
-       "spawns": 6
+       "n": 17,
+       "spawns": 7
       },
       "3658": {
-       "at": "2026-11-28",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 3,
+       "spawns": 2
       }
      },
      "zones": [
@@ -9769,16 +9804,16 @@
        "spawns": 1
       },
       "3672": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 3
+       "n": 5,
+       "spawns": 4
       },
       "3673": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 2
+       "n": 6,
+       "spawns": 3
       }
      },
      "zones": [
@@ -10548,7 +10583,7 @@
     "2465": {
      "levels": {
       "45": {
-       "at": 1795814525,
+       "at": 1796303049,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -14551,6 +14586,18 @@
     },
     "2560": {
      "levels": {
+      "33": {
+       "at": 1796304912,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "n": "Highland Thrasher",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Arathi Highlands"
+       }
+      },
       "34": {
        "at": 1795908841,
        "v": {
@@ -14721,10 +14768,10 @@
      "name": "Plains Creeper",
      "spells": {
       "4962": {
-       "at": "2026-11-26",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 3
+       "n": 8,
+       "spawns": 4
       },
       "744": {
        "at": "2026-11-26",
@@ -14732,7 +14779,10 @@
        "n": 6,
        "spawns": 3
       }
-     }
+     },
+     "zones": [
+      "Arathi Highlands"
+     ]
     },
     "256383": {
      "levels": {
@@ -17398,10 +17448,10 @@
      "name": "Syndicate Highwayman",
      "spells": {
       "22766": {
-       "at": "2026-11-26",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 15,
-       "spawns": 13
+       "n": 18,
+       "spawns": 16
       },
       "2591": {
        "at": "2026-11-26",
@@ -17409,7 +17459,10 @@
        "n": 6,
        "spawns": 5
       }
-     }
+     },
+     "zones": [
+      "Arathi Highlands"
+     ]
     },
     "258617": {
      "levels": {
@@ -18392,7 +18445,7 @@
        }
       },
       "60": {
-       "at": 1795581938,
+       "at": 1796180230,
        "v": {
         "class": "WARRIOR",
         "n": "Musical Gustjumper",
@@ -19890,7 +19943,7 @@
        }
       },
       "37": {
-       "at": 1795903111,
+       "at": 1796262779,
        "v": {
         "class": "WARRIOR",
         "n": "Brinescale Skirmisher",
@@ -19921,10 +19974,10 @@
        "spawns": 9
       },
       "7165": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 205,
-       "spawns": 165
+       "n": 256,
+       "spawns": 209
       }
      },
      "zones": [
@@ -20729,7 +20782,7 @@
     "264078": {
      "levels": {
       "30": {
-       "at": 1795925060,
+       "at": 1796169281,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -20809,6 +20862,15 @@
         "spd": 2.23,
         "ty": "Beast",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "41": {
+       "at": 1796076191,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "ty": "Beast",
+        "z": "Badlands"
        }
       },
       "45": {
@@ -21404,6 +21466,17 @@
     },
     "2671": {
      "levels": {
+      "29": {
+       "at": 1796266487,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mechanical Squirrel",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Orgrimmar"
+       }
+      },
       "30": {
        "at": 1795914562,
        "v": {
@@ -22167,7 +22240,7 @@
        }
       },
       "24": {
-       "at": 1795833485,
+       "at": 1796304726,
        "v": {
         "class": "WARRIOR",
         "n": "Prairie Wolf Pup",
@@ -22228,6 +22301,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "35": {
+       "at": 1796171897,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
        }
       },
       "36": {
@@ -22535,10 +22619,10 @@
        "spawns": 4
       },
       "1303309": {
-       "at": "2026-11-27",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 75,
-       "spawns": 9
+       "n": 79,
+       "spawns": 10
       },
       "13728": {
        "at": "2026-11-26",
@@ -22954,7 +23038,30 @@
      "spells": {}
     },
     "2716": {
-     "levels": {},
+     "levels": {
+      "40": {
+       "at": 1796062371,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dustbelcher Wyrmhunter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "41": {
+       "at": 1796061052,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dustbelcher Wyrmhunter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Dustbelcher Wyrmhunter",
      "spells": {
       "9483": {
@@ -23006,7 +23113,28 @@
      "spells": {}
     },
     "2717": {
-     "levels": {},
+     "levels": {
+      "41": {
+       "at": 1796060493,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dustbelcher Mauler",
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "42": {
+       "at": 1796060510,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dustbelcher Mauler",
+        "run": 8,
+        "spd": 1.7,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Dustbelcher Mauler",
      "spells": {
       "3391": {
@@ -23021,7 +23149,28 @@
      ]
     },
     "2718": {
-     "levels": {},
+     "levels": {
+      "42": {
+       "at": 1796062372,
+       "v": {
+        "class": "PALADIN",
+        "n": "Dustbelcher Shaman",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "43": {
+       "at": 1796060493,
+       "v": {
+        "class": "PALADIN",
+        "n": "Dustbelcher Shaman",
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Dustbelcher Shaman",
      "spells": {
       "9532": {
@@ -23085,6 +23234,17 @@
         "z": "Zephras Isle"
        }
       },
+      "23": {
+       "at": 1796171076,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
+       }
+      },
       "27": {
        "at": 1796187334,
        "v": {
@@ -23094,6 +23254,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Thunder Bluff"
+       }
+      },
+      "36": {
+       "at": 1796216888,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "41": {
@@ -23632,6 +23803,17 @@
         "z": "Orgrimmar"
        }
       },
+      "46": {
+       "at": 1796059174,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Badlands"
+       }
+      },
       "50": {
        "at": 1796185182,
        "v": {
@@ -23728,6 +23910,17 @@
       },
       "15": {
        "at": 1795537686,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
+      "17": {
+       "at": 1796266473,
        "v": {
         "class": "WARRIOR",
         "n": "Zergling",
@@ -23870,7 +24063,7 @@
        }
       },
       "60": {
-       "at": 1795583620,
+       "at": 1796262323,
        "v": {
         "class": "WARRIOR",
         "n": "Zergling",
@@ -24016,6 +24209,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Durotar"
+       }
+      },
+      "33": {
+       "at": 1796262296,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "35": {
@@ -24174,7 +24378,32 @@
      "spells": {}
     },
     "2728": {
-     "levels": {},
+     "levels": {
+      "37": {
+       "at": 1796057038,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Feral Crag Coyote",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      },
+      "38": {
+       "at": 1796056444,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Feral Crag Coyote",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Feral Crag Coyote",
      "spells": {
       "3391": {
@@ -24287,7 +24516,32 @@
      "spells": {}
     },
     "2731": {
-     "levels": {},
+     "levels": {
+      "36": {
+       "at": 1796062577,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "n": "Ridge Stalker",
+        "run": 5,
+        "spd": 1.3,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      },
+      "37": {
+       "at": 1796062921,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "n": "Ridge Stalker",
+        "run": 5,
+        "spd": 1.3,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Ridge Stalker",
      "spells": {
       "22766": {
@@ -24366,7 +24620,30 @@
      "spells": {}
     },
     "2739": {
-     "levels": {},
+     "levels": {
+      "35": {
+       "at": 1796058314,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowforge Tunneler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "36": {
+       "at": 1796062798,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowforge Tunneler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Shadowforge Tunneler",
      "spells": {
       "7164": {
@@ -24404,7 +24681,30 @@
      "spells": {}
     },
     "2740": {
-     "levels": {},
+     "levels": {
+      "36": {
+       "at": 1796062675,
+       "v": {
+        "class": "MAGE",
+        "n": "Shadowforge Darkweaver",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "37": {
+       "at": 1796058322,
+       "v": {
+        "class": "MAGE",
+        "n": "Shadowforge Darkweaver",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Shadowforge Darkweaver",
      "spells": {
       "20825": {
@@ -24419,7 +24719,19 @@
      ]
     },
     "2742": {
-     "levels": {},
+     "levels": {
+      "39": {
+       "at": 1796058466,
+       "v": {
+        "class": "PALADIN",
+        "n": "Shadowforge Chanter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Shadowforge Chanter",
      "spells": {
       "700": {
@@ -24434,7 +24746,30 @@
      ]
     },
     "2743": {
-     "levels": {},
+     "levels": {
+      "38": {
+       "at": 1796058498,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowforge Warrior",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "39": {
+       "at": 1796058379,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowforge Warrior",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Shadowforge Warrior",
      "spells": {
       "17207": {
@@ -24895,6 +25230,17 @@
         "z": "Durotar"
        }
       },
+      "20": {
+       "at": 1796076384,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "21": {
        "at": 1796171907,
        "v": {
@@ -25003,7 +25349,7 @@
        }
       },
       "42": {
-       "at": 1795489594,
+       "at": 1796176866,
        "v": {
         "class": "WARRIOR",
         "n": "Unknown",
@@ -25024,8 +25370,30 @@
         "z": "Thunder Bluff"
        }
       },
+      "53": {
+       "at": 1796303814,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "59": {
        "at": 1795967485,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
+      "60": {
+       "at": 1796170428,
        "v": {
         "class": "WARRIOR",
         "n": "Unknown",
@@ -25294,10 +25662,10 @@
      "name": "Cresting Exile",
      "spells": {
       "12544": {
-       "at": "2026-11-26",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 136,
-       "spawns": 60
+       "n": 140,
+       "spawns": 64
       },
       "6136": {
        "at": "2026-11-26",
@@ -25311,7 +25679,10 @@
        "n": 214,
        "spawns": 53
       }
-     }
+     },
+     "zones": [
+      "Arathi Highlands"
+     ]
     },
     "276108": {
      "levels": {},
@@ -25440,11 +25811,13 @@
     "276798": {
      "levels": {
       "29": {
-       "at": 1795382405,
+       "at": 1796304499,
        "v": {
         "class": "WARRIOR",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
        }
       }
      },
@@ -25974,7 +26347,32 @@
      "spells": {}
     },
     "2830": {
-     "levels": {},
+     "levels": {
+      "37": {
+       "at": 1796057621,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Buzzard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      },
+      "39": {
+       "at": 1796056820,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Buzzard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Buzzard",
      "spells": {
       "3427": {
@@ -26228,7 +26626,30 @@
      "spells": {}
     },
     "2893": {
-     "levels": {},
+     "levels": {
+      "39": {
+       "at": 1796055775,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stonevault Bonesnapper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "40": {
+       "at": 1796062213,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stonevault Bonesnapper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Stonevault Bonesnapper",
      "spells": {
       "11976": {
@@ -26547,7 +26968,7 @@
     "2957": {
      "levels": {
       "8": {
-       "at": 1795925114,
+       "at": 1796169351,
        "v": {
         "class": "WARRIOR",
         "fam": "Tallstrider",
@@ -26757,7 +27178,7 @@
        }
       },
       "9": {
-       "at": 1795799444,
+       "at": 1796169322,
        "v": {
         "class": "MAGE",
         "n": "Windfury Sorceress",
@@ -26816,10 +27237,10 @@
        "spawns": 2
       },
       "9532": {
-       "at": "2026-11-27",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 21,
-       "spawns": 6
+       "n": 24,
+       "spawns": 7
       }
      },
      "zones": [
@@ -26986,7 +27407,7 @@
     "2971": {
      "levels": {
       "10": {
-       "at": 1795802086,
+       "at": 1796076824,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -27499,7 +27920,7 @@
     "2995": {
      "levels": {
       "55": {
-       "at": 1796014633,
+       "at": 1796169461,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -27795,7 +28216,7 @@
     "3015": {
      "levels": {
       "30": {
-       "at": 1795908767,
+       "at": 1796169430,
        "v": {
         "class": "WARRIOR",
         "n": "Kuna Thunderhorn",
@@ -27812,7 +28233,7 @@
     "3017": {
      "levels": {
       "30": {
-       "at": 1795831581,
+       "at": 1796169429,
        "v": {
         "class": "WARRIOR",
         "run": 8,
@@ -29284,10 +29705,10 @@
      "name": "Bloodtalon Scythemaw",
      "spells": {
       "6268": {
-       "at": "2026-11-29",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 14,
-       "spawns": 7
+       "n": 16,
+       "spawns": 8
       }
      },
      "zones": [
@@ -30216,10 +30637,10 @@
      "name": "Burning Blade Fanatic",
      "spells": {
       "5262": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 189,
-       "spawns": 57
+       "n": 196,
+       "spawns": 60
       }
      },
      "zones": [
@@ -30254,16 +30675,16 @@
      "name": "Burning Blade Apprentice",
      "spells": {
       "12746": {
-       "at": "2026-11-28",
+       "at": "2026-12-02",
        "build": "1.60.1",
-       "n": 57,
-       "spawns": 56
+       "n": 58,
+       "spawns": 57
       },
       "20791": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 399,
-       "spawns": 87
+       "n": 408,
+       "spawns": 93
       }
      },
      "zones": [
@@ -30322,10 +30743,10 @@
        "spawns": 4
       },
       "20798": {
-       "at": "2026-11-30",
+       "at": "2026-12-02",
        "build": "1.60.1",
-       "n": 13,
-       "spawns": 9
+       "n": 14,
+       "spawns": 10
       }
      },
      "zones": [
@@ -30837,7 +31258,7 @@
     "3235": {
      "levels": {
       "24": {
-       "at": 1795496974,
+       "at": 1796175357,
        "v": {
         "class": "WARRIOR",
         "n": "Greater Barrens Kodo",
@@ -30935,10 +31356,10 @@
      "name": "Stormhide",
      "spells": {
       "5401": {
-       "at": "2026-11-29",
+       "at": "2026-12-02",
        "build": "1.60.1",
-       "n": 47,
-       "spawns": 9
+       "n": 64,
+       "spawns": 12
       },
       "6730": {
        "at": "2026-11-29",
@@ -30979,10 +31400,10 @@
      "name": "Thunderhead",
      "spells": {
       "5401": {
-       "at": "2026-11-30",
+       "at": "2026-12-02",
        "build": "1.60.1",
-       "n": 64,
-       "spawns": 12
+       "n": 83,
+       "spawns": 15
       }
      },
      "zones": [
@@ -31193,7 +31614,7 @@
     "3247": {
      "levels": {
       "18": {
-       "at": 1795756644,
+       "at": 1796072128,
        "v": {
         "class": "PALADIN",
         "fam": "Wind Serpent",
@@ -31382,7 +31803,7 @@
        }
       },
       "22": {
-       "at": 1795575780,
+       "at": 1796217617,
        "v": {
         "class": "WARRIOR",
         "fam": "Scorpid",
@@ -31397,18 +31818,21 @@
      "name": "Silithid Swarmer",
      "spells": {
       "10722": {
-       "at": "2026-11-24",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 2,
+       "spawns": 2
       },
       "6589": {
-       "at": "2026-11-24",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 13,
-       "spawns": 4
+       "n": 18,
+       "spawns": 5
       }
-     }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "3254": {
      "levels": {
@@ -31481,7 +31905,7 @@
        }
       },
       "15": {
-       "at": 1795756548,
+       "at": 1796175032,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -31842,6 +32266,17 @@
     },
     "3274": {
      "levels": {
+      "14": {
+       "at": 1796217547,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kolkar Pack Runner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      },
       "15": {
        "at": 1795832065,
        "v": {
@@ -31857,10 +32292,10 @@
      "name": "Kolkar Pack Runner",
      "spells": {
       "9128": {
-       "at": "2026-11-27",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 5,
+       "spawns": 2
       }
      },
      "zones": [
@@ -32217,7 +32652,7 @@
     "3296": {
      "levels": {
       "55": {
-       "at": 1795833841,
+       "at": 1796303898,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -32324,7 +32759,7 @@
     "3309": {
      "levels": {
       "45": {
-       "at": 1795833597,
+       "at": 1796267042,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -32453,7 +32888,7 @@
     "3320": {
      "levels": {
       "45": {
-       "at": 1795894446,
+       "at": 1796266483,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -33226,7 +33661,17 @@
       }
      },
      "name": "Bael'dun Excavator",
-     "spells": {}
+     "spells": {
+      "7164": {
+       "at": "2026-12-02",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 8
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "3375": {
      "levels": {
@@ -34495,7 +34940,7 @@
        }
       },
       "21": {
-       "at": 1795834314,
+       "at": 1796169808,
        "v": {
         "class": "WARRIOR",
         "n": "Razormane Pathfinder",
@@ -35405,7 +35850,7 @@
     "3547": {
      "levels": {
       "10": {
-       "at": 1795911180,
+       "at": 1796304317,
        "v": {
         "class": "WARRIOR",
         "n": "Hamlin Atkins",
@@ -35422,7 +35867,7 @@
     "3549": {
      "levels": {
       "25": {
-       "at": 1795906168,
+       "at": 1796173632,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -36125,10 +36570,10 @@
      "name": "Cenarion Protector",
      "spells": {
       "7090": {
-       "at": "2026-11-28",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 3
+       "n": 4,
+       "spawns": 4
       }
      },
      "zones": [
@@ -36158,10 +36603,10 @@
      "name": "Elder Ashenvale Bear",
      "spells": {
       "4148": {
-       "at": "2026-11-27",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 4,
+       "spawns": 4
       }
      },
      "zones": [
@@ -36772,7 +37217,7 @@
     "3904": {
      "levels": {
       "41": {
-       "at": 1796009781,
+       "at": 1796176891,
        "v": {
         "class": "WARRIOR",
         "n": "Searing Totem IV",
@@ -39622,10 +40067,10 @@
      "name": "Dire Condor",
      "spells": {
       "5708": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 3,
+       "spawns": 2
       }
      },
      "zones": [
@@ -39831,10 +40276,10 @@
      "name": "Scarlet Augur",
      "spells": {
       "9613": {
-       "at": "2026-11-29",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 126,
-       "spawns": 15
+       "n": 133,
+       "spawns": 16
       }
      },
      "zones": [
@@ -39886,10 +40331,10 @@
        "spawns": 5
       },
       "9734": {
-       "at": "2026-11-29",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 194,
-       "spawns": 13
+       "n": 213,
+       "spawns": 14
       }
      },
      "zones": [
@@ -41639,7 +42084,7 @@
     "4502": {
      "levels": {
       "44": {
-       "at": 1796099524,
+       "at": 1796177556,
        "v": {
         "armor": 2837,
         "class": "WARRIOR",
@@ -42792,14 +43237,16 @@
     "4606": {
      "levels": {
       "60": {
-       "at": 1795382374,
+       "at": 1796174295,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
         "dmax": 137.86,
         "dmin": 103.95,
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Undercity"
        }
       }
      },
@@ -42886,7 +43333,7 @@
     "4613": {
      "levels": {
       "50": {
-       "at": 1795885600,
+       "at": 1796304585,
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
@@ -44057,9 +44504,12 @@
     "4791": {
      "levels": {
       "48": {
-       "at": 1795614973,
+       "at": 1796177564,
        "v": {
+        "armor": 2907,
         "class": "WARRIOR",
+        "dmax": 128.41,
+        "dmin": 96.85,
         "n": "Nazeer Bloodpike",
         "run": 8,
         "spd": 2,
@@ -44284,14 +44734,39 @@
      }
     },
     "4844": {
-     "levels": {},
+     "levels": {
+      "35": {
+       "at": 1796058661,
+       "v": {
+        "class": "MAGE",
+        "n": "Shadowforge Surveyor",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "36": {
+       "at": 1796059161,
+       "v": {
+        "class": "MAGE",
+        "n": "Shadowforge Surveyor",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Shadowforge Surveyor",
      "spells": {
       "12544": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 45,
-       "spawns": 21
+       "n": 46,
+       "spawns": 22
       },
       "6136": {
        "at": "2026-11-30",
@@ -44306,18 +44781,44 @@
        "spawns": 9
       },
       "9053": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 175,
-       "spawns": 15
+       "n": 178,
+       "spawns": 16
       }
      },
      "zones": [
-      "Badlands"
+      "Badlands",
+      "Loch Modan"
      ]
     },
     "4846": {
-     "levels": {},
+     "levels": {
+      "35": {
+       "at": 1796058757,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowforge Digger",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "36": {
+       "at": 1796059042,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowforge Digger",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
      "name": "Shadowforge Digger",
      "spells": {
       "7164": {
@@ -44428,7 +44929,7 @@
     "4883": {
      "levels": {
       "43": {
-       "at": 1795925905,
+       "at": 1796177572,
        "v": {
         "armor": 2414,
         "class": "WARRIOR",
@@ -45430,7 +45931,7 @@
     "5624": {
      "levels": {
       "55": {
-       "at": 1795964268,
+       "at": 1796304599,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -45742,7 +46243,7 @@
     "5696": {
      "levels": {
       "40": {
-       "at": 1795927117,
+       "at": 1796174398,
        "v": {
         "class": "WARRIOR",
         "n": "Gerard Abernathy",
@@ -45759,7 +46260,7 @@
     "5697": {
      "levels": {
       "5": {
-       "at": 1795739876,
+       "at": 1796174396,
        "v": {
         "class": "WARRIOR",
         "n": "Theresa",
@@ -45776,7 +46277,7 @@
     "5698": {
      "levels": {
       "40": {
-       "at": 1795927117,
+       "at": 1796174398,
        "v": {
         "class": "WARRIOR",
         "n": "Joanna Whitehall",
@@ -45793,7 +46294,7 @@
     "5699": {
      "levels": {
       "40": {
-       "at": 1795927063,
+       "at": 1796174398,
        "v": {
         "class": "WARRIOR",
         "n": "Leona Tharpe",
@@ -45810,7 +46311,7 @@
     "5700": {
      "levels": {
       "20": {
-       "at": 1795845449,
+       "at": 1796171202,
        "v": {
         "class": "WARRIOR",
         "run": 8,
@@ -45877,7 +46378,7 @@
     "5725": {
      "levels": {
       "15": {
-       "at": 1795911117,
+       "at": 1796304211,
        "v": {
         "class": "WARRIOR",
         "n": "Deathguard Lundmark",
@@ -47879,6 +48380,17 @@
     },
     "6012": {
      "levels": {
+      "41": {
+       "at": 1796176503,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Flametongue Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "The Barrens"
+       }
+      },
       "48": {
        "at": 1795819069,
        "v": {
@@ -49122,7 +49634,7 @@
     "6491": {
      "levels": {
       "60": {
-       "at": 1795908007,
+       "at": 1796179292,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -49915,12 +50427,15 @@
      "name": "Lashtail Raptor",
      "spells": {
       "6607": {
-       "at": "2026-11-26",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 34,
-       "spawns": 16
+       "n": 36,
+       "spawns": 17
       }
-     }
+     },
+     "zones": [
+      "Stranglethorn Vale"
+     ]
     },
     "687": {
      "levels": {
@@ -50027,7 +50542,7 @@
     "6929": {
      "levels": {
       "30": {
-       "at": 1795833614,
+       "at": 1796303681,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -50392,13 +50907,22 @@
      "levels": {},
      "name": "War Reaver",
      "spells": {
-      "3391": {
-       "at": "2026-11-25",
+      "10966": {
+       "at": "2026-12-03",
        "build": "1.60.1",
        "n": 1,
        "spawns": 1
+      },
+      "3391": {
+       "at": "2026-12-03",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
       }
-     }
+     },
+     "zones": [
+      "Burning Steppes"
+     ]
     },
     "7067": {
      "levels": {
@@ -50523,10 +51047,10 @@
      "name": "Vile Ooze",
      "spells": {
       "21067": {
-       "at": "2026-11-28",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 30,
+       "spawns": 3
       }
      },
      "zones": [
@@ -50619,10 +51143,10 @@
      "name": "Jaedenar Enforcer",
      "spells": {
       "11977": {
-       "at": "2026-11-27",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 2
+       "n": 6,
+       "spawns": 3
       }
      },
      "zones": [
@@ -50965,7 +51489,19 @@
     "7327": {
      "levels": {
       "34": {
-       "at": 1795920552,
+       "at": 1796075658,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Withered Warrior",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Razorfen Downs"
+       }
+      },
+      "35": {
+       "at": 1796075619,
        "v": {
         "class": "WARRIOR",
         "n": "Withered Warrior",
@@ -51066,10 +51602,10 @@
      "name": "Withered Spearhide",
      "spells": {
       "11397": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 2
+       "n": 7,
+       "spawns": 3
       },
       "12245": {
        "at": "2026-11-30",
@@ -51091,13 +51627,14 @@
       }
      },
      "zones": [
-      "Razorfen Downs"
+      "Razorfen Downs",
+      "The Barrens"
      ]
     },
     "7335": {
      "levels": {
       "35": {
-       "at": 1795920488,
+       "at": 1796075617,
        "v": {
         "class": "MAGE",
         "n": "Death's Head Geomancer",
@@ -51124,26 +51661,27 @@
      "name": "Death's Head Geomancer",
      "spells": {
       "11436": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 16,
-       "spawns": 8
+       "n": 20,
+       "spawns": 10
       },
       "8814": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 44,
-       "spawns": 6
+       "n": 51,
+       "spawns": 9
       },
       "9053": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 50,
-       "spawns": 13
+       "n": 63,
+       "spawns": 17
       }
      },
      "zones": [
-      "Razorfen Downs"
+      "Razorfen Downs",
+      "The Barrens"
      ]
     },
     "7337": {
@@ -51968,6 +52506,28 @@
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
        }
+      },
+      "59": {
+       "at": 1796216646,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Senegal",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
+      "8": {
+       "at": 1796171514,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Senegal",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
       }
      },
      "name": "Senegal",
@@ -52067,6 +52627,17 @@
         "class": "WARRIOR",
         "run": 8,
         "spd": 2
+       }
+      },
+      "44": {
+       "at": 1796076467,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ancona Chicken",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       }
      },
@@ -53054,7 +53625,7 @@
     "7825": {
      "levels": {
       "50": {
-       "at": 1795927018,
+       "at": 1796304521,
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
@@ -53114,7 +53685,7 @@
     "7872": {
      "levels": {
       "33": {
-       "at": 1795921415,
+       "at": 1796177062,
        "v": {
         "class": "MAGE",
         "n": "Death's Head Cultist",
@@ -53126,7 +53697,7 @@
        }
       },
       "34": {
-       "at": 1795921377,
+       "at": 1796177152,
        "v": {
         "class": "MAGE",
         "n": "Death's Head Cultist",
@@ -53141,10 +53712,10 @@
      "name": "Death's Head Cultist",
      "spells": {
       "9613": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 26,
-       "spawns": 7
+       "n": 66,
+       "spawns": 19
       }
      },
      "zones": [
@@ -53181,10 +53752,10 @@
      "name": "Razorfen Battleguard",
      "spells": {
       "11430": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 37,
-       "spawns": 13
+       "n": 129,
+       "spawns": 43
       }
      },
      "zones": [
@@ -53194,7 +53765,7 @@
     "7874": {
      "levels": {
       "33": {
-       "at": 1795921366,
+       "at": 1796177111,
        "v": {
         "class": "MAGE",
         "n": "Razorfen Thornweaver",
@@ -53221,22 +53792,22 @@
      "name": "Razorfen Thornweaver",
      "spells": {
       "11431": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 25,
-       "spawns": 9
+       "n": 63,
+       "spawns": 25
       },
       "11922": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 51,
-       "spawns": 11
+       "n": 143,
+       "spawns": 25
       },
       "7966": {
-       "at": "2026-11-30",
+       "at": "2026-12-01",
        "build": "1.60.1",
-       "n": 36,
-       "spawns": 11
+       "n": 92,
+       "spawns": 29
       }
      },
      "zones": [
@@ -53246,9 +53817,12 @@
     "7875": {
      "levels": {
       "57": {
-       "at": 1796184480,
+       "at": 1796219012,
        "v": {
+        "armor": 3402,
         "class": "WARRIOR",
+        "dmax": 467.45,
+        "dmin": 352.49,
         "n": "Hadoken Swiftstrider",
         "rk": "ELITE",
         "run": 8,
@@ -53358,7 +53932,7 @@
     "7980": {
      "levels": {
       "55": {
-       "at": 1795911206,
+       "at": 1796171506,
        "v": {
         "class": "WARRIOR",
         "n": "Deathguard Elite",
@@ -53959,6 +54533,17 @@
     },
     "8376": {
      "levels": {
+      "13": {
+       "at": 1796304163,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mechanical Chicken",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
+       }
+      },
       "55": {
        "at": 1795907659,
        "v": {
@@ -54714,15 +55299,33 @@
         "ty": "Beast",
         "z": "Felwood"
        }
+      },
+      "50": {
+       "at": 1796177957,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Angerclaw Mauler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Felwood"
+       }
       }
      },
      "name": "Angerclaw Mauler",
      "spells": {
       "15793": {
-       "at": "2026-11-27",
+       "at": "2026-12-01",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 5
+      },
+      "8599": {
+       "at": "2026-12-01",
        "build": "1.60.1",
        "n": 2,
-       "spawns": 2
+       "spawns": 1
       }
      },
      "zones": [
@@ -54842,10 +55445,10 @@
      "name": "Defias Enchanter",
      "spells": {
       "12544": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 8,
-       "spawns": 7
+       "n": 12,
+       "spawns": 11
       }
      },
      "zones": [
@@ -55513,10 +56116,10 @@
      "name": "Deathlash Scorpid",
      "spells": {
       "5416": {
-       "at": "2026-11-30",
+       "at": "2026-12-03",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 2
+       "n": 6,
+       "spawns": 3
       }
      },
      "zones": [
