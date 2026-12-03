@@ -2005,8 +2005,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 124.7,
-        "dmin": 94.04,
+        "dmax": 149.63,
+        "dmin": 112.85,
         "n": "Hahrana Ironhide",
         "run": 8,
         "spd": 2,
@@ -5084,6 +5084,142 @@
      "name": "Ralston Farnsley",
      "spells": {}
     },
+    "14730": {
+     "levels": {
+      "55": {
+       "at": 1796184136,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Revantusk Watcher",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Revantusk Watcher",
+     "spells": {}
+    },
+    "14731": {
+     "levels": {
+      "48": {
+       "at": 1796183770,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Lard",
+     "spells": {}
+    },
+    "14736": {
+     "levels": {
+      "60": {
+       "at": 1796183776,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Primal Torntusk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Primal Torntusk",
+     "spells": {}
+    },
+    "14737": {
+     "levels": {
+      "47": {
+       "at": 1796183782,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Smith Slagtree",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Smith Slagtree",
+     "spells": {}
+    },
+    "14738": {
+     "levels": {
+      "48": {
+       "at": 1796183806,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Otho Moji'ko",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Otho Moji'ko",
+     "spells": {}
+    },
+    "14739": {
+     "levels": {
+      "48": {
+       "at": 1796183797,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mystic Yayo'jin",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Mystic Yayo'jin",
+     "spells": {}
+    },
+    "14740": {
+     "levels": {
+      "42": {
+       "at": 1796183756,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Katoom the Angler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Katoom the Angler",
+     "spells": {}
+    },
+    "14741": {
+     "levels": {
+      "45": {
+       "at": 1796183799,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Huntsman Markhor",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Huntsman Markhor",
+     "spells": {}
+    },
     "14743": {
      "levels": {
       "50": {
@@ -5279,6 +5415,26 @@
       }
      },
      "name": "Servant of the Hand",
+     "spells": {}
+    },
+    "15105": {
+     "levels": {
+      "30": {
+       "at": 1796187385,
+       "v": {
+        "armor": 981,
+        "class": "PALADIN",
+        "dmax": 52.37,
+        "dmin": 39.49,
+        "n": "Warsong Emissary",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Warsong Emissary",
      "spells": {}
     },
     "15116": {
@@ -8577,6 +8733,26 @@
      "name": "",
      "spells": {}
     },
+    "220984": {
+     "levels": {
+      "35": {
+       "at": 1796100407,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 64.44,
+        "dmin": 48.58,
+        "n": "Fizbuz Mithril",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Fizbuz Mithril",
+     "spells": {}
+    },
     "2215": {
      "levels": {
       "60": {
@@ -10605,8 +10781,8 @@
        "v": {
         "armor": 2574,
         "class": "WARRIOR",
-        "dmax": 95.56,
-        "dmin": 72.09,
+        "dmax": 114.68,
+        "dmin": 86.5,
         "n": "First Mate Crazz",
         "run": 8,
         "spd": 2,
@@ -10878,6 +11054,34 @@
        "spawns": 1
       }
      }
+    },
+    "2505": {
+     "levels": {
+      "49": {
+       "at": 1796184076,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "n": "Saltwater Snapjaw",
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      },
+      "50": {
+       "at": 1796184120,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "n": "Saltwater Snapjaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Saltwater Snapjaw",
+     "spells": {}
     },
     "250624": {
      "in": [
@@ -14026,6 +14230,23 @@
      "name": "Powderfuse Bruiser",
      "spells": {}
     },
+    "255891": {
+     "levels": {
+      "43": {
+       "at": 1796173130,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Grungle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Grungle",
+     "spells": {}
+    },
     "255892": {
      "levels": {
       "42": {
@@ -14051,8 +14272,8 @@
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
+        "dmax": 89.16,
+        "dmin": 67.25,
         "n": "Innkeeper Zizplink",
         "run": 8,
         "spd": 2,
@@ -14071,8 +14292,8 @@
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
-        "dmax": 82.74,
-        "dmin": 62.4,
+        "dmax": 99.3,
+        "dmin": 74.87,
         "n": "Grizzek",
         "run": 8,
         "spd": 2,
@@ -14091,8 +14312,8 @@
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
-        "dmax": 77.86,
-        "dmin": 58.71,
+        "dmax": 93.42,
+        "dmin": 70.47,
         "n": "Friz Frazzlespark",
         "run": 8,
         "spd": 2,
@@ -14297,8 +14518,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 436.44,
-        "dmin": 329.12,
+        "dmax": 523.7,
+        "dmin": 394.97,
         "n": "Grakna",
         "rk": "ELITE",
         "run": 8,
@@ -15048,8 +15269,8 @@
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
+        "dmax": 78.32,
+        "dmin": 60.02,
         "n": "Kreza Darkthorn",
         "run": 8,
         "spd": 2,
@@ -18017,8 +18238,8 @@
        "v": {
         "armor": 2574,
         "class": "WARRIOR",
-        "dmax": 95.56,
-        "dmin": 72.09,
+        "dmax": 114.68,
+        "dmin": 86.5,
         "n": "Mika Darby",
         "run": 8,
         "spd": 2,
@@ -18778,6 +18999,23 @@
      "name": "Wharfmaster Steamfizzle",
      "spells": {}
     },
+    "260419": {
+     "levels": {
+      "38": {
+       "at": 1796100523,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Slugjaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Slugjaw",
+     "spells": {}
+    },
     "260429": {
      "levels": {
       "39": {
@@ -18906,6 +19144,23 @@
      "name": "Gilliwigs",
      "spells": {}
     },
+    "260560": {
+     "levels": {
+      "39": {
+       "at": 1796173305,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Krikshank",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Krikshank",
+     "spells": {}
+    },
     "260561": {
      "levels": {
       "39": {
@@ -18950,8 +19205,8 @@
        "v": {
         "armor": 1849,
         "class": "WARRIOR",
-        "dmax": 72.04,
-        "dmin": 54.31,
+        "dmax": 86.43,
+        "dmin": 65.19,
         "n": "Jazzle Cheapshot",
         "run": 8,
         "spd": 2,
@@ -19034,6 +19289,26 @@
       }
      },
      "name": "Highland Tortoise",
+     "spells": {}
+    },
+    "260857": {
+     "levels": {
+      "40": {
+       "at": 1796100525,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 74.32,
+        "dmin": 56.02,
+        "n": "Tazzik",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Tazzik",
      "spells": {}
     },
     "260931": {
@@ -22534,6 +22809,23 @@
      "name": "Farholde Priest",
      "spells": {}
     },
+    "270780": {
+     "levels": {
+      "48": {
+       "at": 1796183795,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Qujo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Qujo",
+     "spells": {}
+    },
     "271012": {
      "levels": {
       "32": {
@@ -25404,6 +25696,23 @@
       }
      },
      "name": "Korin Fel",
+     "spells": {}
+    },
+    "277368": {
+     "levels": {
+      "42": {
+       "at": 1796097964,
+       "v": {
+        "class": "PALADIN",
+        "n": "Gevreka",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Gevreka",
      "spells": {}
     },
     "277694": {
@@ -34039,6 +34348,23 @@
      "name": "Mebok Mizzyrix",
      "spells": {}
     },
+    "3447": {
+     "levels": {
+      "24": {
+       "at": 1796097962,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pawe Mistrunner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Pawe Mistrunner",
+     "spells": {}
+    },
     "3448": {
      "levels": {
       "22": {
@@ -34358,8 +34684,8 @@
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
-        "dmax": 47.5,
-        "dmin": 35.81,
+        "dmax": 57.01,
+        "dmin": 42.96,
         "n": "Gazrog",
         "run": 8,
         "spd": 2,
@@ -35411,8 +35737,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 436.44,
-        "dmin": 329.12,
+        "dmax": 523.7,
+        "dmin": 394.97,
         "n": "Devrak",
         "rk": "ELITE",
         "run": 8,
@@ -36604,8 +36930,8 @@
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
-        "dmax": 56.32,
-        "dmin": 42.45,
+        "dmax": 67.58,
+        "dmin": 50.95,
         "n": "Innkeeper Boorand Plainswind",
         "run": 8,
         "spd": 2,
@@ -39156,7 +39482,7 @@
        "v": {
         "class": "WARRIOR",
         "n": "Gnome Racer",
-        "run": 23,
+        "run": 20,
         "spd": 2,
         "ty": "Mechanical",
         "z": "Thousand Needles"
@@ -41315,10 +41641,10 @@
       "44": {
        "at": 1796099524,
        "v": {
-        "armor": 2574,
+        "armor": 2837,
         "class": "WARRIOR",
-        "dmax": 95.56,
-        "dmin": 72.09,
+        "dmax": 95.71,
+        "dmin": 72.23,
         "n": "Tharg",
         "r2": 14,
         "r3": 14,
@@ -45082,6 +45408,23 @@
       }
      },
      "name": "Sarok",
+     "spells": {}
+    },
+    "5616": {
+     "levels": {
+      "41": {
+       "at": 1796100329,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Wastewander Thief",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Wastewander Thief",
      "spells": {}
     },
     "5624": {
@@ -48885,6 +49228,26 @@
       "Wetlands"
      ]
     },
+    "6546": {
+     "levels": {
+      "62": {
+       "at": 1796099661,
+       "v": {
+        "armor": 1875,
+        "class": "MAGE",
+        "dmax": 104.46,
+        "dmin": 78.78,
+        "n": "Tabetha",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Tabetha",
+     "spells": {}
+    },
     "6548": {
      "levels": {
       "51": {
@@ -49215,8 +49578,8 @@
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
-        "dmax": 56.32,
-        "dmin": 42.45,
+        "dmax": 67.58,
+        "dmin": 50.95,
         "n": "Innkeeper Norman",
         "run": 8,
         "spd": 2,
@@ -52735,8 +53098,8 @@
        "v": {
         "armor": 2963,
         "class": "WARRIOR",
-        "dmax": 109.53,
-        "dmin": 82.59,
+        "dmax": 131.41,
+        "dmin": 99.13,
         "n": "Jangdor Swiftstrider",
         "run": 8,
         "spd": 2,
@@ -52879,6 +53242,44 @@
      "zones": [
       "The Barrens"
      ]
+    },
+    "7875": {
+     "levels": {
+      "57": {
+       "at": 1796184480,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hadoken Swiftstrider",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Hadoken Swiftstrider",
+     "spells": {}
+    },
+    "7876": {
+     "levels": {
+      "45": {
+       "at": 1796100085,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 100.32,
+        "dmin": 75.65,
+        "n": "Tran'rek",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Tran'rek",
+     "spells": {}
     },
     "7881": {
      "levels": {
@@ -53476,8 +53877,8 @@
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
-        "dmax": 56.32,
-        "dmin": 42.45,
+        "dmax": 59.32,
+        "dmin": 45.45,
         "n": "Ahanu",
         "run": 8,
         "spd": 2,
@@ -54241,6 +54642,23 @@
       }
      },
      "name": "Riding Horse",
+     "spells": {}
+    },
+    "8885": {
+     "levels": {
+      "2": {
+       "at": 1796183780,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Riding Raptor",
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Riding Raptor",
      "spells": {}
     },
     "8956": {
