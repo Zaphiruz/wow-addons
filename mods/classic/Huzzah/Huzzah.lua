@@ -20,11 +20,12 @@ local function isSecret(v) return issecretvalue ~= nil and issecretvalue(v) end
 -- Settings
 ---------------------------------------------------------------------------
 local KINDS = { "group", "guild", "stranger", "self" }
+-- list is the name of a Hawker preset to take the message from, "" for none.
 local DEFAULTS = {
-  group    = { on = true,  emote = "CHEER",        message = "Gz {name}, {level}!" },
-  guild    = { on = true,  emote = "CONGRATULATE", message = "Grats on {level}, {name}!" },
-  stranger = { on = false, emote = "APPLAUD",      message = "Gz on {level}!" },
-  self     = { on = false, emote = "FLEX",         message = "Ding {level}!" },
+  group    = { on = true,  emote = "CHEER",        message = "Gz {name}, {level}!",       list = "" },
+  guild    = { on = true,  emote = "CONGRATULATE", message = "Grats on {level}, {name}!", list = "" },
+  stranger = { on = false, emote = "APPLAUD",      message = "Gz on {level}!",            list = "" },
+  self     = { on = false, emote = "FLEX",         message = "Ding {level}!",             list = "" },
 }
 local HEADING = { group = "Group", guild = "Guild", stranger = "Strangers", self = "You" }
 local ROW_LABEL = { group = "Group member", guild = "Guildmate", stranger = "Stranger", self = "You" }
@@ -56,6 +57,7 @@ local function loadSettings()
     for k, v in pairs(DEFAULTS[kind]) do
       if db[kind][k] == nil then db[kind][k] = v end
     end
+    if type(db[kind].list) ~= "string" then db[kind].list = "" end
   end
   db.debug = db.debug == true   -- saved, so it is still on after a /reload
   debugging = db.debug
@@ -103,6 +105,34 @@ local function fill(message, name, level)
   local text = message:gsub("{name}", function() return name end)
   text = text:gsub("{level}", function() return tostring(level) end)
   return text
+end
+
+-- Hawker, when it's installed, keeps named lists of lines. HawkerPick(name)
+-- hands over a random line as it was typed, or nil and why; Huzzah fills in
+-- the name and level and does the sending.
+local function hawkerLine(list)
+  if type(HawkerPick) ~= "function" then return nil, "Hawker isn't loaded" end
+  local ok, line, why = pcall(HawkerPick, list)
+  if not ok then return nil, "Hawker gave an error" end
+  if type(line) ~= "string" or strtrim(line) == "" then
+    return nil, type(why) == "string" and why or "it gave no line"
+  end
+  return line
+end
+
+-- What to say for a level-up: a random line from the row's Hawker list when
+-- one is picked and can be used, otherwise the typed message. Also returns
+-- the list the line came from, or nil and why the list wasn't used.
+local function wording(cfg, name, level)
+  local typed = fill(cfg.message, name, level)
+  if cfg.list == "" then return typed end
+  local line, why = hawkerLine(cfg.list)
+  if line then
+    local text = fill(line, name, level)
+    if #text <= MAX_CHAT then return text, cfg.list end
+    why = "its line is too long for chat"
+  end
+  return typed, nil, why
 end
 
 local function channelFor(kind, target)
@@ -192,7 +222,12 @@ local function perform(kind, full, level, guid)
 
   if cfg.emote ~= "" then emoteAt(kind, cfg.emote, full, short, guid) end
 
-  local text = fill(cfg.message, short, level)
+  local text, from, why = wording(cfg, short, level)
+  if from then
+    dbg("line from Hawker's %s list: %s", from, text)
+  elseif why then
+    dbg("Hawker's %s list not used (%s): your typed message instead", cfg.list, why)
+  end
   if strtrim(text) == "" then return end
   if #text > MAX_CHAT then
     dbg("message for %s is too long for chat, not sent", short)
@@ -526,12 +561,57 @@ local function emoteLabel(token)
   return token:sub(1, 1) .. token:sub(2):lower()
 end
 
+-- The names of Hawker's lists, or nil when Hawker isn't loaded.
+local function hawkerLists()
+  if type(HawkerPresets) ~= "function" then return end
+  local ok, names = pcall(HawkerPresets)
+  if not ok or type(names) ~= "table" then return end
+  local lists = {}
+  for _, name in ipairs(names) do
+    if type(name) == "string" and name ~= "" then lists[#lists + 1] = name end
+  end
+  return lists
+end
+
+-- Where list is among names, whatever its capitals.
+local function listIndex(names, list)
+  for i, name in ipairs(names) do
+    if name:lower() == list:lower() then return i end
+  end
+end
+
+local function showList(kind)
+  local button, list, names = panel.rows[kind].list, db[kind].list, hawkerLists()
+  button:SetEnabled(names ~= nil)
+  if not names then
+    button:SetText("No Hawker")
+  elseif list == "" then
+    button:SetText("None")
+  else
+    local i = listIndex(names, list)
+    button:SetText(i and names[i] or (list .. " (missing)"))
+  end
+end
+
+-- Steps through None and each of Hawker's lists.
+local function stepList(kind, step)
+  local names = hawkerLists()
+  if names then
+    local count = #names + 1                       -- None comes first
+    local at = (listIndex(names, db[kind].list) or 0) + 1
+    at = (at - 1 + step) % count + 1
+    db[kind].list = at == 1 and "" or names[at - 1]
+  end
+  showList(kind)
+end
+
 local function refreshPanel()
   for _, kind in ipairs(KINDS) do
     local row, cfg = panel.rows[kind], db[kind]
     row.check:SetChecked(cfg.on)
     row.emote:SetText(emoteLabel(cfg.emote))
     row.message:SetText(cfg.message)
+    showList(kind)
   end
   panel.debug:SetChecked(debugging)
 end
@@ -554,8 +634,9 @@ local function buildPanel()
   intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
   intro:SetText("What to do when someone levels up. Leave the emote as None or the message empty to skip it. Messages can use {name} and {level}.")
 
-  local x = { check = 16, label = 46, emote = 160, message = 290, sent = 530 }
-  for col, text in pairs({ label = "When", emote = "Emote (click)", message = "Message", sent = "Sent to" }) do
+  local x = { check = 16, label = 46, emote = 150, message = 256, list = 440, sent = 548 }
+  for col, text in pairs({ label = "When", emote = "Emote (click)", message = "Message",
+                           list = "Hawker list (click)", sent = "Sent to" }) do
     local h = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     h:SetPoint("TOPLEFT", x[col], -76)
     h:SetText(text)
@@ -575,13 +656,13 @@ local function buildPanel()
 
     row.emote = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     row.emote:SetPoint("TOPLEFT", x.emote, y)
-    row.emote:SetSize(116, 22)
+    row.emote:SetSize(100, 22)
     row.emote:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     row.emote:SetScript("OnClick", function(_, button) stepEmote(kind, button == "RightButton" and -1 or 1) end)
 
     row.message = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
     row.message:SetPoint("TOPLEFT", x.message + 6, y)
-    row.message:SetSize(226, 22)
+    row.message:SetSize(170, 22)
     row.message:SetAutoFocus(false)
     row.message:SetMaxLetters(MAX_MESSAGE)
     row.message:SetScript("OnTextChanged", function(self, userInput)
@@ -589,6 +670,12 @@ local function buildPanel()
     end)
     row.message:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     row.message:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+
+    row.list = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    row.list:SetPoint("TOPLEFT", x.list, y)
+    row.list:SetSize(100, 22)
+    row.list:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    row.list:SetScript("OnClick", function(_, button) stepList(kind, button == "RightButton" and -1 or 1) end)
 
     local sent = panel:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     sent:SetPoint("TOPLEFT", x.sent, y - 2)
@@ -599,7 +686,7 @@ local function buildPanel()
 
   local note = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   note:SetPoint("TOPLEFT", 16, -96 - #KINDS * 34 - 8)
-  note:SetText("Right-click an emote to go back. The game only aims emotes at your target, so anyone else gets a custom emote line naming them, such as \"cheers for Bob!\". Guildmates who aren't nearby are noticed when the guild list refreshes, so that reaction can come a minute or so late; those who use Huzzah too are noticed at once.")
+  note:SetText("Right-click an emote or a list to go back. With the Hawker addon, pick one of its lists and a random line from it is sent instead of the message; the message is still used if the list is gone or empty. The game only aims emotes at your target, so anyone else gets a custom emote line naming them, such as \"cheers for Bob!\". Guildmates who aren't nearby are noticed when the guild list refreshes, so that reaction can come a minute or so late; those who use Huzzah too are noticed at once.")
 
   -- Debug has a box of its own under the note: ticking it does what
   -- /huzzah debug does.
@@ -646,7 +733,12 @@ local function describe(kind, name, level)
         cfg.emote:lower(), name, UnitName("player"), emoteLine(cfg.emote, name))
     end
   end
-  local text = fill(cfg.message, name, level)
+  local text, from, why = wording(cfg, name, level)
+  if from then
+    text = format("%s (a line from Hawker's %s list)", text, from)
+  elseif why then
+    text = format("%s (Hawker's %s list can't be used: %s)", text, cfg.list, why)
+  end
   if strtrim(text) ~= "" then parts[#parts + 1] = "to " .. SENT_TO[kind]:lower() .. ": " .. text end
   if #parts == 0 then return HEADING[kind] .. ": on, but nothing to do" end
   return HEADING[kind] .. ": " .. table.concat(parts, ", then ")
@@ -707,6 +799,8 @@ function switchDebug(on)
     say("You are %s; not in a guild.", you)
   end
   say("Hidden level-up messages: %s.", prefixReady and "ready" or "not available, the game didn't take the prefix")
+  local lists = hawkerLists()
+  say("Hawker: %s.", lists and format("loaded, %d list%s", #lists, #lists == 1 and "" or "s") or "not loaded")
 end
 
 SLASH_HUZZAH1 = "/huzzah"

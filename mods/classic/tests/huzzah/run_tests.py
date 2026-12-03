@@ -4,6 +4,8 @@ import sys
 from lupa import lua51
 
 ADDON = open(sys.argv[1], encoding="utf-8").read()
+# Hawker, the addon Huzzah can take lines from: one scenario runs the real one.
+HAWKER = (pathlib.Path(sys.argv[1]).resolve().parent.parent / "Hawker" / "Hawker.lua").read_text(encoding="utf-8")
 GUARD = (pathlib.Path(__file__).parent.parent / "guard_globals.lua").read_text(encoding="utf-8")
 
 MOCK = r'''
@@ -151,7 +153,10 @@ function widget(kind, name, parent, template)
   function w:CreateFontString(n) return widget("FontString", n, self) end
   function w:CreateTexture(n) return widget("Texture", n, self) end
   function w:SetMaxLetters(n) self.maxLetters = n end
+  function w:SetEnabled(v) self.enabled = not not v end
+  function w:IsEnabled() return self.enabled end
   function w:Click(button)
+    if not self.enabled then return end
     if self.kind == "CheckButton" then self.checked = not self.checked end
     if self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end
   end
@@ -202,6 +207,34 @@ function panel() return categories[1].frame end
 function row(kind) return panel().rows[kind] end
 -- Turn every kind on, so tests about one kind don't depend on the defaults.
 function allOn() for _, k in ipairs({ "group", "guild", "stranger", "self" }) do HuzzahDB[k].on = true end end
+
+-- A stand-in for Hawker, the addon that keeps lists of lines:
+-- hawker({ { name = "grats", lines = { ... } }, ... }). Lines come in order.
+picks = 0
+function hawker(lists)
+  function HawkerPresets() local t = {} for i, l in ipairs(lists) do t[i] = l.name end return t end
+  function HawkerPick(name)
+    picks = picks + 1
+    for _, l in ipairs(lists) do
+      if l.name:lower() == tostring(name):lower() then
+        if #l.lines == 0 then return nil, "no lines in " .. l.name end
+        l.at = (l.at or 0) % #l.lines + 1
+        return l.lines[l.at]
+      end
+    end
+    return nil, "no preset called " .. tostring(name)
+  end
+end
+-- The real Hawker, loaded before Huzzah as the game does (it is an optional dependency).
+random = function(n) return 1 end
+function GetChannelName() return 0 end
+function loadHawker(saved)
+  HawkerDB, HawkerCharDB = saved, nil
+  events = {}
+  assert(loadstring(HAWKER_SRC, "Hawker.lua"))("Hawker")
+  fire("ADDON_LOADED", "Hawker")
+  fire("PLAYER_LOGIN")
+end
 '''
 
 SCENARIOS = {
@@ -1103,6 +1136,190 @@ SCENARIOS = {
   ok(#said == 0 and #emotes == 0 and #emoteLines == 0, "reacted to a hidden ding")
 ''',
 
+# ---- lines from a Hawker list ----
+"with a Hawker list picked, a random line from it is sent with the name and level filled in": r'''
+  hawker({ { name = "grats", lines = { "Woo {name}, {level}!", "Big {level}, {name}" } } })
+  login(nil)
+  cmd("debug")
+  HuzzahDB.group.list = "grats"
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  out = {}
+  ding("party1", 20); advance(3)
+  ding("party1", 21); advance(3)
+  ok(list(said) == "PARTY: Woo Bob, 20! | PARTY: Big 21, Bob", list(said))
+  ok(list(emoteLines) == "cheers for Bob! | cheers for Bob!", "the emote is as before: " .. list(emoteLines))
+  ok(table.concat(out, "\n"):find("line from Hawker's grats list"), table.concat(out, "\n"))
+''',
+"with no list picked the typed message is sent and Hawker isn't asked": r'''
+  hawker({ { name = "grats", lines = { "Woo {name}!" } } })
+  login(nil)
+  ok(HuzzahDB.group.list == "" and HuzzahDB.self.list == "", "no list to start with")
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  ding("party1", 20); advance(3)
+  ok(list(said) == "PARTY: Gz Bob, 20!", list(said))
+  ok(picks == 0, "asked Hawker " .. picks .. " times")
+''',
+"settings saved before lists existed get no list": r'''
+  login({ group = { on = true, emote = "", message = "yay" }, guild = { list = 7 } })
+  ok(HuzzahDB.group.list == "" and HuzzahDB.group.message == "yay", tostring(HuzzahDB.group.list))
+  ok(HuzzahDB.guild.list == "", "a list that isn't a name is dropped: " .. tostring(HuzzahDB.guild.list))
+''',
+"without Hawker a picked list falls back to the typed message": r'''
+  login(nil)
+  cmd("debug")
+  HuzzahDB.group.list = "grats"
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  out = {}
+  ding("party1", 20); advance(3)
+  ok(list(said) == "PARTY: Gz Bob, 20!", list(said))
+  local o = table.concat(out, "\n")
+  ok(o:find("Hawker's grats list not used %(Hawker isn't loaded%)"), o)
+''',
+"a list that is gone, empty or broken falls back to the typed message": r'''
+  hawker({ { name = "empty", lines = {} }, { name = "blank", lines = { "   " } } })
+  login(nil)
+  cmd("debug")
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  out = {}
+  for i, name in ipairs({ "renamed", "empty", "blank" }) do
+    HuzzahDB.group.list = name
+    ding("party1", 19 + i); advance(3)
+  end
+  HawkerPick = function() error("broken") end
+  ding("party1", 23); advance(3)
+  ok(list(said) == "PARTY: Gz Bob, 20! | PARTY: Gz Bob, 21! | PARTY: Gz Bob, 22! | PARTY: Gz Bob, 23!", list(said))
+  local o = table.concat(out, "\n")
+  ok(o:find("no preset called renamed") and o:find("no lines in empty") and o:find("Hawker gave an error"), o)
+''',
+"a Hawker line too long for chat once the name is in falls back to the typed message": r'''
+  hawker({ { name = "long", lines = { string.rep("x", 250) .. " {name}" } } })
+  login(nil)
+  cmd("debug")
+  HuzzahDB.group.list = "long"
+  see("party1", { name = "Bobbington", level = 19, group = true })
+  joined()
+  out = {}
+  ding("party1", 20); advance(3)
+  ok(list(said) == "PARTY: Gz Bobbington, 20!", list(said))
+  ok(table.concat(out, "\n"):find("too long for chat"), table.concat(out, "\n"))
+''',
+"each kind of level-up can have its own list": r'''
+  hawker({ { name = "mine", lines = { "Level {level}, at last" } }, { name = "theirs", lines = { "Nice, {name}" } } })
+  login(nil); allOn()
+  HuzzahDB.self.list, HuzzahDB.stranger.list = "mine", "theirs"
+  fire("PLAYER_LEVEL_UP", 20)
+  see("nameplate3", { name = "Dee", level = 30 })
+  fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
+  ding("nameplate3", 31)
+  roster = { { name = "Ann-Whitemane", level = 10, online = true } }
+  fire("GUILD_ROSTER_UPDATE")
+  roster[1].level = 11
+  fire("GUILD_ROSTER_UPDATE")
+  advance(3)
+  table.sort(said)
+  ok(list(said) == "GUILD: Grats on 11, Ann! | GUILD: Level 20, at last | WHISPER:Dee: Nice, Dee", list(said))
+''',
+"a line that waits for the chat lock is the same line when it goes out": r'''
+  hawker({ { name = "grats", lines = { "one {name}", "two {name}" } } })
+  login(nil)
+  HuzzahDB.group.list = "grats"
+  lockdown = true
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  ding("party1", 20); advance(3 + 5)
+  lockdown = false
+  advance(5)
+  ok(list(said) == "PARTY: one Bob" and picks == 1, list(said) .. " after " .. picks .. " picks")
+''',
+"the list button steps through Hawker's lists, and none": r'''
+  hawker({ { name = "grats", lines = { "a" } }, { name = "Portals", lines = { "b" } } })
+  login(nil)
+  panel():Show()
+  local b = row("group").list
+  ok(b:GetText() == "None" and b:IsEnabled(), b:GetText())
+  b:Click("LeftButton")
+  ok(HuzzahDB.group.list == "grats" and b:GetText() == "grats", b:GetText())
+  b:Click("LeftButton")
+  ok(HuzzahDB.group.list == "Portals" and b:GetText() == "Portals", b:GetText())
+  b:Click("LeftButton")
+  ok(HuzzahDB.group.list == "" and b:GetText() == "None", b:GetText())
+  b:Click("RightButton")
+  ok(HuzzahDB.group.list == "Portals", "right-click steps back: " .. HuzzahDB.group.list)
+  ok(HuzzahDB.guild.list == "" and row("guild").list:GetText() == "None", "other rows keep their own")
+  -- Hawker's name for the list is shown, however it was saved.
+  HuzzahDB.guild.list = "PORTALS"
+  panel():Show()
+  ok(row("guild").list:GetText() == "Portals", row("guild").list:GetText())
+''',
+"without Hawker the list button says so and keeps what was picked": r'''
+  login({ group = { list = "grats" } })
+  panel():Show()
+  local b = row("group").list
+  ok(b:GetText() == "No Hawker" and b:IsEnabled() == false, b:GetText())
+  b:Click("LeftButton")
+  ok(HuzzahDB.group.list == "grats", "the pick was lost: " .. HuzzahDB.group.list)
+''',
+"a picked list that Hawker no longer has is shown as missing": r'''
+  hawker({ { name = "grats", lines = { "a" } } })
+  login({ group = { list = "old" } })
+  panel():Show()
+  local b = row("group").list
+  ok(b:GetText() == "old (missing)", b:GetText())
+  b:Click("LeftButton")
+  ok(HuzzahDB.group.list == "grats" and b:GetText() == "grats", b:GetText())
+''',
+"lists made in Hawker later show up when the settings are opened again": r'''
+  local lists = { { name = "grats", lines = { "a" } } }
+  hawker(lists)
+  login(nil)
+  panel():Show()
+  table.insert(lists, { name = "more", lines = { "b" } })
+  panel():Show()
+  local b = row("group").list
+  b:Click("LeftButton"); b:Click("LeftButton")
+  ok(HuzzahDB.group.list == "more", HuzzahDB.group.list)
+''',
+"/huzzah test shows the Hawker list and a line from it": r'''
+  hawker({ { name = "grats", lines = { "Woo {name}, {level}!" } } })
+  login(nil)
+  HuzzahDB.group.list, HuzzahDB.guild.list = "grats", "gone"
+  local o = cmd("test")
+  ok(o:find("Woo Bob, 20! %(a line from Hawker's grats list%)"), o)
+  ok(o:find("Grats on 20, Bob! %(Hawker's gone list can't be used: no preset called gone%)"), o)
+  ok(#said == 0, "test sent something")
+''',
+"/huzzah debug says whether Hawker is there": r'''
+  login(nil)
+  local o = cmd("debug")
+  ok(o:find("Hawker: not loaded"), o)
+  hawker({ { name = "grats", lines = { "a" } }, { name = "b", lines = {} } })
+  cmd("debug"); o = cmd("debug")
+  ok(o:find("Hawker: loaded, 2 lists"), o)
+''',
+"the real Hawker's lists work with Huzzah": r'''
+  loadHawker({ presets = { { id = 1, name = "default", lines = {} },
+                           { id = 2, name = "grats", lines = { "Woo {name}, {level}!" } } }, nextId = 3 })
+  login(nil)
+  panel():Show()
+  local b = row("group").list
+  b:Click("LeftButton")
+  ok(b:GetText() == "default", b:GetText())
+  b:Click("LeftButton")
+  ok(HuzzahDB.group.list == "grats", HuzzahDB.group.list)
+  see("party1", { name = "Bob", level = 19, group = true })
+  joined()
+  ding("party1", 20); advance(3)
+  ok(list(said) == "PARTY: Woo Bob, 20!", "Hawker's line, sent once, by Huzzah: " .. list(said))
+  -- An empty list of the real Hawker: the typed message.
+  HuzzahDB.group.list = "default"
+  ding("party1", 21); advance(3)
+  ok(said[2] == "PARTY: Gz Bob, 21!", tostring(said[2]))
+''',
+
 # ---- settings panel ----
 "the panel is in Options under AddOns, and /huzzah opens it": r'''
   login(nil)
@@ -1251,6 +1468,7 @@ failed = 0
 for name, body in SCENARIOS.items():
     L = lua51.LuaRuntime()
     L.globals().ADDON_SRC = ADDON
+    L.globals().HAWKER_SRC = HAWKER
     try:
         L.execute(MOCK)
         L.execute(GUARD)

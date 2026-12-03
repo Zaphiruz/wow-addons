@@ -1,5 +1,12 @@
 # Huzzah changelog
 
+## 0.4.0 (2026-12-02)
+
+- New, with the Hawker addon (0.5.0 or newer): each kind of level-up can take its message from one of your Hawker lists. Pick the list with the new button in Options > AddOns > Huzzah, and Huzzah sends a random line from it, never the same one twice in a row. Lines can use {name} and {level}.
+- Your typed message stays as the backup: it's sent when Hawker isn't installed, or the list was renamed, deleted or is empty.
+- `/huzzah test` shows which list a line came from, and `/huzzah debug` says when a list couldn't be used and why.
+- Without Hawker, Huzzah works as before.
+
 ## 0.3.1 (2026-11-28)
 
 - World of Warcraft: Forever: a guildmate in your group, or one you're looking at, is congratulated once for a level. Before, they could get two messages: the game writes their name one way on the guild list and another way in the world, and Huzzah took them for two players.
