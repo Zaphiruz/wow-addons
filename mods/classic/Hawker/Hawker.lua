@@ -13,6 +13,8 @@
 --   /hawk debug          print what each /hawk does (also in Options > AddOns > Hawker)
 --
 -- /run Hawk(channel, preset) does the same as /hawk; both arguments are optional.
+-- Other addons can take a line without saying it: HawkerPick(preset), and
+-- HawkerPresets() for the preset names. Huzzah does.
 --
 -- Presets are shared by every character on the account (HawkerDB). Each
 -- character remembers which preset is active for it (HawkerCharDB).
@@ -126,6 +128,45 @@ local function noLines(p)
   say("no lines yet in %s. Add one with /hawk add <text> or /hawk edit", p.name)
 end
 
+-- A random line of preset p, which has at least one: its number and how many
+-- there are. Never the same line twice in a row when there's a choice.
+local function pick(p)
+  local n = #p.lines
+  local i = random(n)
+  if n > 1 and i == lastIndex[p.id] then
+    i = i % n + 1
+  end
+  lastIndex[p.id] = i
+  return i, n
+end
+
+-- For other addons: a random line from a preset, exactly as it was typed,
+-- without saying it. No name means the active preset. Returns the line, or
+-- nil and why there isn't one. Prints nothing.
+function HawkerPick(preset)
+  if not db then return nil, "Hawker didn't finish loading" end
+  local p
+  if preset ~= nil and preset ~= "" then
+    p = findPreset(preset)
+    if not p then return nil, "no preset called " .. tostring(preset) end
+  else
+    p = activePreset()
+  end
+  if #p.lines == 0 then return nil, "no lines in " .. p.name end
+  local i, n = pick(p)
+  dbg("gave another addon line %d of %d from %s", i, n, p.name)
+  return p.lines[i]
+end
+
+-- For other addons: the names of the presets, in order.
+function HawkerPresets()
+  local names = {}
+  if db then
+    for i, p in ipairs(db.presets) do names[i] = p.name end
+  end
+  return names
+end
+
 function Hawk(channel, preset)
   if not db then return end
   local chatType, target = resolveChannel(channel)
@@ -137,14 +178,8 @@ function Hawk(channel, preset)
   else
     p = activePreset()
   end
-  local n = #p.lines
-  if n == 0 then noLines(p) return end
-  local i = random(n)
-  -- Don't say the same line twice in a row when there's a choice.
-  if n > 1 and i == lastIndex[p.id] then
-    i = i % n + 1
-  end
-  lastIndex[p.id] = i
+  if #p.lines == 0 then noLines(p) return end
+  local i, n = pick(p)
   -- Forever (and modern clients) only have C_ChatInfo.SendChatMessage;
   -- Classic Era has the global.
   local modern = C_ChatInfo and C_ChatInfo.SendChatMessage

@@ -1,5 +1,10 @@
 # Hawker changelog
 
+## 0.5.0 (2026-12-02)
+
+- Other addons can now take a random line from one of your presets without Hawker saying it. Huzzah 0.4.0 uses this to congratulate people with a line from a list you keep here.
+- For addon authors: `HawkerPick(preset)` returns a line as it was typed (or nothing, and why), and `HawkerPresets()` returns the preset names. `/hawk` works as before.
+
 ## 0.4.0 (2026-11-28)
 
 - New: /hawk debug prints which line each /hawk picks and where it sends it.

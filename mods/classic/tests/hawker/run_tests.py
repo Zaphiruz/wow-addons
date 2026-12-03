@@ -373,6 +373,46 @@ SCENARIOS = {
   Hawk(); Hawk(nil, "b"); Hawk()
   ok(said[1] == "SAY: a1" and said[2] == "SAY: b1" and said[3] == "SAY: a2", table.concat(said, " | "))
 ''',
+# ---- for other addons ----
+"HawkerPick hands another addon a random line and says nothing": r'''
+  load(nil); cmd("add one"); cmd("add two")
+  makePreset("grats", "Gz {name}!\nWelcome to {level}, {name}")
+  out = {}
+  rolls = {1, 1, 2}
+  local a, b = HawkerPick("grats"), HawkerPick("GRATS")
+  ok(a == "Gz {name}!", "the line as it was typed: " .. tostring(a))
+  ok(b == "Welcome to {level}, {name}", "never the same line twice in a row: " .. tostring(b))
+  ok(HawkerPick() == "two" and HawkerPick("") == "one", "no name means the active preset")
+  ok(#said == 0 and #out == 0, "said or printed something: " .. table.concat(said, " | ") .. table.concat(out, " | "))
+''',
+"HawkerPick and /hawk share the line said last": r'''
+  load(nil); cmd("add one"); cmd("add two")
+  rolls = {1, 1}
+  local a = HawkerPick()
+  Hawk()
+  ok(a == "one" and said[1] == "SAY: two", tostring(a) .. " | " .. tostring(said[1]))
+''',
+"HawkerPick says why there is no line": r'''
+  load(nil); makePreset("empty")
+  out = {}
+  local line, why = HawkerPick("nope")
+  ok(line == nil and why == "no preset called nope", tostring(line) .. " / " .. tostring(why))
+  line, why = HawkerPick("empty")
+  ok(line == nil and why == "no lines in empty", tostring(line) .. " / " .. tostring(why))
+  ok(#out == 0, "printed: " .. table.concat(out, " | "))
+''',
+"HawkerPresets lists the preset names in order": r'''
+  load(nil); makePreset("grats", "gz"); makePreset("portals", "port")
+  ok(table.concat(HawkerPresets(), ",") == "default,grats,portals", table.concat(HawkerPresets(), ","))
+''',
+"before Hawker has loaded, other addons get no line and no presets": r'''
+  HawkerDB, HawkerCharDB = nil, nil
+  events = {}
+  assert(loadstring(ADDON_SRC, "Hawker.lua"))("Hawker")
+  local line, why = HawkerPick("grats")
+  ok(line == nil and why == "Hawker didn't finish loading", tostring(why))
+  ok(#HawkerPresets() == 0, "presets before loading")
+''',
 "preset name rules": r'''
   load(nil); cmd("edit")
   for _, bad in ipairs({ "guild", "2", "add", "two words", "Default", "yell", "edit", "" }) do
