@@ -129,7 +129,8 @@ confirmations (`ConfirmBindOnUse`) and Logout in Downcast and Hawker 0.2.0.
   exactly `true`. `/<cmd> debug` and the "Debug messages" box on the addon's
   page in Options > AddOns both call the addon's `switchDebug`, so the box and
   the command always agree. It stays on over `/reload`; login says "debug is
-  on" in one line and prints nothing else. (Hopscotch doesn't have this yet.)
+  on" in one line and prints nothing else. Hopscotch's box is on its window's
+  Options tab.
 - Bushel, Downcast and Hawker make their settings page under `pcall`: the
   page is an extra, and `/<cmd> debug` says why if it couldn't be made.
 - Chat lines are capped at 255 characters; refuse longer ones when they're added.
