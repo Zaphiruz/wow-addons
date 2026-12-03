@@ -30,6 +30,8 @@ local DEFAULTS = {
 local HEADING = { group = "Group", guild = "Guild", stranger = "Strangers", self = "You" }
 local ROW_LABEL = { group = "Group member", guild = "Guildmate", stranger = "Stranger", self = "You" }
 local SENT_TO = { group = "Party / raid", guild = "Guild", stranger = "Whisper", self = "Guild" }
+-- The same, as the settings page says it beside each kind.
+local SENT_NOTE = { group = "to party or raid chat", guild = "to guild chat", stranger = "as a whisper", self = "to guild chat" }
 
 -- Emotes to pick from, in order: token, label, and the custom emote line
 -- used when the player isn't your target. "" is no emote.
@@ -547,8 +549,19 @@ end
 
 ---------------------------------------------------------------------------
 -- Settings panel (Options > AddOns > Huzzah)
+--
+-- Each kind of level-up has a tick box and two dropdowns: Emote, and Say
+-- (your own message, or one of Hawker's lists) with the message box beside
+-- it. The dropdowns are Huzzah's own frames, because Blizzard's dropdown
+-- templates differ between the two games: every dropdown opens the one menu,
+-- and a sheet under the menu catches a click anywhere else and closes it.
 ---------------------------------------------------------------------------
 local MAX_MESSAGE = 200  -- letters, leaving room for a name and level
+local MENU_ROWS = 20     -- lines the menu shows at once; the wheel reaches the rest
+local MENU_WIDTH, MENU_LINE = 170, 18
+local OWN = "My own message"
+local GOLD, GREY, RED = "|cffffd100", "|cff808080", "|cffff4040"
+local ARROW_DOWN = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
 local panel
 
 local function emoteIndex(token)
@@ -580,89 +593,246 @@ local function listIndex(names, list)
   end
 end
 
-local function showList(kind)
-  local button, list, names = panel.rows[kind].list, db[kind].list, hawkerLists()
-  button:SetEnabled(names ~= nil)
-  if not names then
-    button:SetText("No Hawker")
-  elseif list == "" then
-    button:SetText("None")
+local function showEmote(kind)
+  panel.rows[kind].emote:SetText(emoteLabel(db[kind].emote))
+end
+
+-- The Say dropdown and the message box beside it. While a list of Hawker's
+-- is in use the box is greyed out and takes no typing; it still shows the
+-- typed message, which is sent if the list is later empty or gone. A picked
+-- list that can't be found is shown as missing, and the box stays live:
+-- then the typed message is what goes out.
+local function showSay(kind)
+  local row, list, names = panel.rows[kind], db[kind].list, hawkerLists()
+  local i = list ~= "" and names and listIndex(names, list)
+  if list == "" then
+    row.list:SetText(OWN)
+  elseif i then
+    row.list:SetText(names[i])
   else
-    local i = listIndex(names, list)
-    button:SetText(i and names[i] or (list .. " (missing)"))
+    row.list:SetText(RED .. list .. " (missing)|r")
+  end
+  local typed = not i
+  row.message:SetEnabled(typed)
+  if typed then
+    row.message:SetTextColor(1, 1, 1)
+  else
+    row.message:ClearFocus()
+    row.message:SetTextColor(0.5, 0.5, 0.5)
   end
 end
 
--- Steps through None and each of Hawker's lists.
-local function stepList(kind, step)
-  local names = hawkerLists()
-  if names then
-    local count = #names + 1                       -- None comes first
-    local at = (listIndex(names, db[kind].list) or 0) + 1
-    at = (at - 1 + step) % count + 1
-    db[kind].list = at == 1 and "" or names[at - 1]
+-- What a dropdown offers, top to bottom: { label, value } for a choice, and
+-- { label } alone for a grey line that can't be picked. which is the setting
+-- the dropdown changes: "emote" or "list".
+local function menuOptions(which)
+  local options = {}
+  if which == "emote" then
+    for i, e in ipairs(EMOTES) do options[i] = { e[2], e[1] } end
+    return options
   end
-  showList(kind)
+  options[1] = { OWN, "" }
+  local names = hawkerLists()
+  if not names then
+    options[2] = { "Hawker isn't installed" }
+  elseif #names == 0 then
+    options[2] = { "Hawker has no lists" }
+  else
+    options[2] = { "Hawker lists" }
+    for _, name in ipairs(names) do options[#options + 1] = { name, name } end
+  end
+  return options
+end
+
+local function closeMenu()
+  panel.menu:Hide()
+  panel.catcher:Hide()
+end
+
+local function drawMenu()
+  local menu = panel.menu
+  local options, current = menu.options, db[menu.kind][menu.which]
+  menu.offset = math.max(0, math.min(menu.offset, #options - MENU_ROWS))
+  local shown = 0
+  for i, item in ipairs(menu.items) do
+    local option = options[menu.offset + i]
+    item.option = option or false
+    if option then
+      shown = shown + 1
+      local label, value = option[1], option[2]
+      if value == nil then
+        item:SetText(GREY .. label .. "|r")
+      elseif value:lower() == current:lower() then
+        item:SetText(GOLD .. label .. "|r")
+      else
+        item:SetText(label)
+      end
+      item:SetEnabled(value ~= nil)
+      item:Show()
+    else
+      item:Hide()
+    end
+  end
+  menu:SetSize(MENU_WIDTH, shown * MENU_LINE + 8)
+end
+
+-- Open a dropdown's menu under it, or close it if it's the one that's open.
+local function openMenu(which, kind)
+  local menu = panel.menu
+  if menu:IsShown() and menu.which == which and menu.kind == kind then
+    closeMenu()
+    return
+  end
+  menu.which, menu.kind, menu.offset = which, kind, 0
+  menu.options = menuOptions(which)
+  drawMenu()
+  menu:ClearAllPoints()
+  menu:SetPoint("TOPLEFT", panel.rows[kind][which], "BOTTOMLEFT", 0, -2)
+  panel.catcher:Show()
+  menu:Show()
+end
+
+local function pickFromMenu(option)
+  local menu = panel.menu
+  if not option or option[2] == nil then return end
+  db[menu.kind][menu.which] = option[2]
+  closeMenu()
+  if menu.which == "emote" then showEmote(menu.kind) else showSay(menu.kind) end
 end
 
 local function refreshPanel()
   for _, kind in ipairs(KINDS) do
     local row, cfg = panel.rows[kind], db[kind]
     row.check:SetChecked(cfg.on)
-    row.emote:SetText(emoteLabel(cfg.emote))
     row.message:SetText(cfg.message)
-    showList(kind)
+    showEmote(kind)
+    showSay(kind)
   end
   panel.debug:SetChecked(debugging)
 end
 
-local function stepEmote(kind, step)
-  local i = emoteIndex(db[kind].emote) or 1
-  i = (i - 1 + step) % #EMOTES + 1
-  db[kind].emote = EMOTES[i][1]
-  panel.rows[kind].emote:SetText(EMOTES[i][2])
+-- A button that opens the menu: what's picked, and an arrow at its right.
+local function dropdown(which, kind, x, y, width)
+  local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+  b:SetPoint("TOPLEFT", x, y)
+  b:SetSize(width, 22)
+  b:SetScript("OnClick", function() openMenu(which, kind) end)
+  local arrow = b:CreateTexture(nil, "OVERLAY")
+  arrow:SetSize(14, 14)
+  arrow:SetPoint("RIGHT", -3, 0)
+  arrow:SetTexture(ARROW_DOWN)
+  arrow:SetTexCoord(0.2, 0.8, 0.2, 0.8)
+  -- A long list name is cut short instead of running over the arrow.
+  local text = b:GetFontString()
+  if type(text) == "table" then
+    text:ClearAllPoints()
+    text:SetPoint("LEFT", 8, 0)
+    text:SetPoint("RIGHT", -18, 0)
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(false)
+  end
+  return b
+end
+
+local function buildMenu()
+  panel.catcher = CreateFrame("Button", nil, panel)
+  panel.catcher:SetAllPoints(UIParent)
+  panel.catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+  panel.catcher:SetFrameLevel(100)
+  panel.catcher:RegisterForClicks("AnyUp")
+  panel.catcher:SetScript("OnClick", closeMenu)
+  panel.catcher:Hide()
+
+  local menu = CreateFrame("Frame", nil, panel)
+  menu:SetFrameStrata("FULLSCREEN_DIALOG")
+  menu:SetFrameLevel(110)
+  menu:SetClampedToScreen(true)
+  menu:EnableMouse(true)
+  menu:Hide()
+  local edge = menu:CreateTexture(nil, "BACKGROUND")
+  edge:SetAllPoints()
+  edge:SetColorTexture(0.6, 0.5, 0.2, 1)
+  local back = menu:CreateTexture(nil, "BORDER")
+  back:SetPoint("TOPLEFT", 1, -1)
+  back:SetPoint("BOTTOMRIGHT", -1, 1)
+  back:SetColorTexture(0.05, 0.05, 0.05, 1)
+  menu.which, menu.kind, menu.offset, menu.options = "emote", KINDS[1], 0, {}
+  menu.items = {}
+  for i = 1, MENU_ROWS do
+    local item = CreateFrame("Button", nil, menu)
+    item:SetSize(MENU_WIDTH - 8, MENU_LINE)
+    item:SetPoint("TOPLEFT", 4, -4 - (i - 1) * MENU_LINE)
+    item:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    item:SetNormalFontObject("GameFontHighlightSmall")
+    item:SetText(" ")
+    local text = item:GetFontString()
+    if type(text) == "table" then
+      text:ClearAllPoints()
+      text:SetPoint("LEFT", 6, 0)
+      text:SetPoint("RIGHT", -6, 0)
+      text:SetJustifyH("LEFT")
+      text:SetWordWrap(false)
+    end
+    item.option = false
+    item:SetScript("OnClick", function(self) pickFromMenu(self.option) end)
+    menu.items[i] = item
+  end
+  -- More choices than lines: the wheel moves through them.
+  menu:EnableMouseWheel(true)
+  menu:SetScript("OnMouseWheel", function(_, delta)
+    menu.offset = menu.offset - delta
+    drawMenu()
+  end)
+  panel.menu = menu
 end
 
 local function buildPanel()
   panel = CreateFrame("Frame", "HuzzahPanel")
   panel.rows = {}
 
+  local WIDTH = 600  -- what the notes wrap to
   local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("TOPLEFT", 16, -16)
   title:SetText("Huzzah")
   local intro = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
-  intro:SetText("What to do when someone levels up. Leave the emote as None or the message empty to skip it. Messages can use {name} and {level}.")
+  intro:SetWidth(WIDTH)
+  intro:SetJustifyH("LEFT")
+  intro:SetText("What to do when someone levels up. Messages can use {name} and {level}. Pick None as the emote, or leave the message empty, to skip it.")
 
-  local x = { check = 16, label = 46, emote = 150, message = 256, list = 440, sent = 548 }
-  for col, text in pairs({ label = "When", emote = "Emote (click)", message = "Message",
-                           list = "Hawker list (click)", sent = "Sent to" }) do
-    local h = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    h:SetPoint("TOPLEFT", x[col], -76)
-    h:SetText(text)
-  end
-
+  -- Two lines for each kind: the tick box, its name, the emote and where the
+  -- message goes, then what to say under them.
+  local x = { check = 16, name = 46, label = 150, drop = 190, after = 342 }
+  local TOP, KIND_HEIGHT, LINE = -76, 62, 26
   for i, kind in ipairs(KINDS) do
-    local y = -96 - (i - 1) * 34
+    local y = TOP - (i - 1) * KIND_HEIGHT
     local row = {}
 
     row.check = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
     row.check:SetPoint("TOPLEFT", x.check, y + 4)
     row.check:SetScript("OnClick", function(self) db[kind].on = self:GetChecked() and true or false end)
 
-    local label = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    label:SetPoint("TOPLEFT", x.label, y - 2)
-    label:SetText(ROW_LABEL[kind])
+    local name = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    name:SetPoint("TOPLEFT", x.name, y - 4)
+    name:SetText(ROW_LABEL[kind])
 
-    row.emote = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    row.emote:SetPoint("TOPLEFT", x.emote, y)
-    row.emote:SetSize(100, 22)
-    row.emote:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    row.emote:SetScript("OnClick", function(_, button) stepEmote(kind, button == "RightButton" and -1 or 1) end)
+    local emoteLabelText = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    emoteLabelText:SetPoint("TOPLEFT", x.label, y - 5)
+    emoteLabelText:SetText("Emote")
+    row.emote = dropdown("emote", kind, x.drop, y, 144)
+
+    local sent = panel:CreateFontString(nil, "ARTWORK", "GameFontDisable")
+    sent:SetPoint("TOPLEFT", x.after, y - 4)
+    sent:SetText(SENT_NOTE[kind])
+
+    local sayLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    sayLabel:SetPoint("TOPLEFT", x.label, y - LINE - 5)
+    sayLabel:SetText("Say")
+    row.list = dropdown("list", kind, x.drop, y - LINE, 144)
 
     row.message = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
-    row.message:SetPoint("TOPLEFT", x.message + 6, y)
-    row.message:SetSize(170, 22)
+    row.message:SetPoint("TOPLEFT", x.after + 6, y - LINE)
+    row.message:SetSize(270, 22)
     row.message:SetAutoFocus(false)
     row.message:SetMaxLetters(MAX_MESSAGE)
     row.message:SetScript("OnTextChanged", function(self, userInput)
@@ -671,38 +841,35 @@ local function buildPanel()
     row.message:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
     row.message:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
 
-    row.list = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    row.list:SetPoint("TOPLEFT", x.list, y)
-    row.list:SetSize(100, 22)
-    row.list:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    row.list:SetScript("OnClick", function(_, button) stepList(kind, button == "RightButton" and -1 or 1) end)
-
-    local sent = panel:CreateFontString(nil, "ARTWORK", "GameFontDisable")
-    sent:SetPoint("TOPLEFT", x.sent, y - 2)
-    sent:SetText(SENT_TO[kind])
-
     panel.rows[kind] = row
   end
 
   local note = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  note:SetPoint("TOPLEFT", 16, -96 - #KINDS * 34 - 8)
-  note:SetText("Right-click an emote or a list to go back. With the Hawker addon, pick one of its lists and a random line from it is sent instead of the message; the message is still used if the list is gone or empty. The game only aims emotes at your target, so anyone else gets a custom emote line naming them, such as \"cheers for Bob!\". Guildmates who aren't nearby are noticed when the guild list refreshes, so that reaction can come a minute or so late; those who use Huzzah too are noticed at once.")
+  note:SetPoint("TOPLEFT", 16, TOP - #KINDS * KIND_HEIGHT - 4)
+  note:SetWidth(WIDTH)
+  note:SetJustifyH("LEFT")
+  note:SetText("With the Hawker addon, Say can be one of its lists: a random line from it is sent. Your own message is greyed out then, and kept as the backup for a list that is empty or gone.\n"
+               .. "The game only aims emotes at your target, so anyone else gets a custom emote line naming them, such as \"cheers for Bob!\".\n"
+               .. "Guildmates who aren't nearby are noticed when the guild list refreshes, so that reaction can come a minute or so late; those who use Huzzah too are noticed at once.")
 
   -- Debug has a box of its own under the note: ticking it does what
   -- /huzzah debug does.
-  local debugY = -96 - #KINDS * 34 - 44
   panel.debug = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
-  panel.debug:SetPoint("TOPLEFT", x.check, debugY)
+  panel.debug:SetPoint("TOPLEFT", note, "BOTTOMLEFT", 0, -10)
   panel.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
   local debugLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  debugLabel:SetPoint("TOPLEFT", x.label, debugY - 4)
+  debugLabel:SetPoint("LEFT", panel.debug, "RIGHT", 2, 0)
   debugLabel:SetText("Debug messages")
   local debugNote = panel:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-  debugNote:SetPoint("TOPLEFT", x.label, debugY - 22)
+  debugNote:SetPoint("TOPLEFT", panel.debug, "BOTTOMLEFT", 30, 0)
+  debugNote:SetWidth(WIDTH - 30)
+  debugNote:SetJustifyH("LEFT")
   debugNote:SetText("Print each level-up as it's noticed, and what Huzzah does about it, in grey, in your chat window. "
                     .. "Same as /huzzah debug. Stays on until you switch it off.")
 
+  buildMenu()
   panel:SetScript("OnShow", refreshPanel)
+  panel:SetScript("OnHide", closeMenu)
 
   if Settings and Settings.RegisterCanvasLayoutCategory then
     category = Settings.RegisterCanvasLayoutCategory(panel, "Huzzah")

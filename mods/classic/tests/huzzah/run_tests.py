@@ -148,7 +148,7 @@ function widget(kind, name, parent, template)
   function w:SetChecked(v) self.checked = not not v end
   function w:GetChecked() return self.checked end
   function w:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
-  function w:Hide() self.shown = false end
+  function w:Hide() self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
   function w:IsShown() return self.shown end
   function w:CreateFontString(n) return widget("FontString", n, self) end
   function w:CreateTexture(n) return widget("Texture", n, self) end
@@ -162,6 +162,7 @@ function widget(kind, name, parent, template)
   end
   -- The player types into an edit box.
   function w:Type(t)
+    if not self.enabled then return end   -- a greyed box takes no typing
     if self.maxLetters and #t > self.maxLetters then t = t:sub(1, self.maxLetters) end
     self.text = t
     if self.scripts.OnTextChanged then self.scripts.OnTextChanged(self, true) end
@@ -205,6 +206,26 @@ function ok(c, m) if not c then error("FAIL: " .. m, 2) end end
 function list(t) return table.concat(t, " | ") end
 function panel() return categories[1].frame end
 function row(kind) return panel().rows[kind] end
+-- Text without its colour codes.
+function plain(s) return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- What the open menu offers, top to bottom.
+function menu()
+  local t = {}
+  if not panel().menu:IsShown() then return t end
+  for _, item in ipairs(panel().menu.items) do
+    if item:IsShown() then t[#t + 1] = plain(item:GetText()) end
+  end
+  return t
+end
+-- Click a line of the open menu, by its words.
+function choose(label)
+  for _, item in ipairs(panel().menu.items) do
+    if item:IsShown() and plain(item:GetText()) == label then item:Click() return item end
+  end
+  error("no '" .. label .. "' in the menu: " .. list(menu()), 2)
+end
+-- Turn the mouse wheel over the open menu: -1 is down.
+function wheel(delta) panel().menu.scripts.OnMouseWheel(panel().menu, delta) end
 -- Turn every kind on, so tests about one kind don't depend on the defaults.
 function allOn() for _, k in ipairs({ "group", "guild", "stranger", "self" }) do HuzzahDB[k].on = true end end
 
@@ -1235,54 +1256,111 @@ SCENARIOS = {
   advance(5)
   ok(list(said) == "PARTY: one Bob" and picks == 1, list(said) .. " after " .. picks .. " picks")
 ''',
-"the list button steps through Hawker's lists, and none": r'''
+"the Say menu offers your own message and Hawker's lists": r"""
   hawker({ { name = "grats", lines = { "a" } }, { name = "Portals", lines = { "b" } } })
   login(nil)
   panel():Show()
   local b = row("group").list
-  ok(b:GetText() == "None" and b:IsEnabled(), b:GetText())
-  b:Click("LeftButton")
+  ok(b:GetText() == "My own message" and b:IsEnabled(), b:GetText())
+  ok(#menu() == 0, "the menu is open before a click: " .. list(menu()))
+  b:Click()
+  ok(list(menu()) == "My own message | Hawker lists | grats | Portals", list(menu()))
+  -- The grey heading can't be picked.
+  choose("Hawker lists")
+  ok(HuzzahDB.group.list == "" and #menu() == 4, "the heading was taken as a choice")
+  choose("grats")
   ok(HuzzahDB.group.list == "grats" and b:GetText() == "grats", b:GetText())
-  b:Click("LeftButton")
+  ok(#menu() == 0, "the menu stays open after a pick")
+  ok(HuzzahDB.guild.list == "" and row("guild").list:GetText() == "My own message", "other rows keep their own")
+  -- The list in use is marked in the menu.
+  b:Click()
+  ok(choose("grats"):GetText():find("|cffffd100", 1, true), "the list in use isn't marked")
+  b:Click(); choose("Portals")
   ok(HuzzahDB.group.list == "Portals" and b:GetText() == "Portals", b:GetText())
-  b:Click("LeftButton")
-  ok(HuzzahDB.group.list == "" and b:GetText() == "None", b:GetText())
-  b:Click("RightButton")
-  ok(HuzzahDB.group.list == "Portals", "right-click steps back: " .. HuzzahDB.group.list)
-  ok(HuzzahDB.guild.list == "" and row("guild").list:GetText() == "None", "other rows keep their own")
+  b:Click(); choose("My own message")
+  ok(HuzzahDB.group.list == "" and b:GetText() == "My own message", b:GetText())
   -- Hawker's name for the list is shown, however it was saved.
   HuzzahDB.guild.list = "PORTALS"
   panel():Show()
   ok(row("guild").list:GetText() == "Portals", row("guild").list:GetText())
-''',
-"without Hawker the list button says so and keeps what was picked": r'''
+""",
+"the message box is greyed out while a Hawker list is picked": r"""
+  hawker({ { name = "grats", lines = { "a" } } })
+  login(nil)
+  panel():Show()
+  local box = row("group").message
+  ok(box:IsEnabled() == true, "greyed out with no list picked")
+  row("group").list:Click(); choose("grats")
+  ok(box:IsEnabled() == false, "the box can still be typed in")
+  ok(box:GetText() == "Gz {name}, {level}!", "the typed message is the backup, and stays on show: " .. box:GetText())
+  box:Type("changed")
+  ok(HuzzahDB.group.message == "Gz {name}, {level}!", HuzzahDB.group.message)
+  ok(row("guild").message:IsEnabled() == true, "another row's box went grey too")
+  -- Still grey when the settings are opened again.
+  panel():Show()
+  ok(box:IsEnabled() == false, "typed in again after reopening")
+  row("group").list:Click(); choose("My own message")
+  ok(box:IsEnabled() == true, "still greyed out")
+  box:Type("Nice one {name}!")
+  ok(HuzzahDB.group.message == "Nice one {name}!" and HuzzahDB.group.list == "", HuzzahDB.group.message)
+""",
+"without Hawker the Say menu says so and keeps what was picked": r"""
   login({ group = { list = "grats" } })
   panel():Show()
   local b = row("group").list
-  ok(b:GetText() == "No Hawker" and b:IsEnabled() == false, b:GetText())
-  b:Click("LeftButton")
-  ok(HuzzahDB.group.list == "grats", "the pick was lost: " .. HuzzahDB.group.list)
-''',
-"a picked list that Hawker no longer has is shown as missing": r'''
+  ok(plain(b:GetText()) == "grats (missing)", b:GetText())
+  ok(row("group").message:IsEnabled() == true, "the typed message is what goes out, so its box is live")
+  ok(row("guild").list:GetText() == "My own message", row("guild").list:GetText())
+  b:Click()
+  ok(list(menu()) == "My own message | Hawker isn't installed", list(menu()))
+  choose("Hawker isn't installed")
+  b:Click()
+  ok(#menu() == 0 and HuzzahDB.group.list == "grats", "the pick was lost: " .. HuzzahDB.group.list)
+  b:Click(); choose("My own message")
+  ok(HuzzahDB.group.list == "" and b:GetText() == "My own message", b:GetText())
+""",
+"a picked list that Hawker no longer has is shown as missing": r"""
   hawker({ { name = "grats", lines = { "a" } } })
   login({ group = { list = "old" } })
   panel():Show()
   local b = row("group").list
-  ok(b:GetText() == "old (missing)", b:GetText())
-  b:Click("LeftButton")
+  ok(plain(b:GetText()) == "old (missing)" and b:GetText() ~= plain(b:GetText()), b:GetText())
+  ok(row("group").message:IsEnabled() == true, "the typed message is what goes out, so its box is live")
+  b:Click()
+  ok(list(menu()) == "My own message | Hawker lists | grats", list(menu()))
+  choose("grats")
   ok(HuzzahDB.group.list == "grats" and b:GetText() == "grats", b:GetText())
-''',
-"lists made in Hawker later show up when the settings are opened again": r'''
+  ok(row("group").message:IsEnabled() == false, "the box is live with a list picked")
+""",
+"lists made in Hawker later show up in the menu": r"""
   local lists = { { name = "grats", lines = { "a" } } }
   hawker(lists)
   login(nil)
   panel():Show()
+  row("group").list:Click(); row("group").list:Click()
   table.insert(lists, { name = "more", lines = { "b" } })
-  panel():Show()
-  local b = row("group").list
-  b:Click("LeftButton"); b:Click("LeftButton")
+  row("group").list:Click(); choose("more")
   ok(HuzzahDB.group.list == "more", HuzzahDB.group.list)
-''',
+""",
+"more Hawker lists than fit are reached with the mouse wheel": r"""
+  local lists = {}
+  for i = 1, 40 do lists[i] = { name = "list" .. i, lines = { "a" } } end
+  hawker(lists)
+  login(nil)
+  panel():Show()
+  row("group").list:Click()
+  local first = menu()
+  ok(#first < 42 and first[1] == "My own message", #first .. " lines: " .. list(first))
+  for i = 1, 60 do wheel(-1) end
+  local last = menu()
+  ok(#last == #first and last[#last] == "list40", list(last))
+  choose("list40")
+  ok(HuzzahDB.group.list == "list40", HuzzahDB.group.list)
+  -- Opened again it starts at the top, and the wheel stops there.
+  row("group").list:Click()
+  wheel(1)
+  ok(menu()[1] == "My own message", list(menu()))
+""",
 "/huzzah test shows the Hawker list and a line from it": r'''
   hawker({ { name = "grats", lines = { "Woo {name}, {level}!" } } })
   login(nil)
@@ -1306,10 +1384,10 @@ SCENARIOS = {
   login(nil)
   panel():Show()
   local b = row("group").list
-  b:Click("LeftButton")
-  ok(b:GetText() == "default", b:GetText())
-  b:Click("LeftButton")
-  ok(HuzzahDB.group.list == "grats", HuzzahDB.group.list)
+  b:Click()
+  ok(list(menu()) == "My own message | Hawker lists | default | grats", list(menu()))
+  choose("grats")
+  ok(HuzzahDB.group.list == "grats" and b:GetText() == "grats", HuzzahDB.group.list)
   see("party1", { name = "Bob", level = 19, group = true })
   joined()
   ding("party1", 20); advance(3)
@@ -1338,21 +1416,46 @@ SCENARIOS = {
   ok(HuzzahDB.group.message == "Nice one {name}!", HuzzahDB.group.message)
   ok(row("group").message.maxLetters and row("group").message.maxLetters <= 200, "length capped")
 ''',
-"the emote button steps through emotes, and none": r'''
+"the emote menu lists every emote, and none": r"""
   login(nil)
   panel():Show()
   local b = row("group").emote
   ok(b:GetText() == "Cheer", b:GetText())
-  local seen = {}
-  for i = 1, 30 do b:Click("LeftButton"); seen[HuzzahDB.group.emote] = true end
-  ok(seen[""] and seen.CONGRATULATE and seen.FLEX, "cycles through, including none")
-  local before = HuzzahDB.group.emote
-  b:Click("LeftButton"); b:Click("RightButton")
-  ok(HuzzahDB.group.emote == before, "right-click steps back")
-  HuzzahDB.group.emote = ""
+  b:Click()
+  local m = menu()
+  ok(#m == 13 and m[1] == "None" and m[2] == "Applaud" and m[13] == "Wave", list(m))
+  ok(choose("Cheer"):GetText():find("|cffffd100", 1, true), "the emote in use isn't marked")
+  b:Click(); choose("Flex")
+  ok(HuzzahDB.group.emote == "FLEX" and b:GetText() == "Flex", b:GetText())
+  ok(#menu() == 0, "the menu stays open after a pick")
+  ok(HuzzahDB.guild.emote == "CONGRATULATE" and row("guild").emote:GetText() == "Congratulate", "other rows keep their own")
+  b:Click(); choose("None")
+  ok(HuzzahDB.group.emote == "" and b:GetText() == "None", b:GetText())
+  HuzzahDB.group.emote = "WAVE"
   panel():Show()
-  ok(b:GetText() == "None", b:GetText())
-''',
+  ok(b:GetText() == "Wave", b:GetText())
+""",
+"a menu closes on a second click, a click elsewhere, and with the settings": r"""
+  login(nil)
+  panel():Show()
+  local b = row("group").emote
+  ok(panel().menu:IsShown() == false and panel().catcher:IsShown() == false, "open to start with")
+  b:Click()
+  ok(panel().menu:IsShown() == true and panel().catcher:IsShown() == true, "didn't open")
+  b:Click()
+  ok(panel().menu:IsShown() == false and panel().catcher:IsShown() == false, "a second click left it open")
+  b:Click(); panel().catcher:Click()
+  ok(panel().menu:IsShown() == false and panel().catcher:IsShown() == false, "a click elsewhere left it open")
+  b:Click(); panel():Hide()
+  ok(panel().menu:IsShown() == false and panel().catcher:IsShown() == false, "closing the settings left it open")
+  ok(HuzzahDB.group.emote == "CHEER", "something was picked: " .. HuzzahDB.group.emote)
+  -- One menu for every dropdown: another one's click shows that one's choices.
+  panel():Show()
+  b:Click(); row("guild").list:Click()
+  ok(list(menu()) == "My own message | Hawker isn't installed", list(menu()))
+  choose("My own message")
+  ok(HuzzahDB.group.emote == "CHEER" and HuzzahDB.guild.emote == "CONGRATULATE", "a pick went to the wrong dropdown")
+""",
 
 # ---- the settings and combat ----
 "asked for in a fight, the settings open when it ends": r'''

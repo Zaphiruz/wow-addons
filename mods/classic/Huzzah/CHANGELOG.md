@@ -1,5 +1,13 @@
 # Huzzah changelog
 
+## 0.5.0 (2026-12-03)
+
+- The settings page (Options > AddOns > Huzzah) has a new layout: each kind of level-up has two lines, with more room for your message.
+- The emote is picked from a dropdown menu. Before, you clicked a button to step through the emotes one at a time.
+- What to say is picked from a dropdown menu too: "My own message", or one of your Hawker lists by name.
+- While a Hawker list is picked, your own message is greyed out and can't be typed in. It is still kept as the backup for a list that is empty or gone.
+- A picked list that Hawker no longer has is shown in red as missing, and your own message is sent until you pick another.
+
 ## 0.4.0 (2026-12-02)
 
 - New, with the Hawker addon (0.5.0 or newer): each kind of level-up can take its message from one of your Hawker lists. Pick the list with the new button in Options > AddOns > Huzzah, and Huzzah sends a random line from it, never the same one twice in a row. Lines can use {name} and {level}.
