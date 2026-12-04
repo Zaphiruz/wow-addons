@@ -1,0 +1,8 @@
+## Interface: 11509, 16001
+## Title: Hattip
+## Notes: Says thanks for you: an emote, and a whisper if you like, when someone buffs, resurrects or summons you, or hands you something in a trade.
+## Version: 0.1.0
+## X-Curse-Project-ID: 1851135
+## OptionalDeps: Storied
+## SavedVariables: HattipDB
+Hattip.lua

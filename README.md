@@ -8,6 +8,7 @@ World of Warcraft addons, released to CurseForge from this repository.
 | [Downcast](mods/classic/Downcast) | Classic Era | Lets macros cast the best rank of a buff or HoT that can land on a low-level player |
 | [Gander](mods/classic/Gander) | Classic Era, Forever | Shows a mob's stats on its tooltip, remembers them in a bestiary for when the game hides them, and shares them with other players |
 | [GanderData](mods/classic/GanderData) | Classic Era, Forever | The database Gander reads: what each mob casts and its stats, gathered by players. Optional |
+| [Hattip](mods/classic/Hattip) | Classic Era, Forever | Says thanks for you, with an emote and an optional whisper, when someone buffs, resurrects or summons you or gives you something in a trade |
 | [Hawker](mods/classic/Hawker) | Classic Era, Forever | Keeps a list of advert lines and says a random one with `/hawk` |
 | [Hitched](mods/classic/Hitched) | Classic Era, Forever | Marry another player: propose on one knee, show "Married to ..." on tooltips, and divorce |
 | [Hopscotch](mods/classic/Hopscotch) | Classic Era, Forever | Counts every hop off the ground, for each character and the whole account |

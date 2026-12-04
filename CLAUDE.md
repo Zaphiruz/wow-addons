@@ -1,6 +1,6 @@
 # WoW addons
 
-World of Warcraft Classic Era addons (Bushel, Downcast, Gander, GanderData, Hawker, Hitched, Hopscotch, Huzzah, Storied), released to
+World of Warcraft Classic Era addons (Bushel, Downcast, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Storied), released to
 CurseForge and GitHub from this one repository. The README covers the layout
 and release commands for people; this file is how we work on it.
 
@@ -24,7 +24,7 @@ and release commands for people; this file is how we work on it.
   `D:\Battle.net\Games\World of Warcraft\_forever_`, version 1.60.1,
   `## Interface: 16001`. Its UI is built on modern retail code (12.1), so check
   APIs against the `forever` branch of wow-ui-source, not `classic_era`.
-- Bushel, Gander, GanderData, Hawker, Hitched, Hopscotch, Huzzah and Storied support both games from one folder:
+- Bushel, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah and Storied support both games from one folder:
   `## Interface: 11509, 16001`. Downcast is Classic Era only.
 - On Forever the CurseForge app installs the released addons as real folders
   (it replaced the junctions), so the game there runs the last release, not
@@ -34,6 +34,13 @@ and release commands for people; this file is how we work on it.
   global `SendChatMessage`), and addon chat started from a macro is blocked
   during instance encounters. Prefer the modern name and fall back to the
   Classic one: `(C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage`.
+- On Forever a name after an emote aims it at a player standing nearby, without
+  targeting them: `/thank First Surname` (first name, a space, the surname)
+  gave "You thank First Surname." (seen in game, 3 Dec 2026). That is what
+  `C_ChatInfo.PerformEmote(token, name)` gets from the chat box, and Hattip
+  passes the name that way on Forever. Not tried: a player out of sight, and
+  whether Classic Era does the same for a player nearby (the note under
+  "Classic Era behaviour" says a name is ignored there).
 - Forever has no `CombatLogGetCurrentEventInfo`: addons can't read the combat
   log. The `PARTY_KILL` event (attacker and victim GUIDs) works in both games.
 - Forever adds "secret values": some API results can't be read by addons in
