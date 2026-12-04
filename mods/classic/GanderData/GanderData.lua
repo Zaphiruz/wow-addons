@@ -6,6 +6,7 @@ GanderData = {
     instances = {  -- minutes of fighting logged in each
       [33] = 98,  -- Shadowfang Keep
       [48] = 24,  -- Blackfathom Deeps
+      [70] = 47,  -- Uldaman
       [189] = 153,  -- Scarlet Monastery
       [389] = 113,  -- Ragefire Chasm
       [2970] = 145,  -- The Drowned City
@@ -14,6 +15,7 @@ GanderData = {
     dungeons = {
       [33] = "Shadowfang Keep",
       [48] = "Blackfathom Deeps",
+      [70] = "Uldaman",
       [189] = "Scarlet Monastery",
       [389] = "Ragefire Chasm",
       [2970] = "The Drowned City",
@@ -35,6 +37,7 @@ GanderData = {
       [782] = "Thorns",
       [865] = "Frost Nova",
       [913] = "Healing Wave",
+      [945] = "Lightning Shield",
       [959] = "Healing Wave",
       [970] = "Shadow Word: Pain",
       [980] = "Bane of Agony",
@@ -42,6 +45,7 @@ GanderData = {
       [1020] = "Divine Shield",
       [1026] = "Holy Light",
       [1042] = "Holy Light",
+      [1767] = "Kick",
       [1776] = "Gouge",
       [1785] = "Stealth",
       [2053] = "Lesser Heal",
@@ -53,14 +57,17 @@ GanderData = {
       [2606] = "Shock",
       [2609] = "Shock",
       [2767] = "Shadow Word: Pain",
+      [2941] = "Immolate",
       [3131] = "Frost Breath",
       [3147] = "Rend Flesh",
+      [3234] = "Disease Touch",
       [3237] = "Curse of Thule",
       [3242] = "Ravage",
       [3248] = "Improved Blocking",
       [3256] = "Plague Cloud",
       [3264] = "Blood Howl",
       [3335] = "Dark Sludge",
+      [3356] = "Flame Lash",
       [3358] = "Leech Poison",
       [3391] = "Thrash",
       [3396] = "Corrosive Poison",
@@ -141,9 +148,11 @@ GanderData = {
       [6660] = "Shoot",
       [6685] = "Piercing Shot",
       [6713] = "Disarm",
+      [6726] = "Silence",
       [6728] = "Enveloping Winds",
       [6730] = "Head Butt",
       [6742] = "Bloodlust",
+      [6772] = "Trip",
       [6788] = "Weakened Soul",
       [6866] = "Moss Covered Hands",
       [6870] = "Moss Covered Feet",
@@ -186,12 +195,14 @@ GanderData = {
       [7621] = "Arugal's Curse",
       [7645] = "Dominate Mind",
       [7713] = "Wailing Dead",
+      [7739] = "Inferno Shell",
       [7741] = "Summoned Demon",
       [7750] = "Consuming Rage",
       [7803] = "Thundershock",
       [7896] = "Exploding Shot",
       [7951] = "Toxic Spit",
       [7966] = "Thorns Aura",
+      [8005] = "Healing Wave",
       [8014] = "Tetanus",
       [8016] = "Spirit Decay",
       [8046] = "Earth Shock",
@@ -207,6 +218,7 @@ GanderData = {
       [8242] = "Shield Slam",
       [8245] = "Corrosive Acid",
       [8246] = "Lightning Bolt",
+      [8257] = "Venom Sting",
       [8258] = "Devotion Aura",
       [8259] = "Whirling Barrage",
       [8262] = "Elemental Protection Totem",
@@ -237,6 +249,9 @@ GanderData = {
       [8439] = "Arcane Explosion",
       [8457] = "Fire Ward",
       [8599] = "Enrage",
+      [8646] = "Snap Kick",
+      [8716] = "Low Swipe",
+      [8721] = "Backstab",
       [8788] = "Lightning Shield",
       [8814] = "Flame Spike",
       [8858] = "Bomb",
@@ -249,6 +264,7 @@ GanderData = {
       [9008] = "Shoot",
       [9053] = "Fireball",
       [9080] = "Hamstring",
+      [9081] = "Shadow Bolt Volley",
       [9128] = "Battle Shout",
       [9232] = "Scarlet Resurrection",
       [9256] = "Deep Sleep",
@@ -258,14 +274,28 @@ GanderData = {
       [9435] = "Detonation",
       [9438] = "Arcane Bubble",
       [9481] = "Holy Smite",
+      [9482] = "Amplify Flames",
       [9483] = "Boulder",
       [9532] = "Lightning Bolt",
       [9613] = "Shadow Bolt",
       [9616] = "Wild Regeneration",
       [9672] = "Frostbolt",
       [9734] = "Holy Smite",
+      [9874] = "Self Destruct",
+      [9906] = "Reflection",
+      [10061] = "Summon Obsidian Shard",
+      [10072] = "Splintered Obsidian",
+      [10092] = "Sand Storm",
+      [10093] = "Harsh Winds",
+      [10094] = "Sand Storms",
       [10101] = "Knock Away",
+      [10132] = "Sand Storms",
+      [10134] = "Sand Storm",
+      [10252] = "Awaken Earthen Guardians",
+      [10258] = "Awaken Vault Warder",
       [10277] = "Throw",
+      [10452] = "Flame Buffet",
+      [10666] = "Earthen Guards Destroyed",
       [10722] = "Silithid Swarm",
       [10937] = "Power Word: Fortitude",
       [10966] = "Uppercut",
@@ -282,9 +312,11 @@ GanderData = {
       [11824] = "Shock",
       [11829] = "Flamestrike",
       [11831] = "Frost Nova",
+      [11876] = "War Stomp",
       [11918] = "Poison",
       [11922] = "Entangling Roots",
       [11939] = "Summon Imp",
+      [11962] = "Immolate",
       [11969] = "Fire Nova",
       [11970] = "Fire Nova",
       [11971] = "Sunder Armor",
@@ -297,6 +329,7 @@ GanderData = {
       [11986] = "Healing Wave",
       [12024] = "Net",
       [12039] = "Heal",
+      [12057] = "Strike",
       [12166] = "Muscle Tear",
       [12167] = "Lightning Bolt",
       [12169] = "Shield Block",
@@ -327,8 +360,10 @@ GanderData = {
       [13009] = "Amnennar's Wrath",
       [13322] = "Frostbolt",
       [13323] = "Polymorph",
+      [13381] = "Torch",
       [13443] = "Rend",
       [13444] = "Sunder Armor",
+      [13585] = "Lightning Shield",
       [13728] = "Earth Shock",
       [13730] = "Demoralizing Shout",
       [13737] = "Mortal Strike",
@@ -336,6 +371,7 @@ GanderData = {
       [14099] = "Mighty Blow",
       [14102] = "Head Smash",
       [14515] = "Dominate Mind",
+      [14516] = "Strike",
       [14517] = "Crusader Strike",
       [14518] = "Crusader Strike",
       [14868] = "Curse of Agony",
@@ -353,9 +389,13 @@ GanderData = {
       [15548] = "Thunderclap",
       [15572] = "Sunder Armor",
       [15613] = "Cleave",
+      [15620] = "Shoot",
       [15623] = "Cleave",
       [15785] = "Mana Burn",
       [15793] = "Maul",
+      [15800] = "Mana Burn",
+      [15801] = "Lightning Bolt",
+      [16006] = "Chain Lightning",
       [16458] = "Ghoul Plague",
       [16583] = "Shadow Shock",
       [17105] = "Banshee Curse",
@@ -368,10 +408,12 @@ GanderData = {
       [18266] = "Curse of Agony",
       [18267] = "Curse of Weakness",
       [18399] = "Flamestrike",
+      [18545] = "Scorpid Sting",
       [18670] = "Knock Away",
       [18968] = "Fire Shield",
       [19030] = "Bear Form",
       [19816] = "Fireball",
+      [20540] = "Ashenvale Outrunner Sneak",
       [20791] = "Shadow Bolt",
       [20798] = "Demon Skin",
       [20800] = "Immolate",
@@ -387,6 +429,7 @@ GanderData = {
       [21335] = "Thorns",
       [22187] = "Power Word: Shield",
       [22540] = "Cleave",
+      [22595] = "Poison Shock",
       [22766] = "Sneak",
       [23038] = "Flame Shock",
       [23039] = "Blast Wave",
@@ -480,6 +523,7 @@ GanderData = {
       [121] = "Defias Pathstalker",
       [122] = "Defias Highwayman",
       [127] = "Murloc Tidehunter",
+      [157] = "Goretusk",
       [347] = "Grizzle Halfmane",
       [416] = "Lazmir",
       [417] = "Khiighun",
@@ -499,6 +543,7 @@ GanderData = {
       [597] = "Bloodscalp Berserker",
       [598] = "Defias Miner",
       [619] = "Defias Conjurer",
+      [620] = "Chicken",
       [622] = "Goblin Engineer",
       [634] = "Defias Overseer",
       [636] = "Defias Blackguard",
@@ -577,16 +622,25 @@ GanderData = {
       [983] = "Thultazor",
       [984] = "Thralosh",
       [986] = "Haromm",
+      [987] = "Ogromm",
+      [988] = "Kartosh",
       [989] = "Banalash",
+      [1007] = "Mosshide Gnoll",
       [1009] = "Mosshide Mistweaver",
       [1010] = "Mosshide Fenrunner",
       [1030] = "Black Slime",
       [1034] = "Dragonmaw Raider",
+      [1035] = "Dragonmaw Swamprunner",
+      [1036] = "Dragonmaw Centurion",
+      [1038] = "Dragonmaw Shadowwarder",
       [1040] = "Fen Creeper",
+      [1053] = "Dark Iron Tunneler",
+      [1057] = "Dragonmaw Bonewarder",
       [1064] = "Grom'gol Grunt",
       [1068] = "Gorn",
       [1072] = "Roggo Harlbarrow",
       [1073] = "Ashlan Stonesmirk",
+      [1074] = "Motley Garmason",
       [1075] = "Rhag Garmason",
       [1082] = "Sawtooth Crocolisk",
       [1085] = "Elder Stranglethorn Tiger",
@@ -609,6 +663,8 @@ GanderData = {
       [1151] = "Saltwater Crocolisk",
       [1152] = "Snapjaw Crocolisk",
       [1167] = "Stonesplinter Digger",
+      [1224] = "Young Threshadon",
+      [1244] = "Rethiel the Greenwarden",
       [1381] = "Krakk",
       [1382] = "Mudduk",
       [1383] = "Snarl",
@@ -624,10 +680,20 @@ GanderData = {
       [1443] = "Fel'zerul",
       [1493] = "Mok'rash",
       [1495] = "Deathguard Linnea",
+      [1496] = "Deathguard Dillinger",
       [1499] = "Magistrate Sevren",
       [1500] = "Coleman Farthing",
+      [1501] = "Mindless Zombie",
+      [1502] = "Wretched Zombie",
+      [1506] = "Scarlet Convert",
+      [1508] = "Young Scavenger",
+      [1509] = "Ragged Scavenger",
+      [1512] = "Duskbat",
+      [1513] = "Mangy Duskbat",
       [1515] = "Executor Zygand",
+      [1518] = "Apothecary Johaan",
       [1519] = "Deathguard Simmer",
+      [1525] = "Rotting Dead",
       [1526] = "Ravaged Corpse",
       [1529] = "Bleeding Horror",
       [1532] = "Wandering Spirit",
@@ -635,6 +701,7 @@ GanderData = {
       [1536] = "Scarlet Missionary",
       [1537] = "Scarlet Zealot",
       [1540] = "Scarlet Vanguard",
+      [1544] = "Vile Fin Minor Oracle",
       [1547] = "Decrepit Darkhound",
       [1548] = "Cursed Darkhound",
       [1549] = "Ravenous Darkhound",
@@ -642,16 +709,30 @@ GanderData = {
       [1554] = "Vampiric Duskbat",
       [1562] = "Bloodsail Mage",
       [1564] = "Bloodsail Warlock",
+      [1568] = "Undertaker Mordo",
+      [1569] = "Shadow Priest Sarvis",
+      [1570] = "Executor Arren",
       [1652] = "Deathguard Burgess",
+      [1661] = "Novice Elreth",
       [1669] = "Defias Profiteer",
+      [1674] = "Rot Hide Gnoll",
+      [1675] = "Rot Hide Mongrel",
       [1713] = "Elder Shadowmaw Panther",
       [1725] = "Defias Watchman",
       [1727] = "Defias Worker",
       [1729] = "Defias Evoker",
       [1731] = "Goblin Craftsman",
       [1732] = "Defias Squallshaper",
+      [1736] = "Deathguard Randolph",
+      [1737] = "Deathguard Oliver",
       [1738] = "Deathguard Terrence",
+      [1739] = "Deathguard Phillip",
+      [1740] = "Deathguard Saltain",
+      [1741] = "Deathguard Bartrand",
+      [1742] = "Deathguard Bartholomew",
+      [1743] = "Deathguard Lawrence",
       [1744] = "Deathguard Mort",
+      [1745] = "Deathguard Morris",
       [1746] = "Deathguard Cyrus",
       [1763] = "Gilnid",
       [1765] = "Worg",
@@ -669,10 +750,14 @@ GanderData = {
       [1781] = "Mist Creeper",
       [1782] = "Moonrage Darksoul",
       [1787] = "Skeletal Executioner",
+      [1788] = "Skeletal Warlord",
       [1794] = "Soulless Ghoul",
       [1795] = "Searing Ghoul",
       [1797] = "Giant Grizzled Bear",
+      [1811] = "Plaguewing Vulture",
+      [1815] = "Diseased Black Bear",
       [1822] = "Venom Mist Lurker",
+      [1852] = "Araj the Summoner",
       [1860] = "Chardok",
       [1863] = "Bronevere",
       [1865] = "Ravenclaw Raider",
@@ -682,15 +767,21 @@ GanderData = {
       [1870] = "Hand of Ravenclaw",
       [1888] = "Dalaran Watcher",
       [1889] = "Dalaran Wizard",
+      [1890] = "Rattlecage Skeleton",
       [1891] = "Pyrewood Watcher",
       [1892] = "Moonrage Watcher",
       [1893] = "Moonrage Sentry",
       [1894] = "Pyrewood Sentry",
       [1895] = "Pyrewood Elder",
+      [1896] = "Moonrage Elder",
       [1907] = "Naga Explorer",
       [1908] = "Vile Fin Oracle",
       [1909] = "Vile Fin Lakestalker",
       [1912] = "Dalaran Protector",
+      [1913] = "Dalaran Warder",
+      [1914] = "Dalaran Mage",
+      [1918] = "Karrel Grayves",
+      [1919] = "Samuel Fipps",
       [1923] = "Bloodsnout Worg",
       [1924] = "Moonrage Bloodhowler",
       [1934] = "Tirisfal Farmer",
@@ -699,6 +790,7 @@ GanderData = {
       [1938] = "Dalar Dawnweaver",
       [1939] = "Rot Hide Brute",
       [1940] = "Rot Hide Plague Weaver",
+      [1941] = "Rot Hide Graverobber",
       [1952] = "High Executor Hadrec",
       [1953] = "Lake Skulker",
       [1954] = "Elder Lake Skulker",
@@ -706,6 +798,8 @@ GanderData = {
       [1956] = "Elder Lake Creeper",
       [1957] = "Vile Fin Shorecreeper",
       [1958] = "Vile Fin Tidecaller",
+      [1973] = "Ravenclaw Guardian",
+      [1974] = "Ravenclaw Drudger",
       [1983] = "Nightlash",
       [2050] = "Raleigh Andrean",
       [2053] = "Haggard Refugee",
@@ -713,8 +807,19 @@ GanderData = {
       [2055] = "Master Apothecary Faranell",
       [2056] = "Ravenclaw Apparition",
       [2093] = "Einar Stonegrip",
+      [2114] = "Faruza",
+      [2115] = "Joshua Kien",
+      [2118] = "Abigail Shiel",
+      [2120] = "Archmage Ataeric",
       [2121] = "Shadow Priest Allister",
+      [2123] = "Dark Cleric Duesten",
+      [2124] = "Isabella",
+      [2126] = "Maximillion",
+      [2128] = "Cain Firesong",
+      [2129] = "Dark Cleric Beryl",
+      [2131] = "Austil de Mon",
       [2134] = "Mrs. Winters",
+      [2137] = "Eliza Callen",
       [2140] = "Edwin Harly",
       [2215] = "High Executor Darthalia",
       [2216] = "Apothecary Lydon",
@@ -744,8 +849,12 @@ GanderData = {
       [2278] = "Melisara",
       [2287] = "Crushridge Warmonger",
       [2308] = "Andrew Brownell",
+      [2310] = "Jamie Nore",
       [2311] = "Doreen Beltis",
+      [2314] = "Sahvan Bloodshadow",
+      [2315] = "Maquell Ebonwood",
       [2323] = "Giant Foreststrider",
+      [2332] = "Valdred Moray",
       [2347] = "Wild Gryphon",
       [2349] = "Giant Moss Creeper",
       [2350] = "Forest Moss Creeper",
@@ -755,6 +864,7 @@ GanderData = {
       [2358] = "Dalaran Summoner",
       [2359] = "Elemental Slave",
       [2384] = "Starving Mountain Lion",
+      [2387] = "Hillsbrad Councilman",
       [2388] = "Innkeeper Shay",
       [2389] = "Zarise",
       [2390] = "Aranae Venomblood",
@@ -814,6 +924,7 @@ GanderData = {
       [2529] = "Son of Arugal",
       [2542] = "Catelyn the Blade",
       [2553] = "Witherbark Shadowcaster",
+      [2554] = "Witherbark Axe Thrower",
       [2559] = "Highland Strider",
       [2560] = "Highland Thrasher",
       [2562] = "Boulderfist Ogre",
@@ -831,15 +942,19 @@ GanderData = {
       [2591] = "Syndicate Magus",
       [2594] = "Sprogger",
       [2611] = "Fozruk",
+      [2618] = "Hammerfall Peon",
+      [2619] = "Hammerfall Grunt",
       [2620] = "Prairie Dog",
       [2621] = "Hammerfall Guardian",
       [2623] = "Spirit of Old",
       [2625] = "Viznik Goldgrubber",
       [2626] = "Old Man Heming",
+      [2628] = "Dalaran Worker",
       [2630] = "Earthbind Totem",
       [2635] = "Elder Saltwater Crocolisk",
       [2664] = "Kelsey Yance",
       [2671] = "Mechanical Squirrel",
+      [2701] = "Dustbelcher Ogre",
       [2703] = "Zengu",
       [2704] = "Hanashi",
       [2706] = "Tor'gan",
@@ -855,10 +970,12 @@ GanderData = {
       [2732] = "Ridge Huntress",
       [2734] = "Ridge Stalker Patriarch",
       [2735] = "Lesser Rock Elemental",
+      [2736] = "Greater Rock Elemental",
       [2739] = "Shadowforge Tunneler",
       [2740] = "Shadowforge Darkweaver",
       [2742] = "Shadowforge Chanter",
       [2743] = "Shadowforge Warrior",
+      [2748] = "Archaedas",
       [2760] = "Burning Exile",
       [2761] = "Cresting Exile",
       [2762] = "Thundering Exile",
@@ -867,6 +984,7 @@ GanderData = {
       [2770] = "Tallow",
       [2771] = "Drum Fel",
       [2772] = "Korin Fel",
+      [2785] = "Theldurin the Lost",
       [2787] = "Zaruk",
       [2792] = "Gor'mul",
       [2802] = "Susan Tillinghast",
@@ -890,13 +1008,18 @@ GanderData = {
       [2855] = "Snang",
       [2856] = "Angrun",
       [2858] = "Gringer",
+      [2860] = "Sigrun Ironhew",
       [2861] = "Gorrik",
       [2888] = "Garek",
+      [2892] = "Stonevault Seer",
       [2893] = "Stonevault Bonesnapper",
       [2894] = "Stonevault Shaman",
       [2907] = "Dustbelcher Mystic",
       [2908] = "Grawl",
       [2914] = "Snake",
+      [2919] = "Fam'retor Guardian",
+      [2920] = "Lucien Tosselwrench",
+      [2921] = "Lotwil Veriatus",
       [2922] = "Servo",
       [2934] = "Keeper Bel'dugur",
       [2944] = "Boss Tho'grun",
@@ -953,12 +1076,15 @@ GanderData = {
       [3005] = "Mahu",
       [3007] = "Una",
       [3008] = "Mak",
+      [3009] = "Bena Winterhoof",
       [3011] = "Teg Dawnstrider",
       [3012] = "Nata Dawnstrider",
       [3014] = "Nida Winterhoof",
       [3015] = "Kuna Thunderhorn",
+      [3016] = "Tand",
       [3017] = "Nan Mistrunner",
       [3018] = "Hogor Thunderhoof",
+      [3020] = "Etu Ragetotem",
       [3021] = "Kard Ragetotem",
       [3022] = "Sunn Ragetotem",
       [3024] = "Tah Winterhoof",
@@ -978,6 +1104,7 @@ GanderData = {
       [3042] = "Sark Ragetotem",
       [3043] = "Ker Ragetotem",
       [3045] = "Malakai Cross",
+      [3049] = "Thurston Xane",
       [3050] = "Veren Tallstrider",
       [3052] = "Skorn Whitecloud",
       [3053] = "Synge",
@@ -988,9 +1115,12 @@ GanderData = {
       [3062] = "Meela Dawnstrider",
       [3063] = "Krang Stonehoof",
       [3065] = "Yaw Sharpmane",
+      [3069] = "Chaw Stronghide",
       [3072] = "Kawnie Softbreeze",
       [3073] = "Marjak Keenblade",
       [3075] = "Bronk Steelrage",
+      [3079] = "Varg Windwhisper",
+      [3080] = "Harant Ironbrace",
       [3083] = "Honor Guard",
       [3084] = "Bluffwatcher",
       [3092] = "Tagain",
@@ -1070,12 +1200,14 @@ GanderData = {
       [3208] = "Margoz",
       [3209] = "Brave Windfeather",
       [3210] = "Brave Proudsnout",
+      [3212] = "Brave Ironhorn",
       [3216] = "Neeru Fireblade",
       [3217] = "Brave Dawneagle",
       [3219] = "Brave Leaping Deer",
       [3220] = "Brave Darksky",
       [3221] = "Brave Rockhorn",
       [3222] = "Brave Wildrunner",
+      [3224] = "Brave Cloudmane",
       [3226] = "Corrupted Scorpid",
       [3227] = "Corrupted Bloodtalon Scythemaw",
       [3228] = "Corrupted Surf Crawler",
@@ -1118,6 +1250,7 @@ GanderData = {
       [3281] = "Sarkoth",
       [3282] = "Venture Co. Mercenary",
       [3284] = "Venture Co. Drudger",
+      [3285] = "Venture Co. Peon",
       [3287] = "Hana'zua",
       [3292] = "Brewmaster Drohn",
       [3293] = "Rezlak",
@@ -1166,6 +1299,7 @@ GanderData = {
       [3363] = "Magar",
       [3364] = "Borya",
       [3365] = "Karolek",
+      [3366] = "Tamar",
       [3367] = "Felika",
       [3368] = "Borstan",
       [3369] = "Gotri",
@@ -1185,6 +1319,7 @@ GanderData = {
       [3390] = "Apothecary Helbrim",
       [3391] = "Gazlowe",
       [3392] = "Prospector Khazgorm",
+      [3396] = "Hezrul Bloodmark",
       [3397] = "Kolkar Bloodcharger",
       [3399] = "Zamja",
       [3400] = "Xen'to",
@@ -1193,6 +1328,7 @@ GanderData = {
       [3403] = "Sian'tsu",
       [3404] = "Jandi",
       [3405] = "Zeal'aya",
+      [3406] = "Xor'juul",
       [3408] = "Zel'mak",
       [3411] = "Denni'ka",
       [3412] = "Nogg",
@@ -1243,6 +1379,8 @@ GanderData = {
       [3481] = "Barg",
       [3482] = "Tari'qa",
       [3483] = "Jahan Hawkwing",
+      [3484] = "Kil'hala",
+      [3485] = "Wrahk",
       [3486] = "Halija Whitestrider",
       [3487] = "Kalyimah Stormcloud",
       [3488] = "Uthrok",
@@ -1261,6 +1399,7 @@ GanderData = {
       [3521] = "Ak'Zeloth",
       [3527] = "Healing Stream Totem",
       [3530] = "Pyrewood Tailor",
+      [3534] = "Wallace the Blind",
       [3536] = "Kris Legace",
       [3537] = "Zixil",
       [3538] = "Overwatch Mark I",
@@ -1279,11 +1418,22 @@ GanderData = {
       [3579] = "Stoneclaw Totem",
       [3615] = "Devrak",
       [3624] = "Zudd",
+      [3630] = "Deviate Coiler",
+      [3631] = "Deviate Stinglash",
+      [3632] = "Deviate Creeper",
+      [3633] = "Deviate Slayer",
+      [3634] = "Deviate Stalker",
+      [3638] = "Devouring Ectoplasm",
+      [3641] = "Deviate Lurker",
+      [3655] = "Mad Magglish",
       [3658] = "Lizzarik",
       [3659] = "Jorb",
       [3665] = "Crane Operator Bigglefuzz",
+      [3680] = "Serpentbloom Snake",
+      [3685] = "Harb Clawhoof",
       [3688] = "Reban Freerunner",
       [3689] = "Laer Stepperunner",
+      [3690] = "Kar Stormsinger",
       [3705] = "Gahroot",
       [3706] = "Tai'jin",
       [3707] = "Ken'jai",
@@ -1292,6 +1442,10 @@ GanderData = {
       [3715] = "Wrathtail Sea Witch",
       [3717] = "Wrathtail Sorceress",
       [3721] = "Mystlash Hydra",
+      [3765] = "Bleakheart Satyr",
+      [3767] = "Bleakheart Trickster",
+      [3770] = "Bleakheart Shadowstalker",
+      [3771] = "Bleakheart Hellcaller",
       [3797] = "Cenarion Protector",
       [3809] = "Ashenvale Bear",
       [3810] = "Elder Ashenvale Bear",
@@ -1299,10 +1453,14 @@ GanderData = {
       [3812] = "Clattering Crawler",
       [3814] = "Spined Crawler",
       [3816] = "Wild Buck",
+      [3817] = "Shadowhorn Stag",
+      [3818] = "Elder Shadowhorn Stag",
       [3819] = "Wildthorn Stalker",
+      [3820] = "Wildthorn Venomspitter",
       [3821] = "Wildthorn Lurker",
       [3823] = "Ghostpaw Runner",
       [3825] = "Ghostpaw Alpha",
+      [3835] = "Biletoad",
       [3844] = "Healing Ward IV",
       [3846] = "Talen",
       [3850] = "Sorcerer Ashcrombe",
@@ -1322,6 +1480,7 @@ GanderData = {
       [3881] = "Grimtak",
       [3882] = "Zlagk",
       [3883] = "Moodan Sungrain",
+      [3884] = "Jhawna Oatwind",
       [3887] = "Baron Silverlaine",
       [3902] = "Searing Totem II",
       [3903] = "Searing Totem III",
@@ -1331,6 +1490,7 @@ GanderData = {
       [3914] = "Rethilgore",
       [3919] = "Withered Ancient",
       [3927] = "Wolf Master Nandos",
+      [3928] = "Rotting Slime",
       [3933] = "Hai'zan",
       [3934] = "Innkeeper Boorand Plainswind",
       [3944] = "Wrathtail Priestess",
@@ -1377,6 +1537,7 @@ GanderData = {
       [4044] = "Blackened Basilisk",
       [4046] = "Magatha Grimtotem",
       [4047] = "Zor Lonetree",
+      [4054] = "Laughing Sister",
       [4075] = "Rat",
       [4093] = "Galak Wrangler",
       [4094] = "Galak Scout",
@@ -1416,6 +1577,7 @@ GanderData = {
       [4154] = "Salt Flats Scavenger",
       [4158] = "Salt Flats Vulture",
       [4166] = "Gazelle",
+      [4184] = "Geenia Sunshadow",
       [4196] = "Silithid Swarm",
       [4197] = "Ken'zigla",
       [4198] = "Braelyn Firehand",
@@ -1425,6 +1587,7 @@ GanderData = {
       [4251] = "Goblin Racer",
       [4252] = "Gnome Racer",
       [4260] = "Venture Co. Shredder",
+      [4273] = "Keeper Ordanus",
       [4274] = "Fenrus the Devourer",
       [4275] = "Archmage Arugal",
       [4278] = "Commander Springvale",
@@ -1479,6 +1642,7 @@ GanderData = {
       [4404] = "Muckshell Scrabbler",
       [4411] = "Darkfang Lurker",
       [4413] = "Darkfang Spider",
+      [4414] = "Darkfang Venomspitter",
       [4415] = "Giant Darkfang Spider",
       [4416] = "Defias Strip Miner",
       [4417] = "Defias Taskmaster",
@@ -1504,8 +1668,10 @@ GanderData = {
       [4458] = "Murkgill Hunter",
       [4461] = "Murkgill Warrior",
       [4481] = "Marcel Dabyrie",
+      [4483] = "Moktar Krin",
       [4485] = "Belgrom Rockmaul",
       [4486] = "Genavie Callow",
+      [4488] = "Parqual Fintallas",
       [4490] = "Grenka Bloodscreech",
       [4495] = "Gnome Pit Boss",
       [4496] = "Goblin Pit Boss",
@@ -1537,6 +1703,7 @@ GanderData = {
       [4542] = "High Inquisitor Fairbanks",
       [4543] = "Bloodmage Thalnos",
       [4545] = "Nag'zehn",
+      [4547] = "Tarkreu Shadowstalker",
       [4548] = "Steelsnap",
       [4549] = "William Montague",
       [4550] = "Ophelia Montague",
@@ -1567,6 +1734,7 @@ GanderData = {
       [4590] = "Jonathan Chambers",
       [4591] = "Mary Edras",
       [4594] = "Angela Curthas",
+      [4595] = "Baltus Fowler",
       [4596] = "James Van Brunt",
       [4597] = "Samuel Van Brunt",
       [4599] = "Sarah Killian",
@@ -1574,8 +1742,10 @@ GanderData = {
       [4602] = "Benijah Fenner",
       [4604] = "Abigail Sawyer",
       [4605] = "Basil Frye",
+      [4606] = "Aelthalyste",
       [4607] = "Father Lankester",
       [4608] = "Father Lazarus",
+      [4610] = "Algernon",
       [4611] = "Doctor Herbert Halsey",
       [4612] = "Boyle",
       [4613] = "Christopher Drakul",
@@ -1627,6 +1797,7 @@ GanderData = {
       [4726] = "Raging Thunder Lizard",
       [4727] = "Elder Thunder Lizard",
       [4728] = "Gritjaw Basilisk",
+      [4773] = "Velma Warnam",
       [4775] = "Felicia Doan",
       [4788] = "Fallenroot Satyr",
       [4789] = "Fallenroot Rogue",
@@ -1644,7 +1815,21 @@ GanderData = {
       [4829] = "Aku'mai",
       [4832] = "Twilight Lord Kelris",
       [4844] = "Shadowforge Surveyor",
+      [4845] = "Shadowforge Ruffian",
       [4846] = "Shadowforge Digger",
+      [4847] = "Shadowforge Relic Hunter",
+      [4848] = "Shadowforge Darkcaster",
+      [4849] = "Shadowforge Archaeologist",
+      [4850] = "Stonevault Cave Lurker",
+      [4851] = "Stonevault Rockchewer",
+      [4852] = "Stonevault Oracle",
+      [4853] = "Stonevault Geomancer",
+      [4854] = "Grimlok",
+      [4855] = "Stonevault Brawler",
+      [4857] = "Stone Keeper",
+      [4860] = "Stone Steward",
+      [4861] = "Shrike Bat",
+      [4863] = "Jadespine Basilisk",
       [4875] = "Turhaw",
       [4876] = "Jawn Highmesa",
       [4877] = "Jandia",
@@ -1658,6 +1843,7 @@ GanderData = {
       [4949] = "Thrall",
       [4953] = "Moccasin",
       [4954] = "Uttnar",
+      [4972] = "Kagoro",
       [4978] = "Aku'mai Servant",
       [5052] = "Edward Remington",
       [5054] = "Krumn",
@@ -1676,6 +1862,7 @@ GanderData = {
       [5288] = "Rabid Longtooth",
       [5308] = "Rogue Vale Screecher",
       [5320] = "Jademir Boughguard",
+      [5394] = "Neeka Bloodscar",
       [5411] = "Krinkle Goodsteel",
       [5416] = "Infiltrator Marksen",
       [5419] = "Glasshide Basilisk",
@@ -1710,18 +1897,22 @@ GanderData = {
       [5659] = "Andrew Hartwell",
       [5660] = "Riley Walker",
       [5661] = "Brother Malach",
+      [5667] = "Venya Marthand",
       [5668] = "Mattie Alred",
       [5669] = "Helena Atwood",
       [5670] = "Edrick Killian",
       [5676] = "Summoned Voidwalker",
       [5677] = "Summoned Succubus",
       [5679] = "Lysta Bancroft",
+      [5682] = "Dalin Forgewright",
+      [5688] = "Innkeeper Renee",
       [5696] = "Gerard Abernathy",
       [5697] = "Theresa",
       [5698] = "Joanna Whitehall",
       [5699] = "Leona Tharpe",
       [5700] = "Samantha Shackleton",
       [5701] = "Selina Pickman",
+      [5704] = "Adrian Bartlett",
       [5706] = "Davitt Hickson",
       [5707] = "Reginald Grimsford",
       [5725] = "Deathguard Lundmark",
@@ -1733,10 +1924,13 @@ GanderData = {
       [5754] = "Zane Bradford",
       [5757] = "Lilly",
       [5758] = "Leo Sarn",
+      [5759] = "Nurse Neela",
       [5760] = "Lord Azrethoc",
       [5765] = "Ruzan",
+      [5767] = "Nalpak",
       [5769] = "Arch Druid Hamuul Runetotem",
       [5774] = "Riding Wolf",
+      [5780] = "Cloned Ectoplasm",
       [5781] = "Silithid Creeper Egg",
       [5785] = "Sister Hatelash",
       [5787] = "Enforcer Emilgund",
@@ -1757,6 +1951,8 @@ GanderData = {
       [5829] = "Snort the Heckler",
       [5835] = "Foreman Grills",
       [5839] = "Dark Iron Geologist",
+      [5842] = "Takk the Leaper",
+      [5856] = "Glassweb Spider",
       [5859] = "Hagg Taurenbane",
       [5873] = "Stoneskin Totem",
       [5874] = "Strength of Earth Totem",
@@ -1791,6 +1987,7 @@ GanderData = {
       [5934] = "Heartrazor",
       [5938] = "Uthan Stillwater",
       [5939] = "Vira Younghoof",
+      [5940] = "Harn Longcast",
       [5943] = "Rawrk",
       [5950] = "Flametongue Totem",
       [5951] = "Hare",
@@ -1798,6 +1995,7 @@ GanderData = {
       [5953] = "Razor Hill Grunt",
       [5994] = "Zayus",
       [6012] = "Flametongue Totem II",
+      [6013] = "Wayward Buzzard",
       [6014] = "X'yera",
       [6018] = "Ur'kyo",
       [6020] = "Slimeshell Makrura",
@@ -1807,19 +2005,26 @@ GanderData = {
       [6035] = "Razorfen Stalker",
       [6066] = "Earthgrab Totem",
       [6112] = "Windfury Totem",
+      [6115] = "Felguard",
       [6132] = "Razorfen Servitor",
       [6145] = "School of Fish",
       [6167] = "Chimaera Matriarch",
       [6168] = "Roogug",
       [6176] = "Bath'rah the Windwatcher",
+      [6208] = "Caverndeep Invader",
+      [6210] = "Caverndeep Pillager",
+      [6213] = "Irradiated Invader",
       [6236] = "Klannoc Macleod",
       [6238] = "Big Will",
       [6239] = "Cyclonian",
       [6240] = "Affray Challenger",
       [6243] = "Gelihast",
+      [6244] = "Takar the Seer",
+      [6247] = "Doan Karhan",
       [6248] = "Twiggy Flathead",
       [6249] = "Affray Spectator",
       [6289] = "Rand Rhobart",
+      [6290] = "Yonn Deepcut",
       [6387] = "Dranh",
       [6389] = "Deathguard Podrig",
       [6393] = "Henen Ragetotem",
@@ -1827,6 +2032,7 @@ GanderData = {
       [6408] = "Ula'elek",
       [6410] = "Orm Stonehoof",
       [6411] = "Velora Nitely",
+      [6412] = "Skeleton",
       [6426] = "Anguished Dead",
       [6427] = "Haunting Phantasm",
       [6446] = "Therzok",
@@ -1847,45 +2053,82 @@ GanderData = {
       [6576] = "Brienna Starglow",
       [6626] = "\"Plucky\" Johnson",
       [6668] = "Lord Cyrik Blackforge",
+      [6707] = "Fahrad",
       [6726] = "Thalon",
       [6730] = "Jinky Twizzlefixxit",
+      [6733] = "Stonevault Basher",
       [6739] = "Innkeeper Bates",
       [6741] = "Innkeeper Norman",
       [6747] = "Innkeeper Kauth",
+      [6766] = "Ravenholdt Guard",
+      [6768] = "Lord Jorach Ravenholdt",
+      [6771] = "Ravenholdt Assassin",
       [6775] = "Antur Fallow",
+      [6776] = "Magrin Rivermane",
+      [6777] = "Zan Shivsproket",
+      [6779] = "Smudge Thunderwood",
+      [6784] = "Calvin Montague",
       [6786] = "Ukor",
       [6787] = "Yelnagi Blackarm",
       [6791] = "Innkeeper Wiley",
       [6807] = "Innkeeper Skindle",
       [6868] = "Jarkal Mossmeld",
+      [6906] = "Baelog",
+      [6908] = "Olaf",
+      [6910] = "Revelosh",
       [6928] = "Innkeeper Grosk",
       [6929] = "Innkeeper Gryshka",
       [6930] = "Innkeeper Karakul",
       [6986] = "Dran Droffers",
       [6987] = "Malton Droffers",
+      [7011] = "Earthen Rocksmasher",
+      [7012] = "Earthen Sculptor",
+      [7022] = "Venomlash Scorpid",
+      [7023] = "Obsidian Sentinel",
+      [7030] = "Shadowforge Geologist",
+      [7031] = "Obsidian Elemental",
       [7033] = "Firegut Ogre",
+      [7034] = "Firegut Ogre Mage",
       [7038] = "Thaurissan Agent",
       [7039] = "War Reaver",
       [7067] = "Venture Co. Drone",
+      [7077] = "Earthen Hallshaper",
+      [7078] = "Cleft Scorpid",
       [7086] = "Cursed Ooze",
+      [7088] = "Thuwd",
       [7089] = "Mooranta",
       [7092] = "Tainted Ooze",
       [7093] = "Vile Ooze",
       [7097] = "Ironbeak Owl",
+      [7098] = "Ironbeak Screecher",
       [7099] = "Ironbeak Hunter",
+      [7101] = "Warpwood Shredder",
       [7112] = "Jaedenar Cultist",
       [7114] = "Jaedenar Enforcer",
+      [7118] = "Jaedenar Darkweaver",
+      [7120] = "Jaedenar Warlock",
+      [7158] = "Deadwood Shaman",
       [7161] = "Wrenix the Wretched",
       [7166] = "Wrenix's Gizmotronic Apparatus",
       [7167] = "Polly",
+      [7175] = "Stonevault Ambusher",
+      [7206] = "Ancient Stone Keeper",
+      [7226] = "Sand Storm",
+      [7228] = "Ironaya",
       [7230] = "Shayis Steelfury",
       [7233] = "Taskmaster Fizzule",
       [7287] = "Foreman Silixiz",
       [7288] = "Grand Foreman Puzik Gallywix",
+      [7290] = "Shadowforge Sharpshooter",
+      [7291] = "Galgann Firehammer",
       [7307] = "Venture Co. Lookout",
       [7308] = "Venture Co. Patroller",
+      [7309] = "Earthen Custodian",
       [7310] = "Mutated Venture Co. Drone",
       [7311] = "Uthel'nay",
+      [7320] = "Stonevault Mauler",
+      [7321] = "Stonevault Flameweaver",
+      [7324] = "Simone Cantrell",
       [7327] = "Withered Warrior",
       [7328] = "Withered Reaver",
       [7329] = "Withered Quilguard",
@@ -1909,6 +2152,7 @@ GanderData = {
       [7357] = "Mordresh Fire Eye",
       [7358] = "Amnennar the Coldbringer",
       [7366] = "Stoneskin Totem IV",
+      [7367] = "Stoneskin Totem V",
       [7380] = "Siamese",
       [7381] = "Silver Tabby",
       [7382] = "Orange Tabby",
@@ -1921,11 +2165,16 @@ GanderData = {
       [7392] = "Prairie Chicken",
       [7394] = "Ancona Chicken",
       [7395] = "Cockroach",
+      [7396] = "Earthen Stonebreaker",
+      [7397] = "Earthen Stonecarver",
       [7404] = "Galak Flame Guard",
+      [7405] = "Deadly Cleft Scorpid",
       [7407] = "Chief Engineer Bilgewhizzle",
       [7408] = "Spigot Operator Luglunket",
       [7414] = "Mana Spring Totem II",
+      [7415] = "Mana Spring Totem III",
       [7467] = "Nature Resistance Totem",
+      [7483] = "Windfury Totem II",
       [7485] = "Nargatt",
       [7486] = "Grace of Air Totem",
       [7489] = "Silverpine Deathguard",
@@ -1957,6 +2206,7 @@ GanderData = {
       [7825] = "Oran Snakewrithe",
       [7853] = "Scooty",
       [7854] = "Jangdor Swiftstrider",
+      [7867] = "Thorkaf Dragoneye",
       [7872] = "Death's Head Cultist",
       [7873] = "Razorfen Battleguard",
       [7874] = "Razorfen Thornweaver",
@@ -1964,6 +2214,7 @@ GanderData = {
       [7876] = "Tran'rek",
       [7881] = "Stoley",
       [7882] = "Security Chief Bilgewhizzle",
+      [7940] = "Darnall",
       [7952] = "Zjolnir",
       [7953] = "Xar'Ti",
       [7980] = "Deathguard Elite",
@@ -2011,6 +2262,7 @@ GanderData = {
       [8496] = "Liv Rizzlefix",
       [8554] = "Chief Sharptusk Thornmantle",
       [8567] = "Glutton",
+      [8582] = "Kadrak",
       [8661] = "Auctioneer Beardo",
       [8672] = "Auctioneer Leeka",
       [8673] = "Auctioneer Thathung",
@@ -2024,21 +2276,30 @@ GanderData = {
       [8883] = "Riding Horse",
       [8885] = "Riding Raptor",
       [8956] = "Angerclaw Bear",
+      [8957] = "Angerclaw Grizzly",
       [8958] = "Angerclaw Mauler",
       [8959] = "Felpaw Wolf",
+      [8960] = "Felpaw Scavenger",
+      [8961] = "Felpaw Ravager",
       [8996] = "Voidwalker Minion",
+      [9077] = "Warlord Goretooth",
       [9078] = "Shadowmage Vivian Lagrave",
       [9079] = "Hierophant Theodora Mulvadania",
       [9082] = "Thal'trak Proudtusk",
       [9083] = "Razal'blade",
       [9084] = "Thunderheart",
       [9085] = "Initiate Amakkar",
+      [9086] = "Grunt Gargal",
       [9087] = "Bashana Runetotem",
       [9179] = "Jazzrik",
       [9238] = "Quentin",
       [9317] = "Rilli Greasygob",
+      [9356] = "Innkeeper Shul'kar",
       [9377] = "Swirling Vortex",
       [9396] = "Ground Pounder",
+      [9456] = "Warlord Krom'zar",
+      [9457] = "Horde Defender",
+      [9458] = "Darkspear Hunter",
       [9460] = "Gadgetzan Bruiser",
       [9501] = "Innkeeper Adegwa",
       [9523] = "Kolkar Stormseer",
@@ -2062,8 +2323,10 @@ GanderData = {
       [9858] = "Auctioneer Kresky",
       [9862] = "Jaedenar Legionnaire",
       [9936] = "Corrupted Kitten",
+      [9937] = "Corrupted Saber",
       [9976] = "Tharlidun",
       [9979] = "Sarah Goode",
+      [9981] = "Sikwa",
       [9983] = "Kelsuwa",
       [9985] = "Laziphus",
       [9986] = "Shyrka Wolfrunner",
@@ -2075,11 +2338,13 @@ GanderData = {
       [10050] = "Seikwa",
       [10053] = "Anya Maulray",
       [10054] = "Bulrug",
+      [10055] = "Morganus",
       [10057] = "Theodore Mont Claire",
       [10058] = "Greth",
       [10060] = "Grimestack",
       [10063] = "Reggifuz",
       [10079] = "Brave Moonhorn",
+      [10120] = "Vault Warder",
       [10136] = "Chemist Fuely",
       [10176] = "Kaltunk",
       [10181] = "Lady Sylvanas Windrunner",
@@ -2098,6 +2363,7 @@ GanderData = {
       [10427] = "Pao'ka Swiftmountain",
       [10428] = "Motega Firemane",
       [10460] = "Prospector Ironboot",
+      [10467] = "Mana Tide Totem",
       [10537] = "Cliffwatcher Longhorn",
       [10539] = "Hagar Lightninghoof",
       [10540] = "Vol'jin",
@@ -2114,7 +2380,9 @@ GanderData = {
       [10645] = "Thalia Amberhide",
       [10646] = "Lakota Windsong",
       [10658] = "Corrupted Cat",
+      [10665] = "Junior Apothecary Holland",
       [10666] = "Gordo",
+      [10668] = "Beaten Corpse",
       [10676] = "Raider Jhash",
       [10682] = "Raider Kerr",
       [10685] = "Swine",
@@ -2128,6 +2396,7 @@ GanderData = {
       [10759] = "Grimtotem Stomper",
       [10760] = "Grimtotem Geomancer",
       [10761] = "Grimtotem Reaver",
+      [10780] = "Infected Deer",
       [10781] = "Royal Overseer Bauhaus",
       [10879] = "Harbinger Balthazad",
       [10880] = "Warcaller Gorlach",
@@ -2141,10 +2410,12 @@ GanderData = {
       [11025] = "Mukdrak",
       [11044] = "Doctor Martin Felben",
       [11046] = "Whuut",
+      [11047] = "Kray",
       [11048] = "Victor Ward",
       [11049] = "Rhiannon Davis",
       [11051] = "Vhan",
       [11053] = "High Priestess MacDonnell",
+      [11067] = "Malcomb Wynn",
       [11071] = "Mot Dawnstrider",
       [11074] = "Hgarth",
       [11084] = "Tarn",
@@ -2166,11 +2437,16 @@ GanderData = {
       [11324] = "Searing Blade Warlock",
       [11378] = "Foreman Thazz'ril",
       [11407] = "Var'jun",
+      [11516] = "Timbermaw Warder",
       [11517] = "Oggleflint",
       [11518] = "Jergosh the Invoker",
       [11519] = "Bazzalan",
       [11520] = "Taragaman the Hungerer",
+      [11552] = "Timbermaw Mystic",
+      [11553] = "Timbermaw Woodbender",
       [11554] = "Grazle",
+      [11557] = "Meilosh",
+      [11558] = "Kernda",
       [11562] = "Drysnap Crawler",
       [11563] = "Drysnap Pincer",
       [11576] = "Whirlwind Ripper",
@@ -2181,8 +2457,12 @@ GanderData = {
       [11752] = "Blaise Montgomery",
       [11756] = "Quinn",
       [11758] = "Andi Lynn",
+      [11798] = "Bunthen Plainswind",
+      [11800] = "Silva Fil'naveth",
       [11814] = "Kali Remik",
+      [11820] = "Locke Okarr",
       [11821] = "Darn Talongrip",
+      [11822] = "Moonglade Warden",
       [11823] = "Vark Battlescar",
       [11833] = "Rahauro",
       [11835] = "Theodore Griffs",
@@ -2194,18 +2474,26 @@ GanderData = {
       [11869] = "Ansekhwa",
       [11870] = "Archibald",
       [11871] = "Grinning Dog",
+      [11873] = "Spectral Attendant",
       [11877] = "Roon Wildmane",
       [11899] = "Shardi",
       [11900] = "Brakkar",
       [11901] = "Andruk",
       [11943] = "Magga",
       [11944] = "Vorn Skyseer",
+      [11945] = "Claire Willower",
+      [12019] = "Dargon",
+      [12022] = "Lorelae Wintersong",
+      [12024] = "Meliri",
+      [12026] = "My'lanna",
       [12027] = "Tukk",
       [12028] = "Lah'Mawhani",
+      [12029] = "Narianna",
       [12030] = "Malux",
       [12031] = "Mai'Lahii",
       [12032] = "Lui'Mala",
       [12033] = "Wulan",
+      [12042] = "Loganaar",
       [12043] = "Kulwia",
       [12045] = "Hae'Wilani",
       [12136] = "Snurk Bucksquick",
@@ -2213,6 +2501,7 @@ GanderData = {
       [12296] = "Sickly Gazelle",
       [12338] = "Shadowprey Guardian",
       [12340] = "Drulzegar Skraghook",
+      [12428] = "Deathguard Kel",
       [12576] = "Grish Longrunner",
       [12616] = "Vhulgra",
       [12696] = "Senani Thunderheart",
@@ -2220,9 +2509,12 @@ GanderData = {
       [12719] = "Marukai",
       [12721] = "Mitsuwa",
       [12736] = "Je'neu Sancrea",
+      [12740] = "Faustron",
       [12757] = "Karang Amakkar",
       [12776] = "Hraug",
       [12799] = "Sergeant Ba'sha",
+      [12807] = "Greshka",
+      [12856] = "Ashenvale Outrunner",
       [12862] = "Warsong Scout",
       [12863] = "Warsong Runner",
       [12864] = "Warsong Outrider",
@@ -2235,10 +2527,14 @@ GanderData = {
       [12919] = "Nat Pagle",
       [12920] = "Doctor Gregory Victor",
       [12922] = "Imp Minion",
+      [12923] = "Injured Soldier",
       [12924] = "Badly Injured Soldier",
+      [12940] = "Vorsha the Lasher",
       [12961] = "Kil'Hiwana",
       [12962] = "Wik'Tar",
+      [13085] = "Myrokos Silentform",
       [13155] = "Deathstalker Agent",
+      [13219] = "Jekyll Flandring",
       [13417] = "Sagorne Creststrider",
       [13476] = "Balai Lok'Wein",
       [13839] = "Royal Dreadguard",
@@ -2290,6 +2586,7 @@ GanderData = {
       [15165] = "Haughty Modiste",
       [15188] = "Cenarion Emissary Blackhoof",
       [15350] = "Horde Warbringer",
+      [15395] = "Nafien",
       [15675] = "Auctioneer Stockton",
       [15676] = "Auctioneer Yarly",
       [15677] = "Auctioneer Graves",
@@ -2304,6 +2601,7 @@ GanderData = {
       [16096] = "Steamwheedle Bruiser",
       [16227] = "Bragok",
       [16417] = "Rumsen Fizzlebrack",
+      [16418] = "Mupsi Shacklefridd",
       [32454] = "Dalaran Citizen",
       [185317] = "Foarseverus",
       [203139] = "Son of Arugal",
@@ -2311,17 +2609,23 @@ GanderData = {
       [209797] = "Bruuz",
       [210845] = "Jixo Madrocket",
       [211022] = "Owen Thadd",
+      [212252] = "Harvest Golem V000-A",
+      [212753] = "Tortured Soul",
       [214529] = "Brave Stonetorch",
       [214954] = "Rix Xizzix",
       [215643] = "Tokal",
+      [216289] = "Orokai",
       [216474] = "Ravaging Tempest",
       [217589] = "Hay Weevil",
       [218229] = "Captain Aransas",
       [218230] = "Wendel Mathers",
       [220984] = "Fizbuz Mithril",
+      [227853] = "Pix Xizzix",
       [228610] = "Blackrock Bootlegger",
       [230317] = "Mokvar",
       [242498] = "Reagent Bot",
+      [244808] = "Aramis Hammerhand",
+      [246152] = "Shari Stilwell",
       [246394] = "Ander Solliden",
       [248196] = "Apothecary Durelle",
       [248198] = "Aza'bek",
@@ -2550,6 +2854,8 @@ GanderData = {
       [257294] = "Lizi Pinchwhistle",
       [257421] = "Tephri Thriceforged",
       [257422] = "Railee Thriceforged",
+      [257429] = "Furious Shadowforge Digger",
+      [257437] = "Garyanne Fleezlebop",
       [257450] = "Rog'mar Scout",
       [257521] = "High Order Apprentice",
       [257551] = "Valreaa Valewind",
@@ -2627,6 +2933,7 @@ GanderData = {
       [259254] = "Lost Horse",
       [259269] = "High Plains Buzzard",
       [259352] = "Watcher Cornelius",
+      [259377] = "Injured Deathguard",
       [259611] = "Deathguard Baldren",
       [259649] = "Ulric Frostveil",
       [259766] = "Mika Darby",
@@ -2642,6 +2949,7 @@ GanderData = {
       [260023] = "Farholde Ambusher",
       [260042] = "Captain Dreadrise",
       [260067] = "Sentry Kalis",
+      [260093] = "Garen Largo",
       [260096] = "Brinescale Priestess",
       [260102] = "Bandarion Keep Paladin",
       [260202] = "Deathless Marrow",
@@ -2689,6 +2997,7 @@ GanderData = {
       [261497] = "Twilight Firecaller",
       [261710] = "Twilight Brute",
       [261711] = "Empowered Brute",
+      [261932] = "Gorgrash",
       [262006] = "Twilight Ritual Circle",
       [262169] = "Twilight Ritualist",
       [262397] = "Brinescale Skirmisher",
@@ -2730,9 +3039,12 @@ GanderData = {
       [264713] = "Commander Haalien",
       [264850] = "Hawk",
       [265574] = "Winklespark",
+      [265575] = "Gezzy Gunkgear",
       [265576] = "Rettrick",
       [265809] = "Brakk",
       [265810] = "Kaga Wildhoof",
+      [265812] = "Eleanor Shackleton",
+      [265944] = "William Pickman",
       [266025] = "Rat Familiar",
       [266216] = "Lord Tomas",
       [266484] = "Morbin Lightbane",
@@ -2746,7 +3058,12 @@ GanderData = {
       [266940] = "Turroc",
       [267006] = "Dark Neophyte",
       [267009] = "Hadric Harlson",
+      [267216] = "White Riding Kodo",
+      [267226] = "Grey Riding Kodo",
+      [267227] = "Brown Riding Kodo",
+      [267291] = "Emerald Riding Raptor",
       [267297] = "Turquoise Riding Raptor",
+      [267298] = "Violet Riding Raptor",
       [267310] = "Gur'ak",
       [267321] = "Karne Grayhoof",
       [267322] = "Thedda",
@@ -2756,6 +3073,7 @@ GanderData = {
       [267330] = "Nawka Wildsong",
       [267331] = "Vartha Rockmane",
       [267332] = "Garan Sunstrider",
+      [267354] = "Black Skeletal Horse",
       [267936] = "Refugee Child",
       [268048] = "Darkspear Emissary",
       [268300] = "Mindless Gorger",
@@ -2779,19 +3097,25 @@ GanderData = {
       [268744] = "Frog Familiar",
       [268745] = "Mayhoa Skyhoof",
       [268831] = "Plains Prowler",
+      [269068] = "Eylah Sunhorn",
       [269127] = "Image of Archmage Modera",
       [269138] = "White Riding Kodo",
       [269139] = "Grey Riding Kodo",
       [269140] = "Brown Riding Kodo",
       [269141] = "Lavender Riding Kodo",
       [269152] = "Tylana Clawhoof",
+      [269166] = "Gemmil",
       [269175] = "Carnivorous Weed",
+      [269452] = "Excitable Slime",
       [269454] = "Darkspear Elite",
+      [269577] = "Dorgaron",
       [269647] = "Mus'hale",
+      [269756] = "Malevolent Mirage",
       [270038] = "Calder Gray",
       [270094] = "Stormheart",
       [270310] = "Farholde Steed",
       [270589] = "Nightveiled Rotheap",
+      [270637] = "Howin Kindfeather",
       [270664] = "Venomweb Spitter",
       [270667] = "Farholde Priest",
       [270780] = "Qujo",
@@ -2811,6 +3135,7 @@ GanderData = {
       [271915] = "Jungle Boa",
       [271929] = "Shen'dorei Windwell",
       [272012] = "Cat Familiar",
+      [272101] = "Deathguard Lizabetha",
       [272228] = "Harvest Sentry",
       [272313] = "Brineshell Clacker",
       [272315] = "Brineshell Snapper",
@@ -2818,6 +3143,7 @@ GanderData = {
       [272329] = "Zergling",
       [272330] = "Panda Cub",
       [272389] = "Marsh Owl",
+      [272391] = "Moonstrider",
       [272526] = "Glix Xizzix",
       [272633] = "Nuara Tremorhoof",
       [273003] = "Worg Pup",
@@ -2827,6 +3153,7 @@ GanderData = {
       [273256] = "Arrgrah Stonewall",
       [273264] = "Talisara Valewind",
       [273956] = "Condor Hatchling",
+      [274028] = "Spider Swarmling",
       [274334] = "Tallstrider Hatchling",
       [274734] = "Yiyo Nightwalker",
       [274833] = "An'drak",
@@ -2862,6 +3189,7 @@ GanderData = {
       [276800] = "Swift Olive Raptor",
       [276801] = "Swift Orange Raptor",
       [276803] = "Swift Blue Raptor",
+      [276876] = "Great Brown Kodo",
       [276877] = "Great Gray Kodo",
       [276879] = "Great White Kodo",
       [277055] = "Edine Sharphorn",
@@ -2872,6 +3200,7 @@ GanderData = {
       [277723] = "Jaekal Galeshot",
       [277864] = "\"Reliable\" Mike",
       [277882] = "Foothills Duskbat",
+      [278308] = "Ve'han Talongrasp",
       [278383] = "Ravaging Quake Elemental",
     },
     casts = {
@@ -2922,7 +3251,9 @@ GanderData = {
       [910] = { 12544 },
       [1009] = { 12544 },
       [1040] = { 22766 },
+      [1053] = { 7164 },
       [1072] = { 9008 },
+      [1074] = { 9008 },
       [1085] = { 13443 },
       [1087] = { 3604 },
       [1096] = { 184 },
@@ -2930,6 +3261,7 @@ GanderData = {
       [1150] = { 3604 },
       [1151] = { 3604 },
       [1167] = { 7164 },
+      [1526] = { 3234 },
       [1532] = { 7713 },
       [1540] = { 7164 },
       [1554] = { 3242 },
@@ -3003,6 +3335,7 @@ GanderData = {
       [2740] = { 20825 },
       [2742] = { 700 },
       [2743] = { 17207 },
+      [2748] = { 10252, 6524, 10258 },
       [2761] = { 865, 6136, 12544 },
       [2762] = { 9532, 11824 },
       [2830] = { 3427 },
@@ -3078,6 +3411,7 @@ GanderData = {
       [4126] = { 22766 },
       [4150] = { 3635 },
       [4151] = { 8129 },
+      [4273] = { 9532 },
       [4274] = { 7125 },
       [4275] = { 7588, 7803, 7621 },
       [4278] = { 1026, 642, 5588, 25771, 1324515 },
@@ -3111,6 +3445,7 @@ GanderData = {
       [4402] = { 744 },
       [4404] = { 9532 },
       [4411] = { 22766, 744 },
+      [4414] = { 7951 },
       [4415] = { 744 },
       [4416] = { 6016 },
       [4417] = { 6660, 6685 },
@@ -3169,7 +3504,21 @@ GanderData = {
       [4829] = { 3815, 3490 },
       [4832] = { 8399 },
       [4844] = { 9053, 12544, 6136, 865 },
+      [4845] = { 6772, 1767 },
       [4846] = { 7164, 8380 },
+      [4847] = { 6064, 6726, 2767 },
+      [4848] = { 9081, 15800 },
+      [4849] = { 7164, 6713, 11972 },
+      [4850] = { 22766, 8721, 3583 },
+      [4851] = { 8599 },
+      [4852] = { 5605, 8005, 945, 8264 },
+      [4853] = { 9053, 10452 },
+      [4854] = { 9532, 8292, 6742 },
+      [4855] = { 8599, 3391 },
+      [4857] = { 5568, 9874 },
+      [4860] = { 6524 },
+      [4861] = { 8281 },
+      [4863] = { 9906 },
       [4978] = { 8398, 865 },
       [5419] = { 5106 },
       [5676] = { 7750 },
@@ -3180,6 +3529,7 @@ GanderData = {
       [5829] = { 7951, 3604 },
       [5835] = { 7165 },
       [5839] = { 8858, 20823 },
+      [5842] = { 7165 },
       [6035] = { 22766 },
       [6066] = { 8377 },
       [6168] = { 9532 },
@@ -3189,12 +3539,37 @@ GanderData = {
       [6427] = { 8986 },
       [6487] = { 8988, 9433, 13323, 9435, 9438 },
       [6523] = { 8995, 8996 },
+      [6906] = { 14516, 15620 },
+      [6907] = { 6268 },
+      [6908] = { 8242 },
+      [6910] = { 15801, 16006 },
+      [7011] = { 7165, 12057 },
+      [7012] = { 10452, 2602 },
+      [7022] = { 8257 },
+      [7023] = { 10072, 10061 },
+      [7030] = { 3356, 8814 },
+      [7034] = { 13381 },
       [7038] = { 6660 },
       [7039] = { 3391, 10966 },
+      [7077] = { 10666 },
+      [7078] = { 744 },
       [7092] = { 3335 },
-      [7093] = { 21067 },
+      [7093] = { 21067, 22595 },
+      [7101] = { 13444, 3391 },
       [7112] = { 20825, 11980 },
       [7114] = { 11977 },
+      [7118] = { 9613, 11962 },
+      [7120] = { 9613 },
+      [7158] = { 13585 },
+      [7175] = { 8599, 8721 },
+      [7206] = { 10132, 10094 },
+      [7226] = { 10093, 10134, 10092 },
+      [7228] = { 11876, 8374, 10101 },
+      [7290] = { 6660 },
+      [7291] = { 9482, 3356, 8053, 11969 },
+      [7309] = { 10666 },
+      [7320] = { 8269, 3391 },
+      [7321] = { 2941, 2602, 7739 },
       [7327] = { 8599, 6268 },
       [7328] = { 8599, 11427 },
       [7329] = { 8599, 11442 },
@@ -3217,18 +3592,24 @@ GanderData = {
       [7356] = { 12946, 11442 },
       [7357] = { 12466, 12470 },
       [7358] = { 15530, 6136, 15531, 12642, 13009 },
+      [7396] = { 7165, 12057 },
+      [7397] = { 10452, 2602 },
+      [7405] = { 744 },
       [7726] = { 19030 },
       [7872] = { 9613 },
       [7873] = { 11430 },
       [7874] = { 11922, 7966, 11431 },
       [8567] = { 12795, 12627 },
       [8956] = { 8599 },
+      [8957] = { 8599, 8716, 5164 },
       [8958] = { 15793, 8599 },
+      [8960] = { 3604 },
       [9523] = { 9532 },
       [9524] = { 8014 },
       [9695] = { 5416 },
       [9862] = { 10966 },
       [10000] = { 7741 },
+      [10120] = { 10666 },
       [10696] = { 1316579, 6660, 3639, 7164 },
       [10756] = { 17276 },
       [10759] = { 5605 },
@@ -3247,6 +3628,7 @@ GanderData = {
       [11520] = { 11970, 18072 },
       [11562] = { 12544, 12548, 6136 },
       [11563] = { 13443, 13444 },
+      [12856] = { 8646, 20540, 6660, 18545 },
       [12865] = { 9613, 12279 },
       [12876] = { 15043, 15531 },
       [12902] = { 12167 },
@@ -3342,9 +3724,11 @@ GanderData = {
       [275437] = { 1320509 },
       [276020] = { 1319792, 8599 },
       [276108] = { 21335 },
+      [278308] = { 1269135 },
     },
     inside = {  -- the dungeons each mob was logged in
       [2529] = { 33 },
+      [2748] = { 70 },
       [3850] = { 33 },
       [3851] = { 33 },
       [3853] = { 33 },
@@ -3392,10 +3776,47 @@ GanderData = {
       [4542] = { 189 },
       [4543] = { 189 },
       [4627] = { 33 },
+      [4847] = { 70 },
+      [4848] = { 70 },
+      [4849] = { 70 },
+      [4850] = { 70 },
+      [4851] = { 70 },
+      [4852] = { 70 },
+      [4853] = { 70 },
+      [4854] = { 70 },
+      [4855] = { 70 },
+      [4857] = { 70 },
+      [4860] = { 70 },
+      [4861] = { 70 },
+      [4863] = { 70 },
       [6426] = { 189 },
       [6427] = { 189 },
       [6487] = { 189 },
+      [6906] = { 70 },
+      [6907] = { 70 },
+      [6908] = { 70 },
+      [6910] = { 70 },
+      [7011] = { 70 },
+      [7012] = { 70 },
+      [7022] = { 70 },
+      [7023] = { 70 },
+      [7030] = { 70 },
+      [7077] = { 70 },
+      [7078] = { 70 },
+      [7175] = { 70 },
+      [7206] = { 70 },
+      [7226] = { 70 },
+      [7228] = { 70 },
+      [7290] = { 70 },
+      [7291] = { 70 },
+      [7309] = { 70 },
+      [7320] = { 70 },
+      [7321] = { 70 },
+      [7396] = { 70 },
+      [7397] = { 70 },
+      [7405] = { 70 },
       [10000] = { 33 },
+      [10120] = { 70 },
       [11318] = { 389 },
       [11319] = { 389 },
       [11320] = { 389 },
@@ -3484,7 +3905,9 @@ GanderData = {
       [910] = { "Duskwood" },
       [1009] = { "Wetlands" },
       [1040] = { "Wetlands" },
+      [1053] = { "Wetlands" },
       [1072] = { "Wetlands" },
+      [1074] = { "Wetlands" },
       [1096] = { "Stranglethorn Vale" },
       [1151] = { "Stranglethorn Vale" },
       [1167] = { "Loch Modan" },
@@ -3601,6 +4024,7 @@ GanderData = {
       [4126] = { "Thousand Needles" },
       [4150] = { "Thousand Needles" },
       [4151] = { "Thousand Needles" },
+      [4273] = { "Ashenvale" },
       [4280] = { "Tirisfal Glades" },
       [4281] = { "Scarlet Monastery", "Tirisfal Glades" },
       [4282] = { "Tirisfal Glades" },
@@ -3608,6 +4032,7 @@ GanderData = {
       [4285] = { "Tirisfal Glades" },
       [4299] = { "Tirisfal Glades" },
       [4411] = { "Dustwallow Marsh" },
+      [4414] = { "Dustwallow Marsh" },
       [4416] = { "The Deadmines" },
       [4417] = { "The Deadmines" },
       [4418] = { "The Deadmines" },
@@ -3641,20 +4066,28 @@ GanderData = {
       [4539] = { "Razorfen Kraul" },
       [4623] = { "Razorfen Kraul" },
       [4844] = { "Badlands", "Loch Modan" },
+      [4845] = { "Badlands" },
       [4846] = { "Badlands" },
+      [4851] = { "Badlands" },
       [5419] = { "Tanaris" },
       [5829] = { "The Barrens" },
       [5835] = { "The Barrens" },
       [5839] = { "Searing Gorge" },
+      [5842] = { "The Barrens" },
       [6035] = { "Razorfen Kraul" },
       [6066] = { "Razorfen Kraul" },
       [6168] = { "Razorfen Kraul" },
       [6523] = { "Wetlands" },
+      [7034] = { "Burning Steppes" },
       [7039] = { "Burning Steppes" },
       [7092] = { "Felwood" },
       [7093] = { "Felwood" },
+      [7101] = { "Felwood" },
       [7112] = { "Felwood" },
       [7114] = { "Felwood" },
+      [7118] = { "Felwood" },
+      [7120] = { "Felwood" },
+      [7158] = { "Felwood" },
       [7327] = { "Razorfen Downs" },
       [7328] = { "Razorfen Downs" },
       [7329] = { "Razorfen Downs" },
@@ -3682,7 +4115,9 @@ GanderData = {
       [7874] = { "The Barrens" },
       [8567] = { "Razorfen Downs" },
       [8956] = { "Felwood" },
+      [8957] = { "Felwood" },
       [8958] = { "Felwood" },
+      [8960] = { "Felwood" },
       [9695] = { "Burning Steppes" },
       [9862] = { "Felwood" },
       [10756] = { "Thousand Needles" },
@@ -3690,6 +4125,7 @@ GanderData = {
       [10760] = { "The Barrens" },
       [10896] = { "The Barrens" },
       [11053] = { "Western Plaguelands" },
+      [12856] = { "Ashenvale" },
       [12865] = { "The Barrens" },
       [12922] = { "Felwood", "Swamp of Sorrows" },
       [203139] = { "Silverpine Forest" },
@@ -3737,6 +4173,7 @@ GanderData = {
       [271462] = { "Wetlands" },
       [275437] = { "Tirisfal Glades" },
       [276020] = { "Tirisfal Glades" },
+      [278308] = { "Moonglade" },
     },
     stats = {
       [92] = {
@@ -3752,6 +4189,9 @@ GanderData = {
       [127] = {
         [18] = { at = 1795922753, v = { class = "PALADIN", n = "Murloc Tidehunter", run = 8, spd = 2, ty = "Humanoid", z = "Westfall" } },
       },
+      [157] = {
+        [15] = { at = 1795926797, v = { class = "WARRIOR", fam = "Boar", n = "Goretusk", run = 8, spd = 2, ty = "Beast", z = "Westfall" } },
+      },
       [347] = {
         [60] = { at = 1795940382, v = { armor = 3566, class = "WARRIOR", dmax = 2282.64, dmin = 1721.76, n = "Grizzle Halfmane", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
@@ -3759,7 +4199,7 @@ GanderData = {
         [3] = { at = 1796259514, v = { ap = 4, armor = 53, class = "MAGE", dmax = 2.74, dmin = 2.02, fam = "Imp", hp = 61, n = "Lazmir", pow = 57, ptype = "MANA", run = 8, spd = 1.74, ty = "Demon", z = "Durotar" } },
         [4] = { at = 1796260141, v = { ap = 6, armor = 65, class = "MAGE", dmax = 3.77, dmin = 2.8, fam = "Imp", hp = 66, n = "Lazmir", pow = 67, ptype = "MANA", run = 8, spd = 1.74, ty = "Demon", z = "Durotar" } },
         [5] = { at = 1796261425, v = { ap = 9, armor = 83, class = "MAGE", dmax = 5.03, dmin = 3.79, fam = "Imp", hp = 69, n = "Lazmir", pow = 76, ptype = "MANA", run = 8, spd = 1.74, ty = "Demon", z = "Durotar" } },
-        [6] = { at = 1796262169, v = { ap = 12, armor = 102, class = "MAGE", dmax = 6.7, dmin = 5.04, fam = "Imp", hp = 75, n = "Lazmir", pow = 85, ptype = "MANA", run = 8, spd = 1.74, ty = "Demon", z = "Durotar" } },
+        [6] = { at = 1796262169, v = { ap = 12, armor = 102, class = "MAGE", dmax = 6.7, dmin = 5.04, fam = "Imp", hp = 75, n = "Lazmir", pow = 85, ptype = "MANA", run = 8, spd = 2, ty = "Demon", z = "Durotar" } },
         [7] = { at = 1795545888, v = { ap = 15, armor = 109, class = "MAGE", dmax = 8.68, dmin = 6.51, fam = "Imp", hp = 78, n = "Lazmir", pow = 95, ptype = "MANA", run = 8, spd = 1.74, ty = "Demon", z = "Durotar" } },
         [8] = { at = 1795543546, v = { class = "MAGE", fam = "Imp", n = "Lazmir", run = 8, spd = 1.74, ty = "Demon", z = "Durotar" } },
       },
@@ -3936,7 +4376,7 @@ GanderData = {
         [38] = { at = 1795396483, v = { class = "WARRIOR", fam = "Cat", n = "Stranglethorn Tigress", run = 10, spd = 1.3, ty = "Beast", z = "Stranglethorn Vale" } },
       },
       [773] = {
-        [35] = { at = 1796266887, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Krazek", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [35] = { at = 1796266887, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Krazek", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [775] = {
         [33] = { at = 1795373342, v = { class = "WARRIOR", run = 8, spd = 2 } },
@@ -4026,8 +4466,18 @@ GanderData = {
       [986] = {
         [50] = { at = 1796267050, v = { armor = 3018, class = "WARRIOR", dmax = 134.64, dmin = 101.52, n = "Haromm", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
       },
+      [987] = {
+        [50] = { at = 1796266984, v = { armor = 3018, class = "WARRIOR", dmax = 134.64, dmin = 101.52, n = "Ogromm", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
+      },
+      [988] = {
+        [50] = { at = 1796266950, v = { class = "WARRIOR", n = "Kartosh", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
+      },
       [989] = {
         [50] = { at = 1795662957, v = { class = "WARRIOR", n = "Banalash", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
+      },
+      [1007] = {
+        [20] = { at = 1796305086, v = { class = "WARRIOR", n = "Mosshide Gnoll", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
+        [21] = { at = 1796305086, v = { class = "WARRIOR", n = "Mosshide Gnoll", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
       },
       [1010] = {
         [22] = { at = 1795886710, v = { class = "WARRIOR", n = "Mosshide Fenrunner", run = 10, spd = 2, ty = "Humanoid", z = "Wetlands" } },
@@ -4039,8 +4489,22 @@ GanderData = {
         [26] = { at = 1796020954, v = { class = "WARRIOR", n = "Dragonmaw Raider", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
         [27] = { at = 1795909191, v = { class = "WARRIOR", n = "Dragonmaw Raider", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
       },
+      [1035] = {
+        [27] = { at = 1796021168, v = { class = "WARRIOR", n = "Dragonmaw Swamprunner", run = 10, spd = 2, ty = "Humanoid", z = "Wetlands" } },
+        [28] = { at = 1796021142, v = { class = "WARRIOR", n = "Dragonmaw Swamprunner", run = 10, spd = 2, ty = "Humanoid", z = "Wetlands" } },
+      },
+      [1036] = {
+        [29] = { at = 1796021017, v = { class = "WARRIOR", n = "Dragonmaw Centurion", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
+      },
+      [1038] = {
+        [28] = { at = 1796021140, v = { class = "MAGE", n = "Dragonmaw Shadowwarder", ty = "Humanoid", z = "Wetlands" } },
+      },
       [1040] = {
         [24] = { at = 1796305053, v = { class = "WARRIOR", n = "Fen Creeper", run = 8, spd = 2, ty = "Elemental", z = "Wetlands" } },
+      },
+      [1057] = {
+        [27] = { at = 1796020994, v = { class = "MAGE", n = "Dragonmaw Bonewarder", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
+        [28] = { at = 1796021064, v = { class = "MAGE", n = "Dragonmaw Bonewarder", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
       },
       [1064] = {
         [55] = { at = 1795902777, v = { class = "WARRIOR", n = "Grom'gol Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
@@ -4126,6 +4590,12 @@ GanderData = {
         [35] = { at = 1796345823, v = { class = "WARRIOR", fam = "Crocolisk", n = "Snapjaw Crocolisk", run = 8, spd = 2, ty = "Beast", z = "Stranglethorn Vale" } },
         [36] = { at = 1796188167, v = { class = "WARRIOR", fam = "Crocolisk", n = "Snapjaw Crocolisk", run = 8, spd = 2, ty = "Beast", z = "Stranglethorn Vale" } },
       },
+      [1224] = {
+        [20] = { at = 1796267447, v = { class = "WARRIOR", n = "Young Threshadon", run = 8, spd = 2, ty = "Beast", z = "Loch Modan" } },
+      },
+      [1244] = {
+        [30] = { at = 1796305058, v = { class = "WARRIOR", n = "Rethiel the Greenwarden", run = 8, spd = 3, ty = "Elemental", z = "Wetlands" } },
+      },
       [1381] = {
         [40] = { at = 1795524774, v = { class = "WARRIOR", n = "Krakk", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
@@ -4136,7 +4606,7 @@ GanderData = {
         [31] = { at = 1795718316, v = { armor = 1247, class = "WARRIOR", dmax = 57.73, dmin = 43.53, n = "Snarl", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [1385] = {
-        [35] = { at = 1796257867, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Brawn", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [35] = { at = 1796257867, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Brawn", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [1386] = {
         [53] = { at = 1796266950, v = { armor = 3183, class = "WARRIOR", dmax = 119.43, dmin = 90.05, n = "Rogvar", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
@@ -4145,7 +4615,7 @@ GanderData = {
         [55] = { at = 1796390977, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Thysta", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [1404] = {
-        [40] = { at = 1796262427, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Kragg", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [40] = { at = 1796262427, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Kragg", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [1407] = {
         [40] = { at = 1796266579, v = { class = "WARRIOR", n = "Sranda", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
@@ -4166,7 +4636,7 @@ GanderData = {
         [60] = { at = 1796266956, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Helgrum the Swift", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
       },
       [1443] = {
-        [60] = { at = 1796266960, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Fel'zerul", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
+        [60] = { at = 1796266960, v = { armor = 3566, class = "WARRIOR", dmax = 165.42, dmin = 124.76, n = "Fel'zerul", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
       },
       [1493] = {
         [50] = { at = 1795808394, v = { class = "WARRIOR", n = "Mok'rash", rk = "ELITE", run = 8, spd = 3, ty = "Giant", z = "Stranglethorn Vale" } },
@@ -4174,17 +4644,52 @@ GanderData = {
       [1495] = {
         [22] = { at = 1795841786, v = { armor = 1118, class = "WARRIOR", dmax = 42.41, dmin = 31.99, n = "Deathguard Linnea", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
+      [1496] = {
+        [22] = { at = 1796262112, v = { armor = 1118, class = "WARRIOR", dmax = 50.91, dmin = 38.37, n = "Deathguard Dillinger", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [1499] = {
-        [14] = { at = 1796262152, v = { armor = 650, class = "WARRIOR", dmax = 13.47, dmin = 10.15, n = "Magistrate Sevren", run = 8, spd = 1, ty = "Humanoid", z = "Tirisfal Glades" } },
+        [14] = { at = 1796262152, v = { armor = 650, class = "WARRIOR", dmax = 16.16, dmin = 12.18, n = "Magistrate Sevren", run = 8, spd = 1, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [1500] = {
         [15] = { at = 1796269416, v = { armor = 685, class = "WARRIOR", dmax = 26.39, dmin = 19.88, n = "Coleman Farthing", run = 8, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
+      [1501] = {
+        [1] = { at = 1796259693, v = { class = "WARRIOR", n = "Mindless Zombie", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+      },
+      [1502] = {
+        [1] = { at = 1796259740, v = { class = "WARRIOR", n = "Wretched Zombie", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+        [2] = { at = 1796259767, v = { class = "WARRIOR", n = "Wretched Zombie", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+      },
+      [1506] = {
+        [3] = { at = 1796259371, v = { class = "WARRIOR", n = "Scarlet Convert", run = 6, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1508] = {
+        [1] = { at = 1796259094, v = { class = "WARRIOR", fam = "Wolf", n = "Young Scavenger", run = 6, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+      },
+      [1509] = {
+        [2] = { at = 1796259370, v = { class = "WARRIOR", fam = "Wolf", n = "Ragged Scavenger", run = 6, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+        [3] = { at = 1796259410, v = { class = "WARRIOR", fam = "Wolf", n = "Ragged Scavenger", run = 6, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+      },
+      [1512] = {
+        [1] = { at = 1796259398, v = { class = "WARRIOR", fam = "Bat", n = "Duskbat", run = 6, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+        [2] = { at = 1796258156, v = { class = "WARRIOR", fam = "Bat", n = "Duskbat", run = 6, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+      },
+      [1513] = {
+        [3] = { at = 1796259324, v = { class = "WARRIOR", fam = "Bat", n = "Mangy Duskbat", run = 6, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+        [4] = { at = 1796259381, v = { class = "WARRIOR", fam = "Bat", n = "Mangy Duskbat", run = 6, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+      },
       [1515] = {
-        [14] = { at = 1796262138, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, n = "Executor Zygand", run = 9, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+        [14] = { at = 1796262138, v = { armor = 650, class = "WARRIOR", dmax = 32.32, dmin = 24.36, n = "Executor Zygand", run = 9, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1518] = {
+        [20] = { at = 1796262129, v = { armor = 861, class = "WARRIOR", dmax = 46.8, dmin = 35.29, n = "Apothecary Johaan", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [1519] = {
         [23] = { at = 1796259832, v = { class = "WARRIOR", n = "Deathguard Simmer", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1525] = {
+        [5] = { at = 1796261359, v = { class = "WARRIOR", n = "Rotting Dead", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+        [6] = { at = 1796261288, v = { class = "WARRIOR", n = "Rotting Dead", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
       },
       [1526] = {
         [6] = { at = 1796261356, v = { class = "WARRIOR", n = "Ravaged Corpse", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
@@ -4209,6 +4714,9 @@ GanderData = {
       [1537] = {
         [8] = { at = 1795927360, v = { class = "WARRIOR", n = "Scarlet Zealot", run = 6, spd = 3, ty = "Humanoid", z = "Tirisfal Glades" } },
         [9] = { at = 1795911630, v = { class = "WARRIOR", n = "Scarlet Zealot", run = 6, spd = 3, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1544] = {
+        [9] = { at = 1796304095, v = { class = "PALADIN", n = "Vile Fin Minor Oracle", run = 6, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [1547] = {
         [5] = { at = 1795910496, v = { class = "WARRIOR", n = "Decrepit Darkhound", run = 6, spd = 2, ty = "Demon", z = "Tirisfal Glades" } },
@@ -4235,11 +4743,31 @@ GanderData = {
       [1564] = {
         [43] = { at = 1795733680, v = { class = "MAGE", n = "Bloodsail Warlock", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
+      [1568] = {
+        [5] = { at = 1796258018, v = { class = "WARRIOR", n = "Undertaker Mordo", run = 8, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1569] = {
+        [5] = { at = 1796259589, v = { armor = 126, class = "WARRIOR", dmax = 6.17, dmin = 4.65, n = "Shadow Priest Sarvis", run = 8, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1570] = {
+        [5] = { at = 1796259555, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Executor Arren", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [1652] = {
         [24] = { at = 1796262142, v = { armor = 1202, class = "WARRIOR", dmax = 54.87, dmin = 41.39, n = "Deathguard Burgess", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
+      [1661] = {
+        [3] = { at = 1796259462, v = { armor = 46, class = "WARRIOR", dmax = 4.46, dmin = 3.36, n = "Novice Elreth", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [1669] = {
         [20] = { at = 1795926930, v = { class = "WARRIOR", n = "Defias Profiteer", run = 8, spd = 1.5, ty = "Humanoid", z = "Westfall" } },
+      },
+      [1674] = {
+        [6] = { at = 1796261961, v = { class = "WARRIOR", n = "Rot Hide Gnoll", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+        [7] = { at = 1796262027, v = { class = "WARRIOR", n = "Rot Hide Gnoll", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+      },
+      [1675] = {
+        [7] = { at = 1796262002, v = { class = "WARRIOR", n = "Rot Hide Mongrel", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+        [8] = { at = 1796261928, v = { class = "WARRIOR", n = "Rot Hide Mongrel", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
       },
       [1713] = {
         [42] = { at = 1795808619, v = { class = "WARRIOR", fam = "Cat", n = "Elder Shadowmaw Panther", run = 8, spd = 1.5, ty = "Beast", z = "Stranglethorn Vale" } },
@@ -4251,11 +4779,35 @@ GanderData = {
         [16] = { at = 1795922898, v = { class = "WARRIOR", n = "Defias Worker", ty = "Humanoid", z = "The Deadmines" } },
         [17] = { at = 1795922889, v = { class = "WARRIOR", n = "Defias Worker", ty = "Humanoid", z = "The Deadmines" } },
       },
+      [1736] = {
+        [55] = { at = 1796259585, v = { class = "WARRIOR", n = "Deathguard Randolph", run = 10, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1737] = {
+        [55] = { at = 1796258042, v = { class = "WARRIOR", n = "Deathguard Oliver", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [1738] = {
         [21] = { at = 1795897277, v = { class = "WARRIOR", n = "Deathguard Terrence", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
+      [1739] = {
+        [55] = { at = 1796259582, v = { class = "WARRIOR", n = "Deathguard Phillip", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1740] = {
+        [7] = { at = 1796259736, v = { armor = 294, class = "WARRIOR", dmax = 14.19, dmin = 10.7, n = "Deathguard Saltain", run = 10, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1741] = {
+        [55] = { at = 1796259726, v = { class = "WARRIOR", n = "Deathguard Bartrand", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1742] = {
+        [22] = { at = 1796260891, v = { armor = 1118, class = "WARRIOR", dmax = 50.91, dmin = 38.37, n = "Deathguard Bartholomew", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1743] = {
+        [22] = { at = 1796260891, v = { armor = 1118, class = "WARRIOR", dmax = 50.91, dmin = 38.37, n = "Deathguard Lawrence", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [1744] = {
         [24] = { at = 1796260010, v = { armor = 1202, class = "WARRIOR", dmax = 54.87, dmin = 41.39, n = "Deathguard Mort", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [1745] = {
+        [22] = { at = 1796262134, v = { armor = 1118, class = "WARRIOR", dmax = 50.91, dmin = 38.37, n = "Deathguard Morris", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [1746] = {
         [21] = { at = 1796262136, v = { armor = 1076, class = "WARRIOR", dmax = 48.56, dmin = 36.61, n = "Deathguard Cyrus", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
@@ -4310,6 +4862,9 @@ GanderData = {
       [1782] = {
         [13] = { at = 1795834155, v = { class = "WARRIOR", n = "Moonrage Darksoul", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
+      [1788] = {
+        [57] = { at = 1796020168, v = { class = "WARRIOR", n = "Skeletal Warlord", rk = "ELITE", run = 8, spd = 2.5, ty = "Undead", z = "Western Plaguelands" } },
+      },
       [1794] = {
         [54] = { at = 1795832987, v = { class = "PALADIN", n = "Soulless Ghoul", run = 8, spd = 2, ty = "Undead", z = "Western Plaguelands" } },
         [55] = { at = 1796020171, v = { class = "PALADIN", n = "Soulless Ghoul", run = 8, spd = 2, ty = "Undead", z = "Western Plaguelands" } },
@@ -4321,8 +4876,17 @@ GanderData = {
         [12] = { at = 1795643341, v = { class = "WARRIOR", fam = "Bear", n = "Giant Grizzled Bear", run = 8, spd = 2, ty = "Beast", z = "Silverpine Forest" } },
         [13] = { at = 1795648145, v = { class = "WARRIOR", fam = "Bear", n = "Giant Grizzled Bear", run = 8, spd = 2, ty = "Beast", z = "Silverpine Forest" } },
       },
+      [1811] = {
+        [58] = { at = 1796020183, v = { class = "WARRIOR", fam = "Carrion Bird", n = "Plaguewing Vulture", run = 10, spd = 2, ty = "Beast", z = "Western Plaguelands" } },
+      },
+      [1815] = {
+        [52] = { at = 1796020142, v = { class = "WARRIOR", fam = "Bear", n = "Diseased Black Bear", run = 8, spd = 2, ty = "Beast", z = "Western Plaguelands" } },
+      },
       [1822] = {
         [51] = { at = 1795911347, v = { class = "WARRIOR", fam = "Spider", n = "Venom Mist Lurker", run = 8, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
+      },
+      [1852] = {
+        [61] = { at = 1796020168, v = { class = "PALADIN", n = "Araj the Summoner", rk = "ELITE", run = 8, spd = 2, ty = "Undead", z = "Western Plaguelands" } },
       },
       [1860] = {
         [10] = { at = 1795998356, v = { class = "PALADIN", fam = "Voidwalker", n = "Belnuz", run = 8, spd = 1.74, ty = "Demon", z = "Durotar" } },
@@ -4362,6 +4926,10 @@ GanderData = {
         [19] = { at = 1795996047, v = { class = "MAGE", n = "Dalaran Wizard", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
         [20] = { at = 1796073896, v = { class = "MAGE", n = "Dalaran Wizard", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
+      [1890] = {
+        [2] = { at = 1796259771, v = { class = "WARRIOR", n = "Rattlecage Skeleton", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+        [3] = { at = 1796259774, v = { class = "WARRIOR", n = "Rattlecage Skeleton", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+      },
       [1891] = {
         [14] = { at = 1795999232, v = { class = "WARRIOR", n = "Pyrewood Watcher", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
@@ -4380,6 +4948,9 @@ GanderData = {
       [1895] = {
         [14] = { at = 1795837638, v = { class = "PALADIN", n = "Pyrewood Elder", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
         [15] = { at = 1795837664, v = { class = "PALADIN", n = "Pyrewood Elder", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
+      },
+      [1896] = {
+        [15] = { at = 1795933772, v = { class = "PALADIN", n = "Moonrage Elder", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
       [1907] = {
         [43] = { at = 1795733539, v = { class = "WARRIOR", n = "Naga Explorer", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
@@ -4400,8 +4971,18 @@ GanderData = {
         [16] = { at = 1795934397, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
         [17] = { at = 1795934382, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
+      [1914] = {
+        [15] = { at = 1795994692, v = { class = "MAGE", n = "Dalaran Mage", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
+        [16] = { at = 1795934789, v = { class = "MAGE", n = "Dalaran Mage", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
+      },
       [1915] = {
         [18] = { at = 1795381715, v = { class = "MAGE", run = 8, spd = 2 } },
+      },
+      [1918] = {
+        [3] = { at = 1796259275, v = { class = "WARRIOR", n = "Karrel Grayves", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+      },
+      [1919] = {
+        [5] = { at = 1796259273, v = { class = "WARRIOR", n = "Samuel Fipps", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
       },
       [1923] = {
         [16] = { at = 1795837078, v = { class = "WARRIOR", fam = "Wolf", n = "Bloodsnout Worg", run = 8, spd = 2, ty = "Beast", z = "Silverpine Forest" } },
@@ -4432,6 +5013,10 @@ GanderData = {
         [17] = { at = 1795838702, v = { class = "PALADIN", n = "Rot Hide Plague Weaver", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
         [18] = { at = 1795839268, v = { class = "PALADIN", n = "Rot Hide Plague Weaver", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
       },
+      [1941] = {
+        [6] = { at = 1796261744, v = { class = "WARRIOR", n = "Rot Hide Graverobber", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+        [7] = { at = 1796262053, v = { class = "WARRIOR", n = "Rot Hide Graverobber", run = 6, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+      },
       [1952] = {
         [30] = { at = 1795846436, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "High Executor Hadrec", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
@@ -4459,11 +5044,19 @@ GanderData = {
         [17] = { at = 1795839436, v = { class = "PALADIN", n = "Vile Fin Tidecaller", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
         [18] = { at = 1795839056, v = { class = "PALADIN", n = "Vile Fin Tidecaller", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
+      [1973] = {
+        [20] = { at = 1795935335, v = { class = "WARRIOR", n = "Ravenclaw Guardian", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
+        [21] = { at = 1795935393, v = { class = "WARRIOR", n = "Ravenclaw Guardian", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
+      },
+      [1974] = {
+        [19] = { at = 1795935328, v = { class = "WARRIOR", n = "Ravenclaw Drudger", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
+        [20] = { at = 1795935407, v = { class = "WARRIOR", n = "Ravenclaw Drudger", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
+      },
       [1983] = {
         [14] = { at = 1795836762, v = { class = "WARRIOR", n = "Nightlash", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
       },
       [2050] = {
-        [14] = { at = 1796238711, v = { armor = 650, class = "WARRIOR", dmax = 13.47, dmin = 10.15, n = "Raleigh Andrean", run = 8, spd = 1, ty = "Humanoid", z = "Undercity" } },
+        [14] = { at = 1796238711, v = { armor = 650, class = "WARRIOR", dmax = 16.16, dmin = 12.18, n = "Raleigh Andrean", run = 8, spd = 1, ty = "Humanoid", z = "Undercity" } },
       },
       [2053] = {
         [18] = { at = 1795837401, v = { class = "WARRIOR", n = "Haggard Refugee", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
@@ -4482,14 +5075,44 @@ GanderData = {
       [2093] = {
         [20] = { at = 1795909174, v = { class = "WARRIOR", n = "Einar Stonegrip", run = 8, spd = 1.5, ty = "Humanoid", z = "Wetlands" } },
       },
+      [2114] = {
+        [5] = { at = 1796262131, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Faruza", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2115] = {
+        [5] = { at = 1796258988, v = { class = "WARRIOR", n = "Joshua Kien", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2118] = {
+        [9] = { at = 1796262172, v = { class = "WARRIOR", n = "Abigail Shiel", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [2120] = {
         [22] = { at = 1795934410, v = { class = "MAGE", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
       [2121] = {
         [20] = { at = 1795838177, v = { armor = 861, class = "WARRIOR", dmax = 29.26, dmin = 22.04, n = "Shadow Priest Allister", run = 8, spd = 1.5, ty = "Humanoid", z = "Silverpine Forest" } },
       },
+      [2123] = {
+        [5] = { at = 1796259463, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Dark Cleric Duesten", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2124] = {
+        [5] = { at = 1796259571, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Isabella", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2126] = {
+        [5] = { at = 1796259577, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Maximillion", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2128] = {
+        [14] = { at = 1796262243, v = { armor = 650, class = "WARRIOR", dmax = 32.32, dmin = 24.36, n = "Cain Firesong", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2129] = {
+        [17] = { at = 1796262204, v = { armor = 756, class = "WARRIOR", dmax = 39.86, dmin = 30.05, n = "Dark Cleric Beryl", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2131] = {
+        [16] = { at = 1796262184, v = { armor = 721, class = "WARRIOR", dmax = 37.19, dmin = 28.03, n = "Austil de Mon", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [2134] = {
         [10] = { at = 1795897277, v = { class = "WARRIOR", n = "Mrs. Winters", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2137] = {
+        [12] = { at = 1796260019, v = { class = "WARRIOR", n = "Eliza Callen", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [2140] = {
         [18] = { at = 1795381876, v = { class = "WARRIOR", run = 8, spd = 2 } },
@@ -4516,7 +5139,7 @@ GanderData = {
         [25] = { at = 1795940381, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Sharlindra", run = 8, spd = 2, ty = "Undead", z = "Undercity" } },
       },
       [2229] = {
-        [25] = { at = 1796304810, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Krusk", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
+        [25] = { at = 1796304810, v = { armor = 1037, class = "WARRIOR", dmax = 57.01, dmin = 42.96, n = "Krusk", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
       },
       [2230] = {
         [1] = { at = 1796067270, v = { armor = 20, class = "WARRIOR", dmax = 1.76, dmin = 1.43, n = "Umpi", run = 8, spd = 2, ty = "Beast", z = "Hillsbrad Foothills" } },
@@ -4598,13 +5221,25 @@ GanderData = {
         [39] = { at = 1795786435, v = { class = "WARRIOR", n = "Crushridge Warmonger", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
       },
       [2308] = {
-        [40] = { at = 1796270022, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Andrew Brownell", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [40] = { at = 1796270022, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Andrew Brownell", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+      },
+      [2310] = {
+        [5] = { at = 1796262163, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Jamie Nore", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [2311] = {
         [5] = { at = 1795911208, v = { class = "WARRIOR", n = "Doreen Beltis", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
+      [2314] = {
+        [5] = { at = 1796261447, v = { class = "WARRIOR", n = "Sahvan Bloodshadow", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [2315] = {
+        [5] = { at = 1796258976, v = { class = "WARRIOR", n = "Maquell Ebonwood", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [2323] = {
         [17] = { at = 1795572751, v = { class = "WARRIOR", fam = "Tallstrider", n = "Giant Foreststrider", run = 10, spd = 2, ty = "Beast", z = "Darkshore" } },
+      },
+      [2332] = {
+        [21] = { at = 1795935796, v = { class = "WARRIOR", n = "Valdred Moray", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
       [2347] = {
         [40] = { at = 1795746767, v = { class = "WARRIOR", n = "Wild Gryphon", run = 8, spd = 2, ty = "Beast", z = "Hillsbrad Foothills" } },
@@ -4640,6 +5275,9 @@ GanderData = {
       [2384] = {
         [23] = { at = 1796083880, v = { class = "WARRIOR", fam = "Cat", n = "Starving Mountain Lion", run = 10, spd = 1.2, ty = "Beast", z = "Hillsbrad Foothills" } },
         [24] = { at = 1795915386, v = { class = "WARRIOR", fam = "Cat", n = "Starving Mountain Lion", run = 10, spd = 1.2, ty = "Beast", z = "Hillsbrad Foothills" } },
+      },
+      [2387] = {
+        [26] = { at = 1795995905, v = { class = "MAGE", n = "Hillsbrad Councilman", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
       },
       [2388] = {
         [30] = { at = 1796077069, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Innkeeper Shay", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
@@ -4717,7 +5355,7 @@ GanderData = {
         [32] = { at = 1795913616, v = { armor = 1539, class = "WARRIOR", dmax = 59.49, dmin = 44.85, n = "Deathguard Humbert", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
       },
       [2425] = {
-        [-1] = { at = 1796333340, v = { armor = 2978, class = "PALADIN", def = 310, dmax = 2114.4, dmin = 1975.48, n = "Varimathras", rk = "WORLDBOSS", run = 8, spd = 2, ty = "Demon", z = "Undercity" } },
+        [-1] = { at = 1796333340, v = { armor = 2978, class = "PALADIN", def = 310, dmax = 2464.42, dmin = 2297.71, n = "Varimathras", rk = "WORLDBOSS", run = 8, spd = 2, ty = "Demon", z = "Undercity" } },
       },
       [2427] = {
         [24] = { at = 1795787945, v = { class = "WARRIOR", n = "Jailor Eston", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
@@ -4747,10 +5385,10 @@ GanderData = {
         [45] = { at = 1796344958, v = { class = "WARRIOR", n = "Mortimer Montague", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [2464] = {
-        [60] = { at = 1796266787, v = { armor = 3566, class = "WARRIOR", dmax = 1378.58, dmin = 1039.53, n = "Commander Aggro'gosh", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [60] = { at = 1796266787, v = { armor = 3566, class = "WARRIOR", dmax = 1654.19, dmin = 1247.55, n = "Commander Aggro'gosh", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2465] = {
-        [45] = { at = 1796303049, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Far Seer Mok'thardin", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [45] = { at = 1796303049, v = { armor = 2742, class = "WARRIOR", dmax = 120.38, dmin = 90.78, n = "Far Seer Mok'thardin", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2483] = {
         [39] = { at = 1795739620, v = { class = "WARRIOR", n = "Jaquilina Dramet", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
@@ -4759,7 +5397,7 @@ GanderData = {
         [42] = { at = 1796187812, v = { armor = 2262, class = "WARRIOR", dmax = 82.74, dmin = 62.4, n = "Fin Fizracket", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2487] = {
-        [60] = { at = 1796266891, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Fleet Master Seahorn", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [60] = { at = 1796266891, v = { armor = 3566, class = "WARRIOR", dmax = 165.42, dmin = 124.76, n = "Fleet Master Seahorn", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2488] = {
         [34] = { at = 1796266875, v = { armor = 1353, class = "WARRIOR", dmax = 62.74, dmin = 47.3, n = "Deeg", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
@@ -4771,10 +5409,10 @@ GanderData = {
         [38] = { at = 1796102240, v = { armor = 1724, class = "WARRIOR", dmax = 69.85, dmin = 52.66, n = "Whiskey Slim", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2492] = {
-        [35] = { at = 1796253367, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Lexington Mortaim", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [35] = { at = 1796253367, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Lexington Mortaim", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [2494] = {
-        [40] = { at = 1796257801, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Privateer Bloads", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [40] = { at = 1796257801, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Privateer Bloads", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2495] = {
         [45] = { at = 1795563492, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Drizzlik", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
@@ -4783,7 +5421,7 @@ GanderData = {
         [60] = { at = 1795814835, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Baron Revilgaz", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2497] = {
-        [41] = { at = 1796266764, v = { armor = 2117, class = "WARRIOR", dmax = 77.86, dmin = 58.71, n = "Nimboya", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [41] = { at = 1796266764, v = { armor = 2117, class = "WARRIOR", dmax = 93.42, dmin = 70.47, n = "Nimboya", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2498] = {
         [34] = { at = 1796102101, v = { armor = 1353, class = "WARRIOR", dmax = 62.74, dmin = 47.3, n = "Crank Fizzlebub", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
@@ -4805,7 +5443,7 @@ GanderData = {
         [50] = { at = 1796184120, v = { class = "WARRIOR", fam = "Turtle", n = "Saltwater Snapjaw", run = 8, spd = 2, ty = "Beast", z = "The Hinterlands" } },
       },
       [2519] = {
-        [39] = { at = 1796266765, v = { armor = 1849, class = "WARRIOR", dmax = 72.04, dmin = 54.31, n = "Kin'weelay", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [39] = { at = 1796266765, v = { armor = 1849, class = "WARRIOR", dmax = 86.43, dmin = 65.19, n = "Kin'weelay", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2523] = {
         [13] = { at = 1795709668, v = { class = "WARRIOR", n = "Searing Totem", run = 7, spd = 2, ty = "Totem", z = "Zephras Isle" } },
@@ -4825,6 +5463,9 @@ GanderData = {
       },
       [2542] = {
         [50] = { at = 1795394374, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Catelyn the Blade", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+      },
+      [2554] = {
+        [32] = { at = 1796267942, v = { class = "WARRIOR", n = "Witherbark Axe Thrower", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
       [2559] = {
         [30] = { at = 1796270320, v = { class = "WARRIOR", fam = "Raptor", n = "Highland Strider", run = 8, spd = 2, ty = "Beast", z = "Arathi Highlands" } },
@@ -4870,6 +5511,13 @@ GanderData = {
       [2611] = {
         [42] = { at = 1795743753, v = { class = "WARRIOR", n = "Fozruk", rk = "ELITE", run = 8, spd = 2, ty = "Giant", z = "Arathi Highlands" } },
       },
+      [2618] = {
+        [33] = { at = 1796268812, v = { class = "WARRIOR", n = "Hammerfall Peon", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [34] = { at = 1796268807, v = { class = "WARRIOR", n = "Hammerfall Peon", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+      },
+      [2619] = {
+        [34] = { at = 1796268872, v = { class = "WARRIOR", n = "Hammerfall Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+      },
       [2620] = {
         [1] = { at = 1795908432, v = { class = "WARRIOR", n = "Prairie Dog", run = 6, spd = 2, ty = "Critter", z = "The Barrens" } },
       },
@@ -4884,6 +5532,9 @@ GanderData = {
       },
       [2626] = {
         [43] = { at = 1795528957, v = { class = "WARRIOR", n = "Old Man Heming", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+      },
+      [2628] = {
+        [33] = { at = 1796068478, v = { class = "WARRIOR", n = "Dalaran Worker", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
       },
       [2630] = {
         [28] = { at = 1795576741, v = { class = "WARRIOR", n = "Earthbind Totem", run = 7, spd = 2, ty = "Totem", z = "The Barrens" } },
@@ -4900,14 +5551,18 @@ GanderData = {
         [31] = { at = 1795999681, v = { class = "WARRIOR", n = "Mechanical Squirrel", run = 8, spd = 2, ty = "Beast", z = "Durotar" } },
         [32] = { at = 1795922976, v = { class = "WARRIOR", n = "Mechanical Squirrel", run = 8, spd = 2, ty = "Beast", z = "Thunder Bluff" } },
       },
+      [2701] = {
+        [38] = { at = 1796261605, v = { class = "WARRIOR", n = "Dustbelcher Ogre", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+        [39] = { at = 1796347389, v = { class = "WARRIOR", n = "Dustbelcher Ogre", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [2703] = {
         [40] = { at = 1796270102, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Zengu", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
       [2704] = {
-        [50] = { at = 1796334512, v = { armor = 3018, class = "WARRIOR", dmax = 785.39, dmin = 592.26, n = "Hanashi", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [50] = { at = 1796334512, v = { armor = 3018, class = "WARRIOR", dmax = 942.51, dmin = 710.67, n = "Hanashi", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [2706] = {
-        [40] = { at = 1796267693, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Tor'gan", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [40] = { at = 1796267693, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Tor'gan", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
       [2715] = {
         [39] = { at = 1796262392, v = { class = "WARRIOR", n = "Dustbelcher Brute", run = 8, spd = 2.6, ty = "Humanoid", z = "Badlands" } },
@@ -4938,7 +5593,7 @@ GanderData = {
         [40] = { at = 1796349889, v = { class = "WARRIOR", fam = "Wolf", n = "Elder Crag Coyote", run = 8, spd = 2, ty = "Beast", z = "Badlands" } },
       },
       [2731] = {
-        [36] = { at = 1796348413, v = { class = "WARRIOR", fam = "Cat", n = "Ridge Stalker", run = 5, spd = 1.3, ty = "Beast", z = "Badlands" } },
+        [36] = { at = 1796348413, v = { class = "WARRIOR", fam = "Cat", n = "Ridge Stalker", run = 10, spd = 1.3, ty = "Beast", z = "Badlands" } },
         [37] = { at = 1796348073, v = { class = "WARRIOR", fam = "Cat", n = "Ridge Stalker", run = 5, spd = 1.3, ty = "Beast", z = "Badlands" } },
       },
       [2732] = {
@@ -4953,6 +5608,11 @@ GanderData = {
         [37] = { at = 1796347539, v = { class = "WARRIOR", n = "Lesser Rock Elemental", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
         [38] = { at = 1796347513, v = { class = "WARRIOR", n = "Lesser Rock Elemental", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
         [39] = { at = 1796347514, v = { class = "WARRIOR", n = "Lesser Rock Elemental", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
+      },
+      [2736] = {
+        [42] = { at = 1796349438, v = { class = "WARRIOR", n = "Greater Rock Elemental", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
+        [43] = { at = 1796266300, v = { class = "WARRIOR", n = "Greater Rock Elemental", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
+        [44] = { at = 1796266289, v = { class = "WARRIOR", n = "Greater Rock Elemental", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
       },
       [2739] = {
         [35] = { at = 1796348105, v = { class = "WARRIOR", n = "Shadowforge Tunneler", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
@@ -4996,8 +5656,11 @@ GanderData = {
       [2772] = {
         [35] = { at = 1796270112, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Korin Fel", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
+      [2785] = {
+        [30] = { at = 1796062238, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Theldurin the Lost", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [2787] = {
-        [60] = { at = 1796269076, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Zaruk", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [60] = { at = 1796269076, v = { armor = 3566, class = "WARRIOR", dmax = 165.42, dmin = 124.76, n = "Zaruk", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
       [2792] = {
         [40] = { at = 1796270116, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Gor'mul", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
@@ -5060,7 +5723,7 @@ GanderData = {
         [44] = { at = 1795563494, v = { class = "WARRIOR", n = "Qixdi Goodstitch", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [2851] = {
-        [55] = { at = 1796270269, v = { armor = 3292, class = "WARRIOR", dmax = 436.44, dmin = 329.12, n = "Urda", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [55] = { at = 1796270269, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Urda", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
       [2855] = {
         [24] = { at = 1795885007, v = { armor = 1002, class = "WARRIOR", dmax = 45.73, dmin = 34.48, n = "Snang", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -5071,11 +5734,18 @@ GanderData = {
       [2858] = {
         [55] = { at = 1796170987, v = { armor = 3292, class = "WARRIOR", dmax = 436.44, dmin = 329.12, n = "Gringer", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
+      [2860] = {
+        [40] = { at = 1796262075, v = { armor = 1980, class = "WARRIOR", dmax = 66.87, dmin = 50.44, n = "Sigrun Ironhew", run = 8, spd = 1.5, ty = "Humanoid", z = "Badlands" } },
+      },
       [2861] = {
         [55] = { at = 1796346447, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Gorrik", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
       [2888] = {
         [50] = { at = 1796348290, v = { armor = 3018, class = "WARRIOR", dmax = 100.98, dmin = 76.14, n = "Garek", run = 8, spd = 1.5, ty = "Humanoid", z = "Badlands" } },
+      },
+      [2892] = {
+        [39] = { at = 1796263273, v = { class = "PALADIN", n = "Stonevault Seer", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+        [40] = { at = 1796348333, v = { class = "PALADIN", n = "Stonevault Seer", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
       [2893] = {
         [39] = { at = 1796263173, v = { class = "WARRIOR", n = "Stonevault Bonesnapper", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
@@ -5095,6 +5765,15 @@ GanderData = {
       [2914] = {
         [1] = { at = 1795659962, v = { class = "WARRIOR", n = "Snake", run = 6, spd = 2, ty = "Critter", z = "Feralas" } },
       },
+      [2919] = {
+        [45] = { at = 1796265788, v = { class = "WARRIOR", n = "Fam'retor Guardian", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
+      },
+      [2920] = {
+        [31] = { at = 1796347958, v = { class = "WARRIOR", n = "Lucien Tosselwrench", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
+      [2921] = {
+        [36] = { at = 1796347959, v = { armor = 1494, class = "WARRIOR", dmax = 79.22, dmin = 59.72, n = "Lotwil Veriatus", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [2922] = {
         [5] = { at = 1796261318, v = { class = "WARRIOR", n = "Servo", run = 8, spd = 2, ty = "Mechanical", z = "Badlands" } },
       },
@@ -5109,7 +5788,7 @@ GanderData = {
         [21] = { at = 1795397548, v = { armor = 897, class = "WARRIOR", dmax = 40.47, dmin = 30.51, run = 8, spd = 2 } },
       },
       [2948] = {
-        [25] = { at = 1796269216, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Mull Thunderhorn", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [25] = { at = 1796269216, v = { armor = 1037, class = "WARRIOR", dmax = 57.01, dmin = 42.96, n = "Mull Thunderhorn", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [2949] = {
         [5] = { at = 1795394573, v = { class = "PALADIN", run = 6, spd = 2 } },
@@ -5247,10 +5926,10 @@ GanderData = {
         [11] = { at = 1795817287, v = { armor = 545, class = "WARRIOR", dmax = 19.61, dmin = 14.79, n = "Seer Wiserunner", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [2985] = {
-        [9] = { at = 1796269215, v = { armor = 412, class = "WARRIOR", dmax = 15.75, dmin = 11.88, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [9] = { at = 1796269215, v = { armor = 412, class = "WARRIOR", dmax = 18.92, dmin = 14.23, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [2986] = {
-        [29] = { at = 1796174394, v = { armor = 1177, class = "WARRIOR", dmax = 54.32, dmin = 40.97, n = "Dorn Plainstalker", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
+        [29] = { at = 1796174394, v = { armor = 1177, class = "WARRIOR", dmax = 65.18, dmin = 49.17, n = "Dorn Plainstalker", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
       },
       [2987] = {
         [12] = { at = 1795798507, v = { armor = 580, class = "WARRIOR", dmax = 22.43, dmin = 16.91, n = "Eyahn Eagletalon", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -5270,13 +5949,13 @@ GanderData = {
         [9] = { at = 1796089054, v = { armor = 412, class = "WARRIOR", dmax = 15.75, dmin = 11.88, n = "Greatmother Hawkwind", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [2993] = {
-        [10] = { at = 1796269217, v = { armor = 518, class = "WARRIOR", dmax = 17.37, dmin = 13.11, n = "Baine Bloodhoof", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [10] = { at = 1796269217, v = { armor = 518, class = "WARRIOR", dmax = 20.86, dmin = 15.72, n = "Baine Bloodhoof", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [2994] = {
         [9] = { at = 1795800222, v = { class = "WARRIOR", n = "Ancestral Spirit", ty = "Humanoid", z = "Mulgore" } },
       },
       [2995] = {
-        [55] = { at = 1796390285, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Tal", r2 = 7, r3 = 7, r4 = 7, r5 = 30, r6 = 7, rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [55] = { at = 1796390285, v = { armor = 3495, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Tal", r2 = 7, r3 = 7, r4 = 7, r5 = 7, r6 = 7, rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [2996] = {
         [45] = { at = 1796084452, v = { class = "WARRIOR", n = "Torn", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -5285,7 +5964,7 @@ GanderData = {
         [30] = { at = 1796347664, v = { class = "WARRIOR", n = "Jyn Stonehoof", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [2998] = {
-        [35] = { at = 1796389965, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Karn Stonehoof", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [35] = { at = 1796389965, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Karn Stonehoof", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [2999] = {
         [30] = { at = 1796390002, v = { class = "WARRIOR", n = "Taur Stonehoof", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -5300,7 +5979,7 @@ GanderData = {
         [30] = { at = 1796390136, v = { class = "WARRIOR", n = "Fyr Mistrunner", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3004] = {
-        [35] = { at = 1796347120, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [35] = { at = 1796347120, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3005] = {
         [30] = { at = 1796347123, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -5311,8 +5990,11 @@ GanderData = {
       [3008] = {
         [24] = { at = 1796016616, v = { armor = 1002, class = "WARRIOR", dmax = 45.73, dmin = 34.48, n = "Mak", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
+      [3009] = {
+        [35] = { at = 1796347076, v = { class = "WARRIOR", n = "Bena Winterhoof", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+      },
       [3011] = {
-        [35] = { at = 1796347064, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Teg Dawnstrider", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [35] = { at = 1796347064, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Teg Dawnstrider", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3012] = {
         [30] = { at = 1796347060, v = { class = "WARRIOR", n = "Nata Dawnstrider", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -5326,11 +6008,17 @@ GanderData = {
       [3015] = {
         [30] = { at = 1796169430, v = { class = "WARRIOR", n = "Kuna Thunderhorn", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
+      [3016] = {
+        [30] = { at = 1795938266, v = { class = "WARRIOR", n = "Tand", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+      },
       [3017] = {
         [30] = { at = 1796169429, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3018] = {
         [30] = { at = 1795573718, v = { class = "WARRIOR", n = "Hogor Thunderhoof", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+      },
+      [3020] = {
+        [30] = { at = 1796170798, v = { class = "WARRIOR", n = "Etu Ragetotem", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3021] = {
         [30] = { at = 1795831987, v = { class = "WARRIOR", n = "Kard Ragetotem", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -5348,7 +6036,7 @@ GanderData = {
         [40] = { at = 1795902264, v = { class = "WARRIOR", n = "Naal Mistrunner", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3028] = {
-        [45] = { at = 1796335851, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Kah Mistrunner", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [45] = { at = 1796335851, v = { armor = 2742, class = "WARRIOR", dmax = 120.38, dmin = 90.78, n = "Kah Mistrunner", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3029] = {
         [40] = { at = 1795902204, v = { class = "WARRIOR", n = "Sewa Mistrunner", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -5390,20 +6078,23 @@ GanderData = {
       [3045] = {
         [50] = { at = 1795832070, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Malakai Cross", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
+      [3049] = {
+        [50] = { at = 1796170919, v = { armor = 3018, class = "WARRIOR", dmax = 118.06, dmin = 90.47, n = "Thurston Xane", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+      },
       [3050] = {
-        [21] = { at = 1796347121, v = { armor = 897, class = "WARRIOR", dmax = 40.47, dmin = 30.51, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [21] = { at = 1796347121, v = { armor = 897, class = "WARRIOR", dmax = 48.56, dmin = 36.61, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3051] = {
         [12] = { at = 1795397038, v = { class = "WARRIOR", run = 8, spd = 2 } },
       },
       [3052] = {
-        [21] = { at = 1796269245, v = { armor = 897, class = "WARRIOR", dmax = 40.47, dmin = 30.51, n = "Skorn Whitecloud", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [21] = { at = 1796269245, v = { armor = 897, class = "WARRIOR", dmax = 48.56, dmin = 36.61, n = "Skorn Whitecloud", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3053] = {
         [30] = { at = 1795669017, v = { class = "WARRIOR", n = "Synge", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
       },
       [3054] = {
-        [7] = { at = 1796269237, v = { armor = 245, class = "WARRIOR", dmax = 11.84, dmin = 8.89, n = "Zarlman Two-Moons", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [7] = { at = 1796269237, v = { armor = 245, class = "WARRIOR", dmax = 14.19, dmin = 10.7, n = "Zarlman Two-Moons", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3055] = {
         [10] = { at = 1795392594, v = { armor = 518, class = "WARRIOR", dmax = 17.37, dmin = 13.11, run = 8, spd = 2 } },
@@ -5435,6 +6126,9 @@ GanderData = {
       [3067] = {
         [12] = { at = 1795389493, v = { armor = 580, class = "WARRIOR", dmax = 22.43, dmin = 16.91, run = 8, spd = 2 } },
       },
+      [3069] = {
+        [23] = { at = 1796269190, v = { armor = 967, class = "WARRIOR", dmax = 52.63, dmin = 39.66, n = "Chaw Stronghide", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+      },
       [3072] = {
         [8] = { at = 1796087047, v = { class = "WARRIOR", n = "Kawnie Softbreeze", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
@@ -5443,6 +6137,9 @@ GanderData = {
       },
       [3075] = {
         [10] = { at = 1796090092, v = { class = "WARRIOR", n = "Bronk Steelrage", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+      },
+      [3079] = {
+        [14] = { at = 1796269197, v = { class = "WARRIOR", n = "Varg Windwhisper", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3080] = {
         [13] = { at = 1796269198, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
@@ -5726,10 +6423,10 @@ GanderData = {
         [55] = { at = 1795383159, v = { class = "WARRIOR", run = 8, spd = 2 } },
       },
       [3212] = {
-        [14] = { at = 1796269207, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [14] = { at = 1796269207, v = { armor = 650, class = "WARRIOR", dmax = 32.32, dmin = 24.36, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3216] = {
-        [37] = { at = 1796333795, v = { armor = 1607, class = "WARRIOR", dmax = 68.07, dmin = 51.34, n = "Neeru Fireblade", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [37] = { at = 1796333795, v = { armor = 1607, class = "WARRIOR", dmax = 81.69, dmin = 61.6, n = "Neeru Fireblade", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3217] = {
         [14] = { at = 1795889138, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
@@ -5744,13 +6441,13 @@ GanderData = {
         [14] = { at = 1795816788, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3222] = {
-        [14] = { at = 1796269222, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, n = "Brave Wildrunner", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [14] = { at = 1796269222, v = { armor = 650, class = "WARRIOR", dmax = 32.32, dmin = 24.36, n = "Brave Wildrunner", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3223] = {
         [14] = { at = 1795390540, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, run = 8, spd = 2 } },
       },
       [3224] = {
-        [14] = { at = 1796269199, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [14] = { at = 1796269199, v = { armor = 650, class = "WARRIOR", dmax = 32.32, dmin = 24.36, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3227] = {
         [10] = { at = 1795830706, v = { class = "WARRIOR", fam = "Raptor", n = "Corrupted Bloodtalon Scythemaw", run = 8, spd = 2, ty = "Beast", z = "Durotar" } },
@@ -5936,7 +6633,7 @@ GanderData = {
         [17] = { at = 1795404412, v = { class = "WARRIOR", run = 8, spd = 2 } },
       },
       [3284] = {
-        [14] = { at = 1795916322, v = { class = "WARRIOR", n = "Venture Co. Drudger", run = 8.33, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [14] = { at = 1795916322, v = { class = "WARRIOR", n = "Venture Co. Drudger", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
         [15] = { at = 1796346747, v = { class = "WARRIOR", n = "Venture Co. Drudger", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3285] = {
@@ -5978,7 +6675,7 @@ GanderData = {
         [45] = { at = 1796267928, v = { armor = 2742, class = "WARRIOR", dmax = 120.38, dmin = 90.78, n = "Karus", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3310] = {
-        [55] = { at = 1796334735, v = { armor = 3292, class = "WARRIOR", dmax = 436.44, dmin = 329.12, n = "Doras", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [55] = { at = 1796334735, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Doras", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3313] = {
         [30] = { at = 1795583544, v = { class = "WARRIOR", n = "Trak'gen", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -5996,7 +6693,7 @@ GanderData = {
         [30] = { at = 1795877798, v = { class = "WARRIOR", n = "Sana", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3320] = {
-        [45] = { at = 1796267815, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Soran", r2 = 20, r3 = 20, r4 = 20, r5 = 20, r6 = 20, run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [45] = { at = 1796267815, v = { armor = 3005, class = "WARRIOR", dmax = 120.53, dmin = 90.92, n = "Soran", r2 = 14, r3 = 14, r4 = 14, r5 = 14, r6 = 14, run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3321] = {
         [30] = { at = 1795877799, v = { class = "WARRIOR", n = "Morgum", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -6047,7 +6744,7 @@ GanderData = {
         [15] = { at = 1795716157, v = { armor = 685, class = "WARRIOR", dmax = 29.34, dmin = 22.08, n = "Kargal Battlescar", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3338] = {
-        [60] = { at = 1796336635, v = { armor = 3566, class = "WARRIOR", dmax = 1378.58, dmin = 1039.53, n = "Sergra Darkthorn", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [60] = { at = 1796336635, v = { armor = 3566, class = "WARRIOR", dmax = 1654.19, dmin = 1247.55, n = "Sergra Darkthorn", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3339] = {
         [25] = { at = 1795849193, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Captain Thalo'thas Brightsun", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6065,10 +6762,10 @@ GanderData = {
         [35] = { at = 1795829974, v = { class = "WARRIOR", n = "Kithas", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3347] = {
-        [35] = { at = 1796169237, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Yelmak", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [35] = { at = 1796169237, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Yelmak", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3348] = {
-        [30] = { at = 1796169223, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Kor'geld", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [30] = { at = 1796169223, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Kor'geld", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3350] = {
         [30] = { at = 1795388372, v = { class = "WARRIOR", n = "Asoran", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -6102,6 +6799,9 @@ GanderData = {
       },
       [3365] = {
         [35] = { at = 1795579890, v = { class = "WARRIOR", n = "Karolek", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+      },
+      [3366] = {
+        [30] = { at = 1796346002, v = { class = "WARRIOR", n = "Tamar", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3367] = {
         [30] = { at = 1795833680, v = { class = "WARRIOR", n = "Felika", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -6161,19 +6861,22 @@ GanderData = {
         [32] = { at = 1795834053, v = { armor = 1283, class = "WARRIOR", dmax = 59.49, dmin = 44.85, n = "Jorn Skyseer", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3389] = {
-        [28] = { at = 1796326514, v = { armor = 1142, class = "WARRIOR", dmax = 52.45, dmin = 39.54, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [28] = { at = 1796326514, v = { armor = 1142, class = "WARRIOR", dmax = 62.94, dmin = 47.44, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3390] = {
         [22] = { at = 1795832969, v = { armor = 932, class = "WARRIOR", dmax = 42.41, dmin = 31.99, n = "Apothecary Helbrim", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3391] = {
-        [60] = { at = 1796337717, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Gazlowe", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [60] = { at = 1796337717, v = { armor = 3566, class = "WARRIOR", dmax = 165.42, dmin = 124.76, n = "Gazlowe", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3392] = {
         [24] = { at = 1795576471, v = { class = "PALADIN", n = "Prospector Khazgorm", run = 8, spd = 2.4, ty = "Humanoid", z = "The Barrens" } },
       },
       [3393] = {
         [20] = { at = 1795406542, v = { class = "WARRIOR", run = 8, spd = 2 } },
+      },
+      [3396] = {
+        [19] = { at = 1795920710, v = { class = "WARRIOR", n = "Hezrul Bloodmark", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3397] = {
         [14] = { at = 1796184237, v = { class = "PALADIN", n = "Kolkar Bloodcharger", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6199,6 +6902,9 @@ GanderData = {
       },
       [3405] = {
         [30] = { at = 1795825079, v = { class = "WARRIOR", n = "Zeal'aya", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+      },
+      [3406] = {
+        [50] = { at = 1796071431, v = { class = "WARRIOR", n = "Xor'juul", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [3408] = {
         [40] = { at = 1795669923, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Zel'mak", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -6244,7 +6950,7 @@ GanderData = {
         [18] = { at = 1795750407, v = { class = "WARRIOR", run = 9.03, spd = 2, ty = "Beast", z = "The Barrens" } },
       },
       [3428] = {
-        [12] = { at = 1796326372, v = { armor = 580, class = "WARRIOR", dmax = 22.43, dmin = 16.91, n = "Korran", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [12] = { at = 1796326372, v = { armor = 580, class = "WARRIOR", dmax = 26.93, dmin = 20.28, n = "Korran", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3429] = {
         [42] = { at = 1795832487, v = { armor = 2262, class = "WARRIOR", dmax = 82.74, dmin = 62.4, n = "Thork", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6256,7 +6962,7 @@ GanderData = {
         [10] = { at = 1796336317, v = { armor = 518, class = "WARRIOR", dmax = 20.86, dmin = 15.72, n = "Grenthar", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3432] = {
-        [15] = { at = 1796336271, v = { armor = 685, class = "WARRIOR", dmax = 29.34, dmin = 22.08, n = "Mankrik", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [15] = { at = 1796336271, v = { armor = 685, class = "WARRIOR", dmax = 35.19, dmin = 26.51, n = "Mankrik", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3433] = {
         [14] = { at = 1795749756, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, n = "Tatternack Steelforge", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6277,7 +6983,7 @@ GanderData = {
         [62] = { at = 1795902090, v = { armor = 3677, class = "WARRIOR", dmax = 143.09, dmin = 107.92, n = "Melor Stonehoof", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3442] = {
-        [15] = { at = 1796337694, v = { armor = 685, class = "WARRIOR", dmax = 29.34, dmin = 22.08, n = "Sputtervalve", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [15] = { at = 1796337694, v = { armor = 685, class = "WARRIOR", dmax = 35.19, dmin = 26.51, n = "Sputtervalve", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3443] = {
         [13] = { at = 1795831553, v = { class = "WARRIOR", n = "Grub", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6289,13 +6995,13 @@ GanderData = {
         [18] = { at = 1795403905, v = { class = "WARRIOR" } },
       },
       [3446] = {
-        [17] = { at = 1796337750, v = { armor = 756, class = "WARRIOR", dmax = 33.21, dmin = 25.05, n = "Mebok Mizzyrix", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [17] = { at = 1796337750, v = { armor = 756, class = "WARRIOR", dmax = 39.86, dmin = 30.05, n = "Mebok Mizzyrix", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3447] = {
         [24] = { at = 1796097962, v = { class = "WARRIOR", n = "Pawe Mistrunner", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3448] = {
-        [22] = { at = 1796337356, v = { armor = 932, class = "WARRIOR", dmax = 42.41, dmin = 31.99, n = "Tonga Runetotem", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [22] = { at = 1796337356, v = { armor = 932, class = "WARRIOR", dmax = 50.91, dmin = 38.37, n = "Tonga Runetotem", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3449] = {
         [14] = { at = 1795831337, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, n = "Darsok Swiftdagger", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6307,7 +7013,7 @@ GanderData = {
         [20] = { at = 1795410893, v = { class = "WARRIOR", run = 8, spd = 2 } },
       },
       [3453] = {
-        [15] = { at = 1796337661, v = { armor = 685, class = "WARRIOR", dmax = 29.34, dmin = 22.08, n = "Wharfmaster Dizzywig", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [15] = { at = 1796337661, v = { armor = 685, class = "WARRIOR", dmax = 35.19, dmin = 26.51, n = "Wharfmaster Dizzywig", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3454] = {
         [19] = { at = 1795406698, v = { class = "WARRIOR", run = 8, spd = 2 } },
@@ -6388,6 +7094,12 @@ GanderData = {
       [3483] = {
         [21] = { at = 1795832655, v = { armor = 897, class = "WARRIOR", dmax = 40.47, dmin = 30.51, n = "Jahan Hawkwing", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
+      [3484] = {
+        [25] = { at = 1796337397, v = { armor = 1037, class = "WARRIOR", dmax = 57.01, dmin = 42.96, n = "Kil'hala", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
+      [3485] = {
+        [18] = { at = 1796337396, v = { class = "WARRIOR", n = "Wrahk", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
       [3486] = {
         [19] = { at = 1795832472, v = { class = "WARRIOR", n = "Halija Whitestrider", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
@@ -6398,7 +7110,7 @@ GanderData = {
         [16] = { at = 1795921322, v = { class = "WARRIOR", n = "Uthrok", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3489] = {
-        [16] = { at = 1796336206, v = { armor = 721, class = "WARRIOR", dmax = 30.98, dmin = 23.37, n = "Zargh", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [16] = { at = 1796336206, v = { armor = 721, class = "WARRIOR", dmax = 37.19, dmin = 28.03, n = "Zargh", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3490] = {
         [30] = { at = 1795833329, v = { class = "WARRIOR", n = "Hula'mahi", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6444,6 +7156,9 @@ GanderData = {
       [3530] = {
         [14] = { at = 1795837628, v = { class = "WARRIOR", n = "Pyrewood Tailor", rk = "ELITE", ty = "Humanoid", z = "Silverpine Forest" } },
       },
+      [3534] = {
+        [19] = { at = 1795935751, v = { class = "WARRIOR", n = "Wallace the Blind", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
+      },
       [3536] = {
         [32] = { at = 1796070128, v = { armor = 1283, class = "WARRIOR", dmax = 59.49, dmin = 44.85, n = "Kris Legace", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
       },
@@ -6460,7 +7175,7 @@ GanderData = {
         [10] = { at = 1796304317, v = { class = "WARRIOR", n = "Hamlin Atkins", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [3549] = {
-        [25] = { at = 1796173632, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Shelene Rhobart", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+        [25] = { at = 1796173632, v = { armor = 1037, class = "WARRIOR", dmax = 49.5, dmin = 37.81, n = "Shelene Rhobart", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [3550] = {
         [15] = { at = 1795906213, v = { class = "WARRIOR", n = "Martine Tramblay", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
@@ -6507,7 +7222,33 @@ GanderData = {
         [55] = { at = 1796326612, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Devrak", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3624] = {
-        [40] = { at = 1796257872, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Zudd", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [40] = { at = 1796257872, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Zudd", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+      },
+      [3630] = {
+        [15] = { at = 1796254153, v = { class = "WARRIOR", fam = "Wind Serpent", n = "Deviate Coiler", rk = "ELITE", run = 10, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+      },
+      [3631] = {
+        [16] = { at = 1796007327, v = { class = "WARRIOR", fam = "Wind Serpent", n = "Deviate Stinglash", rk = "ELITE", run = 10, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+      },
+      [3632] = {
+        [16] = { at = 1796253944, v = { class = "WARRIOR", fam = "Raptor", n = "Deviate Creeper", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+      },
+      [3633] = {
+        [16] = { at = 1796254499, v = { class = "WARRIOR", fam = "Raptor", n = "Deviate Slayer", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+        [17] = { at = 1796254327, v = { class = "WARRIOR", fam = "Raptor", n = "Deviate Slayer", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+      },
+      [3634] = {
+        [15] = { at = 1796254427, v = { class = "WARRIOR", fam = "Raptor", n = "Deviate Stalker", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+        [16] = { at = 1796007460, v = { class = "WARRIOR", fam = "Raptor", n = "Deviate Stalker", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+      },
+      [3638] = {
+        [16] = { at = 1796007416, v = { class = "WARRIOR", n = "Devouring Ectoplasm", rk = "ELITE", run = 8, spd = 2, ty = "Not specified", z = "The Wailing Caverns" } },
+      },
+      [3641] = {
+        [16] = { at = 1796255728, v = { class = "WARRIOR", n = "Deviate Lurker", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
+      },
+      [3655] = {
+        [18] = { at = 1796254116, v = { class = "WARRIOR", n = "Mad Magglish", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Wailing Caverns" } },
       },
       [3658] = {
         [19] = { at = 1795918626, v = { class = "WARRIOR", n = "Lizzarik", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -6516,16 +7257,25 @@ GanderData = {
         [37] = { at = 1795918607, v = { class = "WARRIOR", n = "Jorb", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [3665] = {
-        [18] = { at = 1796337736, v = { armor = 791, class = "WARRIOR", dmax = 34.78, dmin = 26.23, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [18] = { at = 1796337736, v = { armor = 791, class = "WARRIOR", dmax = 41.76, dmin = 31.46, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
+      [3680] = {
+        [1] = { at = 1796255754, v = { class = "WARRIOR", n = "Serpentbloom Snake", run = 6, spd = 2, ty = "Beast", z = "The Wailing Caverns" } },
       },
       [3682] = {
         [35] = { at = 1795410732, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, run = 8, spd = 2 } },
+      },
+      [3685] = {
+        [45] = { at = 1796269220, v = { armor = 2742, class = "WARRIOR", dmax = 120.38, dmin = 90.78, n = "Harb Clawhoof", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3688] = {
         [40] = { at = 1795801262, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Reban Freerunner", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3689] = {
         [42] = { at = 1795896984, v = { class = "WARRIOR", n = "Laer Stepperunner", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
+      },
+      [3690] = {
+        [44] = { at = 1796269219, v = { armor = 2574, class = "WARRIOR", dmax = 114.68, dmin = 86.5, n = "Kar Stormsinger", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [3703] = {
         [42] = { at = 1795375056, v = { armor = 2262, class = "WARRIOR", dmax = 82.74, dmin = 62.4, run = 8, spd = 2 } },
@@ -6565,6 +7315,22 @@ GanderData = {
         [19] = { at = 1795566466, v = { class = "WARRIOR", n = "Mystlash Hydra", run = 8, spd = 2, ty = "Not specified", z = "Ashenvale" } },
         [20] = { at = 1795928163, v = { class = "WARRIOR", n = "Mystlash Hydra", run = 8, spd = 2, ty = "Not specified", z = "Ashenvale" } },
       },
+      [3765] = {
+        [26] = { at = 1796017401, v = { class = "WARRIOR", n = "Bleakheart Satyr", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+        [27] = { at = 1796017359, v = { class = "WARRIOR", n = "Bleakheart Satyr", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+      },
+      [3767] = {
+        [27] = { at = 1796017296, v = { class = "WARRIOR", n = "Bleakheart Trickster", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+        [28] = { at = 1796017348, v = { class = "WARRIOR", n = "Bleakheart Trickster", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+      },
+      [3770] = {
+        [27] = { at = 1796017165, v = { class = "WARRIOR", n = "Bleakheart Shadowstalker", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+        [28] = { at = 1796017412, v = { class = "WARRIOR", n = "Bleakheart Shadowstalker", run = 4, spd = 2, ty = "Demon", z = "Ashenvale" } },
+      },
+      [3771] = {
+        [26] = { at = 1796017013, v = { class = "PALADIN", n = "Bleakheart Hellcaller", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+        [27] = { at = 1796017139, v = { class = "PALADIN", n = "Bleakheart Hellcaller", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+      },
       [3809] = {
         [21] = { at = 1795927497, v = { class = "WARRIOR", fam = "Bear", n = "Ashenvale Bear", run = 8, spd = 2, ty = "Beast", z = "Ashenvale" } },
         [22] = { at = 1795564260, v = { class = "WARRIOR", fam = "Bear", n = "Ashenvale Bear", run = 8, spd = 2, ty = "Beast", z = "Ashenvale" } },
@@ -6588,9 +7354,20 @@ GanderData = {
         [18] = { at = 1795572871, v = { class = "WARRIOR", n = "Wild Buck", run = 10, spd = 2, ty = "Beast", z = "Ashenvale" } },
         [19] = { at = 1795573077, v = { class = "WARRIOR", n = "Wild Buck", run = 10, spd = 2, ty = "Beast", z = "Ashenvale" } },
       },
+      [3817] = {
+        [22] = { at = 1795927503, v = { class = "WARRIOR", n = "Shadowhorn Stag", run = 10, spd = 2, ty = "Beast", z = "Ashenvale" } },
+        [23] = { at = 1795927504, v = { class = "WARRIOR", n = "Shadowhorn Stag", run = 10, spd = 2, ty = "Beast", z = "Ashenvale" } },
+      },
+      [3818] = {
+        [26] = { at = 1796016796, v = { class = "WARRIOR", n = "Elder Shadowhorn Stag", run = 10, spd = 2, ty = "Beast", z = "Ashenvale" } },
+        [27] = { at = 1795929565, v = { class = "WARRIOR", n = "Elder Shadowhorn Stag", run = 10, spd = 2, ty = "Beast", z = "Ashenvale" } },
+      },
       [3819] = {
         [20] = { at = 1795563791, v = { class = "WARRIOR", fam = "Spider", n = "Wildthorn Stalker", run = 8, spd = 2, ty = "Beast", z = "Ashenvale" } },
         [21] = { at = 1796305981, v = { class = "WARRIOR", fam = "Spider", n = "Wildthorn Stalker", run = 8, spd = 2, ty = "Beast", z = "Ashenvale" } },
+      },
+      [3820] = {
+        [25] = { at = 1795927479, v = { class = "WARRIOR", fam = "Spider", n = "Wildthorn Venomspitter", run = 8, spd = 2, ty = "Beast", z = "Ashenvale" } },
       },
       [3821] = {
         [28] = { at = 1795563461, v = { class = "WARRIOR", fam = "Spider", n = "Wildthorn Lurker", run = 8, spd = 2, ty = "Beast", z = "Ashenvale" } },
@@ -6600,6 +7377,9 @@ GanderData = {
       },
       [3825] = {
         [28] = { at = 1795806356, v = { class = "WARRIOR", fam = "Wolf", n = "Ghostpaw Alpha", run = 8, spd = 1.3, ty = "Beast", z = "Ashenvale" } },
+      },
+      [3835] = {
+        [1] = { at = 1796254325, v = { class = "WARRIOR", n = "Biletoad", run = 6, spd = 2, ty = "Critter", z = "The Wailing Caverns" } },
       },
       [3844] = {
         [23] = { at = 1795498536, v = { class = "WARRIOR", n = "Healing Ward IV", ty = "Not specified", z = "The Barrens" } },
@@ -6646,6 +7426,9 @@ GanderData = {
       [3919] = {
         [27] = { at = 1795806316, v = { class = "WARRIOR", n = "Withered Ancient", run = 8, spd = 2, ty = "Elemental", z = "Ashenvale" } },
       },
+      [3928] = {
+        [22] = { at = 1795929584, v = { class = "WARRIOR", n = "Rotting Slime", run = 8, spd = 2, ty = "Not specified", z = "Ashenvale" } },
+      },
       [3933] = {
         [14] = { at = 1795909926, v = { class = "WARRIOR", n = "Hai'zan", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
       },
@@ -6662,7 +7445,7 @@ GanderData = {
         [37] = { at = 1796188373, v = { armor = 1607, class = "WARRIOR", dmax = 81.69, dmin = 61.6, n = "Caravaneer Ruzzgot", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [3978] = {
-        [30] = { at = 1796346999, v = { armor = 1212, class = "WARRIOR", dmax = 52.85, dmin = 45.92, n = "Sage Truthseeker", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [30] = { at = 1796346999, v = { armor = 1212, class = "WARRIOR", dmax = 63.42, dmin = 55.11, n = "Sage Truthseeker", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [3982] = {
         [7] = { at = 1795913613, v = { armor = 245, class = "WARRIOR", dmax = 11.1, dmin = 9.63, n = "Monika Sengutz", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
@@ -6793,6 +7576,9 @@ GanderData = {
       },
       [4047] = {
         [62] = { at = 1795824533, v = { armor = 3677, class = "WARRIOR", dmax = 134.3, dmin = 116.71, n = "Zor Lonetree", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+      },
+      [4054] = {
+        [24] = { at = 1795927494, v = { class = "WARRIOR", n = "Laughing Sister", run = 8, spd = 2, ty = "Humanoid", z = "Ashenvale" } },
       },
       [4073] = {
         [23] = { at = 1795650407, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Mechanical", z = "Stonetalon Mountains" } },
@@ -6947,6 +7733,9 @@ GanderData = {
       },
       [4166] = {
         [3] = { at = 1795833343, v = { class = "WARRIOR", n = "Gazelle", run = 6, spd = 2, ty = "Critter", z = "The Barrens" } },
+      },
+      [4184] = {
+        [51] = { at = 1796179710, v = { class = "WARRIOR", n = "Geenia Sunshadow", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [4196] = {
         [21] = { at = 1795575825, v = { class = "WARRIOR", n = "Silithid Swarm", run = 6, spd = 1.5, ty = "Not specified", z = "The Barrens" } },
@@ -7118,11 +7907,17 @@ GanderData = {
         [35] = { at = 1795702287, v = { class = "WARRIOR", n = "Murkgill Warrior", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
         [36] = { at = 1795389050, v = { class = "WARRIOR", n = "Murkgill Warrior", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
+      [4483] = {
+        [35] = { at = 1795938910, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Moktar Krin", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
+      },
       [4485] = {
         [35] = { at = 1795760919, v = { armor = 1123, class = "PALADIN", dmax = 59.92, dmin = 45.19, n = "Belgrom Rockmaul", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [4486] = {
         [32] = { at = 1795837108, v = { armor = 1283, class = "WARRIOR", dmax = 59.49, dmin = 44.85, n = "Genavie Callow", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+      },
+      [4488] = {
+        [35] = { at = 1796173903, v = { armor = 1387, class = "WARRIOR", dmax = 48.33, dmin = 36.44, n = "Parqual Fintallas", run = 8, spd = 1.5, ty = "Humanoid", z = "Undercity" } },
       },
       [4490] = {
         [31] = { at = 1795901335, v = { class = "WARRIOR", n = "Grenka Bloodscreech", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
@@ -7143,7 +7938,7 @@ GanderData = {
         [45] = { at = 1795925797, v = { class = "WARRIOR", n = "Overlord Mok'Morokk", rk = "ELITE", run = 8, spd = 3, ty = "Humanoid", z = "Dustwallow Marsh" } },
       },
       [4502] = {
-        [44] = { at = 1796177556, v = { armor = 2837, class = "WARRIOR", dmax = 95.71, dmin = 72.23, n = "Tharg", r2 = 14, r3 = 14, r4 = 14, r5 = 14, r6 = 14, run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
+        [44] = { at = 1796177556, v = { armor = 2574, class = "WARRIOR", dmax = 114.68, dmin = 86.5, n = "Tharg", r2 = 14, r3 = 14, r4 = 14, r5 = 14, r6 = 14, run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
       },
       [4503] = {
         [42] = { at = 1796099767, v = { class = "WARRIOR", n = "Mudcrush Durtfeet", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
@@ -7156,6 +7951,9 @@ GanderData = {
       },
       [4545] = {
         [35] = { at = 1795759036, v = { class = "WARRIOR", n = "Nag'zehn", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
+      },
+      [4547] = {
+        [35] = { at = 1795938913, v = { class = "WARRIOR", n = "Tarkreu Shadowstalker", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
       },
       [4548] = {
         [30] = { at = 1795895835, v = { class = "WARRIOR", fam = "Hyena", n = "Steelsnap", run = 8, spd = 2, ty = "Beast", z = "Thousand Needles" } },
@@ -7247,8 +8045,11 @@ GanderData = {
       [4594] = {
         [50] = { at = 1796082763, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Angela Curthas", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
+      [4595] = {
+        [40] = { at = 1796174295, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Baltus Fowler", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+      },
       [4596] = {
-        [35] = { at = 1796270779, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "James Van Brunt", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [35] = { at = 1796270779, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "James Van Brunt", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [4597] = {
         [30] = { at = 1795836714, v = { class = "WARRIOR", n = "Samuel Van Brunt", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -7266,7 +8067,7 @@ GanderData = {
         [30] = { at = 1795845761, v = { class = "WARRIOR", n = "Abigail Sawyer", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [4605] = {
-        [26] = { at = 1796270786, v = { armor = 1072, class = "WARRIOR", dmax = 48.99, dmin = 36.95, n = "Basil Frye", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [26] = { at = 1796270786, v = { armor = 1072, class = "WARRIOR", dmax = 58.79, dmin = 44.34, n = "Basil Frye", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [4606] = {
         [60] = { at = 1796174295, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, run = 8, spd = 2, ty = "Undead", z = "Undercity" } },
@@ -7277,6 +8078,9 @@ GanderData = {
       [4608] = {
         [50] = { at = 1795887218, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Father Lazarus", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
+      [4610] = {
+        [30] = { at = 1795993259, v = { class = "WARRIOR", n = "Algernon", run = 8, spd = 2, ty = "Undead", z = "Undercity" } },
+      },
       [4611] = {
         [50] = { at = 1795840697, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Doctor Herbert Halsey", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
@@ -7284,7 +8088,7 @@ GanderData = {
         [30] = { at = 1796328990, v = { class = "WARRIOR", n = "Boyle", run = 8, spd = 2, ty = "Undead", z = "Undercity" } },
       },
       [4613] = {
-        [50] = { at = 1796304585, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Christopher Drakul", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [50] = { at = 1796304585, v = { armor = 3018, class = "WARRIOR", dmax = 134.64, dmin = 101.52, n = "Christopher Drakul", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [4614] = {
         [35] = { at = 1795916290, v = { class = "WARRIOR", n = "Martha Alliestar", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -7435,6 +8239,9 @@ GanderData = {
       [4728] = {
         [32] = { at = 1796014969, v = { class = "WARRIOR", n = "Gritjaw Basilisk", run = 8, spd = 2, ty = "Beast", z = "Desolace" } },
       },
+      [4773] = {
+        [30] = { at = 1796259984, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Velma Warnam", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [4775] = {
         [30] = { at = 1795832858, v = { class = "WARRIOR", n = "Felicia Doan", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
@@ -7444,7 +8251,7 @@ GanderData = {
       },
       [4789] = {
         [21] = { at = 1795929116, v = { class = "WARRIOR", n = "Fallenroot Rogue", rk = "ELITE", run = 8, spd = 2, ty = "Demon", z = "Blackfathom Deeps" } },
-        [22] = { at = 1795929126, v = { class = "WARRIOR", n = "Fallenroot Rogue", rk = "ELITE", run = 4, spd = 2, ty = "Demon", z = "Blackfathom Deeps" } },
+        [22] = { at = 1795929126, v = { class = "WARRIOR", n = "Fallenroot Rogue", rk = "ELITE", run = 8, spd = 2, ty = "Demon", z = "Blackfathom Deeps" } },
       },
       [4791] = {
         [48] = { at = 1796177564, v = { armor = 2907, class = "WARRIOR", dmax = 128.41, dmin = 96.85, n = "Nazeer Bloodpike", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
@@ -7460,6 +8267,9 @@ GanderData = {
       [4844] = {
         [35] = { at = 1796342649, v = { class = "MAGE", n = "Shadowforge Surveyor", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
         [36] = { at = 1796059161, v = { class = "MAGE", n = "Shadowforge Surveyor", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
+      [4845] = {
+        [36] = { at = 1796342426, v = { class = "WARRIOR", n = "Shadowforge Ruffian", rk = "ELITE", run = 8, spd = 2.3, ty = "Humanoid", z = "Badlands" } },
       },
       [4846] = {
         [35] = { at = 1796342405, v = { class = "WARRIOR", n = "Shadowforge Digger", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
@@ -7481,7 +8291,7 @@ GanderData = {
         [40] = { at = 1796084526, v = { class = "WARRIOR", n = "Ogg'marr", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
       },
       [4883] = {
-        [43] = { at = 1796177572, v = { armor = 2414, class = "WARRIOR", dmax = 88.27, dmin = 66.56, n = "Krak", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
+        [43] = { at = 1796177572, v = { armor = 2414, class = "WARRIOR", dmax = 105.91, dmin = 79.89, n = "Krak", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
       },
       [4884] = {
         [43] = { at = 1796084507, v = { class = "WARRIOR", n = "Zulrg", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
@@ -7496,13 +8306,16 @@ GanderData = {
         [32] = { at = 1795669743, v = { class = "WARRIOR", n = "Gnome Drag Car", run = 30, spd = 2, ty = "Mechanical", z = "Thousand Needles" } },
       },
       [4949] = {
-        [-1] = { at = 1796334656, v = { armor = 3022, class = "PALADIN", def = 315, dmax = 3073.57, dmin = 2865.54, n = "Thrall", rk = "WORLDBOSS", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [-1] = { at = 1796334656, v = { armor = 3022, class = "PALADIN", def = 315, dmax = 3688.25, dmin = 3438.69, n = "Thrall", rk = "WORLDBOSS", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [4953] = {
         [1] = { at = 1795988589, v = { class = "WARRIOR", n = "Moccasin", run = 6, spd = 2, ty = "Critter", z = "Riverglades" } },
       },
       [4954] = {
         [36] = { at = 1795833176, v = { class = "WARRIOR", n = "Uttnar", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+      },
+      [4972] = {
+        [40] = { at = 1796084520, v = { class = "WARRIOR", n = "Kagoro", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
       },
       [5052] = {
         [25] = { at = 1795964172, v = { class = "WARRIOR", n = "Edward Remington", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -7559,6 +8372,9 @@ GanderData = {
       },
       [5320] = {
         [62] = { at = 1796015610, v = { class = "WARRIOR", n = "Jademir Boughguard", rk = "ELITE", run = 8, spd = 2, ty = "Dragonkin", z = "Feralas" } },
+      },
+      [5394] = {
+        [45] = { at = 1796263749, v = { armor = 2742, class = "WARRIOR", dmax = 120.38, dmin = 90.78, n = "Neeka Bloodscar", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
       [5411] = {
         [40] = { at = 1795663383, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Krinkle Goodsteel", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
@@ -7634,7 +8450,7 @@ GanderData = {
         [41] = { at = 1796100329, v = { class = "WARRIOR", n = "Wastewander Thief", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
       [5624] = {
-        [55] = { at = 1796304599, v = { armor = 3292, class = "WARRIOR", dmax = 124.7, dmin = 94.04, n = "Undercity Guardian", run = 8, spd = 2, ty = "Undead", z = "Undercity" } },
+        [55] = { at = 1796304599, v = { armor = 3292, class = "WARRIOR", dmax = 149.63, dmin = 112.85, n = "Undercity Guardian", run = 8, spd = 2, ty = "Undead", z = "Undercity" } },
       },
       [5639] = {
         [35] = { at = 1796329794, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Craven Drok", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -7666,6 +8482,9 @@ GanderData = {
       [5661] = {
         [20] = { at = 1795667495, v = { class = "WARRIOR", n = "Brother Malach", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
+      [5667] = {
+        [10] = { at = 1796258837, v = { armor = 518, class = "WARRIOR", dmax = 20.86, dmin = 15.72, n = "Venya Marthand", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [5668] = {
         [20] = { at = 1795785862, v = { class = "WARRIOR", n = "Mattie Alred", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
@@ -7684,6 +8503,12 @@ GanderData = {
       [5679] = {
         [30] = { at = 1796016250, v = { class = "MAGE", n = "Lysta Bancroft", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
+      [5682] = {
+        [20] = { at = 1795935700, v = { class = "PALADIN", n = "Dalin Forgewright", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
+      },
+      [5688] = {
+        [30] = { at = 1796260381, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Innkeeper Renee", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [5696] = {
         [40] = { at = 1796174398, v = { class = "WARRIOR", n = "Gerard Abernathy", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
@@ -7701,6 +8526,9 @@ GanderData = {
       },
       [5701] = {
         [20] = { at = 1795906575, v = { class = "WARRIOR", n = "Selina Pickman", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+      },
+      [5704] = {
+        [20] = { at = 1796253355, v = { class = "WARRIOR", n = "Adrian Bartlett", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [5706] = {
         [20] = { at = 1796007399, v = { class = "WARRIOR", n = "Davitt Hickson", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -7735,6 +8563,9 @@ GanderData = {
       [5758] = {
         [18] = { at = 1795643656, v = { class = "WARRIOR", n = "Leo Sarn", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
+      [5759] = {
+        [10] = { at = 1796260403, v = { armor = 518, class = "WARRIOR", dmax = 20.86, dmin = 15.72, n = "Nurse Neela", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [5760] = {
         [40] = { at = 1795750491, v = { class = "WARRIOR", n = "Lord Azrethoc", rk = "ELITE", run = 8, spd = 2, ty = "Demon", z = "Desolace" } },
       },
@@ -7744,12 +8575,18 @@ GanderData = {
       [5766] = {
         [4] = { at = 1795405169, v = { class = "WARRIOR", fam = "Cat", run = 8, spd = 1.2 } },
       },
+      [5767] = {
+        [14] = { at = 1796007640, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, n = "Nalpak", run = 8, spd = 2, ty = "Humanoid", z = "The Wailing Caverns" } },
+      },
       [5769] = {
         [62] = { at = 1795796529, v = { armor = 2978, class = "PALADIN", dmax = 133.06, dmin = 100.38, n = "Arch Druid Hamuul Runetotem", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [5774] = {
         [1] = { at = 1795804745, v = { class = "WARRIOR", n = "Riding Wolf", run = 9.7, spd = 2, ty = "Beast", z = "Riverglades" } },
         [2] = { at = 1795980384, v = { class = "WARRIOR", n = "Riding Wolf", run = 9.7, spd = 2, ty = "Beast", z = "Tanaris" } },
+      },
+      [5780] = {
+        [16] = { at = 1796254205, v = { class = "WARRIOR", n = "Cloned Ectoplasm", rk = "ELITE", run = 8, spd = 2, ty = "Not specified", z = "The Wailing Caverns" } },
       },
       [5785] = {
         [11] = { at = 1795797894, v = { class = "PALADIN", n = "Sister Hatelash", rk = "RAREELITE", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
@@ -7776,7 +8613,7 @@ GanderData = {
         [24] = { at = 1795890567, v = { class = "WARRIOR", n = "Marcus Bel", rk = "RAREELITE", run = 9.7, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [5814] = {
-        [30] = { at = 1796180043, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Innkeeper Thulbek", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+        [30] = { at = 1796180043, v = { armor = 1212, class = "WARRIOR", dmax = 59.32, dmin = 45.45, n = "Innkeeper Thulbek", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [5815] = {
         [45] = { at = 1795583992, v = { armor = 1398, class = "MAGE", dmax = 73.25, dmin = 55.21, n = "Kurgul", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -7788,7 +8625,7 @@ GanderData = {
         [30] = { at = 1795583550, v = { class = "WARRIOR", n = "Shimra", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [5819] = {
-        [30] = { at = 1796270774, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Mirelle Tremayne", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [30] = { at = 1796270774, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Mirelle Tremayne", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [5821] = {
         [30] = { at = 1795887222, v = { class = "WARRIOR", n = "Sheldon Von Croy", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -7798,6 +8635,10 @@ GanderData = {
       },
       [5827] = {
         [27] = { at = 1795498038, v = { class = "WARRIOR", n = "Brontus", rk = "RAREELITE", run = 8, spd = 2.7, ty = "Beast", z = "The Barrens" } },
+      },
+      [5856] = {
+        [43] = { at = 1796266661, v = { class = "WARRIOR", fam = "Spider", n = "Glassweb Spider", run = 8, spd = 2, ty = "Beast", z = "Searing Gorge" } },
+        [45] = { at = 1796266664, v = { class = "WARRIOR", fam = "Spider", n = "Glassweb Spider", run = 8, spd = 2, ty = "Beast", z = "Searing Gorge" } },
       },
       [5859] = {
         [26] = { at = 1795498907, v = { class = "WARRIOR", n = "Hagg Taurenbane", rk = "RAREELITE", run = 8, spd = 2.7, ty = "Humanoid", z = "The Barrens" } },
@@ -7827,7 +8668,7 @@ GanderData = {
         [60] = { at = 1795883998, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Pephredo", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [5883] = {
-        [50] = { at = 1796169500, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [50] = { at = 1796169500, v = { armor = 3018, class = "WARRIOR", dmax = 134.64, dmin = 101.52, run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [5884] = {
         [10] = { at = 1795541543, v = { armor = 518, class = "WARRIOR", dmax = 17.37, dmin = 13.11, n = "Mai'ah", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -7845,7 +8686,7 @@ GanderData = {
         [10] = { at = 1796090079, v = { armor = 518, class = "WARRIOR", dmax = 17.37, dmin = 13.11, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [5892] = {
-        [15] = { at = 1796333552, v = { armor = 685, class = "WARRIOR", dmax = 29.34, dmin = 22.08, n = "Searn Firewarder", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [15] = { at = 1796333552, v = { armor = 685, class = "WARRIOR", dmax = 35.19, dmin = 26.51, n = "Searn Firewarder", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [5899] = {
         [23] = { at = 1795999361, v = { armor = 783, class = "PALADIN", dmax = 40.77, dmin = 30.75, n = "Brine", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -7854,7 +8695,7 @@ GanderData = {
         [37] = { at = 1795919021, v = { class = "WARRIOR", n = "Islen Waterseer", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [5905] = {
-        [37] = { at = 1796174411, v = { armor = 1607, class = "WARRIOR", dmax = 68.07, dmin = 51.34, n = "Prate Cloudseer", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
+        [37] = { at = 1796174411, v = { armor = 1607, class = "WARRIOR", dmax = 81.69, dmin = 61.6, n = "Prate Cloudseer", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
       },
       [5906] = {
         [15] = { at = 1795918228, v = { class = "WARRIOR", n = "Xanis Flameweaver", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -7929,7 +8770,10 @@ GanderData = {
         [14] = { at = 1795795855, v = { armor = 650, class = "WARRIOR", dmax = 26.94, dmin = 20.29, n = "Uthan Stillwater", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [5939] = {
-        [13] = { at = 1796269261, v = { armor = 615, class = "WARRIOR", dmax = 24.45, dmin = 18.4, n = "Vira Younghoof", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [13] = { at = 1796269261, v = { armor = 615, class = "WARRIOR", dmax = 29.34, dmin = 22.08, n = "Vira Younghoof", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+      },
+      [5940] = {
+        [9] = { at = 1796269224, v = { class = "WARRIOR", n = "Harn Longcast", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [5943] = {
         [15] = { at = 1795547883, v = { armor = 685, class = "WARRIOR", dmax = 29.34, dmin = 22.08, n = "Rawrk", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -7949,7 +8793,7 @@ GanderData = {
       },
       [5953] = {
         [28] = { at = 1795636675, v = { armor = 1142, class = "WARRIOR", dmax = 52.45, dmin = 39.54, n = "Razor Hill Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
-        [29] = { at = 1796328124, v = { armor = 1177, class = "WARRIOR", dmax = 54.32, dmin = 40.97, n = "Razor Hill Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
+        [29] = { at = 1796328124, v = { armor = 1177, class = "WARRIOR", dmax = 65.18, dmin = 49.17, n = "Razor Hill Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
         [30] = { at = 1795910068, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Razor Hill Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
         [31] = { at = 1795581638, v = { armor = 1247, class = "WARRIOR", dmax = 57.73, dmin = 43.53, n = "Razor Hill Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
         [32] = { at = 1795636401, v = { armor = 1283, class = "WARRIOR", dmax = 59.49, dmin = 44.85, n = "Razor Hill Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -7960,6 +8804,10 @@ GanderData = {
       [6012] = {
         [41] = { at = 1796176503, v = { class = "WARRIOR", n = "Flametongue Totem II", run = 7, spd = 2, ty = "Totem", z = "The Barrens" } },
         [48] = { at = 1795819069, v = { class = "WARRIOR", n = "Flametongue Totem II", run = 7, spd = 2, ty = "Totem", z = "Orgrimmar" } },
+      },
+      [6013] = {
+        [36] = { at = 1796263463, v = { class = "WARRIOR", fam = "Carrion Bird", n = "Wayward Buzzard", run = 8, spd = 2, ty = "Beast", z = "Badlands" } },
+        [37] = { at = 1796263461, v = { class = "WARRIOR", fam = "Carrion Bird", n = "Wayward Buzzard", run = 8, spd = 2, ty = "Beast", z = "Badlands" } },
       },
       [6014] = {
         [50] = { at = 1795830157, v = { class = "WARRIOR", n = "X'yera", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -7972,7 +8820,7 @@ GanderData = {
         [19] = { at = 1795808102, v = { class = "WARRIOR", n = "Slimeshell Makrura", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [6026] = {
-        [55] = { at = 1796267127, v = { armor = 3292, class = "WARRIOR", dmax = 436.44, dmin = 329.12, n = "Breyk", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
+        [55] = { at = 1796267127, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Breyk", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
       },
       [6027] = {
         [17] = { at = 1795586366, v = { armor = 385, class = "MAGE", dmax = 24.26, dmin = 18.27, n = "Kitha", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -7994,6 +8842,10 @@ GanderData = {
         [44] = { at = 1795999173, v = { class = "WARRIOR", n = "Windfury Totem", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
         [45] = { at = 1796004572, v = { class = "WARRIOR", n = "Windfury Totem", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
       },
+      [6115] = {
+        [29] = { at = 1795929589, v = { class = "WARRIOR", n = "Felguard", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+        [30] = { at = 1796016705, v = { class = "WARRIOR", n = "Felguard", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
+      },
       [6132] = {
         [23] = { at = 1795890729, v = { class = "WARRIOR", n = "Razorfen Servitor", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
         [24] = { at = 1795890964, v = { class = "WARRIOR", n = "Razorfen Servitor", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -8007,6 +8859,17 @@ GanderData = {
       [6176] = {
         [35] = { at = 1795747627, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Bath'rah the Windwatcher", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
       },
+      [6208] = {
+        [25] = { at = 1796086673, v = { class = "WARRIOR", n = "Caverndeep Invader", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Gnomeregan" } },
+      },
+      [6210] = {
+        [24] = { at = 1796086120, v = { class = "WARRIOR", n = "Caverndeep Pillager", rk = "ELITE", run = 8, spd = 1.8, ty = "Humanoid", z = "Gnomeregan" } },
+      },
+      [6213] = {
+        [24] = { at = 1796090924, v = { class = "MAGE", n = "Irradiated Invader", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Gnomeregan" } },
+        [25] = { at = 1796085708, v = { class = "MAGE", n = "Irradiated Invader", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Gnomeregan" } },
+        [26] = { at = 1796090931, v = { class = "MAGE", n = "Irradiated Invader", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Gnomeregan" } },
+      },
       [6236] = {
         [60] = { at = 1795670787, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Klannoc Macleod", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
@@ -8019,6 +8882,12 @@ GanderData = {
       [6240] = {
         [26] = { at = 1795670787, v = { class = "WARRIOR", n = "Affray Challenger", run = 6, spd = 2, ty = "Humanoid", z = "The Barrens" } },
         [27] = { at = 1795670767, v = { class = "WARRIOR", n = "Affray Challenger", run = 6, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
+      [6244] = {
+        [45] = { at = 1795919100, v = { armor = 1398, class = "MAGE", dmax = 73.25, dmin = 55.21, n = "Takar the Seer", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
+      [6247] = {
+        [40] = { at = 1795919100, v = { armor = 1009, class = "MAGE", dmax = 54.26, dmin = 40.89, n = "Doan Karhan", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [6248] = {
         [35] = { at = 1795670658, v = { class = "WARRIOR", n = "Twiggy Flathead", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -8066,6 +8935,10 @@ GanderData = {
       [6411] = {
         [45] = { at = 1796016391, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Velora Nitely", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
+      [6412] = {
+        [24] = { at = 1796020999, v = { class = "WARRIOR", n = "Skeleton", run = 8, spd = 2, ty = "Undead", z = "Wetlands" } },
+        [25] = { at = 1796021064, v = { class = "WARRIOR", n = "Skeleton", run = 8, spd = 2, ty = "Undead", z = "Wetlands" } },
+      },
       [6446] = {
         [20] = { at = 1795584018, v = { armor = 861, class = "WARRIOR", dmax = 39.02, dmin = 29.39, n = "Therzok", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
@@ -8076,7 +8949,7 @@ GanderData = {
         [30] = { at = 1795840796, v = { class = "WARRIOR", n = "Mennet Carkad", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [6491] = {
-        [60] = { at = 1796179292, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Spirit Healer", run = 7, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [60] = { at = 1796179292, v = { armor = 3566, class = "WARRIOR", dmax = 165.42, dmin = 124.76, n = "Spirit Healer", run = 7, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [6494] = {
         [13] = { at = 1795406096, v = { class = "WARRIOR", run = 8, spd = 2 } },
@@ -8120,11 +8993,17 @@ GanderData = {
       [6668] = {
         [23] = { at = 1795577208, v = { class = "WARRIOR", n = "Lord Cyrik Blackforge", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
+      [6707] = {
+        [60] = { at = 1796069209, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Fahrad", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
+      },
       [6726] = {
         [55] = { at = 1795649952, v = { armor = 3292, class = "WARRIOR", dmax = 436.44, dmin = 329.12, n = "Thalon", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
       },
       [6730] = {
         [30] = { at = 1795907905, v = { class = "WARRIOR", n = "Jinky Twizzlefixxit", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
+      },
+      [6733] = {
+        [40] = { at = 1796263381, v = { class = "WARRIOR", n = "Stonevault Basher", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
       [6739] = {
         [30] = { at = 1795838289, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Innkeeper Bates", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
@@ -8136,13 +9015,31 @@ GanderData = {
         [30] = { at = 1795399297, v = { class = "WARRIOR", run = 8, spd = 2 } },
       },
       [6747] = {
-        [30] = { at = 1796269158, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Innkeeper Kauth", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [30] = { at = 1796269158, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Innkeeper Kauth", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+      },
+      [6766] = {
+        [50] = { at = 1796070924, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Ravenholdt Guard", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
+      },
+      [6768] = {
+        [60] = { at = 1796069169, v = { class = "WARRIOR", n = "Lord Jorach Ravenholdt", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
+      },
+      [6771] = {
+        [50] = { at = 1796069238, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Ravenholdt Assassin", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
       },
       [6775] = {
         [3] = { at = 1796090154, v = { armor = 46, class = "WARRIOR", dmax = 3.74, dmin = 2.78, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [6776] = {
-        [6] = { at = 1796269265, v = { armor = 180, class = "WARRIOR", dmax = 9.15, dmin = 6.86, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [6] = { at = 1796269265, v = { armor = 180, class = "WARRIOR", dmax = 10.96, dmin = 8.26, run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+      },
+      [6777] = {
+        [60] = { at = 1796070867, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Zan Shivsproket", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
+      },
+      [6779] = {
+        [45] = { at = 1796070880, v = { class = "WARRIOR", n = "Smudge Thunderwood", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
+      },
+      [6784] = {
+        [5] = { at = 1796259807, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Calvin Montague", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [6786] = {
         [4] = { at = 1795556505, v = { class = "WARRIOR", n = "Ukor", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -8157,7 +9054,7 @@ GanderData = {
         [46] = { at = 1795814868, v = { armor = 2798, class = "WARRIOR", dmax = 51.19, dmin = 38.6, n = "Innkeeper Skindle", run = 8, spd = 1, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [6868] = {
-        [35] = { at = 1796263718, v = { armor = 707, class = "MAGE", dmax = 47.05, dmin = 35.46, n = "Jarkal Mossmeld", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+        [35] = { at = 1796263718, v = { armor = 707, class = "MAGE", dmax = 56.46, dmin = 42.55, n = "Jarkal Mossmeld", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
       [6928] = {
         [30] = { at = 1795561136, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Innkeeper Grosk", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -8169,10 +9066,13 @@ GanderData = {
         [30] = { at = 1795662994, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Innkeeper Karakul", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
       },
       [6986] = {
-        [45] = { at = 1796345971, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Dran Droffers", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [45] = { at = 1796345971, v = { armor = 2742, class = "WARRIOR", dmax = 120.38, dmin = 90.78, n = "Dran Droffers", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [6987] = {
-        [40] = { at = 1796345972, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Malton Droffers", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [40] = { at = 1796345972, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Malton Droffers", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+      },
+      [7031] = {
+        [53] = { at = 1796266749, v = { class = "WARRIOR", n = "Obsidian Elemental", run = 8, spd = 2, ty = "Elemental", z = "Burning Steppes" } },
       },
       [7033] = {
         [50] = { at = 1796054687, v = { class = "WARRIOR", n = "Firegut Ogre", run = 8, spd = 2, ty = "Humanoid", z = "Burning Steppes" } },
@@ -8183,6 +9083,9 @@ GanderData = {
       },
       [7086] = {
         [50] = { at = 1795928264, v = { class = "WARRIOR", n = "Cursed Ooze", run = 8, spd = 2, ty = "Not specified", z = "Felwood" } },
+      },
+      [7088] = {
+        [35] = { at = 1796345999, v = { armor = 1387, class = "WARRIOR", dmax = 77.32, dmin = 58.31, n = "Thuwd", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [7089] = {
         [35] = { at = 1795918394, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -8195,12 +9098,15 @@ GanderData = {
         [48] = { at = 1795928253, v = { class = "WARRIOR", fam = "Bird of Prey", n = "Ironbeak Owl", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
         [49] = { at = 1795806494, v = { class = "WARRIOR", fam = "Bird of Prey", n = "Ironbeak Owl", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
       },
+      [7098] = {
+        [52] = { at = 1796178438, v = { class = "WARRIOR", fam = "Bird of Prey", n = "Ironbeak Screecher", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
+      },
       [7099] = {
         [50] = { at = 1795806768, v = { class = "WARRIOR", fam = "Bird of Prey", n = "Ironbeak Hunter", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
         [51] = { at = 1795928268, v = { class = "WARRIOR", fam = "Bird of Prey", n = "Ironbeak Hunter", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
       },
       [7161] = {
-        [20] = { at = 1796337706, v = { armor = 861, class = "WARRIOR", dmax = 39.02, dmin = 29.39, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [20] = { at = 1796337706, v = { armor = 861, class = "WARRIOR", dmax = 46.8, dmin = 35.29, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [7166] = {
         [20] = { at = 1795849357, v = { armor = 861, class = "WARRIOR", dmax = 39.02, dmin = 29.39, n = "Wrenix's Gizmotronic Apparatus", run = 8, spd = 2, ty = "Mechanical", z = "The Barrens" } },
@@ -8233,7 +9139,10 @@ GanderData = {
         [25] = { at = 1795848352, v = { class = "WARRIOR", n = "Mutated Venture Co. Drone", run = 8, spd = 2, ty = "Undead", z = "The Barrens" } },
       },
       [7311] = {
-        [40] = { at = 1796169500, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [40] = { at = 1796169500, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+      },
+      [7324] = {
+        [45] = { at = 1796070892, v = { class = "WARRIOR", n = "Simone Cantrell", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
       },
       [7327] = {
         [34] = { at = 1796075658, v = { class = "WARRIOR", n = "Withered Warrior", rk = "ELITE", run = 8, spd = 2, ty = "Undead", z = "Razorfen Downs" } },
@@ -8254,6 +9163,9 @@ GanderData = {
         [43] = { at = 1795980953, v = { class = "WARRIOR", n = "Stoneskin Totem IV", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
         [44] = { at = 1795999192, v = { class = "WARRIOR", n = "Stoneskin Totem IV", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
         [45] = { at = 1796005259, v = { class = "WARRIOR", n = "Stoneskin Totem IV", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
+      },
+      [7367] = {
+        [46] = { at = 1796266396, v = { class = "WARRIOR", n = "Stoneskin Totem V", run = 7, spd = 2, ty = "Totem", z = "Badlands" } },
       },
       [7380] = {
         [14] = { at = 1796269187, v = { class = "WARRIOR", n = "Siamese", run = 8, spd = 2, ty = "Non-combat Pet", z = "Mulgore" } },
@@ -8342,8 +9254,16 @@ GanderData = {
         [45] = { at = 1796005574, v = { class = "WARRIOR", n = "Mana Spring Totem II", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
         [46] = { at = 1796266400, v = { class = "WARRIOR", n = "Mana Spring Totem II", run = 7, spd = 2, ty = "Totem", z = "Badlands" } },
       },
+      [7415] = {
+        [46] = { at = 1796349412, v = { class = "WARRIOR", n = "Mana Spring Totem III", run = 7, spd = 2, ty = "Totem", z = "Badlands" } },
+      },
       [7467] = {
         [30] = { at = 1795894024, v = { class = "WARRIOR", n = "Nature Resistance Totem", run = 7, spd = 2, ty = "Totem", z = "Arathi Highlands" } },
+      },
+      [7483] = {
+        [43] = { at = 1796189480, v = { class = "WARRIOR", n = "Windfury Totem II", run = 7, spd = 2, ty = "Totem", z = "Riverglades" } },
+        [46] = { at = 1796349036, v = { class = "WARRIOR", n = "Windfury Totem II", run = 7, spd = 2, ty = "Totem", z = "Badlands" } },
+        [47] = { at = 1796349709, v = { class = "WARRIOR", n = "Windfury Totem II", ty = "Totem", z = "Badlands" } },
       },
       [7485] = {
         [40] = { at = 1795814705, v = { class = "WARRIOR", n = "Nargatt", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
@@ -8390,7 +9310,7 @@ GanderData = {
         [30] = { at = 1795573653, v = { class = "MAGE", n = "Sprinkle", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
       [7623] = {
-        [60] = { at = 1796266959, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Dispatch Commander Ruag", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
+        [60] = { at = 1796266959, v = { armor = 3566, class = "WARRIOR", dmax = 165.42, dmin = 124.76, n = "Dispatch Commander Ruag", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
       },
       [7643] = {
         [45] = { at = 1795662980, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Bengor", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
@@ -8446,6 +9366,9 @@ GanderData = {
       [7854] = {
         [49] = { at = 1796184757, v = { armor = 2963, class = "WARRIOR", dmax = 131.41, dmin = 99.13, n = "Jangdor Swiftstrider", run = 8, spd = 2, ty = "Humanoid", z = "Feralas" } },
       },
+      [7867] = {
+        [50] = { at = 1796263239, v = { armor = 3018, class = "WARRIOR", dmax = 134.64, dmin = 101.52, n = "Thorkaf Dragoneye", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [7872] = {
         [33] = { at = 1796177062, v = { class = "MAGE", n = "Death's Head Cultist", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
         [34] = { at = 1796177152, v = { class = "MAGE", n = "Death's Head Cultist", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -8469,6 +9392,9 @@ GanderData = {
       },
       [7882] = {
         [51] = { at = 1796100516, v = { class = "WARRIOR", n = "Security Chief Bilgewhizzle", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
+      },
+      [7940] = {
+        [53] = { at = 1796179715, v = { class = "WARRIOR", n = "Darnall", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [7952] = {
         [45] = { at = 1795543903, v = { armor = 2742, class = "WARRIOR", dmax = 100.32, dmin = 75.65, n = "Zjolnir", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -8564,7 +9490,7 @@ GanderData = {
         [30] = { at = 1795800684, v = { class = "WARRIOR", n = "Hewa", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [8359] = {
-        [30] = { at = 1796389720, v = { armor = 1212, class = "WARRIOR", dmax = 59.32, dmin = 45.45, n = "Ahanu", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [30] = { at = 1796389720, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Ahanu", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [8361] = {
         [30] = { at = 1796390061, v = { class = "WARRIOR", n = "Chepi", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
@@ -8609,6 +9535,9 @@ GanderData = {
       [8554] = {
         [5] = { at = 1796089587, v = { class = "WARRIOR", n = "Chief Sharptusk Thornmantle", run = 6, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
+      [8582] = {
+        [31] = { at = 1796305937, v = { armor = 1247, class = "WARRIOR", dmax = 69.28, dmin = 52.23, n = "Kadrak", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
       [8661] = {
         [50] = { at = 1795399686, v = { class = "WARRIOR", n = "Auctioneer Beardo", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
@@ -8650,12 +9579,22 @@ GanderData = {
         [47] = { at = 1795806528, v = { class = "WARRIOR", fam = "Bear", n = "Angerclaw Bear", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
         [48] = { at = 1795807450, v = { class = "WARRIOR", fam = "Bear", n = "Angerclaw Bear", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
       },
+      [8957] = {
+        [52] = { at = 1796178481, v = { class = "WARRIOR", fam = "Bear", n = "Angerclaw Grizzly", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
+      },
       [8958] = {
         [49] = { at = 1795928270, v = { class = "WARRIOR", fam = "Bear", n = "Angerclaw Mauler", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
         [50] = { at = 1796177957, v = { class = "WARRIOR", fam = "Bear", n = "Angerclaw Mauler", run = 8, spd = 2, ty = "Beast", z = "Felwood" } },
       },
       [8959] = {
         [48] = { at = 1795806494, v = { class = "WARRIOR", fam = "Wolf", n = "Felpaw Wolf", run = 10, spd = 2, ty = "Beast", z = "Felwood" } },
+      },
+      [8960] = {
+        [49] = { at = 1796178157, v = { class = "WARRIOR", fam = "Wolf", n = "Felpaw Scavenger", run = 10, spd = 2, ty = "Beast", z = "Felwood" } },
+      },
+      [8961] = {
+        [51] = { at = 1796178447, v = { class = "WARRIOR", fam = "Wolf", n = "Felpaw Ravager", run = 10, spd = 2, ty = "Beast", z = "Felwood" } },
+        [52] = { at = 1796178522, v = { class = "WARRIOR", fam = "Wolf", n = "Felpaw Ravager", run = 10, spd = 2, ty = "Beast", z = "Felwood" } },
       },
       [8996] = {
         [10] = { at = 1795709812, v = { class = "WARRIOR", fam = "Voidwalker", n = "Voidwalker Minion", run = 8, spd = 2, ty = "Demon", z = "Durotar" } },
@@ -8664,11 +9603,14 @@ GanderData = {
         [26] = { at = 1796017013, v = { class = "WARRIOR", fam = "Voidwalker", n = "Voidwalker Minion", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
         [27] = { at = 1796017139, v = { class = "WARRIOR", fam = "Voidwalker", n = "Voidwalker Minion", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
       },
+      [9077] = {
+        [60] = { at = 1796063100, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Warlord Goretooth", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [9078] = {
         [58] = { at = 1796266617, v = { armor = 2800, class = "PALADIN", dmax = 147.66, dmin = 111.39, n = "Shadowmage Vivian Lagrave", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
       [9079] = {
-        [58] = { at = 1796266617, v = { armor = 2800, class = "PALADIN", dmax = 123.07, dmin = 92.81, n = "Hierophant Theodora Mulvadania", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+        [58] = { at = 1796266617, v = { armor = 2800, class = "PALADIN", dmax = 147.66, dmin = 111.39, n = "Hierophant Theodora Mulvadania", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
       [9082] = {
         [55] = { at = 1796341902, v = { armor = 3292, class = "WARRIOR", dmax = 149.63, dmin = 112.85, n = "Thal'trak Proudtusk", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
@@ -8682,6 +9624,9 @@ GanderData = {
       [9085] = {
         [52] = { at = 1796266618, v = { class = "PALADIN", n = "Initiate Amakkar", run = 3.3, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
+      [9086] = {
+        [52] = { at = 1796341906, v = { class = "WARRIOR", n = "Grunt Gargal", run = 3.3, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [9087] = {
         [35] = { at = 1795573682, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Bashana Runetotem", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
@@ -8694,6 +9639,9 @@ GanderData = {
       [9317] = {
         [22] = { at = 1795580437, v = { armor = 932, class = "WARRIOR", dmax = 42.41, dmin = 31.99, n = "Rilli Greasygob", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
+      [9356] = {
+        [30] = { at = 1796063109, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Innkeeper Shul'kar", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [9377] = {
         [33] = { at = 1795757768, v = { class = "WARRIOR", n = "Swirling Vortex", run = 8, spd = 2, ty = "Elemental", z = "Thousand Needles" } },
         [34] = { at = 1795669477, v = { class = "WARRIOR", n = "Swirling Vortex", run = 8, spd = 2, ty = "Elemental", z = "Thousand Needles" } },
@@ -8701,6 +9649,15 @@ GanderData = {
       [9396] = {
         [41] = { at = 1795399349, v = { class = "WARRIOR", n = "Ground Pounder", run = 8, spd = 2, ty = "Elemental", z = "Tanaris" } },
         [42] = { at = 1795907597, v = { class = "WARRIOR", n = "Ground Pounder", run = 8, spd = 2, ty = "Elemental", z = "Tanaris" } },
+      },
+      [9456] = {
+        [20] = { at = 1795921215, v = { class = "WARRIOR", n = "Warlord Krom'zar", rk = "ELITE", run = 8, spd = 2.4, ty = "Humanoid", z = "The Barrens" } },
+      },
+      [9457] = {
+        [17] = { at = 1795921106, v = { class = "WARRIOR", n = "Horde Defender", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
+      [9458] = {
+        [55] = { at = 1795921126, v = { class = "WARRIOR", n = "Darkspear Hunter", ty = "Humanoid", z = "The Barrens" } },
       },
       [9460] = {
         [57] = { at = 1796172376, v = { class = "WARRIOR", n = "Gadgetzan Bruiser", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
@@ -8785,11 +9742,17 @@ GanderData = {
         [41] = { at = 1795661669, v = { class = "WARRIOR", n = "Corrupted Kitten", ty = "Non-combat Pet", z = "Riverglades" } },
         [60] = { at = 1796266938, v = { class = "WARRIOR", n = "Corrupted Kitten", run = 8, spd = 2, ty = "Non-combat Pet", z = "Orgrimmar" } },
       },
+      [9937] = {
+        [55] = { at = 1796178006, v = { class = "WARRIOR", n = "Corrupted Saber", run = 10, spd = 2, ty = "Beast", z = "Felwood" } },
+      },
       [9976] = {
         [30] = { at = 1795833173, v = { class = "WARRIOR", n = "Tharlidun", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
       [9979] = {
         [30] = { at = 1795838283, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
+      },
+      [9981] = {
+        [30] = { at = 1796006801, v = { class = "WARRIOR", n = "Sikwa", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [9983] = {
         [30] = { at = 1795834061, v = { class = "WARRIOR", n = "Kelsuwa", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
@@ -8820,6 +9783,9 @@ GanderData = {
       },
       [10054] = {
         [30] = { at = 1796390022, v = { class = "WARRIOR", n = "Bulrug", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+      },
+      [10055] = {
+        [30] = { at = 1796260608, v = { class = "WARRIOR", n = "Morganus", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [10057] = {
         [30] = { at = 1795913604, v = { class = "WARRIOR", n = "Theodore Mont Claire", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
@@ -8855,7 +9821,7 @@ GanderData = {
         [25] = { at = 1795580955, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Ug'thok", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [10278] = {
-        [24] = { at = 1796390003, v = { armor = 1002, class = "WARRIOR", dmax = 45.73, dmin = 34.48, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [24] = { at = 1796390003, v = { armor = 1002, class = "WARRIOR", dmax = 54.87, dmin = 41.39, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [10306] = {
         [55] = { at = 1795807325, v = { armor = 3292, class = "WARRIOR", dmax = 1178.38, dmin = 888.63, n = "Trull Failbane", run = 8, spd = 2, ty = "Humanoid", z = "Felwood" } },
@@ -8889,6 +9855,9 @@ GanderData = {
       },
       [10460] = {
         [48] = { at = 1796100516, v = { class = "WARRIOR", n = "Prospector Ironboot", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
+      },
+      [10467] = {
+        [25] = { at = 1795939663, v = { class = "WARRIOR", n = "Mana Tide Totem", run = 7, spd = 2, ty = "Totem", z = "Durotar" } },
       },
       [10537] = {
         [55] = { at = 1795900121, v = { armor = 3434, class = "WARRIOR", dmax = 124.7, dmin = 94.04, n = "Cliffwatcher Longhorn", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
@@ -8938,8 +9907,14 @@ GanderData = {
       [10658] = {
         [1] = { at = 1795928328, v = { class = "WARRIOR", n = "Corrupted Cat", run = 10, spd = 2, ty = "Beast", z = "Felwood" } },
       },
+      [10665] = {
+        [20] = { at = 1796262095, v = { armor = 861, class = "WARRIOR", dmax = 46.8, dmin = 35.29, n = "Junior Apothecary Holland", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [10666] = {
         [30] = { at = 1796304304, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Gordo", run = 8, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
+      },
+      [10668] = {
+        [16] = { at = 1795919247, v = { armor = 721, class = "WARRIOR", dmax = 30.98, dmin = 23.37, n = "Beaten Corpse", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [10676] = {
         [35] = { at = 1795909707, v = { class = "WARRIOR", n = "Raider Jhash", run = 9.7, spd = 2, ty = "Humanoid", z = "Durotar" } },
@@ -8991,17 +9966,20 @@ GanderData = {
       [10761] = {
         [28] = { at = 1795898630, v = { class = "WARRIOR", n = "Grimtotem Reaver", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
       },
+      [10780] = {
+        [5] = { at = 1795994418, v = { class = "WARRIOR", n = "Infected Deer", run = 6, spd = 2, ty = "Critter", z = "Silverpine Forest" } },
+      },
       [10781] = {
-        [40] = { at = 1796304585, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Royal Overseer Bauhaus", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [40] = { at = 1796304585, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Royal Overseer Bauhaus", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [10879] = {
         [3] = { at = 1795896086, v = { armor = 46, class = "WARRIOR", dmax = 3.74, dmin = 2.78, n = "Harbinger Balthazad", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [10880] = {
-        [3] = { at = 1796180200, v = { armor = 46, class = "WARRIOR", dmax = 3.74, dmin = 2.78, n = "Warcaller Gorlach", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [3] = { at = 1796180200, v = { armor = 46, class = "WARRIOR", dmax = 4.46, dmin = 3.36, n = "Warcaller Gorlach", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [10881] = {
-        [3] = { at = 1796389798, v = { armor = 46, class = "WARRIOR", dmax = 3.74, dmin = 2.78, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [3] = { at = 1796389798, v = { armor = 46, class = "WARRIOR", dmax = 4.46, dmin = 3.36, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [10896] = {
         [29] = { at = 1795899039, v = { class = "WARRIOR", n = "Arnak Grimtotem", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
@@ -9028,7 +10006,10 @@ GanderData = {
         [25] = { at = 1795896768, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Doctor Martin Felben", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [11046] = {
-        [23] = { at = 1796169241, v = { armor = 967, class = "WARRIOR", dmax = 43.86, dmin = 33.05, n = "Whuut", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [23] = { at = 1796169241, v = { armor = 967, class = "WARRIOR", dmax = 52.63, dmin = 39.66, n = "Whuut", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+      },
+      [11047] = {
+        [25] = { at = 1796347084, v = { armor = 1037, class = "WARRIOR", dmax = 57.01, dmin = 42.96, n = "Kray", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [11048] = {
         [24] = { at = 1795906722, v = { armor = 1002, class = "WARRIOR", dmax = 45.73, dmin = 34.48, n = "Victor Ward", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -9037,10 +10018,13 @@ GanderData = {
         [32] = { at = 1795906721, v = { armor = 1283, class = "WARRIOR", dmax = 59.49, dmin = 44.85, n = "Rhiannon Davis", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [11051] = {
-        [26] = { at = 1796347119, v = { armor = 1072, class = "WARRIOR", dmax = 48.99, dmin = 36.95, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [26] = { at = 1796347119, v = { armor = 1072, class = "WARRIOR", dmax = 58.79, dmin = 44.34, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+      },
+      [11067] = {
+        [23] = { at = 1796333248, v = { armor = 967, class = "WARRIOR", dmax = 52.63, dmin = 39.66, n = "Malcomb Wynn", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [11071] = {
-        [21] = { at = 1796347049, v = { armor = 897, class = "WARRIOR", dmax = 40.47, dmin = 30.51, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [21] = { at = 1796347049, v = { armor = 897, class = "WARRIOR", dmax = 48.56, dmin = 36.61, run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [11074] = {
         [46] = { at = 1795747836, v = { class = "WARRIOR", n = "Hgarth", run = 8, spd = 2, ty = "Humanoid", z = "Stonetalon Mountains" } },
@@ -9084,8 +10068,24 @@ GanderData = {
       [11407] = {
         [30] = { at = 1795796163, v = { armor = 618, class = "MAGE", dmax = 41.12, dmin = 30.99, n = "Var'jun", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
+      [11516] = {
+        [53] = { at = 1796179242, v = { class = "WARRIOR", n = "Timbermaw Warder", run = 6.94, spd = 2, ty = "Humanoid", z = "Felwood" } },
+        [54] = { at = 1796179234, v = { class = "WARRIOR", n = "Timbermaw Warder", run = 6.94, spd = 2, ty = "Humanoid", z = "Felwood" } },
+      },
+      [11552] = {
+        [52] = { at = 1796178620, v = { class = "WARRIOR", n = "Timbermaw Mystic", run = 6.94, spd = 2, ty = "Humanoid", z = "Felwood" } },
+      },
+      [11553] = {
+        [53] = { at = 1796179244, v = { class = "WARRIOR", n = "Timbermaw Woodbender", run = 6.94, spd = 2, ty = "Humanoid", z = "Felwood" } },
+      },
       [11554] = {
         [55] = { at = 1795806515, v = { class = "WARRIOR", n = "Grazle", run = 6.94, spd = 2, ty = "Humanoid", z = "Felwood" } },
+      },
+      [11557] = {
+        [55] = { at = 1796178981, v = { class = "WARRIOR", n = "Meilosh", ty = "Humanoid", z = "Felwood" } },
+      },
+      [11558] = {
+        [55] = { at = 1796178651, v = { class = "WARRIOR", n = "Kernda", run = 6.94, spd = 2, ty = "Humanoid", z = "Felwood" } },
       },
       [11562] = {
         [33] = { at = 1795749712, v = { class = "PALADIN", n = "Drysnap Crawler", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
@@ -9124,10 +10124,10 @@ GanderData = {
         [60] = { at = 1795398308, v = { class = "PALADIN", run = 8, spd = 2 } },
       },
       [11798] = {
-        [60] = { at = 1796179843, v = { class = "PALADIN", run = 8, spd = 2, ty = "Humanoid" } },
+        [60] = { at = 1796179843, v = { class = "PALADIN", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [11800] = {
-        [60] = { at = 1796179842, v = { class = "PALADIN", run = 8, spd = 2, ty = "Humanoid" } },
+        [60] = { at = 1796179842, v = { class = "PALADIN", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [11802] = {
         [60] = { at = 1795398265, v = { armor = 2976, class = "PALADIN", dmax = 128.19, dmin = 96.7, run = 8, spd = 2 } },
@@ -9135,20 +10135,23 @@ GanderData = {
       [11814] = {
         [12] = { at = 1795909900, v = { armor = 580, class = "WARRIOR", dmax = 22.43, dmin = 16.91, n = "Kali Remik", run = 8, spd = 2, ty = "Humanoid", z = "Durotar" } },
       },
+      [11820] = {
+        [28] = { at = 1796306175, v = { class = "WARRIOR", n = "Locke Okarr", run = 8, spd = 2, ty = "Humanoid", z = "Ashenvale" } },
+      },
       [11821] = {
         [30] = { at = 1795650081, v = { class = "WARRIOR", n = "Darn Talongrip", run = 8, spd = 2, ty = "Humanoid", z = "Stonetalon Mountains" } },
       },
       [11822] = {
-        [55] = { at = 1796179836, v = { class = "PALADIN", run = 8, spd = 2, ty = "Humanoid" } },
+        [55] = { at = 1796179836, v = { class = "PALADIN", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [11823] = {
         [10] = { at = 1795577333, v = { class = "WARRIOR", n = "Vark Battlescar", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
       },
       [11833] = {
-        [20] = { at = 1796335582, v = { armor = 861, class = "WARRIOR", dmax = 39.02, dmin = 29.39, n = "Rahauro", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [20] = { at = 1796335582, v = { armor = 1003, class = "WARRIOR", dmax = 46.8, dmin = 35.29, n = "Rahauro", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [11835] = {
-        [50] = { at = 1796238579, v = { armor = 3018, class = "WARRIOR", dmax = 84.15, dmin = 63.46, n = "Theodore Griffs", run = 8, spd = 1.5, ty = "Humanoid", z = "Undercity" } },
+        [50] = { at = 1796238579, v = { armor = 3018, class = "WARRIOR", dmax = 100.98, dmin = 76.14, n = "Theodore Griffs", run = 8, spd = 1.5, ty = "Humanoid", z = "Undercity" } },
       },
       [11860] = {
         [30] = { at = 1795756370, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Maggran Earthbinder", run = 8, spd = 2, ty = "Humanoid", z = "Stonetalon Mountains" } },
@@ -9163,10 +10166,10 @@ GanderData = {
         [25] = { at = 1795754631, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Tammra Windfield", run = 8, spd = 2, ty = "Humanoid", z = "Stonetalon Mountains" } },
       },
       [11868] = {
-        [50] = { at = 1796334512, v = { armor = 3018, class = "WARRIOR", dmax = 785.39, dmin = 592.26, n = "Sayoc", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [50] = { at = 1796334512, v = { armor = 3018, class = "WARRIOR", dmax = 942.51, dmin = 710.67, n = "Sayoc", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [11869] = {
-        [50] = { at = 1796347623, v = { armor = 3018, class = "WARRIOR", dmax = 785.39, dmin = 592.26, n = "Ansekhwa", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [50] = { at = 1796347623, v = { armor = 3018, class = "WARRIOR", dmax = 942.51, dmin = 710.67, n = "Ansekhwa", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [11870] = {
         [50] = { at = 1795845753, v = { armor = 3018, class = "WARRIOR", dmax = 785.39, dmin = 592.26, n = "Archibald", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -9174,11 +10177,14 @@ GanderData = {
       [11871] = {
         [48] = { at = 1795824739, v = { class = "WARRIOR", fam = "Wolf", n = "Grinning Dog", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "Orgrimmar" } },
       },
+      [11873] = {
+        [60] = { at = 1796020168, v = { class = "PALADIN", n = "Spectral Attendant", run = 8, spd = 2, ty = "Undead", z = "Western Plaguelands" } },
+      },
       [11877] = {
         [45] = { at = 1795577577, v = { class = "WARRIOR", n = "Roon Wildmane", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
       },
       [11899] = {
-        [55] = { at = 1796177579, v = { armor = 3292, class = "WARRIOR", dmax = 436.44, dmin = 329.12, n = "Shardi", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
+        [55] = { at = 1796177579, v = { armor = 3292, class = "WARRIOR", dmax = 523.7, dmin = 394.97, n = "Shardi", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
       },
       [11900] = {
         [55] = { at = 1795807344, v = { armor = 3292, class = "WARRIOR", dmax = 436.44, dmin = 329.12, n = "Brakkar", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Felwood" } },
@@ -9192,20 +10198,35 @@ GanderData = {
       [11944] = {
         [5] = { at = 1796090081, v = { armor = 126, class = "WARRIOR", dmax = 6.87, dmin = 5.15, n = "Vorn Skyseer", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
+      [11945] = {
+        [5] = { at = 1796258976, v = { armor = 126, class = "WARRIOR", dmax = 8.23, dmin = 6.2, n = "Claire Willower", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [11956] = {
         [60] = { at = 1795398170, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, run = 8, spd = 2 } },
+      },
+      [12019] = {
+        [51] = { at = 1796179760, v = { class = "WARRIOR", n = "Dargon", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
+      },
+      [12022] = {
+        [51] = { at = 1796179748, v = { class = "WARRIOR", n = "Lorelae Wintersong", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [12023] = {
         [51] = { at = 1795398255, v = { class = "WARRIOR", run = 8, spd = 2 } },
       },
       [12024] = {
-        [51] = { at = 1796179790, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid" } },
+        [51] = { at = 1796179790, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
+      },
+      [12026] = {
+        [51] = { at = 1796179670, v = { class = "WARRIOR", n = "My'lanna", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [12027] = {
         [30] = { at = 1795577579, v = { class = "WARRIOR", n = "Tukk", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
       },
       [12028] = {
         [30] = { at = 1795749753, v = { class = "WARRIOR", n = "Lah'Mawhani", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
+      },
+      [12029] = {
+        [51] = { at = 1796179802, v = { armor = 3072, class = "WARRIOR", dmax = 137.26, dmin = 103.51, n = "Narianna", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [12030] = {
         [30] = { at = 1795577220, v = { class = "WARRIOR", n = "Malux", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
@@ -9220,7 +10241,7 @@ GanderData = {
         [30] = { at = 1795749819, v = { class = "WARRIOR", n = "Wulan", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
       },
       [12042] = {
-        [51] = { at = 1796179782, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid" } },
+        [51] = { at = 1796179782, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [12043] = {
         [32] = { at = 1795756417, v = { class = "WARRIOR", n = "Kulwia", run = 8, spd = 2, ty = "Humanoid", z = "Stonetalon Mountains" } },
@@ -9249,6 +10270,9 @@ GanderData = {
       [12340] = {
         [35] = { at = 1795749754, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Drulzegar Skraghook", run = 8, spd = 2, ty = "Humanoid", z = "Desolace" } },
       },
+      [12428] = {
+        [7] = { at = 1796260788, v = { class = "WARRIOR", n = "Deathguard Kel", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [12576] = {
         [25] = { at = 1796000317, v = { armor = 1037, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Grish Longrunner", run = 8, spd = 2, ty = "Humanoid", z = "Thousand Needles" } },
       },
@@ -9270,6 +10294,9 @@ GanderData = {
       [12736] = {
         [25] = { at = 1795573060, v = { armor = 528, class = "MAGE", dmax = 34.69, dmin = 26.13, n = "Je'neu Sancrea", run = 8, spd = 2, ty = "Humanoid", z = "Ashenvale" } },
       },
+      [12740] = {
+        [55] = { at = 1796179564, v = { class = "WARRIOR", n = "Faustron", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
+      },
       [12757] = {
         [35] = { at = 1795573069, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Karang Amakkar", run = 8, spd = 2, ty = "Humanoid", z = "Ashenvale" } },
       },
@@ -9278,6 +10305,9 @@ GanderData = {
       },
       [12799] = {
         [55] = { at = 1795911484, v = { class = "WARRIOR", n = "Sergeant Ba'sha", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+      },
+      [12807] = {
+        [50] = { at = 1796266951, v = { class = "WARRIOR", n = "Greshka", run = 8, spd = 2, ty = "Humanoid", z = "Swamp of Sorrows" } },
       },
       [12862] = {
         [28] = { at = 1795806074, v = { class = "PALADIN", n = "Warsong Scout", run = 8, spd = 2, ty = "Humanoid", z = "Ashenvale" } },
@@ -9304,17 +10334,26 @@ GanderData = {
         [45] = { at = 1795664841, v = { class = "WARRIOR", n = "Nat Pagle", run = 8, spd = 2, ty = "Humanoid", z = "Dustwallow Marsh" } },
       },
       [12920] = {
-        [48] = { at = 1796270239, v = { armor = 2907, class = "WARRIOR", dmax = 107, dmin = 80.72, n = "Doctor Gregory Victor", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [48] = { at = 1796270239, v = { armor = 2907, class = "WARRIOR", dmax = 128.41, dmin = 96.85, n = "Doctor Gregory Victor", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
       },
       [12922] = {
         [9] = { at = 1795539419, v = { class = "MAGE", fam = "Imp", n = "Imp Minion", run = 8, spd = 2, ty = "Demon", z = "Durotar" } },
         [27] = { at = 1796017083, v = { class = "MAGE", fam = "Imp", n = "Imp Minion", run = 8, spd = 2, ty = "Demon", z = "Ashenvale" } },
         [39] = { at = 1795750266, v = { class = "MAGE", fam = "Imp", n = "Imp Minion", run = 8, spd = 2, ty = "Demon", z = "Desolace" } },
       },
+      [12923] = {
+        [43] = { at = 1796270237, v = { class = "WARRIOR", n = "Injured Soldier", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [44] = { at = 1796270135, v = { class = "WARRIOR", n = "Injured Soldier", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [45] = { at = 1796270229, v = { class = "WARRIOR", n = "Injured Soldier", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+        [46] = { at = 1796270221, v = { class = "WARRIOR", n = "Injured Soldier", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+      },
       [12924] = {
         [44] = { at = 1796270189, v = { class = "WARRIOR", n = "Badly Injured Soldier", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
         [45] = { at = 1796270204, v = { class = "WARRIOR", n = "Badly Injured Soldier", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
         [48] = { at = 1795833270, v = { class = "WARRIOR", n = "Badly Injured Soldier", run = 8, spd = 2, ty = "Humanoid", z = "Arathi Highlands" } },
+      },
+      [12940] = {
+        [22] = { at = 1795928166, v = { class = "WARRIOR", n = "Vorsha the Lasher", run = 8, spd = 2, ty = "Not specified", z = "Ashenvale" } },
       },
       [12961] = {
         [30] = { at = 1795567187, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Kil'Hiwana", run = 8, spd = 2, ty = "Humanoid", z = "Ashenvale" } },
@@ -9322,8 +10361,14 @@ GanderData = {
       [12962] = {
         [30] = { at = 1795573138, v = { class = "WARRIOR", n = "Wik'Tar", run = 8, spd = 2, ty = "Humanoid", z = "Ashenvale" } },
       },
+      [13085] = {
+        [57] = { at = 1796070687, v = { armor = 3402, class = "WARRIOR", dmax = 129.83, dmin = 97.93, n = "Myrokos Silentform", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
+      },
       [13155] = {
         [40] = { at = 1795911296, v = { armor = 1980, class = "WARRIOR", dmax = 260.12, dmin = 196.08, n = "Deathstalker Agent", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
+      },
+      [13219] = {
+        [58] = { at = 1796066898, v = { class = "WARRIOR", n = "Jekyll Flandring", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Alterac Mountains" } },
       },
       [13417] = {
         [50] = { at = 1796271219, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Sagorne Creststrider", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -9367,7 +10412,7 @@ GanderData = {
         [60] = { at = 1796345439, v = { class = "WARRIOR", n = "Scout Tharr", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [14392] = {
-        [60] = { at = 1796216678, v = { armor = 3566, class = "WARRIOR", dmax = 1654.3, dmin = 1247.44, n = "Overlord Runthak", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [60] = { at = 1796216678, v = { armor = 3566, class = "WARRIOR", dmax = 1985.02, dmin = 1497.06, n = "Overlord Runthak", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [14402] = {
         [60] = { at = 1795906397, v = { class = "WARRIOR", n = "Seeker Cromwell", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -9400,7 +10445,7 @@ GanderData = {
         [52] = { at = 1795662791, v = { armor = 3128, class = "WARRIOR", dmax = 117.18, dmin = 88.36, n = "Derotain Mudsipper", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
       [14720] = {
-        [62] = { at = 1796177727, v = { armor = 3677, class = "WARRIOR", dmax = 2146.36, dmin = 1618.76, n = "High Overlord Saurfang", rk = "ELITE", run = 16, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [62] = { at = 1796177727, v = { armor = 3677, class = "WARRIOR", dmax = 2575.46, dmin = 1942.69, n = "High Overlord Saurfang", rk = "ELITE", run = 16, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [14726] = {
         [35] = { at = 1795927222, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Rashona Straglash", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -9460,7 +10505,7 @@ GanderData = {
         [60] = { at = 1795922611, v = { class = "WARRIOR", n = "Servant of the Hand", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [15105] = {
-        [30] = { at = 1796390051, v = { armor = 981, class = "PALADIN", dmax = 52.37, dmin = 39.49, n = "Warsong Emissary", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
+        [30] = { at = 1796390051, v = { armor = 981, class = "PALADIN", dmax = 62.85, dmin = 47.38, n = "Warsong Emissary", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
       },
       [15116] = {
         [50] = { at = 1795926397, v = { armor = 3018, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Grinkle", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
@@ -9475,10 +10520,13 @@ GanderData = {
         [51] = { at = 1795573886, v = { class = "WARRIOR", n = "Haughty Modiste", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
       [15188] = {
-        [55] = { at = 1796346662, v = { armor = 1678, class = "MAGE", dmax = 91.03, dmin = 68.64, n = "Cenarion Emissary Blackhoof", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [55] = { at = 1796346662, v = { armor = 1678, class = "MAGE", dmax = 109.22, dmin = 82.39, n = "Cenarion Emissary Blackhoof", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [15350] = {
         [60] = { at = 1795902076, v = { armor = 3566, class = "WARRIOR", dmax = 137.86, dmin = 103.95, n = "Horde Warbringer", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+      },
+      [15395] = {
+        [55] = { at = 1796178609, v = { class = "WARRIOR", n = "Nafien", run = 6.94, spd = 2, ty = "Humanoid", z = "Felwood" } },
       },
       [15675] = {
         [50] = { at = 1795963997, v = { class = "WARRIOR", n = "Auctioneer Stockton", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
@@ -9522,6 +10570,9 @@ GanderData = {
       [16417] = {
         [44] = { at = 1796100926, v = { class = "WARRIOR", n = "Rumsen Fizzlebrack", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
+      [16418] = {
+        [20] = { at = 1795915892, v = { class = "WARRIOR", n = "Mupsi Shacklefridd", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+      },
       [32454] = {
         [28] = { at = 1795915434, v = { class = "MAGE", n = "Dalaran Citizen", run = 8, spd = 2, ty = "Humanoid", z = "Dalaran" } },
       },
@@ -9542,7 +10593,13 @@ GanderData = {
         [20] = { at = 1795650707, v = { class = "WARRIOR", n = "Jixo Madrocket", run = 8, spd = 2, ty = "Humanoid", z = "Stonetalon Mountains" } },
       },
       [211022] = {
-        [40] = { at = 1796269830, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, n = "Owen Thadd", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [40] = { at = 1796269830, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, n = "Owen Thadd", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+      },
+      [212252] = {
+        [60] = { at = 1796304261, v = { class = "PALADIN", n = "Harvest Golem V000-A", rk = "ELITE", run = 8, spd = 2, ty = "Mechanical", z = "Tirisfal Glades" } },
+      },
+      [212753] = {
+        [20] = { at = 1795935289, v = { class = "MAGE", n = "Tortured Soul", rk = "ELITE", run = 8, spd = 2, ty = "Undead", z = "Silverpine Forest" } },
       },
       [214529] = {
         [50] = { at = 1796066837, v = { armor = 3293, class = "WARRIOR", dmax = 112.2, dmin = 84.61, n = "Brave Stonetorch", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
@@ -9554,7 +10611,7 @@ GanderData = {
         [35] = { at = 1795733160, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Tokal", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
       },
       [216289] = {
-        [62] = { at = 1796179864, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid" } },
+        [62] = { at = 1796179864, v = { class = "WARRIOR", run = 8, spd = 2, ty = "Humanoid", z = "Moonglade" } },
       },
       [217589] = {
         [1] = { at = 1795744720, v = { class = "WARRIOR", n = "Hay Weevil", ty = "Critter", z = "Arathi Highlands" } },
@@ -9568,11 +10625,20 @@ GanderData = {
       [220984] = {
         [35] = { at = 1796100407, v = { armor = 1387, class = "WARRIOR", dmax = 64.44, dmin = 48.58, n = "Fizbuz Mithril", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
+      [227853] = {
+        [60] = { at = 1796091017, v = { armor = 3566, class = "WARRIOR", dmax = 129.38, dmin = 112.43, n = "Pix Xizzix", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+      },
       [230317] = {
-        [60] = { at = 1796333897, v = { armor = 3566, class = "WARRIOR", dmax = 165.43, dmin = 124.74, n = "Mokvar", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [60] = { at = 1796333897, v = { armor = 3566, class = "WARRIOR", dmax = 198.5, dmin = 149.71, n = "Mokvar", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [242498] = {
         [25] = { at = 1795891152, v = { class = "WARRIOR", n = "Reagent Bot", run = 8, spd = 2, ty = "Mechanical", z = "Thousand Needles" } },
+      },
+      [244808] = {
+        [5] = { at = 1796259564, v = { armor = 102, class = "PALADIN", dmax = 5.74, dmin = 4.33, n = "Aramis Hammerhand", run = 8, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [246152] = {
+        [16] = { at = 1796259992, v = { armor = 584, class = "PALADIN", dmax = 25.94, dmin = 19.55, n = "Shari Stilwell", run = 9.03, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [246394] = {
         [20] = { at = 1795910955, v = { class = "PALADIN", n = "Ander Solliden", run = 8, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
@@ -10033,7 +11099,7 @@ GanderData = {
         [30] = { at = 1795978453, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Dokimi", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [256388] = {
-        [30] = { at = 1796336686, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Jornah", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [30] = { at = 1796336686, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Jornah", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [256389] = {
         [30] = { at = 1795661191, v = { class = "WARRIOR", n = "Tamelyn Aldridge", run = 8, spd = 2, ty = "Humanoid", z = "Redridge Mountains" } },
@@ -10051,7 +11117,7 @@ GanderData = {
         [38] = { at = 1795987099, v = { class = "WARRIOR", n = "Reginald Holmsby", rk = "RARE", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
       },
       [256418] = {
-        [42] = { at = 1796391491, v = { armor = 2262, class = "WARRIOR", dmax = 99.29, dmin = 74.88, n = "Krom'rosh", r2 = 12, r3 = 12, r4 = 12, r5 = 12, r6 = 12, run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
+        [42] = { at = 1796391491, v = { armor = 2525, class = "WARRIOR", dmax = 119.34, dmin = 90.01, n = "Krom'rosh", r2 = 14, r3 = 14, r4 = 14, r5 = 14, r6 = 14, run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
       },
       [256433] = {
         [32] = { at = 1795986016, v = { class = "WARRIOR", n = "Woodworker", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
@@ -10248,6 +11314,12 @@ GanderData = {
       [257422] = {
         [10] = { at = 1795822594, v = { class = "PALADIN", n = "Railee Thriceforged", run = 6, spd = 2, ty = "Humanoid", z = "Zephras Isle" } },
       },
+      [257429] = {
+        [36] = { at = 1796342411, v = { class = "WARRIOR", n = "Furious Shadowforge Digger", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
+      [257437] = {
+        [42] = { at = 1796059940, v = { class = "WARRIOR", n = "Garyanne Fleezlebop", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [257450] = {
         [38] = { at = 1796004848, v = { class = "WARRIOR", n = "Rog'mar Scout", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
         [39] = { at = 1796004055, v = { class = "WARRIOR", n = "Rog'mar Scout", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
@@ -10298,7 +11370,7 @@ GanderData = {
         [10] = { at = 1795791322, v = { armor = 419, class = "PALADIN", dmax = 16.18, dmin = 12.17, n = "Elegael Thornpaw", run = 6, spd = 2, ty = "Humanoid", z = "Zephras Isle" } },
       },
       [258031] = {
-        [39] = { at = 1796391774, v = { armor = 1849, class = "WARRIOR", dmax = 79.25, dmin = 59.75, n = "Neza Bloodsnout", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
+        [39] = { at = 1796391774, v = { armor = 1849, class = "WARRIOR", dmax = 95.08, dmin = 71.71, n = "Neza Bloodsnout", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
       },
       [258048] = {
         [41] = { at = 1795998508, v = { armor = 2117, class = "WARRIOR", dmax = 109, dmin = 82.2, n = "Jom-jom", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
@@ -10469,6 +11541,9 @@ GanderData = {
       [259352] = {
         [38] = { at = 1795930342, v = { armor = 1724, class = "WARRIOR", dmax = 69.85, dmin = 52.66, n = "Watcher Cornelius", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
       },
+      [259377] = {
+        [1] = { at = 1796259595, v = { class = "WARRIOR", n = "Injured Deathguard", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
       [259611] = {
         [25] = { at = 1795886104, v = { armor = 1244, class = "WARRIOR", dmax = 47.5, dmin = 35.81, n = "Deathguard Baldren", run = 8, spd = 2, ty = "Humanoid", z = "Silverpine Forest" } },
       },
@@ -10515,6 +11590,9 @@ GanderData = {
       },
       [260067] = {
         [40] = { at = 1795932790, v = { class = "WARRIOR", n = "Sentry Kalis", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
+      },
+      [260093] = {
+        [20] = { at = 1796174215, v = { class = "PALADIN", n = "Garen Largo", run = 8, spd = 1.5, ty = "Humanoid", z = "Undercity" } },
       },
       [260102] = {
         [55] = { at = 1795910906, v = { class = "PALADIN", n = "Bandarion Keep Paladin", rk = "ELITE", run = 8, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
@@ -10656,6 +11734,9 @@ GanderData = {
         [38] = { at = 1795993023, v = { armor = 1724, class = "WARRIOR", dmax = 83.81, dmin = 63.19, n = "Empowered Brute", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
         [39] = { at = 1795993051, v = { armor = 1849, class = "WARRIOR", dmax = 86.45, dmin = 65.18, n = "Empowered Brute", run = 8, spd = 2, ty = "Humanoid", z = "Riverglades" } },
       },
+      [261932] = {
+        [24] = { at = 1796069665, v = { armor = 1002, class = "WARRIOR", dmax = 45.73, dmin = 34.48, n = "Gorgrash", run = 8, spd = 2, ty = "Humanoid", z = "Hillsbrad Foothills" } },
+      },
       [262006] = {
         [1] = { at = 1795992841, v = { armor = 20, class = "WARRIOR", dmax = 1.76, dmin = 1.43, n = "Twilight Ritual Circle", run = 6.94, spd = 2, ty = "Not specified", z = "Riverglades" } },
       },
@@ -10768,7 +11849,7 @@ GanderData = {
         [35] = { at = 1795908949, v = { armor = 707, class = "MAGE", dmax = 47.05, dmin = 35.46, n = "Mazu'kon", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [264078] = {
-        [30] = { at = 1796169281, v = { armor = 1212, class = "WARRIOR", dmax = 56.32, dmin = 42.45, n = "Sutara Plainstalker", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+        [30] = { at = 1796169281, v = { armor = 1212, class = "WARRIOR", dmax = 67.58, dmin = 50.95, n = "Sutara Plainstalker", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
       },
       [264850] = {
         [25] = { at = 1795567363, v = { class = "WARRIOR", n = "Hawk", run = 9, spd = 2.27, ty = "Beast", z = "Blackfathom Deeps" } },
@@ -10780,6 +11861,9 @@ GanderData = {
       [265574] = {
         [22] = { at = 1796084881, v = { class = "WARRIOR", n = "Winklespark", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
+      [265575] = {
+        [36] = { at = 1796091091, v = { class = "WARRIOR", n = "Gezzy Gunkgear", run = 8, spd = 2, ty = "Humanoid", z = "Stranglethorn Vale" } },
+      },
       [265576] = {
         [44] = { at = 1795573635, v = { class = "WARRIOR", n = "Rettrick", run = 8, spd = 2, ty = "Humanoid", z = "Tanaris" } },
       },
@@ -10788,6 +11872,12 @@ GanderData = {
       },
       [265810] = {
         [12] = { at = 1796090324, v = { armor = 580, class = "WARRIOR", dmax = 16.83, dmin = 12.68, n = "Kaga Wildhoof", run = 8, spd = 1.5, ty = "Humanoid", z = "Mulgore" } },
+      },
+      [265812] = {
+        [12] = { at = 1796260730, v = { armor = 580, class = "WARRIOR", dmax = 20.2, dmin = 15.21, n = "Eleanor Shackleton", run = 8, spd = 1.5, ty = "Humanoid", z = "Tirisfal Glades" } },
+      },
+      [265944] = {
+        [9] = { at = 1796260425, v = { armor = 412, class = "WARRIOR", dmax = 18.92, dmin = 14.23, n = "William Pickman", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [266025] = {
         [11] = { at = 1795641757, v = { class = "WARRIOR", n = "Rat Familiar", run = 8, spd = 2, ty = "Non-combat Pet", z = "Orgrimmar" } },
@@ -10854,13 +11944,22 @@ GanderData = {
         [60] = { at = 1795846599, v = { class = "WARRIOR", n = "Hadric Harlson", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [267216] = {
-        [1] = { at = 1796269219, v = { armor = 20, class = "WARRIOR", dmax = 1.76, dmin = 1.43, run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
+        [1] = { at = 1796269219, v = { armor = 20, class = "WARRIOR", dmax = 2.13, dmin = 1.56, run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
       },
       [267226] = {
-        [1] = { at = 1796269220, v = { armor = 20, class = "WARRIOR", dmax = 1.76, dmin = 1.43, run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
+        [1] = { at = 1796269220, v = { armor = 20, class = "WARRIOR", dmax = 2.13, dmin = 1.56, run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
+      },
+      [267227] = {
+        [1] = { at = 1796269233, v = { armor = 20, class = "WARRIOR", dmax = 2.13, dmin = 1.56, n = "Brown Riding Kodo", run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
+      },
+      [267291] = {
+        [1] = { at = 1796017955, v = { class = "WARRIOR", n = "Emerald Riding Raptor", run = 9.7, spd = 2, ty = "Beast", z = "Durotar" } },
       },
       [267297] = {
         [1] = { at = 1795560147, v = { class = "WARRIOR", n = "Turquoise Riding Raptor", run = 9.7, spd = 2, ty = "Beast", z = "Durotar" } },
+      },
+      [267298] = {
+        [1] = { at = 1796017954, v = { class = "WARRIOR", n = "Violet Riding Raptor", run = 9.7, spd = 2, ty = "Beast", z = "Durotar" } },
       },
       [267307] = {
         [20] = { at = 1795404924, v = { class = "WARRIOR", run = 8, spd = 1.5 } },
@@ -10870,7 +11969,7 @@ GanderData = {
         [19] = { at = 1795405012, v = { class = "PALADIN", run = 8, spd = 2 } },
       },
       [267310] = {
-        [40] = { at = 1796336225, v = { armor = 1980, class = "WARRIOR", dmax = 74.32, dmin = 56.02, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
+        [40] = { at = 1796336225, v = { armor = 1980, class = "WARRIOR", dmax = 89.16, dmin = 67.25, run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
       [267314] = {
         [18] = { at = 1795404970, v = { class = "WARRIOR" } },
@@ -10899,6 +11998,9 @@ GanderData = {
       },
       [267332] = {
         [8] = { at = 1796087975, v = { armor = 322, class = "WARRIOR", dmax = 13.74, dmin = 10.35, n = "Garan Sunstrider", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
+      },
+      [267354] = {
+        [1] = { at = 1796262132, v = { armor = 20, class = "WARRIOR", dmax = 2.13, dmin = 1.56, n = "Black Skeletal Horse", run = 9.7, spd = 2, ty = "Undead", z = "Tirisfal Glades" } },
       },
       [267936] = {
         [1] = { at = 1795706660, v = { class = "WARRIOR", n = "Refugee Child", run = 8, spd = 1, ty = "Humanoid", z = "Zephras Isle" } },
@@ -11007,11 +12109,17 @@ GanderData = {
       [269454] = {
         [55] = { at = 1795926041, v = { class = "WARRIOR", n = "Darkspear Elite", rk = "ELITE", run = 8, spd = 2, ty = "Humanoid", z = "The Barrens" } },
       },
+      [269577] = {
+        [37] = { at = 1796061446, v = { class = "WARRIOR", n = "Dorgaron", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
+      },
       [269647] = {
         [42] = { at = 1796342035, v = { armor = 2262, class = "WARRIOR", dmax = 99.3, dmin = 74.87, n = "Mus'hale", run = 8, spd = 2, ty = "Humanoid", z = "Badlands" } },
       },
+      [269756] = {
+        [42] = { at = 1796266400, v = { class = "MAGE", n = "Malevolent Mirage", rk = "ELITE", run = 8, spd = 2, ty = "Elemental", z = "Badlands" } },
+      },
       [270038] = {
-        [50] = { at = 1796238572, v = { armor = 2444, class = "PALADIN", dmax = 104.33, dmin = 78.7, n = "Calder Gray", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
+        [50] = { at = 1796238572, v = { armor = 2444, class = "PALADIN", dmax = 125.21, dmin = 94.43, n = "Calder Gray", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
       [270094] = {
         [30] = { at = 1795901643, v = { class = "WARRIOR", n = "Stormheart", rk = "ELITE", run = 8, spd = 2, ty = "Beast", z = "Thousand Needles" } },
@@ -11022,6 +12130,9 @@ GanderData = {
       },
       [270589] = {
         [32] = { at = 1795909163, v = { class = "WARRIOR", n = "Nightveiled Rotheap", rk = "ELITE", run = 8, spd = 2, ty = "Elemental", z = "Wetlands" } },
+      },
+      [270637] = {
+        [32] = { at = 1796020811, v = { class = "WARRIOR", n = "Howin Kindfeather", run = 8, spd = 2, ty = "Humanoid", z = "Wetlands" } },
       },
       [270664] = {
         [37] = { at = 1795985927, v = { class = "WARRIOR", fam = "Spider", n = "Venomweb Spitter", run = 8, spd = 2, ty = "Beast", z = "Riverglades" } },
@@ -11103,6 +12214,9 @@ GanderData = {
         [33] = { at = 1795908990, v = { class = "WARRIOR", n = "Cat Familiar", run = 8, spd = 2, ty = "Non-combat Pet", z = "Arathi Highlands" } },
         [40] = { at = 1795806065, v = { class = "WARRIOR", n = "Cat Familiar", run = 8, spd = 2, ty = "Non-combat Pet", z = "Stranglethorn Vale" } },
         [42] = { at = 1795991746, v = { class = "WARRIOR", n = "Cat Familiar", run = 8, spd = 2, ty = "Non-combat Pet", z = "Riverglades" } },
+      },
+      [272101] = {
+        [22] = { at = 1796259921, v = { class = "WARRIOR", n = "Deathguard Lizabetha", run = 8, spd = 2, ty = "Humanoid", z = "Tirisfal Glades" } },
       },
       [272228] = {
         [37] = { at = 1795932774, v = { class = "WARRIOR", n = "Harvest Sentry", run = 8, spd = 2, ty = "Mechanical", z = "Riverglades" } },
@@ -11192,6 +12306,9 @@ GanderData = {
       [272389] = {
         [60] = { at = 1795920870, v = { class = "WARRIOR", fam = "Bird of Prey", n = "Marsh Owl", run = 10, spd = 2, ty = "Beast", z = "Alterac Mountains" } },
       },
+      [272391] = {
+        [56] = { at = 1796179623, v = { class = "WARRIOR", fam = "Tallstrider", n = "Moonstrider", run = 10, spd = 2, ty = "Beast", z = "Moonglade" } },
+      },
       [272526] = {
         [55] = { at = 1795913444, v = { armor = 3292, class = "WARRIOR", dmax = 117.03, dmin = 101.7, n = "Glix Xizzix", run = 8, spd = 2, ty = "Humanoid", z = "Undercity" } },
       },
@@ -11218,6 +12335,9 @@ GanderData = {
       },
       [273956] = {
         [16] = { at = 1795917667, v = { class = "WARRIOR", n = "Condor Hatchling", run = 8, spd = 2, ty = "Non-combat Pet", z = "Tirisfal Glades" } },
+      },
+      [274028] = {
+        [26] = { at = 1796304387, v = { class = "WARRIOR", fam = "Spider", n = "Spider Swarmling", run = 8, spd = 2, ty = "Beast", z = "Tirisfal Glades" } },
       },
       [274334] = {
         [30] = { at = 1795564389, v = { class = "WARRIOR", n = "Tallstrider Hatchling", run = 8, spd = 2, ty = "Non-combat Pet", z = "Ashenvale" } },
@@ -11263,7 +12383,7 @@ GanderData = {
         [12] = { at = 1795792881, v = { armor = 580, class = "WARRIOR", dmax = 22.43, dmin = 16.91, n = "Amandriel", run = 8, spd = 2, ty = "Humanoid", z = "Zephras Isle" } },
       },
       [274974] = {
-        [55] = { at = 1796333529, v = { class = "WARRIOR", n = "Enraged Orgrimmar Grunt", run = 8, spd = 2, ty = "Humanoid", z = "Orgrimmar" } },
+        [55] = { at = 1796333529, v = { class = "WARRIOR", n = "Enraged Orgrimmar Grunt", run = 8, spd = 1.54, ty = "Humanoid", z = "Orgrimmar" } },
       },
       [275102] = {
         [55] = { at = 1796090148, v = { class = "WARRIOR", n = "Mesa Brave", run = 8, spd = 2, ty = "Humanoid", z = "Mulgore" } },
@@ -11356,12 +12476,15 @@ GanderData = {
         [1] = { at = 1795543905, v = { armor = 20, class = "WARRIOR", dmax = 1.76, dmin = 1.43, n = "Swift Blue Raptor", run = 9.7, spd = 2, ty = "Beast", z = "Durotar" } },
         [2] = { at = 1795909755, v = { class = "WARRIOR", n = "Swift Blue Raptor", run = 9.7, spd = 2, ty = "Beast", z = "Durotar" } },
       },
+      [276876] = {
+        [1] = { at = 1796269220, v = { armor = 20, class = "WARRIOR", dmax = 2.13, dmin = 1.56, n = "Great Brown Kodo", run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
+      },
       [276877] = {
         [1] = { at = 1795796124, v = { armor = 20, class = "WARRIOR", dmax = 1.76, dmin = 1.43, n = "Great Gray Kodo", run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
         [2] = { at = 1796269235, v = { armor = 21, class = "WARRIOR", dmax = 3.19, dmin = 2.37, n = "Great Gray Kodo", run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
       },
       [276879] = {
-        [2] = { at = 1796269220, v = { armor = 21, class = "WARRIOR", dmax = 2.66, dmin = 1.97, n = "Great White Kodo", run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
+        [2] = { at = 1796269220, v = { armor = 21, class = "WARRIOR", dmax = 3.19, dmin = 2.37, n = "Great White Kodo", run = 9.7, spd = 2, ty = "Beast", z = "Mulgore" } },
       },
       [277055] = {
         [35] = { at = 1795831135, v = { armor = 1387, class = "ROGUE", dmax = 64.44, dmin = 48.58, n = "Edine Sharphorn", run = 8, spd = 2, ty = "Humanoid", z = "Thunder Bluff" } },
