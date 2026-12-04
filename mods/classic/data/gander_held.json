@@ -4771,19 +4771,6 @@
      "name": "Witherbark Axe Thrower",
      "spells": {}
     },
-    "256657": {
-     "levels": {
-      "40": {
-       "at": 1796346321,
-       "v": {
-        "dmax": 89.16,
-        "dmin": 67.25
-       }
-      }
-     },
-     "name": "Kreza Darkthorn",
-     "spells": {}
-    },
     "2618": {
      "levels": {
       "33": {
@@ -4824,19 +4811,6 @@
       }
      },
      "name": "Hammerfall Grunt",
-     "spells": {}
-    },
-    "263190": {
-     "levels": {
-      "42": {
-       "at": 1796346308,
-       "v": {
-        "dmax": 99.3,
-        "dmin": 74.87
-       }
-      }
-     },
-     "name": "Tan'jani",
      "spells": {}
     },
     "267216": {
@@ -7701,6 +7675,187 @@
     "9874": "Self Destruct",
     "9906": "Reflection"
    }
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "212252": {
+     "levels": {
+      "60": {
+       "at": 1796304261,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Mechanical",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Harvest Golem V000-A",
+     "spells": {}
+    },
+    "216289": {
+     "levels": {
+      "62": {
+       "at": 1796179864,
+       "v": {
+        "z": "Moonglade"
+       }
+      }
+     },
+     "name": "Orokai",
+     "spells": {}
+    },
+    "256418": {
+     "levels": {
+      "42": {
+       "at": 1796391491,
+       "v": {
+        "armor": 2525,
+        "dmax": 119.34,
+        "dmin": 90.01,
+        "r2": 14,
+        "r3": 14,
+        "r4": 14,
+        "r5": 14,
+        "r6": 14
+       }
+      }
+     },
+     "name": "Krom'rosh",
+     "spells": {}
+    },
+    "257429": {
+     "levels": {
+      "36": {
+       "at": 1796342411,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Furious Shadowforge Digger",
+     "spells": {}
+    },
+    "257437": {
+     "levels": {
+      "42": {
+       "at": 1796059940,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Garyanne Fleezlebop",
+     "spells": {}
+    },
+    "258031": {
+     "levels": {
+      "39": {
+       "at": 1796391774,
+       "v": {
+        "dmax": 95.08,
+        "dmin": 71.71
+       }
+      }
+     },
+     "name": "Neza Bloodsnout",
+     "spells": {}
+    },
+    "260093": {
+     "levels": {
+      "20": {
+       "at": 1796174215,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Garen Largo",
+     "spells": {}
+    },
+    "264078": {
+     "levels": {
+      "30": {
+       "at": 1796169281,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Sutara Plainstalker",
+     "spells": {}
+    },
+    "269577": {
+     "levels": {
+      "37": {
+       "at": 1796061446,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Dorgaron",
+     "spells": {}
+    },
+    "272391": {
+     "levels": {
+      "56": {
+       "at": 1796179623,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Tallstrider",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Moonglade"
+       }
+      }
+     },
+     "name": "Moonstrider",
+     "spells": {}
+    },
+    "274028": {
+     "levels": {
+      "26": {
+       "at": 1796304387,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Spider Swarmling",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-04",
+   "sender": "acd0d078eb62",
+   "spells": {}
   }
  ],
  "seen": [
@@ -7773,7 +7928,8 @@
   "d41120d2d365c60e",
   "4960f6269dc22efe",
   "2a60956aab248593",
-  "b4b1b37ff5979970"
+  "b4b1b37ff5979970",
+  "f17126c72d3ab7aa"
  ],
  "version": 1
 }

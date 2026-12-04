@@ -15270,7 +15270,7 @@
     "256418": {
      "levels": {
       "42": {
-       "at": 1795999581,
+       "at": 1796391491,
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
@@ -15627,12 +15627,12 @@
     "256657": {
      "levels": {
       "40": {
-       "at": 1796346321,
+       "at": 1796391505,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 78.32,
-        "dmin": 60.02,
+        "dmax": 89.16,
+        "dmin": 67.25,
         "n": "Kreza Darkthorn",
         "run": 8,
         "spd": 2,
@@ -17076,7 +17076,7 @@
     "258031": {
      "levels": {
       "39": {
-       "at": 1795932615,
+       "at": 1796391774,
        "v": {
         "armor": 1849,
         "class": "WARRIOR",
@@ -17580,7 +17580,7 @@
     "258466": {
      "levels": {
       "30": {
-       "at": 1795832471,
+       "at": 1796347119,
        "v": {
         "class": "WARRIOR",
         "run": 8,
@@ -18670,7 +18670,7 @@
        }
       },
       "15": {
-       "at": 1795819707,
+       "at": 1796347390,
        "v": {
         "class": "WARRIOR",
         "n": "Musical Gustjumper",
@@ -20608,12 +20608,12 @@
     "263190": {
      "levels": {
       "42": {
-       "at": 1796346308,
+       "at": 1796391714,
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
-        "dmax": 82.74,
-        "dmin": 62.4,
+        "dmax": 99.3,
+        "dmin": 74.87,
         "n": "Tan'jani",
         "run": 8,
         "spd": 2,
@@ -23092,7 +23092,7 @@
     "269647": {
      "levels": {
       "42": {
-       "at": 1796266564,
+       "at": 1796342035,
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
@@ -24814,6 +24814,17 @@
         "z": "Durotar"
        }
       },
+      "46": {
+       "at": 1796347149,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "47": {
        "at": 1796349933,
        "v": {
@@ -25993,6 +26004,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Tirisfal Glades"
+       }
+      },
+      "39": {
+       "at": 1796390262,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Unknown",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
        }
       },
       "41": {
