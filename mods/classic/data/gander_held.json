@@ -25,22 +25,6 @@
    "game": "forever",
    "instances": {},
    "mobs": {
-    "10058": {
-     "levels": {
-      "30": {
-       "at": 1796060708,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Greth",
-     "spells": {}
-    },
     "1007": {
      "levels": {
       "20": {
@@ -65,25 +49,6 @@
       }
      },
      "name": "Mosshide Gnoll",
-     "spells": {}
-    },
-    "1068": {
-     "levels": {
-      "40": {
-       "at": 1796060773,
-       "v": {
-        "armor": 1980,
-        "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Gorn",
      "spells": {}
     },
     "10781": {
@@ -373,22 +338,6 @@
      "name": "Faustron",
      "spells": {}
     },
-    "1407": {
-     "levels": {
-      "40": {
-       "at": 1796063104,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Sranda",
-     "spells": {}
-    },
     "14392": {
      "levels": {
       "60": {
@@ -566,22 +515,6 @@
      "name": "Dorgaron",
      "spells": {}
     },
-    "2715": {
-     "levels": {
-      "40": {
-       "at": 1796060243,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2.6,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Dustbelcher Brute",
-     "spells": {}
-    },
     "272391": {
      "levels": {
       "56": {
@@ -597,98 +530,6 @@
       }
      },
      "name": "Moonstrider",
-     "spells": {}
-    },
-    "2727": {
-     "levels": {
-      "35": {
-       "at": 1796062068,
-       "v": {
-        "class": "WARRIOR",
-        "fam": "Wolf",
-        "run": 8,
-        "spd": 2,
-        "ty": "Beast",
-        "z": "Badlands"
-       }
-      },
-      "36": {
-       "at": 1796061266,
-       "v": {
-        "class": "WARRIOR",
-        "fam": "Wolf",
-        "run": 8,
-        "spd": 2,
-        "ty": "Beast",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Crag Coyote",
-     "spells": {}
-    },
-    "2732": {
-     "levels": {
-      "38": {
-       "at": 1796062618,
-       "v": {
-        "class": "WARRIOR",
-        "fam": "Cat",
-        "run": 8,
-        "spd": 2,
-        "ty": "Beast",
-        "z": "Badlands"
-       }
-      },
-      "39": {
-       "at": 1796303508,
-       "v": {
-        "class": "WARRIOR",
-        "fam": "Cat",
-        "run": 8,
-        "spd": 2,
-        "ty": "Beast",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Ridge Huntress",
-     "spells": {}
-    },
-    "2735": {
-     "levels": {
-      "37": {
-       "at": 1796055226,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Elemental",
-        "z": "Badlands"
-       }
-      },
-      "38": {
-       "at": 1796055224,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Elemental",
-        "z": "Badlands"
-       }
-      },
-      "39": {
-       "at": 1796055224,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Elemental",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Lesser Rock Elemental",
      "spells": {}
     },
     "274028": {
@@ -725,169 +566,6 @@
       }
      },
      "name": "Theldurin the Lost",
-     "spells": {}
-    },
-    "2817": {
-     "levels": {
-      "37": {
-       "at": 1796303564,
-       "v": {
-        "armor": 1607,
-        "class": "WARRIOR",
-        "dmax": 81.69,
-        "dmin": 61.6,
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Rigglefuzz",
-     "spells": {}
-    },
-    "2829": {
-     "levels": {
-      "35": {
-       "at": 1796061365,
-       "v": {
-        "class": "WARRIOR",
-        "fam": "Carrion Bird",
-        "run": 8,
-        "spd": 2,
-        "ty": "Beast",
-        "z": "Badlands"
-       }
-      },
-      "36": {
-       "at": 1796061956,
-       "v": {
-        "class": "WARRIOR",
-        "fam": "Carrion Bird",
-        "run": 8,
-        "spd": 2,
-        "ty": "Beast",
-        "z": "Badlands"
-       }
-      },
-      "37": {
-       "at": 1796062776,
-       "v": {
-        "class": "WARRIOR",
-        "fam": "Carrion Bird",
-        "run": 8,
-        "spd": 2,
-        "ty": "Beast",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Starving Buzzard",
-     "spells": {}
-    },
-    "2861": {
-     "levels": {
-      "55": {
-       "at": 1796303396,
-       "v": {
-        "class": "WARRIOR",
-        "rk": "ELITE",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Gorrik",
-     "spells": {}
-    },
-    "2888": {
-     "levels": {
-      "50": {
-       "at": 1796059883,
-       "v": {
-        "class": "WARRIOR",
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Garek",
-     "spells": {}
-    },
-    "2907": {
-     "levels": {
-      "36": {
-       "at": 1796058170,
-       "v": {
-        "class": "PALADIN",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      },
-      "37": {
-       "at": 1796062371,
-       "v": {
-        "class": "PALADIN",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Dustbelcher Mystic",
-     "spells": {}
-    },
-    "2908": {
-     "levels": {
-      "44": {
-       "at": 1796063162,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Grawl",
-     "spells": {}
-    },
-    "2922": {
-     "levels": {
-      "5": {
-       "at": 1796062955,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Mechanical",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Servo",
-     "spells": {}
-    },
-    "2944": {
-     "levels": {
-      "41": {
-       "at": 1796055728,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Boss Tho'grun",
      "spells": {}
     },
     "2995": {
@@ -1002,25 +680,6 @@
      "name": "Christopher Drakul",
      "spells": {}
     },
-    "4618": {
-     "levels": {
-      "42": {
-       "at": 1796303563,
-       "v": {
-        "armor": 2262,
-        "class": "WARRIOR",
-        "dmax": 99.3,
-        "dmin": 74.87,
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Martek the Exiled",
-     "spells": {}
-    },
     "4883": {
      "levels": {
       "43": {
@@ -1047,51 +706,6 @@
      "name": "Spirit Healer",
      "spells": {}
     },
-    "6868": {
-     "levels": {
-      "35": {
-       "at": 1796063161,
-       "v": {
-        "armor": 707,
-        "class": "MAGE",
-        "dmax": 47.05,
-        "dmin": 35.46,
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Jarkal Mossmeld",
-     "spells": {}
-    },
-    "7033": {
-     "levels": {
-      "50": {
-       "at": 1796054687,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Burning Steppes"
-       }
-      },
-      "51": {
-       "at": 1796054689,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Burning Steppes"
-       }
-      }
-     },
-     "name": "Firegut Ogre",
-     "spells": {}
-    },
     "7098": {
      "levels": {
       "52": {
@@ -1109,19 +723,6 @@
      "name": "Ironbeak Screecher",
      "spells": {}
     },
-    "7825": {
-     "levels": {
-      "50": {
-       "at": 1796304521,
-       "v": {
-        "dmax": 134.64,
-        "dmin": 101.52
-       }
-      }
-     },
-     "name": "Oran Snakewrithe",
-     "spells": {}
-    },
     "7940": {
      "levels": {
       "53": {
@@ -1136,22 +737,6 @@
       }
      },
      "name": "Darnall",
-     "spells": {}
-    },
-    "8155": {
-     "levels": {
-      "55": {
-       "at": 1796063089,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Kargath Grunt",
      "spells": {}
     },
     "8957": {
@@ -1233,131 +818,6 @@
       }
      },
      "name": "Warlord Goretooth",
-     "spells": {}
-    },
-    "9078": {
-     "levels": {
-      "58": {
-       "at": 1796055089,
-       "v": {
-        "class": "PALADIN",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Shadowmage Vivian Lagrave",
-     "spells": {}
-    },
-    "9079": {
-     "levels": {
-      "58": {
-       "at": 1796063099,
-       "v": {
-        "armor": 2800,
-        "class": "PALADIN",
-        "dmax": 123.07,
-        "dmin": 92.81,
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Hierophant Theodora Mulvadania",
-     "spells": {}
-    },
-    "9082": {
-     "levels": {
-      "55": {
-       "at": 1796055087,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Thal'trak Proudtusk",
-     "spells": {}
-    },
-    "9084": {
-     "levels": {
-      "52": {
-       "at": 1796055087,
-       "v": {
-        "class": "PALADIN",
-        "run": 3.3,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Thunderheart",
-     "spells": {}
-    },
-    "9085": {
-     "levels": {
-      "52": {
-       "at": 1796055087,
-       "v": {
-        "class": "PALADIN",
-        "run": 3.3,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Initiate Amakkar",
-     "spells": {}
-    },
-    "9179": {
-     "levels": {
-      "38": {
-       "at": 1796062606,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Humanoid",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Jazzrik",
-     "spells": {}
-    },
-    "92": {
-     "levels": {
-      "39": {
-       "at": 1796057095,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Elemental",
-        "z": "Badlands"
-       }
-      },
-      "40": {
-       "at": 1796057451,
-       "v": {
-        "class": "WARRIOR",
-        "run": 8,
-        "spd": 2,
-        "ty": "Elemental",
-        "z": "Badlands"
-       }
-      }
-     },
-     "name": "Rock Elemental",
      "spells": {}
     },
     "9356": {
@@ -1809,25 +1269,6 @@
       }
      },
      "name": "Magistrate Sevren",
-     "spells": {}
-    },
-    "1500": {
-     "levels": {
-      "15": {
-       "at": 1796260408,
-       "v": {
-        "armor": 685,
-        "class": "WARRIOR",
-        "dmax": 26.39,
-        "dmin": 19.88,
-        "run": 8,
-        "spd": 1.5,
-        "ty": "Humanoid",
-        "z": "Tirisfal Glades"
-       }
-      }
-     },
-     "name": "Coleman Farthing",
      "spells": {}
     },
     "1501": {
@@ -5195,6 +4636,1142 @@
    "received": "2026-12-03",
    "sender": "722fbb4c66d5",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "1068": {
+     "levels": {
+      "40": {
+       "at": 1796263711,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Gorn",
+     "spells": {}
+    },
+    "1224": {
+     "levels": {
+      "20": {
+       "at": 1796267447,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Young Threshadon",
+     "spells": {}
+    },
+    "12807": {
+     "levels": {
+      "50": {
+       "at": 1796266951,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Greshka",
+     "spells": {}
+    },
+    "12920": {
+     "levels": {
+      "48": {
+       "at": 1796270239,
+       "v": {
+        "dmax": 128.41,
+        "dmin": 96.85
+       }
+      }
+     },
+     "name": "Doctor Gregory Victor",
+     "spells": {}
+    },
+    "12923": {
+     "levels": {
+      "43": {
+       "at": 1796270237,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      },
+      "44": {
+       "at": 1796270135,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      },
+      "45": {
+       "at": 1796270229,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      },
+      "46": {
+       "at": 1796270221,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Injured Soldier",
+     "spells": {}
+    },
+    "1443": {
+     "levels": {
+      "60": {
+       "at": 1796266960,
+       "v": {
+        "dmax": 165.42,
+        "dmin": 124.76
+       }
+      }
+     },
+     "name": "Fel'zerul",
+     "spells": {}
+    },
+    "211022": {
+     "levels": {
+      "40": {
+       "at": 1796269830,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Owen Thadd",
+     "spells": {}
+    },
+    "2308": {
+     "levels": {
+      "40": {
+       "at": 1796270022,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Andrew Brownell",
+     "spells": {}
+    },
+    "2554": {
+     "levels": {
+      "32": {
+       "at": 1796267942,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Witherbark Axe Thrower",
+     "spells": {}
+    },
+    "256657": {
+     "levels": {
+      "40": {
+       "at": 1796346321,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Kreza Darkthorn",
+     "spells": {}
+    },
+    "2618": {
+     "levels": {
+      "33": {
+       "at": 1796268812,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      },
+      "34": {
+       "at": 1796268807,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Hammerfall Peon",
+     "spells": {}
+    },
+    "2619": {
+     "levels": {
+      "34": {
+       "at": 1796268872,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Hammerfall Grunt",
+     "spells": {}
+    },
+    "263190": {
+     "levels": {
+      "42": {
+       "at": 1796346308,
+       "v": {
+        "dmax": 99.3,
+        "dmin": 74.87
+       }
+      }
+     },
+     "name": "Tan'jani",
+     "spells": {}
+    },
+    "267216": {
+     "levels": {
+      "1": {
+       "at": 1796269219,
+       "v": {
+        "dmax": 2.13,
+        "dmin": 1.56
+       }
+      }
+     },
+     "name": "White Riding Kodo",
+     "spells": {}
+    },
+    "267226": {
+     "levels": {
+      "1": {
+       "at": 1796269220,
+       "v": {
+        "dmax": 2.13,
+        "dmin": 1.56
+       }
+      }
+     },
+     "name": "Grey Riding Kodo",
+     "spells": {}
+    },
+    "267227": {
+     "levels": {
+      "1": {
+       "at": 1796269233,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 2.13,
+        "dmin": 1.56,
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Brown Riding Kodo",
+     "spells": {}
+    },
+    "269756": {
+     "levels": {
+      "42": {
+       "at": 1796266400,
+       "v": {
+        "class": "MAGE",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Malevolent Mirage",
+     "spells": {}
+    },
+    "2701": {
+     "levels": {
+      "38": {
+       "at": 1796261605,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "39": {
+       "at": 1796347389,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Dustbelcher Ogre",
+     "spells": {}
+    },
+    "2706": {
+     "levels": {
+      "40": {
+       "at": 1796267693,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Tor'gan",
+     "spells": {}
+    },
+    "2731": {
+     "levels": {
+      "36": {
+       "at": 1796348413,
+       "v": {
+        "run": 10
+       }
+      }
+     },
+     "name": "Ridge Stalker",
+     "spells": {}
+    },
+    "2736": {
+     "levels": {
+      "42": {
+       "at": 1796349438,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Badlands"
+       }
+      },
+      "43": {
+       "at": 1796266300,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Badlands"
+       }
+      },
+      "44": {
+       "at": 1796266289,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Greater Rock Elemental",
+     "spells": {}
+    },
+    "276876": {
+     "levels": {
+      "1": {
+       "at": 1796269220,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 2.13,
+        "dmin": 1.56,
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Great Brown Kodo",
+     "spells": {}
+    },
+    "276879": {
+     "levels": {
+      "2": {
+       "at": 1796269220,
+       "v": {
+        "dmax": 3.19,
+        "dmin": 2.37
+       }
+      }
+     },
+     "name": "Great White Kodo",
+     "spells": {}
+    },
+    "2787": {
+     "levels": {
+      "60": {
+       "at": 1796269076,
+       "v": {
+        "dmax": 165.42,
+        "dmin": 124.76
+       }
+      }
+     },
+     "name": "Zaruk",
+     "spells": {}
+    },
+    "2851": {
+     "levels": {
+      "55": {
+       "at": 1796270269,
+       "v": {
+        "dmax": 523.7,
+        "dmin": 394.97
+       }
+      }
+     },
+     "name": "Urda",
+     "spells": {}
+    },
+    "2860": {
+     "levels": {
+      "40": {
+       "at": 1796262075,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 66.87,
+        "dmin": 50.44,
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Sigrun Ironhew",
+     "spells": {}
+    },
+    "2892": {
+     "levels": {
+      "39": {
+       "at": 1796263273,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      },
+      "40": {
+       "at": 1796348333,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Stonevault Seer",
+     "spells": {}
+    },
+    "2919": {
+     "levels": {
+      "45": {
+       "at": 1796265788,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Fam'retor Guardian",
+     "spells": {}
+    },
+    "2920": {
+     "levels": {
+      "31": {
+       "at": 1796347958,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Lucien Tosselwrench",
+     "spells": {}
+    },
+    "2921": {
+     "levels": {
+      "36": {
+       "at": 1796347959,
+       "v": {
+        "armor": 1494,
+        "class": "WARRIOR",
+        "dmax": 79.22,
+        "dmin": 59.72,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Lotwil Veriatus",
+     "spells": {}
+    },
+    "2948": {
+     "levels": {
+      "25": {
+       "at": 1796269216,
+       "v": {
+        "dmax": 57.01,
+        "dmin": 42.96
+       }
+      }
+     },
+     "name": "Mull Thunderhorn",
+     "spells": {}
+    },
+    "2985": {
+     "levels": {
+      "9": {
+       "at": 1796269215,
+       "v": {
+        "dmax": 18.92,
+        "dmin": 14.23
+       }
+      }
+     },
+     "name": "Ruul Eagletalon",
+     "spells": {}
+    },
+    "2993": {
+     "levels": {
+      "10": {
+       "at": 1796269217,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Baine Bloodhoof",
+     "spells": {}
+    },
+    "3052": {
+     "levels": {
+      "21": {
+       "at": 1796269245,
+       "v": {
+        "dmax": 48.56,
+        "dmin": 36.61
+       }
+      }
+     },
+     "name": "Skorn Whitecloud",
+     "spells": {}
+    },
+    "3054": {
+     "levels": {
+      "7": {
+       "at": 1796269237,
+       "v": {
+        "dmax": 14.19,
+        "dmin": 10.7
+       }
+      }
+     },
+     "name": "Zarlman Two-Moons",
+     "spells": {}
+    },
+    "3069": {
+     "levels": {
+      "23": {
+       "at": 1796269190,
+       "v": {
+        "armor": 967,
+        "class": "WARRIOR",
+        "dmax": 52.63,
+        "dmin": 39.66,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Chaw Stronghide",
+     "spells": {}
+    },
+    "3079": {
+     "levels": {
+      "14": {
+       "at": 1796269197,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Varg Windwhisper",
+     "spells": {}
+    },
+    "3080": {
+     "levels": {},
+     "name": "Harant Ironbrace",
+     "spells": {}
+    },
+    "3212": {
+     "levels": {
+      "14": {
+       "at": 1796269207,
+       "v": {
+        "dmax": 32.32,
+        "dmin": 24.36
+       }
+      }
+     },
+     "name": "Brave Ironhorn",
+     "spells": {}
+    },
+    "3222": {
+     "levels": {
+      "14": {
+       "at": 1796269222,
+       "v": {
+        "dmax": 32.32,
+        "dmin": 24.36
+       }
+      }
+     },
+     "name": "Brave Wildrunner",
+     "spells": {}
+    },
+    "3224": {
+     "levels": {
+      "14": {
+       "at": 1796269199,
+       "v": {
+        "dmax": 32.32,
+        "dmin": 24.36
+       }
+      }
+     },
+     "name": "Brave Cloudmane",
+     "spells": {}
+    },
+    "3685": {
+     "levels": {
+      "45": {
+       "at": 1796269220,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 120.38,
+        "dmin": 90.78,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Harb Clawhoof",
+     "spells": {}
+    },
+    "3690": {
+     "levels": {
+      "44": {
+       "at": 1796269219,
+       "v": {
+        "armor": 2574,
+        "class": "WARRIOR",
+        "dmax": 114.68,
+        "dmin": 86.5,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Kar Stormsinger",
+     "spells": {}
+    },
+    "3884": {
+     "levels": {},
+     "name": "Jhawna Oatwind",
+     "spells": {}
+    },
+    "4596": {
+     "levels": {
+      "35": {
+       "at": 1796270779,
+       "v": {
+        "dmax": 77.32,
+        "dmin": 58.31
+       }
+      }
+     },
+     "name": "James Van Brunt",
+     "spells": {}
+    },
+    "4605": {
+     "levels": {
+      "26": {
+       "at": 1796270786,
+       "v": {
+        "dmax": 58.79,
+        "dmin": 44.34
+       }
+      }
+     },
+     "name": "Basil Frye",
+     "spells": {}
+    },
+    "5394": {
+     "levels": {
+      "45": {
+       "at": 1796263749,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 120.38,
+        "dmin": 90.78,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Neeka Bloodscar",
+     "spells": {}
+    },
+    "5624": {
+     "levels": {
+      "55": {
+       "at": 1796269746,
+       "v": {
+        "dmax": 149.63,
+        "dmin": 112.85
+       }
+      }
+     },
+     "name": "Undercity Guardian",
+     "spells": {}
+    },
+    "5819": {
+     "levels": {
+      "30": {
+       "at": 1796270774,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Mirelle Tremayne",
+     "spells": {}
+    },
+    "5856": {
+     "levels": {
+      "43": {
+       "at": 1796266661,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Searing Gorge"
+       }
+      },
+      "45": {
+       "at": 1796266664,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Glassweb Spider",
+     "spells": {}
+    },
+    "5939": {
+     "levels": {
+      "13": {
+       "at": 1796269261,
+       "v": {
+        "dmax": 29.34,
+        "dmin": 22.08
+       }
+      }
+     },
+     "name": "Vira Younghoof",
+     "spells": {}
+    },
+    "5940": {
+     "levels": {
+      "9": {
+       "at": 1796269224,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Harn Longcast",
+     "spells": {}
+    },
+    "6013": {
+     "levels": {
+      "36": {
+       "at": 1796263463,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      },
+      "37": {
+       "at": 1796263461,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Wayward Buzzard",
+     "spells": {}
+    },
+    "6026": {
+     "levels": {
+      "55": {
+       "at": 1796267127,
+       "v": {
+        "dmax": 523.7,
+        "dmin": 394.97
+       }
+      }
+     },
+     "name": "Breyk",
+     "spells": {}
+    },
+    "6290": {
+     "levels": {},
+     "name": "Yonn Deepcut",
+     "spells": {}
+    },
+    "6733": {
+     "levels": {
+      "40": {
+       "at": 1796263381,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Stonevault Basher",
+     "spells": {}
+    },
+    "6747": {
+     "levels": {
+      "30": {
+       "at": 1796269158,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Innkeeper Kauth",
+     "spells": {}
+    },
+    "6776": {
+     "levels": {
+      "6": {
+       "at": 1796269265,
+       "v": {
+        "dmax": 10.96,
+        "dmin": 8.26
+       }
+      }
+     },
+     "name": "Magrin Rivermane",
+     "spells": {}
+    },
+    "6868": {
+     "levels": {
+      "35": {
+       "at": 1796263718,
+       "v": {
+        "dmax": 56.46,
+        "dmin": 42.55
+       }
+      }
+     },
+     "name": "Jarkal Mossmeld",
+     "spells": {}
+    },
+    "7031": {
+     "levels": {
+      "53": {
+       "at": 1796266749,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Obsidian Elemental",
+     "spells": {}
+    },
+    "7367": {
+     "levels": {
+      "46": {
+       "at": 1796266396,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Stoneskin Totem V",
+     "spells": {}
+    },
+    "7415": {
+     "levels": {
+      "46": {
+       "at": 1796349412,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Mana Spring Totem III",
+     "spells": {}
+    },
+    "7483": {
+     "levels": {
+      "43": {
+       "at": 1796189480,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      },
+      "46": {
+       "at": 1796349036,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Badlands"
+       }
+      },
+      "47": {
+       "at": 1796349709,
+       "v": {
+        "class": "WARRIOR",
+        "ty": "Totem",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Windfury Totem II",
+     "spells": {}
+    },
+    "7623": {
+     "levels": {
+      "60": {
+       "at": 1796266959,
+       "v": {
+        "dmax": 165.42,
+        "dmin": 124.76
+       }
+      }
+     },
+     "name": "Dispatch Commander Ruag",
+     "spells": {}
+    },
+    "7867": {
+     "levels": {
+      "50": {
+       "at": 1796263239,
+       "v": {
+        "armor": 3018,
+        "class": "WARRIOR",
+        "dmax": 134.64,
+        "dmin": 101.52,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Thorkaf Dragoneye",
+     "spells": {}
+    },
+    "9079": {
+     "levels": {
+      "58": {
+       "at": 1796266617,
+       "v": {
+        "dmax": 147.66,
+        "dmin": 111.39
+       }
+      }
+     },
+     "name": "Hierophant Theodora Mulvadania",
+     "spells": {}
+    },
+    "9083": {
+     "levels": {
+      "52": {
+       "at": 1796189799,
+       "v": {
+        "class": "WARRIOR",
+        "run": 3.3,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Razal'blade",
+     "spells": {}
+    },
+    "987": {
+     "levels": {
+      "50": {
+       "at": 1796266984,
+       "v": {
+        "armor": 3018,
+        "class": "WARRIOR",
+        "dmax": 134.64,
+        "dmin": 101.52,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Ogromm",
+     "spells": {}
+    },
+    "988": {
+     "levels": {
+      "50": {
+       "at": 1796266950,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Kartosh",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-04",
+   "sender": "0a467999d899",
+   "spells": {}
   }
  ],
  "seen": [
@@ -5264,7 +5841,8 @@
   "da48284f079b6502",
   "83c5a2d492209689",
   "96f2a0a426ce87b1",
-  "d41120d2d365c60e"
+  "d41120d2d365c60e",
+  "4960f6269dc22efe"
  ],
  "version": 1
 }
