@@ -17,6 +17,7 @@ body:
         - Hopscotch
         - Huzzah
         - Plunder
+        - Shipshape
         - Storied
     validations:
       required: true
