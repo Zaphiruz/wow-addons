@@ -1,5 +1,11 @@
 # Storied changelog
 
+## 0.7.0 (2026-12-04)
+
+- The thank-you whisper for a resurrect or summon has moved to a new addon, Hattip, which also thanks for buffs and trades and can use an emote. The "Say thanks" box and its two messages are gone from Storied's settings.
+- If you used it, install Hattip: the first time it loads it takes over your two messages and whether the whisper was on.
+- Storied still remembers who resurrected, summoned or soulstoned you, and shows it on their tooltip.
+
 ## 0.6.0 (2026-11-28)
 
 - The debug messages can be switched on in Options > AddOns > Storied, as well as with /storied debug.

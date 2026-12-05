@@ -39,15 +39,12 @@ local OPTIONS = {
   { key = "kills", label = "Weapon kills", note = "Your killing blows, counted on the weapon you had equipped" },
   { key = "grouped", label = "Grouped with", note = "Where you first and last grouped with each player" },
   { key = "help", label = "Help", note = "Who resurrected, summoned or soulstoned you" },
-  { key = "thanks", label = "Say thanks", default = false,
-    note = "Whisper them when you accept a resurrect or summon. {name} is their name." },
   { key = "levels", label = "Level-ups", note = "The date, zone and played time of each level you reach" },
   { key = "deaths", label = "Deaths", note = "What killed you, where, and at what level" },
   { key = "marriage", label = "Marriage",
     note = "Proposals, weddings and divorces in your story, if you have the Hitched addon" },
   { key = "tooltips", label = "Show on tooltips", note = "Turn off to keep recording without the extra lines" },
 }
-local TEXTS = { thanksRes = "Thanks for the res, {name}!", thanksSummon = "Thanks for the summon, {name}!" }
 
 local function loadSaved()
   if type(StoriedDB) ~= "table" then StoriedDB = {} end
@@ -55,11 +52,11 @@ local function loadSaved()
   for _, o in ipairs(OPTIONS) do
     if db[o.key] == nil then db[o.key] = o.default ~= false end
   end
+  -- Storied used to whisper thanks for a resurrect or summon. The Hattip
+  -- addon does that now, and takes over db.thanks, db.thanksRes and
+  -- db.thanksSummon the first time it loads, so they're left as they are.
   db.debug = db.debug == true   -- saved, so it is still on after a /reload
   debugging = db.debug
-  for k, v in pairs(TEXTS) do
-    if type(db[k]) ~= "string" then db[k] = v end
-  end
   if type(StoriedCharDB) ~= "table" then StoriedCharDB = {} end
   char = StoriedCharDB
   if type(char.items) ~= "table" then char.items = {} end      -- item ID -> its history
@@ -593,39 +590,17 @@ end
 -- People: who helped you
 --
 -- A resurrect or summon offer names who it's from. It counts once you
--- accept it. A soulstone is credited to whoever cast the buff on you, which
--- the game only says while they're in your group.
+-- accept it. (Thanking them is the Hattip addon's job.) A soulstone is
+-- credited to whoever cast the buff on you, which the game only says while
+-- they're in your group.
 ---------------------------------------------------------------------------
 local OFFER_WAIT = { res = 60, summon = 120 }  -- seconds an offer stays open
-local THANKS = { res = "thanksRes", summon = "thanksSummon" }
-local THANKS_DELAY = 2   -- seconds after accepting before the whisper
-local MAX_CHAT = 255     -- the game's limit for one chat line
 local SOULSTONE = { [20707] = true, [20762] = true, [20763] = true, [20764] = true, [20765] = true,
                     [27239] = true }
 local HELP_WORDS = { { "res", "Resurrected" }, { "summon", "Summoned" }, { "soulstone", "Soulstoned" } }
 
 local offers = {}  -- "res" / "summon" -> { name, at }
 local stoneBy      -- "Name-Realm" of who cast your soulstone, when known
-
-local function chatLocked()
-  return C_ChatInfo ~= nil and C_ChatInfo.InChatMessagingLockdown ~= nil and C_ChatInfo.InChatMessagingLockdown()
-end
-
-local function thank(kind, name)
-  local key = THANKS[kind]
-  if not (db.thanks and key) then return end
-  local short = (Ambiguate and Ambiguate(name, "short")) or name
-  local msg = db[key]:gsub("{name}", function() return short end)
-  if strtrim(msg) == "" or #msg > MAX_CHAT then return end
-  C_Timer.After(THANKS_DELAY, function()
-    if chatLocked() then
-      dbg("chat is locked right now, no thanks sent to %s", short)
-      return
-    end
-    local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
-    if send then pcall(send, msg, "WHISPER", nil, name) end
-  end)
-end
 
 local function helped(kind, name)
   local full = withRealm(name)
@@ -637,7 +612,6 @@ local function helped(kind, name)
     p[kind] = h
     dbg("%s: %s (%d)", kind, full, h.n)
   end
-  thank(kind, name)
 end
 
 local function offered(kind, name)
@@ -1033,8 +1007,6 @@ end
 ---------------------------------------------------------------------------
 -- Settings panel (Options > AddOns > Storied)
 ---------------------------------------------------------------------------
-local MAX_MESSAGE = 200  -- letters, leaving room for a long name
-
 local function buildPanel()
   panel = CreateFrame("Frame", "StoriedPanel")
   panel.checks = {}
@@ -1045,20 +1017,6 @@ local function buildPanel()
   local intro = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   intro:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
   intro:SetText("Starts recording from the day you install it. Nothing earlier can be recovered.")
-
-  local function textBox(key, y)
-    local box = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
-    box:SetPoint("TOPLEFT", 54, y)
-    box:SetSize(300, 22)
-    box:SetAutoFocus(false)
-    box:SetMaxLetters(MAX_MESSAGE)
-    box:SetScript("OnTextChanged", function(self, userInput)
-      if userInput then db[key] = self:GetText() end
-    end)
-    box:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-    box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    return box
-  end
 
   local y = -70
   for _, o in ipairs(OPTIONS) do
@@ -1073,16 +1031,11 @@ local function buildPanel()
     note:SetText(o.note)
     panel.checks[o.key] = check
     y = y - 40
-    if o.key == "thanks" then
-      panel.thanksRes = textBox("thanksRes", y + 4)
-      panel.thanksSummon = textBox("thanksSummon", y - 22)
-      y = y - 56
-    end
   end
 
   -- Debug has a box of its own, a little apart: it isn't one of the settings
-  -- above, and ticking it does what /storied debug does. The page is nearly
-  -- full, so it sits straight under them.
+  -- above, and ticking it does what /storied debug does. It sits straight
+  -- under them.
   panel.debug = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
   panel.debug:SetPoint("TOPLEFT", 16, y)
   panel.debug:SetScript("OnClick", function(self) switchDebug(self:GetChecked()) end)
@@ -1097,8 +1050,6 @@ local function buildPanel()
   panel:SetScript("OnShow", function()
     for _, o in ipairs(OPTIONS) do panel.checks[o.key]:SetChecked(db[o.key]) end
     panel.debug:SetChecked(debugging)
-    panel.thanksRes:SetText(db.thanksRes)
-    panel.thanksSummon:SetText(db.thanksSummon)
   end)
 
   if Settings and Settings.RegisterCanvasLayoutCategory then

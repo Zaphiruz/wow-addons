@@ -422,7 +422,8 @@ SCENARIOS = {
 "first login turns everything on and adds a settings page": r'''
   login(nil, nil)
   ok(StoriedDB.enchants and StoriedDB.origin and StoriedDB.kills and StoriedDB.tooltips, "all on")
-  ok(StoriedDB.grouped and StoriedDB.help and StoriedDB.thanks == false, "people on, thanks off")
+  ok(StoriedDB.grouped and StoriedDB.help, "people on")
+  ok(StoriedDB.thanks == nil and StoriedDB.thanksRes == nil, "no thank-you settings any more")
   ok(type(StoriedCharDB.items) == "table" and type(StoriedCharDB.people) == "table", "histories")
   ok(categories[1] and categories[1].name == "Storied", "settings page")
   cmd("settings")
@@ -840,41 +841,28 @@ SCENARIOS = {
   ok(StoriedCharDB.people["Bob-Whitemane"] == nil, "recorded while off")
 ''',
 
-# ---- say thanks ----
-"thanks are off until you turn them on": r'''
-  login(nil, nil)
+# ---- thanks moved to Hattip ----
+"Storied doesn't whisper thanks any more, whatever was saved": r'''
+  login({ thanks = true, thanksRes = "Ty {name}", thanksSummon = "Cheers {name}" }, nil)
   fire("RESURRECT_REQUEST", "Bob"); AcceptResurrect()
-  advance(5)
-  ok(#whispers == 0, "whispered while off")
-  StoriedDB.thanks = true
-  fire("RESURRECT_REQUEST", "Bob-Mograine"); AcceptResurrect()
-  ok(#whispers == 0, "waits a moment")
-  advance(5)
-  ok(whispers[1] == "WHISPER:Bob-Mograine: Thanks for the res, Bob!", tostring(whispers[1]))
   summoner = "Dee"
   fire("CONFIRM_SUMMON"); C_SummonInfo.ConfirmSummon()
-  advance(5)
-  ok(whispers[2] == "WHISPER:Dee: Thanks for the summon, Dee!", tostring(whispers[2]))
+  advance(10)
+  ok(#whispers == 0, "whispered: " .. tostring(whispers[1]))
+  ok(StoriedCharDB.people["Bob-Whitemane"].res.n == 1, "the resurrection is still remembered")
+  ok(StoriedCharDB.people["Dee-Whitemane"].summon.n == 1, "and the summon")
 ''',
-"thanks are skipped when empty or while chat is locked": r'''
-  login({ thanks = true, thanksRes = "  " }, nil)
-  fire("RESURRECT_REQUEST", "Bob"); AcceptResurrect()
-  advance(5)
-  ok(#whispers == 0, "sent an empty thanks")
-  lockdown = true
-  summoner = "Dee"
-  fire("CONFIRM_SUMMON"); C_SummonInfo.ConfirmSummon()
-  advance(5)
-  ok(#whispers == 0, "whispered while chat was locked")
+"old thank-you settings stay in the saved data, for Hattip to take over": r'''
+  login({ thanks = true, thanksRes = "Ty {name}", thanksSummon = "Cheers {name}" }, nil)
+  ok(StoriedDB.thanks == true and StoriedDB.thanksRes == "Ty {name}" and StoriedDB.thanksSummon == "Cheers {name}",
+     "changed or dropped")
 ''',
-"the thanks messages are edited in settings": r'''
-  login(nil, nil)
+"the settings page has no thanks box or message boxes": r'''
+  login({ thanks = true }, nil)
   panel():Show()
-  ok(panel().thanksRes:GetText() == "Thanks for the res, {name}!", panel().thanksRes:GetText())
-  panel().thanksRes:Type("Ty {name} <3")
-  panel().checks.thanks:Click()
-  ok(StoriedDB.thanksRes == "Ty {name} <3" and StoriedDB.thanks == true, "saved")
-  ok(panel().thanksRes.maxLetters and panel().thanksRes.maxLetters <= 200, "long messages are refused")
+  ok(panel().checks.thanks == nil, "a Say thanks box")
+  ok(type(panel().thanksRes) ~= "table" and type(panel().thanksSummon) ~= "table", "message boxes")
+  ok(panel().checks.help ~= nil and panel().checks.help.checked == true, "Help is still there")
 ''',
 
 # ---- your story ----
