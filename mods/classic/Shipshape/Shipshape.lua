@@ -242,7 +242,8 @@ CATS[#CATS + 1] = { key = "other", title = "Other items" }
 local WHEN = { "solo", "party", "raid" }
 
 local MAX_ITEMS = 8         -- items you can add yourself (Other items)
-local MAX_ROWS = 20         -- rows the window can show at once
+local MAX_PEOPLE = 10       -- people the window has a block for at once
+local MAX_ICONS = 80        -- icons the window can show at once
 local MAIN_HAND = 16        -- the inventory slot of the main hand weapon
 
 ---------------------------------------------------------------------------
@@ -589,21 +590,25 @@ end
 ---------------------------------------------------------------------------
 -- Three frames: the mover (a bar you drag, only there while moving), the
 -- holder (which the game itself hides in a fight, if you want that) and the
--- window with the rows. The rows are the game's secure cast buttons, so
--- they and everything they sit in can only be changed outside a fight: in
--- one, the window keeps what it showed when the fight began.
+-- window. The window has a block for each person: their name, and beneath
+-- it an icon for each thing they are missing. The icons are the game's
+-- secure cast buttons, so they and everything they sit in can only be
+-- changed outside a fight: in one, the window keeps what it showed when
+-- the fight began.
 local window, holder, mover
-local rows = {}
+local icons, heads = {}, {}
 local watched = {}          -- the units whose buffs matter
 local moving = false
 local driven = false        -- whether the game is hiding the holder in fights
-local shownAs = ""          -- the rows in words, to tell when they change
+local shownAs = ""          -- what is wanted in words, to tell when it changes
 
 do
-  local WIDTH, ROW = 210, 20
-  local NAMES = 3             -- names written on a row before "+N"
-  local TIP_NAMES = 10        -- names listed in the tooltip
-  local GREY = "|cff999999"
+  local WIDTH, ROW = 210, 20  -- the bar you drag
+  local STEP, HEAD = 24, 13   -- an icon with its gap, and a name's line
+  local PER_ROW = 8           -- icons side by side before a next line
+  local MIN_WIDTH = 70
+  local NAMES = 3             -- names written out in debug before "+N"
+  local more                  -- the line that says how many people didn't fit
 
   local function minutesLeft(left) return math.max(1, math.ceil(left / 60)) end
 
@@ -671,10 +676,11 @@ do
     return row
   end
 
-  -- The rows there should be right now, top to bottom, or nil when the game
-  -- won't say what buffs people have. Each is { title, icon, count, names,
-  -- who = { { name, far, left } }, then what a click does: spell, group and
-  -- unit, or item and slot }.
+  -- What is missing right now, buff by buff and then item by item, or nil
+  -- when the game won't say what buffs people have. Each is { title, icon,
+  -- count, names, who = { { unit, at, class, name, far, left } }, then what
+  -- a click does: spell and group, or item and slot }. at is a person's
+  -- place in the group, you first.
   local function wanted()
     local want = {}
     if UnitIsDeadOrGhost("player") then return want end
@@ -716,7 +722,7 @@ do
         local found = picked(target, buff.key, buff.off) and (not cdb.dungeon[buff.key] or dungeon) and resolve(buff)
         if found then
           local who = {}
-          for _, unit in ipairs(units) do
+          for at, unit in ipairs(units) do
             local _, class = UnitClass(unit)
             local fits = (unit == "player" or not buff.self) and not (buff.skip and class and buff.skip[class])
             local kept = not buff.self and cdb.roles[buff.key]
@@ -750,25 +756,20 @@ do
                 end
               end
               if not has or runningOut(has.left, has.dur) then
-                who[#who + 1] = { unit = unit, name = unit == "player" and "you" or (UnitName(unit)) or "?",
+                who[#who + 1] = { unit = unit, at = at, class = class,
+                                  name = unit == "player" and "you" or (UnitName(unit)) or "?",
                                   far = unit ~= "player" and not inRange(found.name, unit), left = has and has.left }
               end
             end
           end
           if #who > 0 then
-            local target1 = who[1]
-            for _, w in ipairs(who) do
-              if not w.far then target1 = w break end
-            end
             local names = {}
-            for i = 1, math.min(#who, NAMES) do
-              names[i] = who[i].far and (GREY .. who[i].name .. "|r") or who[i].name
-            end
+            for i = 1, math.min(#who, NAMES) do names[i] = who[i].name end
             local text = table.concat(names, ", ")
             if #who > NAMES then text = text .. " +" .. (#who - NAMES) end
             want[#want + 1] = { title = found.name, icon = found.icon, names = text, who = who,
                                 count = (not buff.self and #units > 1) and tostring(#who) or "",
-                                spell = found.name, group = found.group, unit = target1.unit, target = target1.name }
+                                spell = found.name, group = found.group }
           end
         end
       end
@@ -819,41 +820,116 @@ do
     if row:GetAttribute(key) ~= value then row:SetAttribute(key, value) end
   end
 
-  -- Put the rows on screen. Only ever called outside a fight.
-  local function show(want)
-    for i, row in ipairs(rows) do
-      local w = want[i]
-      if w then
-        row.icon:SetTexture(w.icon)
-        row.count:SetText(w.count)
-        row.names:SetText(w.names)
-        row.tip = w
-        if w.item then
-          attr(row, "*type1", "item")
-          attr(row, "*item1", "item:" .. w.item)
-          attr(row, "*spell1", nil)
-          attr(row, "target-slot", w.slot)
-          attr(row, "unit", "player")
-          attr(row, "*type2", nil)
-          attr(row, "*spell2", nil)
-        else
-          attr(row, "*type1", "spell")
-          attr(row, "*spell1", w.spell)
-          attr(row, "*item1", nil)
-          attr(row, "target-slot", nil)
-          attr(row, "unit", w.unit)
-          attr(row, "*type2", w.group and "spell" or nil)
-          attr(row, "*spell2", w.group)
+  -- A name in its class's colour, as the game has them.
+  local function inClassColour(name, class)
+    local colour = class and type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[class]
+    local code = type(colour) == "table" and colour.colorStr
+    if type(code) ~= "string" then return name end
+    return "|c" .. code .. name .. "|r"
+  end
+
+  -- What is missing, person by person: you first, then the group in its own
+  -- order. Each block is { at, label, icons = { { want, who } } }. What you
+  -- use yourself (items) is in your block.
+  local function blocksOf(want)
+    local list, byUnit = {}, {}
+    for _, w in ipairs(want) do
+      for _, p in ipairs(w.who) do
+        local unit = p.unit or "player"
+        local block = byUnit[unit]
+        if not block then
+          local mine = unit == "player"
+          block = { at = mine and 1 or p.at, icons = {},
+                    label = inClassColour(mine and "you" or p.name, mine and playerClass or p.class) }
+          byUnit[unit] = block
+          list[#list + 1] = block
         end
-        row:Show()
-      else
-        row.tip = nil
-        row:Hide()
+        block.icons[#block.icons + 1] = { want = w, who = p }
       end
     end
-    local n = math.min(#want, #rows)
-    if n > 0 then
-      window:SetHeight(n * ROW + 6)
+    table.sort(list, function(a, b) return a.at < b.at end)
+    return list
+  end
+
+  -- Where something in the window goes: across and down from its top left
+  -- corner. It is only moved when that changes.
+  local function place(region, x, y)
+    local at = x .. ":" .. y
+    if region.at == at then return end
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", window, "TOPLEFT", x, -y)
+    region.at = at
+  end
+
+  -- Put the blocks on screen. Only ever called outside a fight.
+  local function show(want)
+    local blocks = blocksOf(want)
+    local y, used, cols, people, width = 3, 0, 0, 0, MIN_WIDTH
+    for i, head in ipairs(heads) do
+      local block = blocks[i]
+      if block and used < #icons then
+        people = i
+        head:SetText(block.label)
+        place(head, 4, y)
+        head:Show()
+        local wide = (head.GetUnboundedStringWidth or head.GetStringWidth)(head)
+        if type(wide) == "number" then width = math.max(width, wide + 8) end
+        y = y + HEAD
+        local n = 0
+        for _, it in ipairs(block.icons) do
+          if used < #icons then
+            used = used + 1
+            local b, w, p = icons[used], it.want, it.who
+            place(b, 3 + (n % PER_ROW) * STEP, y + math.floor(n / PER_ROW) * STEP)
+            n = n + 1
+            b.icon:SetTexture(w.icon)
+            -- Someone out of reach: the icon is there, but faint.
+            b.icon:SetAlpha(p.far and 0.35 or 1)
+            b.icon:SetDesaturated(p.far and true or false)
+            b.tip = it
+            if w.item then
+              attr(b, "*type1", "item")
+              attr(b, "*item1", "item:" .. w.item)
+              attr(b, "*spell1", nil)
+              attr(b, "target-slot", w.slot)
+              attr(b, "unit", "player")
+              attr(b, "*type2", nil)
+              attr(b, "*spell2", nil)
+            else
+              attr(b, "*type1", "spell")
+              attr(b, "*spell1", w.spell)
+              attr(b, "*item1", nil)
+              attr(b, "target-slot", nil)
+              attr(b, "unit", p.unit)
+              attr(b, "*type2", w.group and "spell" or nil)
+              attr(b, "*spell2", w.group)
+            end
+            b:Show()
+          end
+        end
+        cols = math.max(cols, math.min(n, PER_ROW))
+        y = y + math.ceil(n / PER_ROW) * STEP + 1
+      else
+        head:Hide()
+      end
+    end
+    for i = used + 1, #icons do
+      local b = icons[i]
+      b.tip = nil
+      if b:IsShown() then b:Hide() end
+    end
+    local left = #blocks - people
+    if left > 0 then
+      more:SetText(left == 1 and "and 1 more person" or format("and %d more people", left))
+      place(more, 4, y)
+      more:Show()
+      y = y + HEAD
+    else
+      more:Hide()
+    end
+    window.want = want  -- what the icons were made from
+    if used > 0 then
+      window:SetSize(math.max(width, cols * STEP + 4), y + 2)
       window:Show()
     else
       window:Hide()
@@ -873,12 +949,12 @@ do
     return table.concat(t, ", ")
   end
 
-  -- The rows in words, for debug.
+  -- What is missing in words, for debug.
   local function inWords(want)
     if #want == 0 then return "nothing is missing" end
     local t = {}
     for i, w in ipairs(want) do
-      t[i] = w.title .. (w.count ~= "" and (" " .. w.count) or "") .. ": " .. w.names:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+      t[i] = w.title .. (w.count ~= "" and (" " .. w.count) or "") .. ": " .. w.names
     end
     return table.concat(t, "; ")
   end
@@ -920,27 +996,25 @@ do
     C_Timer.After(3, tick)
   end
 
-  local function showTip(row)
-    local w = row.tip
-    if not w then return end
-    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+  local function showTip(b)
+    local it = b.tip
+    if not it then return end
+    local w, p = it.want, it.who
+    GameTooltip:SetOwner(b, "ANCHOR_RIGHT")
     GameTooltip:SetText(w.title, 1, 1, 1)
-    for i = 1, math.min(#w.who, TIP_NAMES) do
-      local p = w.who[i]
-      local line = p.name
-      if p.far then
-        line = line .. " (out of range)"
-      elseif p.left and p.left ~= math.huge then
-        line = line .. format(" (%d min left)", minutesLeft(p.left))
-      end
-      GameTooltip:AddLine(line, 1, 0.82, 0)
+    local line = p.name
+    if p.far then
+      line = line .. " (out of range)"
+    elseif p.left and p.left ~= math.huge then
+      line = line .. format(" (%d min left)", minutesLeft(p.left))
     end
-    if #w.who > TIP_NAMES then GameTooltip:AddLine(format("and %d more", #w.who - TIP_NAMES), 1, 0.82, 0) end
+    GameTooltip:AddLine(line, 1, 0.82, 0)
     if w.item then
       GameTooltip:AddLine(format("%d in your bags", w.bags), 0.7, 0.7, 0.7)
       GameTooltip:AddLine(w.slot and "Click: use it on your weapon" or "Click: use it", 0.5, 0.9, 0.5)
     else
-      GameTooltip:AddLine("Click: cast on " .. w.target, 0.5, 0.9, 0.5)
+      if #w.who > 1 then GameTooltip:AddLine(format("%d people are missing it", #w.who), 0.7, 0.7, 0.7) end
+      GameTooltip:AddLine("Click: cast on " .. p.name, 0.5, 0.9, 0.5)
       if w.group then GameTooltip:AddLine("Right-click: " .. w.group, 0.5, 0.9, 0.5) end
     end
     GameTooltip:Show()
@@ -992,7 +1066,7 @@ do
     return true
   end
   -- The game tells addons a fight is starting just before it locks the
-  -- frames: the last chance to end a move and bring the rows up to date.
+  -- frames: the last chance to end a move and bring the window up to date.
   on("PLAYER_REGEN_DISABLED", function()
     stopMoving()
     W.refresh()
@@ -1037,32 +1111,30 @@ do
     back:SetColorTexture(0, 0, 0, 0.55)
     window:Hide()
 
-    for i = 1, MAX_ROWS do
-      local row = CreateFrame("Button", "ShipshapeRow" .. i, window, "SecureActionButtonTemplate")
-      row:SetSize(WIDTH - 6, ROW - 2)
-      row:SetPoint("TOPLEFT", window, "TOPLEFT", 3, -3 - (i - 1) * ROW)
+    for i = 1, MAX_PEOPLE do
+      local head = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+      head:SetJustifyH("LEFT")
+      head:SetWordWrap(false)
+      head:Hide()
+      heads[i] = head
+    end
+    more = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    more:Hide()
+    for i = 1, MAX_ICONS do
+      local b = CreateFrame("Button", "ShipshapeIcon" .. i, window, "SecureActionButtonTemplate")
+      b:SetSize(STEP - 2, STEP - 2)
       -- Whether the press or the release casts is the player's own setting,
       -- so the button takes both and the game acts on one of them.
-      row:RegisterForClicks("AnyUp", "AnyDown")
-      row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-      row.icon = row:CreateTexture(nil, "ARTWORK")
-      row.icon:SetSize(ROW - 4, ROW - 4)
-      row.icon:SetPoint("LEFT", 1, 0)
-      row.count = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-      row.count:SetPoint("LEFT", row.icon, "RIGHT", 3, 0)
-      row.count:SetWidth(16)
-      row.count:SetJustifyH("CENTER")
-      row.names = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-      row.names:SetPoint("LEFT", row.count, "RIGHT", 3, 0)
-      row.names:SetPoint("RIGHT", row, "RIGHT", -2, 0)
-      row.names:SetJustifyH("LEFT")
-      row.names:SetWordWrap(false)
-      row:SetScript("OnEnter", showTip)
-      row:SetScript("OnLeave", hideTip)
-      row:Hide()
-      rows[i] = row
+      b:RegisterForClicks("AnyUp", "AnyDown")
+      b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+      b.icon = b:CreateTexture(nil, "ARTWORK")
+      b.icon:SetAllPoints()
+      b:SetScript("OnEnter", showTip)
+      b:SetScript("OnLeave", hideTip)
+      b:Hide()
+      icons[i] = b
     end
-    window.rows = rows
+    window.icons, window.heads, window.more = icons, heads, more
     C_Timer.After(3, tick)
   end
 
@@ -1689,13 +1761,13 @@ do
       return {
         entries = foodEntries,
         pick = function(e, v) cdb.cats.food.picks[e.key] = v end,
-        note = "A row shows for food in your bags from a ticked group, while you have no food buff.",
+        note = "An icon shows for food in your bags from a ticked group, while you have no food buff.",
       }
     end
     return {
       entries = function() return itemEntries(kind) end,
       pick = function(e, v) cdb.cats[kind.key].picks[e.key] = v end,
-      note = "A row shows for a ticked item that is in your bags, while what it gives isn't on you.",
+      note = "An icon shows for a ticked item that is in your bags, while what it gives isn't on you.",
     }
   end
 

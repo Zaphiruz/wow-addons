@@ -386,6 +386,7 @@ function widget(kind, name, parent, template)
   function w:IsEnabled() return self.enabled end
   function w:SetPoint(point, a, b, c, d)
     guard(self, "SetPoint")
+    self.placed = (rawget(self, "placed") or 0) + 1
     if type(a) == "table" then
       table.insert(a.dependents, self)
       self.point = { point, a, b, c, d }
@@ -508,10 +509,109 @@ function plain(s) return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("
 
 -- The rows the player can see, top to bottom.
 function visible() return ShipshapeHolder ~= nil and ShipshapeHolder.shown and ShipshapeWindow.shown end
-function shownRows()
+-- The window is a block for each person: their name over an icon for each
+-- thing they are missing. What is where is read from where the game was
+-- told to put it: across and down from the window's top left corner.
+local function spot(f)
+  local p = rawget(f, "point")
+  ok(p and p[1] == "TOPLEFT" and p[2] == ShipshapeWindow and p[3] == "TOPLEFT", "something in the window isn't placed from its top left corner")
+  return p[4], -p[5]
+end
+function shownIcons()
   local t = {}
   if not visible() then return t end
-  for _, r in ipairs(ShipshapeWindow.rows) do if r.shown then t[#t + 1] = r end end
+  for _, b in ipairs(ShipshapeWindow.icons) do if b.shown then t[#t + 1] = b end end
+  table.sort(t, function(a, b)
+    local ax, ay = spot(a)
+    local bx, by = spot(b)
+    if ay ~= by then return ay < by end
+    return ax < bx
+  end)
+  return t
+end
+local function pictured(b) return (b.icon.texture:gsub("^icon:", "")) end
+-- Whose block an icon is in: the name nearest above it.
+local function ownerOf(b)
+  local _, y = spot(b)
+  local best, bestY
+  for _, h in ipairs(ShipshapeWindow.heads) do
+    if h.shown then
+      local _, hy = spot(h)
+      if hy < y and (not bestY or hy > bestY) then best, bestY = h, hy end
+    end
+  end
+  ok(best, "an icon with no name over it")
+  return plain(best:GetText()), bestY
+end
+-- "you: Inner Fire, Touch of Weakness | Bob: Power Word: Fortitude (far)",
+-- with a slash where a block's icons go on to a next line. Half a second
+-- passes first.
+function blocks()
+  advance(0.5)
+  local win = ShipshapeWindow
+  local t, at, taken = {}, {}, {}
+  for _, b in ipairs(shownIcons()) do
+    local x, y = spot(b)
+    local who, headY = ownerOf(b)
+    ok(not taken[x .. ":" .. y], "two icons in one place")
+    taken[x .. ":" .. y] = true
+    ok(x >= 0 and x + b.width <= win.width and y + b.height <= win.height, "an icon sticks out of the window")
+    local block = at[headY]
+    if not block then
+      block = { name = who, words = "" }
+      at[headY] = block
+      t[#t + 1] = block
+    end
+    local sep = block.words == "" and "" or (block.y ~= y and " / " or ", ")
+    block.y = y
+    block.words = block.words .. sep .. pictured(b) .. (b.icon.alpha < 1 and " (far)" or "")
+  end
+  local out, low = {}, 0
+  for i, block in ipairs(t) do
+    out[i] = block.name .. ": " .. block.words
+    low = math.max(low, block.y + 22)
+  end
+  if visible() then
+    for _, h in ipairs(win.heads) do
+      if h.shown then
+        local _, hy = spot(h)
+        if not at[hy] then out[#out + 1] = plain(h:GetText()) .. ": nothing" end
+      end
+    end
+    if win.more.shown then
+      local _, my = spot(win.more)
+      ok(my >= low and my + 10 <= win.height, "the line for the people who didn't fit isn't under the last block")
+      out[#out + 1] = plain(win.more:GetText())
+    end
+  end
+  return list(out)
+end
+function iconFor(who, title)
+  for _, b in ipairs(shownIcons()) do
+    if pictured(b) == title and ownerOf(b) == who then return b end
+  end
+  error("no " .. title .. " under " .. who .. ": " .. blocks(), 2)
+end
+-- The same seen buff by buff, as most of these tests were written: one row
+-- for each buff or item with who is missing it. Every icon must sit under
+-- the name of the person it is for and show the right picture.
+function shownRows()
+  local t, by = {}, {}
+  if not visible() then return t end
+  for _, b in ipairs(shownIcons()) do
+    local tip = rawget(b, "tip")
+    ok(tip, "an icon with nothing behind it")
+    local unit = tip.who.unit
+    local name = (unit == nil or unit == "player") and "you" or tip.who.name
+    ok(ownerOf(b) == name, "an icon for " .. name .. " sits under " .. ownerOf(b))
+    ok(b.icon.texture == tip.want.icon, "an icon shows the wrong picture")
+    ok((b.icon.alpha < 1) == (tip.who.far == true), "an icon is dimmed for someone in reach, or not for someone out of it")
+    if not by[tip.want] then by[tip.want] = { want = tip.want, icons = {} } end
+    table.insert(by[tip.want].icons, b)
+  end
+  for _, w in ipairs(rawget(ShipshapeWindow, "want") or {}) do
+    if by[w] then t[#t + 1] = by[w] end
+  end
   return t
 end
 -- As words: "Power Word: Fortitude 2: Bob, Alice". Half a second passes first.
@@ -519,17 +619,27 @@ function rows()
   advance(0.5)
   local t = {}
   for _, r in ipairs(shownRows()) do
-    local count = r.count:GetText()
-    t[#t + 1] = r.icon.texture:gsub("^icon:", "") .. (count ~= "" and (" " .. count) or "") .. ": " .. plain(r.names:GetText())
+    local w = r.want
+    ok(#r.icons == #w.who or ShipshapeWindow.more.shown or #shownIcons() == #ShipshapeWindow.icons,
+      "icons for " .. #r.icons .. " of the " .. #w.who .. " missing " .. w.title)
+    t[#t + 1] = pictured(r.icons[1]) .. (w.count ~= "" and (" " .. w.count) or "") .. ": " .. plain(w.names)
   end
   return list(t)
+end
+-- A row's icon for the first person in reach, or for the first person.
+local function rowIcon(i)
+  local r = shownRows()[i]
+  ok(r, "no row " .. i)
+  for _, b in ipairs(r.icons) do if b.icon.alpha == 1 then return b end end
+  return r.icons[1]
 end
 -- The player clicks a row: the game casts what the button is set to, on who
 -- it is set to, and the buff lands if they are in range.
 casts = {}
-function click(i, button)
-  local r = shownRows()[i]
-  ok(r, "no row " .. i .. " to click")
+local press
+function click(i, button) press(rowIcon(i), button) end
+function clickIcon(who, title, button) press(iconFor(who, title), button) end
+function press(r, button)
   local down, up = false, false
   for _, c in ipairs(r.clicks or {}) do if c == "AnyDown" then down = true elseif c == "AnyUp" then up = true end end
   ok(down and up, "the row must take the press and the release: which one casts is the player's setting")
@@ -570,16 +680,16 @@ function click(i, button)
 end
 function lastCast() return casts[#casts] end
 -- The mouse goes over a row: the tooltip's lines.
-function hover(i)
-  local r = shownRows()[i]
-  ok(r, "no row " .. i .. " to hover")
+local function over(r)
   if r.scripts.OnEnter then r.scripts.OnEnter(r) end
   if not GameTooltip.shown then return "" end
   local t = {}
   for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
   return list(t)
 end
-function unhover(i) local r = shownRows()[i]; if r.scripts.OnLeave then r.scripts.OnLeave(r) end end
+function hover(i) return over(rowIcon(i)) end
+function hoverIcon(who, title) return over(iconFor(who, title)) end
+function unhover(i) local r = rowIcon(i); if r.scripts.OnLeave then r.scripts.OnLeave(r) end end
 -- What the open menu offers, top to bottom.
 function menu()
   local t = {}
@@ -832,11 +942,13 @@ SCENARIOS = {
   join("party1", "Bob", "WARRIOR", { far = true })
   join("party2", "Alice", "MAGE", { far = true })
   for _, u in ipairs({ "party1", "party2" }) do buff(u, "Shadow Protection"); buff(u, "Fear Ward"); buff(u, "Divine Spirit") end
-  rows()
-  ok(shownRows()[1].attrs.unit == "party1", "nobody in reach: the first")
+  ok(blocks() == "Bob: Power Word: Fortitude (far) | Alice: Power Word: Fortitude (far)", "nobody in reach: " .. blocks())
   units.party2.far = false
   advance(4)
-  ok(shownRows()[1].attrs.unit == "party2", "Alice came close: " .. tostring(shownRows()[1].attrs.unit))
+  ok(blocks() == "Bob: Power Word: Fortitude (far) | Alice: Power Word: Fortitude", "Alice came close: " .. blocks())
+  clickIcon("Bob", "Power Word: Fortitude")
+  ok(lastCast() == "Power Word: Fortitude on party1", "a faint icon still casts, and the game says he's too far: " .. lastCast())
+  ok(blocks() == "Bob: Power Word: Fortitude (far) | Alice: Power Word: Fortitude", blocks())
 ''',
 "more than three names are counted, not listed": r'''
   priest()
@@ -1360,14 +1472,17 @@ SCENARIOS = {
 ''',
 
 # ---- the tooltip ----------------------------------------------------------
-"hovering a row says what it is, who is missing it, and what a click does": r'''
+"hovering an icon says what it is, who it is for, and what a click does": r'''
   priest()
   allBuffed()
   join("party1", "Bob", "WARRIOR", { far = true }); join("party2", "Alice", "MAGE")
   for _, u in ipairs({ "party1", "party2" }) do buff(u, "Shadow Protection"); buff(u, "Fear Ward"); buff(u, "Divine Spirit") end
   buff("party2", "Power Word: Fortitude", 1)
   rows()
-  ok(hover(1) == "Power Word: Fortitude | Bob (out of range) | Alice (1 min left) | Click: cast on Alice | Right-click: Prayer of Fortitude", hover(1))
+  local tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob (out of range) | 2 people are missing it | Click: cast on Bob | Right-click: Prayer of Fortitude", tip)
+  tip = hoverIcon("Alice", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Alice (1 min left) | 2 people are missing it | Click: cast on Alice | Right-click: Prayer of Fortitude", tip)
   unhover(1)
   ok(not GameTooltip.shown, "gone when the mouse leaves")
 ''',
@@ -1377,15 +1492,6 @@ SCENARIOS = {
   unbuff("player", "Inner Fire")
   rows()
   ok(hover(1) == "Inner Fire | you | Click: cast on you", hover(1))
-''',
-"a long list in the tooltip is cut short": r'''
-  priest()
-  allBuffed()
-  raidUp()
-  for i = 2, 15 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward") end
-  ok(rows() == "Power Word: Fortitude 14: Member2, Member3, Member4 +11", rows())
-  local tip = hover(1)
-  ok(tip:find("Member11", 1, true) and not tip:find("Member12", 1, true) and tip:find("and 4 more", 1, true), tip)
 ''',
 
 # ---- settings -------------------------------------------------------------
@@ -1765,14 +1871,6 @@ SCENARIOS = {
   tickLine("Scrolls", "Scroll 24")
   ok(ShipshapeCharDB.cats.scroll.picks[10310] == false and ShipshapeCharDB.cats.scroll.picks[954] == nil, "a tick is for the line it is on")
   ok(lines("Scrolls"):find("[ ] Scroll 24", 1, true), lines("Scrolls"))
-''',
-"the window holds twenty rows": r'''
-  priest()
-  allBuffed()
-  for _, id in ipairs(SCROLLS) do bag[id] = 1 end
-  enter("party")
-  rows()
-  ok(#shownRows() == 20, "twenty-four scrolls, twenty rows: " .. #shownRows())
 ''',
 "an item of the other game isn't on the list": r'''
   unloaded[13454] = true
@@ -2191,6 +2289,142 @@ SCENARIOS = {
   cmd("debug")
   page("Buffs for others").on:Click()
   ok(not cmd("debug"):find("Roles:", 1, true), "nothing to say when buffs for others are off")
+''',
+
+# ---- the window: a block for each person -------------------------------------------------
+"the window has a block for each person, with an icon for everything they miss": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "MAGE")
+  allBuffed()
+  unbuff("player", "Inner Fire"); unbuff("player", "Touch of Weakness")
+  unbuff("party1", "Power Word: Fortitude"); unbuff("party2", "Power Word: Fortitude"); unbuff("party2", "Fear Ward")
+  ok(blocks() == "you: Inner Fire, Touch of Weakness | Bob: Power Word: Fortitude | Alice: Power Word: Fortitude, Fear Ward", blocks())
+  local heads = ShipshapeWindow.heads
+  ok(heads[1]:GetText() == "|cffffffffyou|r" and heads[2]:GetText() == "|cffc69b6dBob|r" and heads[3]:GetText() == "|cff3fc7ebAlice|r",
+    "names are in their class's colour: " .. heads[1]:GetText() .. heads[2]:GetText() .. heads[3]:GetText())
+  ok(not heads[4].shown and not ShipshapeWindow.more.shown, "and nothing else")
+  buff("party1", "Power Word: Fortitude")
+  ok(blocks() == "you: Inner Fire, Touch of Weakness | Alice: Power Word: Fortitude, Fear Ward", "a block goes when nothing is missing: " .. blocks())
+  buff("player", "Inner Fire"); buff("player", "Touch of Weakness"); buff("party2", "Power Word: Fortitude"); buff("party2", "Fear Ward")
+  ok(blocks() == "" and not ShipshapeWindow.shown, blocks())
+''',
+"an icon casts on the person it is under": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "MAGE")
+  allBuffed()
+  unbuff("party1", "Power Word: Fortitude"); unbuff("party2", "Power Word: Fortitude"); unbuff("party2", "Fear Ward")
+  ok(blocks() == "Bob: Power Word: Fortitude | Alice: Power Word: Fortitude, Fear Ward", blocks())
+  clickIcon("Alice", "Power Word: Fortitude")
+  ok(lastCast() == "Power Word: Fortitude on party2", "Alice, though Bob comes first: " .. lastCast())
+  ok(blocks() == "Bob: Power Word: Fortitude | Alice: Fear Ward", blocks())
+  clickIcon("Alice", "Fear Ward")
+  ok(lastCast() == "Fear Ward on party2" and blocks() == "Bob: Power Word: Fortitude", lastCast() .. " / " .. blocks())
+  unbuff("party2", "Power Word: Fortitude")
+  clickIcon("Bob", "Power Word: Fortitude", "RightButton")
+  ok(lastCast() == "Prayer of Fortitude on party1", "a right-click is the group's version: " .. lastCast())
+  ok(blocks() == "", "which reaches Alice too: " .. blocks())
+''',
+"you come first, then the group in its own order": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "MAGE")
+  allBuffed()
+  unbuff("player", "Touch of Weakness"); unbuff("party2", "Power Word: Fortitude"); unbuff("party1", "Fear Ward")
+  ok(blocks() == "you: Touch of Weakness | Bob: Fear Ward | Alice: Power Word: Fortitude", "not in the order of the buffs: " .. blocks())
+''',
+"what you use yourself is in your own block": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR")
+  allBuffed()
+  unbuff("player", "Inner Fire"); unbuff("party1", "Power Word: Fortitude")
+  have(13452, 2); have(20749, 1)
+  enter("party")
+  ok(blocks() == "you: Inner Fire, Brilliant Wizard Oil, Elixir of the Mongoose | Bob: Power Word: Fortitude", blocks())
+  clickIcon("you", "Elixir of the Mongoose")
+  ok(lastCast() == "Elixir of the Mongoose on player" and bag[13452] == 1, lastCast())
+  ok(blocks() == "you: Inner Fire, Brilliant Wizard Oil | Bob: Power Word: Fortitude", blocks())
+  local tip = hoverIcon("you", "Brilliant Wizard Oil")
+  ok(tip == "Brilliant Wizard Oil | your weapon | 1 in your bags | Click: use it on your weapon", tip)
+  buff("player", "Inner Fire"); buff("party1", "Power Word: Fortitude")
+  ok(blocks() == "you: Brilliant Wizard Oil", blocks())
+  ok(ShipshapeWindow.heads[1]:GetText() == "|cffffffffyou|r", "your name is in your class's colour whatever is under it: " .. ShipshapeWindow.heads[1]:GetText())
+''',
+"more icons than fit side by side go on to a next line": r'''
+  priest()
+  allBuffed()
+  for _, id in ipairs(SCROLLS) do bag[id] = 1 end
+  enter("party")
+  local want = {}
+  for line = 0, 2 do
+    local t = {}
+    for i = 1, 8 do t[i] = format("Scroll %02d", line * 8 + i) end
+    want[#want + 1] = table.concat(t, ", ")
+  end
+  ok(blocks() == "you: " .. table.concat(want, " / "), blocks())
+  ok(ShipshapeWindow.width == 196 and ShipshapeWindow.height == 91, "eight icons wide, a name and three lines high: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
+''',
+"the window is as big as what is in it": r'''
+  priest()
+  allBuffed()
+  unbuff("player", "Inner Fire")
+  ok(blocks() == "you: Inner Fire", blocks())
+  ok(ShipshapeWindow.width == 70 and ShipshapeWindow.height == 43, "one icon: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
+  join("party1", "Bob", "MAGE")
+  ok(blocks() == "you: Inner Fire | Bob: Power Word: Fortitude, Divine Spirit, Shadow Protection, Fear Ward", blocks())
+  ok(ShipshapeWindow.width == 100 and ShipshapeWindow.height == 81, "two blocks, four icons wide: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
+  local icon = iconFor("Bob", "Divine Spirit")
+  ok(icon.width == 22 and icon.height == 22, "an icon's size: " .. icon.width)
+  ok(icon.point[4] == 27 and icon.point[5] == -54, "the second icon of the second block: " .. icon.point[4] .. ", " .. icon.point[5])
+''',
+"more people than the window holds are counted": r'''
+  priest()
+  allBuffed()
+  raidUp()
+  for i = 2, 12 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward") end
+  local b = blocks()
+  ok(b:find("Member2: Power Word: Fortitude | Member3: Power Word: Fortitude", 1, true) == 1, b)
+  ok(b:find("Member11: Power Word: Fortitude | and 1 more person", 1, true) and not b:find("Member12", 1, true), "ten blocks: " .. b)
+  ok(#shownIcons() == 10, #shownIcons() .. " icons")
+  ok(rows() == "Power Word: Fortitude 11: Member2, Member3, Member4 +8", rows())
+  ok(hover(1) == "Power Word: Fortitude | Member2 | 11 people are missing it | Click: cast on Member2 | Right-click: Prayer of Fortitude", hover(1))
+  for i = 13, 15 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward") end
+  b = blocks()
+  ok(b:find("| and 4 more people", 1, true) and ShipshapeWindow.height == 3 + 10 * 38 + 13 + 2, b .. " / " .. ShipshapeWindow.height)
+  clickIcon("Member2", "Power Word: Fortitude")
+  b = blocks()
+  ok(b:find("Member3: Power Word: Fortitude", 1, true) == 1 and b:find("Member12: Power Word: Fortitude | and 3 more people", 1, true), "the next one moves up: " .. b)
+  clickIcon("Member3", "Power Word: Fortitude", "RightButton")
+  ok(blocks() == "" and not ShipshapeWindow.more.shown, "the group's buff clears them all: " .. blocks())
+''',
+"the window never asks for more icons than it has": r'''
+  me("PRIEST")
+  learn(1244, 21562, 14752, 976, 6346, 588, 2652)
+  local own = {}
+  for i = 1, 8 do own[i] = { id = 9000 + i }; bag[9000 + i] = 1 end
+  for _, id in ipairs(SCROLLS) do bag[id] = 1 end
+  bag[13452], bag[3825], bag[13454], bag[13457], bag[20749], bag[13928], bag[12218], bag[3829] = 1, 1, 1, 1, 1, 1, 1, 1
+  inInstance, instanceType = true, "raid"
+  login(nil, { items = own })
+  raidUp()
+  for i = 2, 10 do join("raid" .. i, "Member" .. i, "MAGE") end
+  local b = blocks()
+  ok(#shownIcons() == 80 and #ShipshapeWindow.icons == 80, #shownIcons() .. " icons: " .. b)
+  ok(printed() == "", "and no errors: " .. printed())
+  ok(b:find("Member10: ", 1, true), "the last block has what was left: " .. b)
+''',
+
+"nothing in the window is moved unless it has to be": r'''
+  priest()
+  join("party1", "Bob", "MAGE")
+  allBuffed()
+  unbuff("player", "Inner Fire"); unbuff("party1", "Fear Ward")
+  ok(blocks() == "you: Inner Fire | Bob: Fear Ward", blocks())
+  local a, b, head = iconFor("you", "Inner Fire"), iconFor("Bob", "Fear Ward"), ShipshapeWindow.heads[2]
+  local before = a.placed + b.placed + head.placed
+  advance(30)
+  ok(blocks() == "you: Inner Fire | Bob: Fear Ward", blocks())
+  ok(a.placed + b.placed + head.placed == before, "looked at again ten times, placed again " .. (a.placed + b.placed + head.placed - before) .. " times")
+  buff("player", "Inner Fire")
+  ok(blocks() == "Bob: Fear Ward", "but they do move when a block goes: " .. blocks())
 ''',
 
 # ---- a search box on every list -----------------------------------------------------------

@@ -1,5 +1,13 @@
 # Shipshape changelog
 
+## 0.5.0 (2026-12-05)
+
+- The window is laid out by person now, not by buff: each person's name, in their class's color, with an icon beneath for everything they are missing. Your own block comes first and also holds the items you can use.
+- Click an icon to cast that buff on that person. Right-click still casts the group version, such as Prayer of Fortitude.
+- An icon for someone out of range is faint. Hover an icon to see who it is for, how many people are missing that buff, and what a click does.
+- Icons sit eight to a line, and the window is only as wide and as tall as what is in it.
+- The window has a block for up to ten people at a time, and says how many more are waiting.
+
 ## 0.4.0 (2026-12-05)
 
 - A search box on every list page in the settings: type part of a name and only the lines with it are left. It is forgotten when you leave the page.
