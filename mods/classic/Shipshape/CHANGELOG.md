@@ -1,5 +1,12 @@
 # Shipshape changelog
 
+## 0.3.0 (2026-12-05)
+
+- Each buff for others has a box for each role: Tank, Healer and Damage. Untick a role and that buff is no longer asked for on people with it, so Fear Ward can be for tanks only, or Blessing of Might for everyone but healers.
+- For paladins, a person a blessing isn't ticked for gets the next blessing that is: Might unticked for healers and Kings ticked gives healers Kings.
+- The role is the one the game gives each person. Someone with no role counts as Damage, and in a raid a person marked Main Tank counts as a tank. `/shipshape debug` prints the role it sees for everyone.
+- The two buff pages list every class's buffs under a heading for each class, in that class's color, with your own class first. Other classes' buffs are there to see: only your own can be ticked.
+
 ## 0.2.0 (2026-12-05)
 
 - Shipshape now knows the consumables itself: weapon oils, sharpening stones and poisons, elixirs and flasks, protection potions, scrolls, and food that leaves a buff. Any of them in your bags gets a row while what it gives isn't on you. You no longer add them one by one.

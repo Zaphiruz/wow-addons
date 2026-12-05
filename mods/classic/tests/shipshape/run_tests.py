@@ -141,6 +141,27 @@ function GetNumGroupMembers()
   return grouped and n or 0
 end
 function IsInInstance() return inInstance, instanceType end
+-- Roles: a unit's role is "TANK", "HEALER" or "DAMAGER" (Forever always gives
+-- a party member one), or nothing at all (Classic Era). mainTank is a raid's
+-- Main Tank mark.
+secretRoles = false
+function UnitGroupRolesAssigned(u)
+  if secretRoles then return SECRET end
+  local x = units[u]
+  return x and x.role or "NONE"
+end
+function GetPartyAssignment(what, u)
+  assert(what == "MAINTANK", "asked for a raid mark the mock doesn't know: " .. tostring(what))
+  local x = units[u]
+  return x ~= nil and x.mainTank == true
+end
+RAID_CLASS_COLORS = {
+  WARRIOR = { colorStr = "ffc69b6d" }, PALADIN = { colorStr = "fff48cba" }, HUNTER = { colorStr = "ffaad372" },
+  ROGUE = { colorStr = "fffff468" }, PRIEST = { colorStr = "ffffffff" }, SHAMAN = { colorStr = "ff0070dd" },
+  MAGE = { colorStr = "ff3fc7eb" }, WARLOCK = { colorStr = "ff8788ee" }, DRUID = { colorStr = "ffff7c0a" },
+}
+LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue", PRIEST = "Priest",
+                               SHAMAN = "Shaman", MAGE = "Mage", WARLOCK = "Warlock", DRUID = "Druid" }
 function InCombatLockdown() return fighting end
 
 -- Buffs. auraReads counts how often the addon asks.
@@ -560,21 +581,61 @@ local function pageRows(title)
   return t
 end
 -- The list on an open page, top to bottom: "[x] Name", with " [+]" when the
--- line's second box is ticked.
+-- line's second box is ticked. Only the lines you can tick: class headings
+-- and other classes' buffs are left out (catalog shows those).
 function lines(title)
   local t = {}
   for _, row in ipairs(pageRows(title)) do
-    t[#t + 1] = (row.tick.checked and "[x] " or "[ ] ") .. plain(row.name:GetText()) .. ((row.extra and row.extra.checked) and " [+]" or "")
+    if not (row.entry.heading or row.entry.locked) then
+      t[#t + 1] = (row.tick.checked and "[x] " or "[ ] ") .. plain(row.name:GetText()) .. ((row.extra and row.extra.checked) and " [+]" or "")
+    end
   end
   return list(t)
 end
-local function line(title, label)
+-- Everything on an open page: "# Priest" for a class heading, "- Name" for
+-- another class's buff (its boxes can't be clicked), and "[x] Name THD" for
+-- your own, with a letter for each role box that is ticked.
+function catalog(title)
+  local t = {}
+  for _, row in ipairs(pageRows(title)) do
+    local name = plain(row.name:GetText())
+    if row.entry.heading then
+      ok(not row.tick.shown and not row.icon.shown, "a heading has no box and no picture")
+      t[#t + 1] = "# " .. name
+    elseif row.entry.locked then
+      ok(not row.tick.enabled, "another class's buff can be ticked")
+      t[#t + 1] = "- " .. name
+    else
+      ok(row.tick.shown and row.tick.enabled, "your own buff can't be ticked")
+      local words = (row.tick.checked and "[x] " or "[ ] ") .. name
+      if row.roles then
+        words = words .. " " .. (row.roles.TANK.checked and "T" or "-") .. (row.roles.HEALER.checked and "H" or "-") .. (row.roles.DAMAGER.checked and "D" or "-")
+      end
+      t[#t + 1] = words .. ((row.extra and row.extra.checked) and " [+]" or "")
+    end
+  end
+  return list(t)
+end
+function roleLine(title, label, role) line(title, label).roles[role]:Click() end
+function line(title, label)
   for _, row in ipairs(pageRows(title)) do
     if plain(row.name:GetText()) == label then return row end
   end
   error("no '" .. label .. "' on the " .. title .. " page: " .. lines(title), 3)
 end
 function tickLine(title, label) line(title, label).tick:Click() end
+-- Everyone in the group has every priest buff but Fear Ward.
+function wardless()
+  allBuffed()
+  local done = {}
+  for token, u in pairs(units) do
+    if not done[u] then
+      done[u] = true
+      unbuff(token, "Fear Ward")
+    end
+  end
+  buff("player", "Fear Ward")
+end
 function extraLine(title, label) line(title, label).extra:Click() end
 function removeLine(title, label) line(title, label).remove:Click() end
 -- The list under the minimap button: "[x] Buffs for others | ...", "" when closed.
@@ -1963,6 +2024,184 @@ SCENARIOS = {
   ok(rows():find("Inner Fire", 1, true) and #violations == 0, "untouched in the fight")
   peace()
   ok(not rows():find("Inner Fire", 1, true), rows())
+''',
+# ---- roles ------------------------------------------------------------------------
+"each buff for others has a box for each role": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR", { role = "TANK" }); join("party2", "Alice", "MAGE", { role = "DAMAGER" }); join("party3", "Hank", "PRIEST", { role = "HEALER" })
+  wardless()
+  ok(rows() == "Fear Ward 3: Bob, Alice, Hank", "every role to start with: " .. rows())
+  page("Buffs for others")
+  ok(catalog("Buffs for others"):find("# Priest | [x] Power Word: Fortitude THD | [x] Divine Spirit THD | [x] Shadow Protection THD | [x] Fear Ward THD", 1, true) == 1, catalog("Buffs for others"))
+  roleLine("Buffs for others", "Fear Ward", "HEALER")
+  ok(rows() == "Fear Ward 2: Bob, Alice", "not for healers: " .. rows())
+  roleLine("Buffs for others", "Fear Ward", "DAMAGER")
+  ok(rows() == "Fear Ward 1: Bob", "only for tanks: " .. rows())
+  ok(ShipshapeCharDB.roles.fear.HEALER == false and ShipshapeCharDB.roles.fear.DAMAGER == false and ShipshapeCharDB.roles.fear.TANK == nil, "saved for this character")
+  ok(ShipshapeCharDB.roles.fort == nil, "and only for that buff")
+  priest(ShipshapeDB, ShipshapeCharDB)
+  join("party1", "Bob", "WARRIOR", { role = "TANK" }); join("party2", "Alice", "MAGE", { role = "DAMAGER" })
+  wardless()
+  page("Buffs for others")
+  ok(catalog("Buffs for others"):find("[x] Fear Ward T-- |", 1, true), "remembered: " .. catalog("Buffs for others"))
+  ok(rows() == "Fear Ward 1: Bob", rows())
+  roleLine("Buffs for others", "Fear Ward", "DAMAGER"); roleLine("Buffs for others", "Fear Ward", "HEALER")
+  ok(rows() == "Fear Ward 2: Bob, Alice" and ShipshapeCharDB.roles.fear == nil, "ticked again: " .. rows())
+  roleLine("Buffs for others", "Fear Ward", "TANK")
+  ok(rows() == "Fear Ward 1: Alice", "everyone but tanks: " .. rows())
+''',
+"your own role counts for buffs you give yourself too": r'''
+  priest()
+  units.player.role = "HEALER"
+  join("party1", "Bob", "WARRIOR", { role = "TANK" })
+  wardless()
+  unbuff("player", "Fear Ward")
+  ok(rows() == "Fear Ward 2: you, Bob", rows())
+  page("Buffs for others")
+  roleLine("Buffs for others", "Fear Ward", "HEALER")
+  ok(rows() == "Fear Ward 1: Bob", "you are the healer: " .. rows())
+  ok(page("Buffs for yourself").rows[1].roles == nil, "buffs only for yourself have no role boxes")
+''',
+"someone the game gives no role counts as damage, and a raid's main tank as a tank": r'''
+  priest()
+  raidUp()
+  join("raid2", "Bob", "WARRIOR", { mainTank = true }); join("raid3", "Carl", "WARRIOR"); join("raid4", "Dora", "WARRIOR", { role = "NONE" })
+  wardless()
+  page("Buffs for others")
+  roleLine("Buffs for others", "Fear Ward", "DAMAGER"); roleLine("Buffs for others", "Fear Ward", "HEALER")
+  ok(rows() == "Fear Ward 1: Bob", "the main tank: " .. rows())
+  roleLine("Buffs for others", "Fear Ward", "DAMAGER"); roleLine("Buffs for others", "Fear Ward", "TANK")
+  ok(rows() == "Fear Ward 2: Carl, Dora", "the ones with no role: " .. rows())
+  units.raid3.role = "HEALER"
+  units.raid3.mainTank = true
+  fire("GROUP_ROSTER_UPDATE")
+  ok(rows() == "Fear Ward 1: Dora", "a role from the game beats the mark: " .. rows())
+  units.raid4.role = "DAMAGER"
+  units.raid4.mainTank = true
+  fire("GROUP_ROSTER_UPDATE")
+  ok(rows() == "Fear Ward 1: Dora", "also for someone the game calls damage: " .. rows())
+''',
+"a main tank mark only means something in a raid": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR", { mainTank = true })
+  wardless()
+  page("Buffs for others")
+  roleLine("Buffs for others", "Fear Ward", "DAMAGER"); roleLine("Buffs for others", "Fear Ward", "HEALER")
+  ok(rows() == "", "left over from an old raid: " .. rows())
+''',
+"a role changing is picked up": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR", { role = "DAMAGER" })
+  wardless()
+  page("Buffs for others")
+  roleLine("Buffs for others", "Fear Ward", "DAMAGER"); roleLine("Buffs for others", "Fear Ward", "HEALER")
+  ok(rows() == "", rows())
+  units.party1.role = "TANK"
+  fire("PLAYER_ROLES_ASSIGNED")
+  ok(rows() == "Fear Ward 1: Bob", rows())
+''',
+"a paladin's blessing unticked for a role leaves that person to the next one": r'''
+  me("PALADIN")
+  learn(19740, 20217)
+  login()
+  join("party1", "Bob", "WARRIOR", { role = "TANK" }); join("party2", "Hank", "DRUID", { role = "HEALER" })
+  ok(rows() == "Blessing of Might 3: you, Bob, Hank", rows())
+  page("Buffs for others")
+  roleLine("Buffs for others", "Blessing of Might", "HEALER")
+  ok(rows() == "Blessing of Might 2: you, Bob | Blessing of Kings 1: Hank", "Might for everyone but healers, Kings for them: " .. rows())
+  roleLine("Buffs for others", "Blessing of Kings", "HEALER")
+  ok(rows() == "Blessing of Might 2: you, Bob", "and nothing if no blessing is ticked for healers: " .. rows())
+''',
+"roles the game hides change nothing": r'''
+  priest({ hideInFight = false })
+  join("party1", "Bob", "WARRIOR", { role = "TANK" })
+  wardless()
+  ok(rows() == "Fear Ward 1: Bob", rows())
+  secretRoles = true
+  buff("party1", "Fear Ward")
+  ok(rows() == "Fear Ward 1: Bob", "what it can't read, it doesn't guess: " .. rows())
+  ok(printed() == "", "and no errors: " .. printed())
+  secretRoles = false
+  fire("GROUP_ROSTER_UPDATE")
+  ok(rows() == "", rows())
+''',
+"a game with no roles at all still works": r'''
+  UnitGroupRolesAssigned, GetPartyAssignment = nil, nil
+  priest()
+  join("party1", "Bob", "WARRIOR")
+  wardless()
+  ok(rows() == "Fear Ward 1: Bob", rows())
+  page("Buffs for others")
+  roleLine("Buffs for others", "Fear Ward", "DAMAGER")
+  ok(rows() == "", "everyone counts as damage: " .. rows())
+''',
+"saved roles that make no sense are put right": r'''
+  priest(nil, { roles = { fear = { TANK = "no", HEALER = false, PET = false }, fort = "tanks", [7] = { TANK = false }, spirit = { TANK = true } } })
+  local r = ShipshapeCharDB.roles
+  ok(r.fear.HEALER == false and r.fear.TANK == nil and r.fear.PET == nil, "only a real untick is kept")
+  ok(r.fort == nil and r[7] == nil and r.spirit == nil, "and the rest is dropped")
+  priest({}, { roles = "all" })
+  ok(type(ShipshapeCharDB.roles) == "table" and rows() ~= "", "a list that isn't one")
+''',
+"/shipshape debug says which role each person has": r'''
+  priest()
+  raidUp()
+  join("raid2", "Bob", "WARRIOR", { mainTank = true }); join("raid3", "Hank", "DRUID", { role = "HEALER" })
+  local o = cmd("debug")
+  ok(o:find("Roles: you Damage (the game says NONE), Bob Tank (the game says NONE, main tank), Hank Healer (the game says HEALER).", 1, true), o)
+  cmd("debug")
+  page("Buffs for others").on:Click()
+  ok(not cmd("debug"):find("Roles:", 1, true), "nothing to say when buffs for others are off")
+''',
+
+# ---- every class's buffs, under headings ----------------------------------------------
+"the buff pages list every class's buffs under its name, yours first": r'''
+  priest()
+  local p = page("Buffs for others")
+  ok(p.rows[1].name:GetText() == "|cffffffffPriest|r", "the heading is in the class's colour: " .. p.rows[1].name:GetText())
+  ok(catalog("Buffs for others") == "# Priest | [x] Power Word: Fortitude THD | [x] Divine Spirit THD | [x] Shadow Protection THD | [x] Fear Ward THD | "
+    .. "# Paladin | - Blessing of Might | - Blessing of Wisdom | - Blessing of Kings | - Blessing of Salvation | - Blessing of Sanctuary | - Blessing of Light | "
+    .. "# Shaman | - Water Breathing", catalog("Buffs for others"))
+  ok(p.rows[6].name:GetText() == "|cfff48cbaPaladin|r", p.rows[6].name:GetText())
+  ok(line("Buffs for others", "Blessing of Might").tick.checked == true and line("Buffs for others", "Water Breathing").tick.checked == false,
+    "another class's buffs show how they start out")
+  ok(p.range:GetText() == "1 to 14 of 24", p.range:GetText())
+  p.down:Click()
+  ok(catalog("Buffs for others") == "- Blessing of Sanctuary | - Blessing of Light | # Shaman | - Water Breathing | - Water Walking | "
+    .. "# Mage | - Arcane Intellect | - Dampen Magic | - Amplify Magic | # Warlock | - Unending Breath | # Druid | - Mark of the Wild | - Thorns", catalog("Buffs for others"))
+  page("Buffs for yourself")
+  ok(catalog("Buffs for yourself"):find("# Priest | [x] Inner Fire | [x] Touch of Weakness | [x] Shadowguard (not learned) | # Warrior | - Battle Shout | # Paladin | - Righteous Fury", 1, true) == 1, catalog("Buffs for yourself"))
+''',
+"another class's buffs can't be ticked, and Tick all leaves them alone": r'''
+  priest()
+  local p = page("Buffs for others")
+  line("Buffs for others", "Blessing of Might").tick:Click()
+  line("Buffs for others", "Blessing of Might").roles.TANK:Click()
+  line("Buffs for others", "Blessing of Might").extra:Click()
+  ok(ShipshapeCharDB.cats.others.picks.might == nil and ShipshapeCharDB.roles.might == nil and ShipshapeCharDB.dungeon.might == nil, "nothing saved for a paladin's buff")
+  p.none:Click()
+  ok(ShipshapeCharDB.cats.others.picks.fort == false and ShipshapeCharDB.cats.others.picks.might == nil, "Untick all is for your own")
+  ok(rows() == "Inner Fire: you | Touch of Weakness: you", rows())
+  p.all:Click()
+  ok(ShipshapeCharDB.cats.others.picks.fort == true and ShipshapeCharDB.cats.others.picks.might == nil, "and so is Tick all")
+''',
+"a class's own buffs come first on its pages": r'''
+  me("MAGE")
+  learn(1459)
+  login()
+  page("Buffs for others")
+  ok(catalog("Buffs for others"):find("# Mage | [x] Arcane Intellect THD | [ ] Dampen Magic (not learned) THD | [ ] Amplify Magic (not learned) THD | # Paladin | - Blessing of Might", 1, true) == 1, catalog("Buffs for others"))
+  me("WARRIOR")
+  login()
+  page("Buffs for yourself")
+  ok(catalog("Buffs for yourself"):find("# Warrior | [ ] Battle Shout (not learned) | # Paladin | - Righteous Fury", 1, true) == 1, catalog("Buffs for yourself"))
+''',
+"a game without class colours or names still lists the classes": r'''
+  local game = getmetatable(_G).__index  -- the game's own globals, which the guard holds
+  game.RAID_CLASS_COLORS, game.LOCALIZED_CLASS_NAMES_MALE = nil, nil
+  priest()
+  local p = page("Buffs for others")
+  ok(p.rows[1].name:GetText() == "Priest" and p.rows[6].name:GetText() == "Paladin", p.rows[1].name:GetText() .. " / " .. p.rows[6].name:GetText())
 ''',
 }
 

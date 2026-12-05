@@ -4,7 +4,8 @@
 -- Reading these tables and adding keys to them is fine; replacing them is not.
 local owned = {}
 for _, name in ipairs({ "StaticPopupDialogs", "UISpecialFrames", "SlashCmdList", "UIParent", "GameTooltip",
-                         "ChatFrame1", "ChatFrame2", "Minimap", "ChatFrameUtil", "LootFrame" }) do
+                         "ChatFrame1", "ChatFrame2", "Minimap", "ChatFrameUtil", "LootFrame",
+                         "RAID_CLASS_COLORS", "LOCALIZED_CLASS_NAMES_MALE" }) do
   owned[name] = rawget(_G, name)
   rawset(_G, name, nil)
 end

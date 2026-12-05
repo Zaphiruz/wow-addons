@@ -129,6 +129,12 @@ local CLASS_BUFFS = {
     { key = "shout", name = "Battle Shout", ids = { 6673 }, self = true, off = true },
   },
 }
+-- The order the classes come in on the buff pages, after your own.
+local CLASS_ORDER = { "WARRIOR", "PALADIN", "HUNTER", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+-- The roles a buff for others can be kept to, as the game names them.
+local ROLES = { "TANK", "HEALER", "DAMAGER" }
+local ROLE_LABEL = { TANK = "Tank", HEALER = "Healer", DAMAGER = "Damage" }
+local playerClass = ""      -- your class as the game's code has it ("PRIEST")
 local classBuffs = {}       -- this character's list from the table above
 local buffsOf = { others = {}, self = {} }  -- the same buffs by who they are for
 local className = ""        -- the class as the game writes it ("Priest")
@@ -288,6 +294,21 @@ local function loadSettings()
   debugging = db.debug
 
   if type(cdb.dungeon) ~= "table" then cdb.dungeon = {} end
+  -- Roles a buff is not for: roles[buff][role] = false. Anything else is dropped.
+  local roles = {}
+  if type(cdb.roles) == "table" then
+    for key, saved in pairs(cdb.roles) do
+      if type(key) == "string" and type(saved) == "table" then
+        for _, role in ipairs(ROLES) do
+          if saved[role] == false then
+            roles[key] = roles[key] or {}
+            roles[key][role] = false
+          end
+        end
+      end
+    end
+  end
+  cdb.roles = roles
   -- Version 0.1.0 kept "only in a dungeon or raid" on each item you added;
   -- now the Other items category has it. It starts as those items had it.
   local items, seen, everywhere = {}, {}, false
@@ -538,6 +559,26 @@ local function runningOut(left, dur)
   return left < limit
 end
 
+-- A group member's role: "TANK", "HEALER" or "DAMAGER", then what the game
+-- itself said and whether a raid's Main Tank mark made the difference. nil
+-- when the game hides it. Forever gives every party member a role; where
+-- the game gives none, a raid's Main Tank mark makes a tank and everyone
+-- else counts as damage.
+local function roleOf(unit)
+  local said = "NONE"
+  if UnitGroupRolesAssigned then
+    local ok, role = pcall(UnitGroupRolesAssigned, unit)
+    if ok and isSecret(role) then return nil end
+    if ok and type(role) == "string" then said = role end
+  end
+  if said == "TANK" or said == "HEALER" or said == "DAMAGER" then return said, said, false end
+  if IsInRaid() and GetPartyAssignment then
+    local ok, marked = pcall(GetPartyAssignment, "MAINTANK", unit)
+    if ok and not isSecret(marked) and marked then return "TANK", said, true end
+  end
+  return "DAMAGER", said, false
+end
+
 local function inDungeon()
   local inside, kind = IsInInstance()
   return inside and (kind == "party" or kind == "raid") or false
@@ -660,6 +701,14 @@ do
     end
     watched = {}
     for _, unit in ipairs(units) do watched[unit] = true end
+    -- Roles only matter for buffs you give others.
+    local roles = {}
+    if open.others then
+      for _, unit in ipairs(units) do
+        roles[unit] = roleOf(unit)
+        if not roles[unit] then return nil end
+      end
+    end
 
     local taken = {}  -- taken[set][unit]: a buff of that set is already asked for (or not needed) there
     for _, target in ipairs({ "others", "self" }) do
@@ -670,6 +719,8 @@ do
           for _, unit in ipairs(units) do
             local _, class = UnitClass(unit)
             local fits = (unit == "player" or not buff.self) and not (buff.skip and class and buff.skip[class])
+            local kept = not buff.self and cdb.roles[buff.key]
+            if kept and kept[roles[unit]] == false then fits = false end
             if fits and buff.set then
               taken[buff.set] = taken[buff.set] or {}
               if taken[buff.set][unit] then fits = false end
@@ -807,6 +858,19 @@ do
     else
       window:Hide()
     end
+  end
+
+  -- Everyone's role in words, for debug: what Shipshape takes them for and
+  -- what the game said. nil when buffs for others aren't asked for.
+  function W.rolesInWords()
+    if not catOpen("others", inDungeon()) then return nil end
+    local t = {}
+    for _, unit in ipairs(roster()) do
+      local role, said, marked = roleOf(unit)
+      t[#t + 1] = format("%s %s (the game says %s%s)", unit == "player" and "you" or (UnitName(unit)) or "?",
+        role and ROLE_LABEL[role] or "hidden", tostring(said), marked and ", main tank" or "")
+    end
+    return table.concat(t, ", ")
   end
 
   -- The rows in words, for debug.
@@ -1026,7 +1090,7 @@ do
   end)
   for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "SPELLS_CHANGED",
                            "UNIT_PET", "UNIT_CONNECTION", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST",
-                           "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED" }) do
+                           "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_ROLES_ASSIGNED" }) do
     on(event, function() W.soon() end)
   end
 end
@@ -1100,6 +1164,7 @@ do
   local WIDTH = 600
   local MENU_WIDTH, MENU_LINE, MENU_ITEMS = 180, 18, 8
   local VISIBLE, ROW_HEIGHT = 14, 22  -- list rows on a page
+  local ROLE_X, ROLE_STEP = 250, 46   -- where a row's role boxes start, and how far apart they are
   local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
   local GREY = "|cff999999"
   local menu, catcher
@@ -1246,14 +1311,51 @@ do
     return b
   end
 
-  -- What a page lists: each entry is { key, label, icon, checked, extra }.
+  -- A class's name in its colour, as the game has them.
+  local function classHeading(class)
+    local name = type(LOCALIZED_CLASS_NAMES_MALE) == "table" and LOCALIZED_CLASS_NAMES_MALE[class]
+    if type(name) ~= "string" then name = class:sub(1, 1) .. class:sub(2):lower() end
+    local colour = type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[class]
+    local code = type(colour) == "table" and colour.colorStr
+    if type(code) ~= "string" then return name end
+    return "|c" .. code .. name .. "|r"
+  end
+
+  -- What a page lists: each entry is { key, label, icon, checked, extra,
+  -- roles }. A buff page has every class's buffs under a heading
+  -- ({ heading, label }), yours first; another class's are locked: there to
+  -- see, with boxes that can't be clicked.
   local function buffEntries(target)
     local list = {}
-    for _, buff in ipairs(buffsOf[target]) do
-      local found = resolve(buff)
-      list[#list + 1] = { key = buff.key, icon = found and found.icon or spellIcon(buff.ids[1]),
-                          label = found and found.name or (gameName(buff) .. " " .. GREY .. "(not learned)|r"),
-                          checked = picked(target, buff.key, buff.off), extra = cdb.dungeon[buff.key] == true }
+    local function add(class)
+      local mine, first = class == playerClass, true
+      for _, buff in ipairs(CLASS_BUFFS[class] or {}) do
+        if (buff.self and "self" or "others") == target then
+          if first then
+            list[#list + 1] = { heading = true, label = classHeading(class) }
+            first = false
+          end
+          local e = { key = buff.key, icon = spellIcon(buff.ids[1]), extra = false, checked = not buff.off }
+          local off = mine and cdb.roles[buff.key] or {}
+          if target == "others" then
+            e.roles = {}
+            for _, role in ipairs(ROLES) do e.roles[role] = off[role] ~= false end
+          end
+          if mine then
+            local found = resolve(buff)
+            e.icon = found and found.icon or e.icon
+            e.label = found and found.name or (gameName(buff) .. " " .. GREY .. "(not learned)|r")
+            e.checked, e.extra = picked(target, buff.key, buff.off), cdb.dungeon[buff.key] == true
+          else
+            e.locked, e.label = true, GREY .. gameName(buff) .. "|r"
+          end
+          list[#list + 1] = e
+        end
+      end
+    end
+    add(playerClass)
+    for _, class in ipairs(CLASS_ORDER) do
+      if class ~= playerClass then add(class) end
     end
     return list
   end
@@ -1311,10 +1413,25 @@ do
       local e = entries[page.offset + i]
       row.entry = e
       if e then
+        -- A heading is only its words; a locked line's boxes can't be clicked.
+        local boxes, free = not e.heading, not e.locked
         row.icon:SetTexture(e.icon)
+        row.icon:SetShown(boxes)
         row.name:SetText(e.label)
         row.tick:SetChecked(e.checked)
-        if row.extra then row.extra:SetChecked(e.extra == true) end
+        row.tick:SetShown(boxes)
+        row.tick:SetEnabled(free)
+        if row.extra then
+          row.extra:SetChecked(e.extra == true)
+          row.extra:SetShown(boxes)
+          row.extra.label:SetShown(boxes)
+          row.extra:SetEnabled(free)
+        end
+        for role, box in pairs(row.roles or {}) do
+          box:SetChecked(e.roles ~= nil and e.roles[role])
+          box:SetShown(boxes)
+          box:SetEnabled(free)
+        end
         row.frame:Show()
       else
         row.frame:Hide()
@@ -1389,7 +1506,9 @@ do
     flag("instance", "Only inside a dungeon or raid", 14, -102)
 
     local function tickAll(v)
-      for _, e in ipairs(spec.entries()) do spec.pick(e, v) end
+      for _, e in ipairs(spec.entries()) do
+        if not (e.heading or e.locked) then spec.pick(e, v) end
+      end
       fillPage(page)
       changed()
     end
@@ -1409,26 +1528,44 @@ do
       note:SetJustifyH("LEFT")
     end
 
+    -- A page with role boxes has their names over the list, which starts lower.
+    local top = spec.role and -186 or -170
+    if spec.role then
+      for i, role in ipairs(ROLES) do
+        local head = words(page, ROLE_LABEL[role], 14 + ROLE_X + (i - 1) * ROLE_STEP + 11, -170, "GameFontNormalSmall")
+        head:ClearAllPoints()
+        head:SetPoint("TOP", page, "TOPLEFT", 14 + ROLE_X + (i - 1) * ROLE_STEP + 11, -170)
+      end
+    end
     page.rows = {}
     for i = 1, VISIBLE do
       local frame = CreateFrame("Frame", nil, page)
       frame:SetSize(WIDTH - 20, ROW_HEIGHT)
-      frame:SetPoint("TOPLEFT", 14, -170 - (i - 1) * ROW_HEIGHT)
+      frame:SetPoint("TOPLEFT", 14, top - (i - 1) * ROW_HEIGHT)
       local row = { frame = frame }
       row.tick = tick(frame, "", 0, 0, function(v)
         if row.entry then spec.pick(row.entry, v) end
         changed()
       end, true)
+      if spec.role then
+        row.roles = {}
+        for n, role in ipairs(ROLES) do
+          row.roles[role] = tick(frame, "", ROLE_X + (n - 1) * ROLE_STEP, 0, function(v)
+            if row.entry then spec.role(row.entry, role, v) end
+            changed()
+          end, true)
+        end
+      end
       row.icon = frame:CreateTexture(nil, "ARTWORK")
       row.icon:SetSize(18, 18)
       row.icon:SetPoint("LEFT", 28, 0)
       row.name = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
       row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
-      row.name:SetWidth(250)
+      row.name:SetWidth(spec.role and 190 or 250)
       row.name:SetJustifyH("LEFT")
       row.name:SetWordWrap(false)
       if spec.extraLabel then
-        row.extra = tick(frame, spec.extraLabel, 312, 0, function(v)
+        row.extra = tick(frame, spec.extraLabel, spec.role and 392 or 312, 0, function(v)
           if row.entry then spec.extra(row.entry, v) end
           changed()
         end, true)
@@ -1449,10 +1586,10 @@ do
       fillPage(page)
     end
     page.up = button(page, "Up", 60, function() page.scroll(-VISIBLE) end)
-    page.up:SetPoint("TOPLEFT", 16, -174 - VISIBLE * ROW_HEIGHT)
+    page.up:SetPoint("TOPLEFT", 16, top - 4 - VISIBLE * ROW_HEIGHT)
     page.down = button(page, "Down", 60, function() page.scroll(VISIBLE) end)
-    page.down:SetPoint("TOPLEFT", 82, -174 - VISIBLE * ROW_HEIGHT)
-    page.range = words(page, "", 154, -179 - VISIBLE * ROW_HEIGHT, "GameFontDisableSmall")
+    page.down:SetPoint("TOPLEFT", 82, top - 4 - VISIBLE * ROW_HEIGHT)
+    page.range = words(page, "", 154, top - 9 - VISIBLE * ROW_HEIGHT, "GameFontDisableSmall")
     page:EnableMouseWheel(true)
     page:SetScript("OnMouseWheel", function(_, delta) page.scroll(-3 * delta) end)
     -- The settings window shows a page when it is picked and hides it after.
@@ -1462,17 +1599,26 @@ do
     return page
   end
 
-  local SETS_NOTE = "Of buffs that replace each other (armors, aspects, auras, blessings), "
-    .. "each person gets the first one that is ticked. On yourself, any ticked one will do."
-
   local function buffSpec(target)
-    return {
+    local spec = {
       entries = function() return buffEntries(target) end,
       pick = function(e, v) cdb.cats[target].picks[e.key] = v end,
       extraLabel = "only inside a dungeon or raid",
       extra = function(e, v) cdb.dungeon[e.key] = v or nil end,
-      note = SETS_NOTE,
+      note = "Of buffs that replace each other (armors, aspects, auras) you are asked for the first that is ticked, "
+        .. "and any ticked one will do. Other classes' buffs are listed to see.",
     }
+    if target == "others" then
+      -- Unticked roles are remembered; a buff with every role ticked isn't.
+      spec.role = function(e, role, v)
+        local off = cdb.roles[e.key] or {}
+        if v then off[role] = nil else off[role] = false end
+        cdb.roles[e.key] = next(off) ~= nil and off or nil
+      end
+      spec.note = "Tick the roles each buff is for. Of blessings, each person gets the first that is ticked for them. "
+        .. "Other classes' buffs are listed to see."
+    end
+    return spec
   end
 
   local function itemSpec(kind)
@@ -1868,6 +2014,8 @@ function switchDebug(on)
   end
   say("Asked for now: %s. Not now: %s.", #open > 0 and table.concat(open, ", ") or "nothing",
     #closed > 0 and table.concat(closed, ", ") or "nothing")
+  local roles = W.rolesInWords()
+  if roles then say("Roles: %s.", roles) end
   local have = carried()
   if not have then
     say("This game gives no way to look in your bags: only items you added yourself are found.")
@@ -1939,6 +2087,7 @@ events:SetScript("OnEvent", function(_, event, ...)
     if not db then return end
     local name, class = UnitClass("player")
     className = type(name) == "string" and name or ""
+    playerClass = type(class) == "string" and class or ""
     classBuffs = CLASS_BUFFS[class] or {}
     for _, buff in ipairs(classBuffs) do
       tinsert(buffsOf[buff.self and "self" or "others"], buff)
