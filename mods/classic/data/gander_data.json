@@ -4701,6 +4701,21 @@
      "name": "Greshka",
      "spells": {}
     },
+    "12836": {
+     "levels": {},
+     "name": "Wandering Protector",
+     "spells": {
+      "45": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Ashenvale"
+     ]
+    },
     "12856": {
      "levels": {},
      "name": "Ashenvale Outrunner",
@@ -22867,7 +22882,14 @@
       }
      },
      "name": "Glade Viper",
-     "spells": {},
+     "spells": {
+      "6917": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 144,
+       "spawns": 15
+      }
+     },
      "zones": [
       "Riverglades"
      ]
@@ -23005,8 +23027,8 @@
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
+        "dmax": 89.16,
+        "dmin": 67.25,
         "n": "Sleebo Fizzlespout",
         "run": 8,
         "spd": 2,
@@ -27549,7 +27571,7 @@
         "class": "WARRIOR",
         "fam": "Cat",
         "n": "Ridge Stalker",
-        "run": 10,
+        "run": 5,
         "spd": 1.3,
         "ty": "Beast",
         "z": "Badlands"
@@ -31533,7 +31555,7 @@
       "55": {
        "at": 1796390285,
        "v": {
-        "armor": 3495,
+        "armor": 3292,
         "class": "WARRIOR",
         "dmax": 523.7,
         "dmin": 394.97,
@@ -35790,6 +35812,12 @@
        "build": "1.60.1",
        "n": 3,
        "spawns": 1
+      },
+      "8806": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
       }
      },
      "zones": [
@@ -37027,8 +37055,8 @@
        "v": {
         "armor": 791,
         "class": "WARRIOR",
-        "dmax": 34.78,
-        "dmin": 26.23,
+        "dmax": 41.76,
+        "dmin": 31.46,
         "run": 8,
         "spd": 2,
         "ty": "Humanoid",
@@ -40693,6 +40721,21 @@
      "name": "Mystlash Hydra",
      "spells": {}
     },
+    "3749": {
+     "levels": {},
+     "name": "Foulweald Ursa",
+     "spells": {
+      "7165": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 3
+      }
+     },
+     "zones": [
+      "Ashenvale"
+     ]
+    },
     "3765": {
      "levels": {
       "26": {
@@ -40804,6 +40847,48 @@
      },
      "name": "Bleakheart Hellcaller",
      "spells": {}
+    },
+    "3781": {
+     "levels": {},
+     "name": "Shadethicket Wood Shaper",
+     "spells": {
+      "12747": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 10,
+       "spawns": 3
+      }
+     },
+     "zones": [
+      "Ashenvale"
+     ]
+    },
+    "3783": {
+     "levels": {},
+     "name": "Shadethicket Raincaller",
+     "spells": {
+      "1301404": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 2
+      },
+      "6535": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 4
+      },
+      "9532": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 65,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Ashenvale"
+     ]
     },
     "3797": {
      "levels": {},
@@ -41079,7 +41164,14 @@
       }
      },
      "name": "Wildthorn Stalker",
-     "spells": {},
+     "spells": {
+      "12023": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 7,
+       "spawns": 3
+      }
+     },
      "zones": [
       "Ashenvale"
      ]
@@ -41148,6 +41240,21 @@
      },
      "name": "Ghostpaw Runner",
      "spells": {}
+    },
+    "3824": {
+     "levels": {},
+     "name": "Ghostpaw Howler",
+     "spells": {
+      "3264": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Ashenvale"
+     ]
     },
     "3825": {
      "levels": {
@@ -46651,7 +46758,14 @@
       }
      },
      "name": "Overlord Mok'Morokk",
-     "spells": {},
+     "spells": {
+      "6749": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
      "zones": [
       "Dustwallow Marsh"
      ]
@@ -50992,8 +51106,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 149.63,
-        "dmin": 112.85,
+        "dmax": 124.7,
+        "dmin": 94.04,
         "n": "Undercity Guardian",
         "run": 8,
         "spd": 2,
@@ -52153,6 +52267,21 @@
        "at": "2026-11-30",
        "build": "1.60.1",
        "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
+    },
+    "5834": {
+     "levels": {},
+     "name": "Azzere the Skyblade",
+     "spells": {
+      "13375": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 1,
        "spawns": 1
       }
      },
@@ -56148,8 +56277,8 @@
        "v": {
         "armor": 707,
         "class": "MAGE",
-        "dmax": 56.46,
-        "dmin": 42.55,
+        "dmax": 47.05,
+        "dmin": 35.46,
         "n": "Jarkal Mossmeld",
         "run": 8,
         "spd": 2,
@@ -62250,8 +62379,8 @@
        "v": {
         "armor": 2800,
         "class": "PALADIN",
-        "dmax": 147.66,
-        "dmin": 111.39,
+        "dmax": 123.07,
+        "dmin": 92.81,
         "n": "Hierophant Theodora Mulvadania",
         "run": 8,
         "spd": 2,
@@ -63720,6 +63849,7 @@
     "11978": "Kick",
     "11980": "Curse of Weakness",
     "11986": "Healing Wave",
+    "12023": "Web",
     "12024": "Net",
     "12039": "Heal",
     "12057": "Strike",
@@ -63833,6 +63963,7 @@
     "1324558": "Disarm",
     "13322": "Frostbolt",
     "13323": "Polymorph",
+    "13375": "Fireball",
     "13381": "Torch",
     "134": "Fire Shield",
     "13443": "Rend",
@@ -63962,6 +64093,7 @@
     "3673": "Reduced to Rubble",
     "3815": "Poison Cloud",
     "4148": "Growl of Fortitude",
+    "45": "War Stomp",
     "462666": "Scatter Shot",
     "4962": "Encasing Webs",
     "4971": "Healing Ward",
@@ -64023,12 +64155,14 @@
     "6728": "Enveloping Winds",
     "6730": "Head Butt",
     "6742": "Bloodlust",
+    "6749": "Wide Swipe",
     "676": "Disarm",
     "6772": "Trip",
     "6788": "Weakened Soul",
     "6866": "Moss Covered Hands",
     "6870": "Moss Covered Feet",
     "6909": "Curse of Thorns",
+    "6917": "Venom Spit",
     "6920": "Hide",
     "6950": "Faerie Fire",
     "6958": "Blood Leech",
@@ -64131,6 +64265,7 @@
     "8716": "Low Swipe",
     "8721": "Backstab",
     "8788": "Lightning Shield",
+    "8806": "Poisoned Shot",
     "8814": "Flame Spike",
     "8858": "Bomb",
     "8986": "Summon Illusionary Phantasm",
