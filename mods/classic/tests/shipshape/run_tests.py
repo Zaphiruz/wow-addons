@@ -2154,6 +2154,41 @@ SCENARIOS = {
   ok(not cmd("debug"):find("Roles:", 1, true), "nothing to say when buffs for others are off")
 ''',
 
+# ---- gaps a later check found ------------------------------------------------------------
+"a category switched off drops its own rows and no others": r'''
+  priest()
+  allBuffed()
+  bag[13452], bag[13457] = 1, 1
+  inInstance, instanceType = true, "party"
+  fire("ZONE_CHANGED_NEW_AREA")
+  local both = rows()
+  ok(both:find("Elixir of the Mongoose", 1, true) and both:find("|", 1, true), "an elixir and a protection potion: " .. both)
+  page("Elixirs and flasks").on:Click()
+  local left = rows()
+  ok(left ~= "" and not left:find("|", 1, true) and not left:find("Elixir of the Mongoose", 1, true), "only the potion is left: " .. left)
+  page("Elixirs and flasks").on:Click()
+  ok(rows() == both, "and back: " .. rows())
+''',
+"an item you add gets its row at once": r'''
+  priest()
+  allBuffed()
+  inInstance, instanceType = true, "party"
+  fire("ZONE_CHANGED_NEW_AREA")
+  have(9001, 1)
+  ok(rows() == "", rows())
+  cmd("add " .. link(9001))
+  ok(#shownRows() == 1, "not at the next look, a few seconds on: " .. #shownRows() .. " rows")
+''',
+"/shipshape debug looks before it says what is shown": r'''
+  priest()
+  ok(rows():find("Inner Fire", 1, true), rows())
+  buff("player", "Inner Fire")  -- the game says so, and Shipshape would look a moment later
+  local o = cmd("debug")
+  local said = o:match("Now: ([^\n]*)")
+  ok(said and not said:find("Inner Fire", 1, true), "Inner Fire went on just now: " .. tostring(said))
+  cmd("debug")
+''',
+
 # ---- every class's buffs, under headings ----------------------------------------------
 "the buff pages list every class's buffs under its name, yours first": r'''
   priest()
