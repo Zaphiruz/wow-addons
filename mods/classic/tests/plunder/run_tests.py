@@ -283,7 +283,8 @@ local noop = function() end
 local widgetMT = { __index = function() return noop end }
 function widget(kind, name, parent, template)
   local w = setmetatable({ kind = kind, name = name, parent = parent, template = template, scripts = {},
-                           shown = true, text = "", checked = false, enabled = true, alpha = 1, moving = false }, widgetMT)
+                           shown = true, text = "", checked = false, enabled = true, alpha = 1, moving = false,
+                           mouse = false }, widgetMT)
   function w:SetScript(s, fn) self.scripts[s] = fn end
   function w:GetScript(s) return self.scripts[s] end
   function w:RegisterEvent(e) events[e] = self end
@@ -306,6 +307,7 @@ function widget(kind, name, parent, template)
   end
   function w:ClearAllPoints() self.point = nil end
   function w:GetPoint() local p = self.point or { "CENTER", nil, "CENTER", 0, 0 }; return p[1], p[2], p[3], p[4], p[5] end
+  function w:EnableMouse(v) self.mouse = not not v end
   function w:StartMoving() self.moving = true end
   function w:StopMovingOrSizing() self.moving = false end
   function w:Click(button)
@@ -355,6 +357,14 @@ function GameTooltip:HookScript(s, fn) self.hooks[s] = self.hooks[s] or {}; tabl
 function GameTooltip:HasScript(s) return s == "OnTooltipSetItem" and tocVersion < 16000 end
 function GameTooltip:GetItem() if self.item then return items[self.item].name, link(self.item) end end
 function GameTooltip:AddLine(t) table.insert(self.added, t) end
+function GameTooltip:SetText(t) self.added = { t } end
+-- The minimap, and where the mouse is on screen.
+Minimap = widget("Frame", "Minimap")
+function Minimap:GetCenter() return 100, 100 end
+function Minimap:GetWidth() return 140 end
+function Minimap:GetEffectiveScale() return 1 end
+cursorX, cursorY = 0, 0
+function GetCursorPosition() return cursorX, cursorY end
 postCalls = {}
 function hover(id)
   GameTooltip.item, GameTooltip.added = id, {}
@@ -451,6 +461,28 @@ function toasts()
     if line:IsShown() then t[#t + 1] = plain(line.label:GetText()) end
   end
   return t
+end
+-- The minimap button's list, top to bottom: "[x] Fast loot".
+function quick()
+  local t = {}
+  if not (PlunderQuickList and PlunderQuickList:IsShown()) then return t end
+  for _, row in ipairs(PlunderQuickList.rows) do
+    if row:IsShown() then t[#t + 1] = (row.check:IsShown() and "[x] " or "[ ] ") .. plain(row.label:GetText()) end
+  end
+  return t
+end
+-- Click the line of the list that starts with these words.
+function flip(words)
+  for _, row in ipairs(PlunderQuickList.rows) do
+    if row:IsShown() and plain(row.label:GetText()):sub(1, #words) == words then row:Click() return end
+  end
+  error("no '" .. words .. "' in the list: " .. list(quick()), 2)
+end
+-- The mouse goes over the minimap button: what its tooltip says.
+function tip()
+  GameTooltip.added = {}
+  PlunderMinimapButton.scripts.OnEnter(PlunderMinimapButton)
+  return plain(table.concat(GameTooltip.added, "\n"))
 end
 -- A rule row on the rolls page, as words: "cloth armor -> Ask me".
 function rule(i)
@@ -809,6 +841,291 @@ SCENARIOS = {
   login(saved)
   local point, _, _, x, y = PlunderToasts:GetPoint()
   ok(point == "TOPLEFT" and x == 40 and y == -300, tostring(point) .. " " .. tostring(x) .. " " .. tostring(y))
+''',
+
+# ---- moving the toasts ----
+"closing the settings ends moving the toasts": r'''
+  login()
+  panel():Show()
+  panel().move:Click()
+  ok(PlunderToasts.handle:IsShown() and PlunderToasts.mouse == true, "the drag box shows")
+  ok(panel().move:GetText() == "Done moving", panel().move:GetText())
+  panel():Hide()
+  ok(PlunderToasts.handle:IsShown() == false, "the drag box stayed after the settings closed")
+  ok(PlunderToasts.mouse == false, "the toasts still catch the mouse")
+  panel():Show()
+  ok(panel().move:GetText() == "Move the toasts", panel().move:GetText())
+  -- closing the page when nothing is being moved doesn't bring the box up
+  panel():Hide()
+  ok(PlunderToasts.handle:IsShown() == false and PlunderToasts.mouse == false, "closing the settings showed the drag box")
+''',
+"/plunder move shows the drag box without the settings, and a right-click on it finishes": r'''
+  login()
+  local o = cmd("move")
+  ok(PlunderToasts.handle:IsShown() and PlunderToasts.mouse == true, "the drag box shows")
+  ok(o:find("[Rr]ight%-click") and o:find("/plunder move", 1, true), o)
+  ok(PlunderToasts.handle.words:GetText():find("[Rr]ight%-click"), "the box says how to finish: " .. PlunderToasts.handle.words:GetText())
+  PlunderToasts:Drag("TOPLEFT", 40, -300)
+  ok(PlunderDB.toastAt[1] == "TOPLEFT" and PlunderDB.toastAt[2] == 40 and PlunderDB.toastAt[3] == -300, "saved")
+  PlunderToasts.scripts.OnMouseUp(PlunderToasts, "LeftButton")
+  ok(PlunderToasts.handle:IsShown(), "a left click doesn't finish")
+  PlunderToasts.scripts.OnMouseUp(PlunderToasts, "RightButton")
+  ok(PlunderToasts.handle:IsShown() == false and PlunderToasts.mouse == false, "a right-click finishes")
+  cmd("move")
+  ok(PlunderToasts.handle:IsShown(), "shown again")
+  o = cmd("move")
+  ok(PlunderToasts.handle:IsShown() == false and o:find("stay"), "and /plunder move again finishes: " .. o)
+''',
+"the settings page's button follows /plunder move": r'''
+  login()
+  panel():Show()
+  cmd("move")
+  ok(panel().move:GetText() == "Done moving", panel().move:GetText())
+  PlunderToasts.scripts.OnMouseUp(PlunderToasts, "RightButton")
+  ok(panel().move:GetText() == "Move the toasts", panel().move:GetText())
+''',
+
+# ---- the minimap button ----
+"a button sits on the minimap's edge": r'''
+  login()
+  local b = PlunderMinimapButton
+  ok(b and b:IsShown() and b.parent == Minimap, "no button on the minimap")
+  local x, y = b.point[4], b.point[5]
+  ok(b.point[2] == Minimap and math.abs(math.sqrt(x * x + y * y) - 75) < 1, "on the edge: " .. tostring(x) .. ", " .. tostring(y))
+  ok(PlunderQuickList:IsShown() == false, "the list is closed to start with")
+''',
+"a left-click opens one list of ticks, and another closes it": r'''
+  login()
+  PlunderMinimapButton:Click()
+  ok(list(quick()) == "[x] Fast loot | [x] Open clams and crates | [x] Loot toasts on screen | [ ] Automatic rolls | [x] Trade summary: whisper the other player", list(quick()))
+  PlunderMinimapButton:Click()
+  ok(PlunderQuickList:IsShown() == false, "still open")
+''',
+"the list shows what is saved": r'''
+  login({ fast = false, toasts = false, trade = "off" }, { rolls = true })
+  PlunderMinimapButton:Click()
+  ok(list(quick()) == "[ ] Fast loot | [x] Open clams and crates | [ ] Loot toasts on screen | [x] Automatic rolls | [ ] Trade summary", list(quick()))
+''',
+"clicking Fast loot in the list switches it, and the list stays open": r'''
+  login()
+  PlunderMinimapButton:Click()
+  flip("Fast loot")
+  ok(PlunderDB.fast == false, "saved")
+  ok(quick()[1] == "[ ] Fast loot", "the list stays open and shows it: " .. list(quick()))
+  corpse({ coins() }, { hold = true })
+  ok(#asked == 0, list(asked))
+  closeLoot()
+  flip("Fast loot")
+  ok(PlunderDB.fast == true and quick()[1] == "[x] Fast loot", list(quick()))
+  corpse({ coins() })
+  ok(list(looted) == "12 Copper", list(looted))
+''',
+"clicking Open clams in the list switches opening, and on again looks through the bags": r'''
+  login()
+  PlunderMinimapButton:Click()
+  flip("Open clams")
+  ok(PlunderDB.open == false, "saved")
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+  flip("Open clams")
+  advance(5)
+  ok(PlunderDB.open == true and list(used) == "Big-mouth Clam", list(used))
+''',
+"clicking Loot toasts in the list switches the toasts": r'''
+  login()
+  PlunderMinimapButton:Click()
+  flip("Loot toasts")
+  getLoot(101)
+  ok(PlunderDB.toasts == false and #toasts() == 0, list(toasts()))
+  flip("Loot toasts")
+  getLoot(101)
+  ok(PlunderDB.toasts == true and list(toasts()) == "[Silk Mantle]", list(toasts()))
+''',
+"clicking Automatic rolls in the list switches them for this character": r'''
+  login()
+  grouped = true
+  PlunderMinimapButton:Click()
+  flip("Automatic rolls")
+  ok(PlunderCharDB.rolls == true and quick()[4] == "[x] Automatic rolls", list(quick()))
+  startRoll(1, 102)
+  ok(rolledAs(1) == "greed", rolledAs(1))
+  flip("Automatic rolls")
+  startRoll(2, 102)
+  ok(PlunderCharDB.rolls == false and rolled[2] == nil, rolledAs(2))
+''',
+"clicking Trade summary switches it off, and back to the way you had it": r'''
+  login({ trade = "group" })
+  grouped = true
+  PlunderMinimapButton:Click()
+  ok(quick()[5] == "[x] Trade summary: tell your group", quick()[5])
+  flip("Trade summary")
+  ok(PlunderDB.trade == "off" and quick()[5] == "[ ] Trade summary", quick()[5])
+  openTrade(Bob)
+  theyAddMoney(500)
+  completeTrade()
+  ok(#said == 0, list(said))
+  flip("Trade summary")
+  ok(PlunderDB.trade == "group" and quick()[5] == "[x] Trade summary: tell your group", quick()[5])
+  -- the way you had it is kept over a /reload
+  flip("Trade summary")
+  local saved = PlunderDB
+  login(saved)
+  PlunderMinimapButton:Click()
+  flip("Trade summary")
+  ok(PlunderDB.trade == "group", PlunderDB.trade)
+''',
+"Trade summary switched off on the settings page comes back the way you had it": r'''
+  login({ trade = "me" })
+  panel():Show()
+  panel().trade:Click()
+  choose("Off")
+  PlunderMinimapButton:Click()
+  flip("Trade summary")
+  ok(PlunderDB.trade == "me", PlunderDB.trade)
+''',
+"Trade summary switched on with nothing remembered whispers": r'''
+  login({ trade = "off", tradeWas = "shout" })
+  PlunderMinimapButton:Click()
+  flip("Trade summary")
+  ok(PlunderDB.trade == "whisper", PlunderDB.trade)
+''',
+"the settings pages follow the list, and the list follows them": r'''
+  login()
+  panel():Show()
+  rollsPage():Show()
+  PlunderMinimapButton:Click()
+  flip("Fast loot")
+  flip("Automatic rolls")
+  flip("Trade summary")
+  ok(panel().fast.checked == false, "the Fast loot box follows")
+  ok(rollsPage().on.checked == true, "the rolls box follows")
+  ok(panel().trade:GetText() == "Off", panel().trade:GetText())
+  PlunderMinimapButton:Click()
+  panel().fast:Click()
+  panel().toasts:Click()
+  PlunderMinimapButton:Click()
+  ok(quick()[1] == "[x] Fast loot" and quick()[3] == "[ ] Loot toasts on screen", list(quick()))
+''',
+"a click elsewhere or Escape closes the list": r'''
+  login()
+  PlunderMinimapButton:Click()
+  ok(PlunderQuickList.catcher:IsShown(), "nothing catches a click elsewhere")
+  PlunderQuickList.catcher:Click()
+  ok(PlunderQuickList:IsShown() == false and PlunderQuickList.catcher:IsShown() == false, "still open")
+  local escape = false
+  for _, name in ipairs(UISpecialFrames) do if name == "PlunderQuickList" then escape = true end end
+  ok(escape, "Escape doesn't close it")
+  PlunderMinimapButton:Click()
+  PlunderQuickList:Hide()   -- what Escape does
+  ok(PlunderQuickList.catcher:IsShown() == false, "the catcher stayed after Escape")
+''',
+"a right-click opens the settings and closes the list": r'''
+  login()
+  PlunderMinimapButton:Click()
+  PlunderMinimapButton:Click("RightButton")
+  ok(opened == 77, tostring(opened))
+  ok(PlunderQuickList:IsShown() == false, "the list stayed open")
+''',
+"a right-click in a fight waits and opens the settings afterwards": r'''
+  login()
+  fighting = true
+  out = {}
+  PlunderMinimapButton:Click("RightButton")
+  ok(opened == nil and printed():find("fight"), printed())
+  fighting = false
+  fire("PLAYER_REGEN_ENABLED")
+  ok(opened == 77, "opened after the fight")
+''',
+"the list works in a fight": r'''
+  login()
+  fighting = true
+  PlunderMinimapButton:Click()
+  flip("Fast loot")
+  ok(PlunderDB.fast == false and quick()[1] == "[ ] Fast loot", list(quick()))
+''',
+"hovering the button shows a plain tooltip of what is on": r'''
+  login({ trade = "me" }, { rolls = true })
+  local t = tip()
+  ok(t:find("^Plunder"), t)
+  ok(t:find("Fast loot: on", 1, true) and t:find("Open clams and crates: on", 1, true), t)
+  ok(t:find("Loot toasts on screen: on", 1, true) and t:find("Automatic rolls: on", 1, true), t)
+  ok(t:find("Trade summary: print it for you", 1, true), t)
+  ok(t:find("Left%-click") and t:find("Right%-click") and t:find("Drag"), t)
+  PlunderMinimapButton:Click()
+  flip("Fast loot")
+  flip("Trade summary")
+  t = tip()
+  ok(t:find("Fast loot: off", 1, true) and t:find("Trade summary: off", 1, true), t)
+''',
+"the button can be dragged around the minimap, and stays there": r'''
+  login()
+  local b = PlunderMinimapButton
+  b.scripts.OnDragStart(b)
+  cursorX, cursorY = 100, 300   -- straight above the minimap's centre
+  b.scripts.OnUpdate(b)
+  b.scripts.OnDragStop(b)
+  ok(b.scripts.OnUpdate == nil, "still following the mouse")
+  local x, y = b.point[4], b.point[5]
+  ok(math.abs(x) < 1 and y > 70, "at the top: " .. tostring(x) .. ", " .. tostring(y))
+  ok(math.abs(PlunderDB.minimap.angle - 90) < 1, tostring(PlunderDB.minimap.angle))
+  local saved = PlunderDB
+  login(saved)
+  x, y = PlunderMinimapButton.point[4], PlunderMinimapButton.point[5]
+  ok(math.abs(x) < 1 and y > 70, "after logging back in: " .. tostring(x) .. ", " .. tostring(y))
+''',
+"starting to drag the button closes the list": r'''
+  login()
+  local b = PlunderMinimapButton
+  PlunderMinimapButton:Click()
+  b.scripts.OnDragStart(b)
+  ok(PlunderQuickList:IsShown() == false, "the list is in the way while dragging")
+''',
+"the button can be hidden from the settings page, and stays hidden": r'''
+  login()
+  panel():Show()
+  ok(panel().minimap.checked == true, "the box is ticked to start with")
+  panel().minimap:Click()
+  ok(PlunderDB.minimap.hide == true and PlunderMinimapButton:IsShown() == false, "still shown")
+  local saved = PlunderDB
+  login(saved)
+  ok(PlunderMinimapButton:IsShown() == false, "shown after logging back in")
+  panel():Show()
+  ok(panel().minimap.checked == false, "the box is unticked")
+  panel().minimap:Click()
+  ok(PlunderDB.minimap.hide == false and PlunderMinimapButton:IsShown(), "didn't come back")
+''',
+"/plunder minimap hides the button and shows it again": r'''
+  login()
+  panel():Show()
+  PlunderMinimapButton:Click()
+  local o = cmd("minimap")
+  ok(PlunderDB.minimap.hide == true and PlunderMinimapButton:IsShown() == false and o:find("hidden"), o)
+  ok(PlunderQuickList:IsShown() == false, "the list stayed without its button")
+  ok(panel().minimap.checked == false, "the box follows the command")
+  o = cmd("minimap")
+  ok(PlunderDB.minimap.hide == false and PlunderMinimapButton:IsShown() and o:find("showing"), o)
+  ok(panel().minimap.checked == true, "the box follows the command")
+''',
+"saved minimap values that make no sense are put right": r'''
+  login({ minimap = "left" })
+  ok(PlunderDB.minimap.hide == false and type(PlunderDB.minimap.angle) == "number", "repaired")
+  ok(PlunderMinimapButton:IsShown(), "shown")
+  login({ minimap = { hide = "no", angle = "top" } })
+  ok(PlunderDB.minimap.hide == false and type(PlunderDB.minimap.angle) == "number", "repaired")
+''',
+"a game without a minimap still loads, without the button": r'''
+  getmetatable(_G).__index.Minimap = nil   -- where the guard keeps the game's globals
+  ok(Minimap == nil, "the mock minimap is still there")
+  login()
+  ok(PlunderMinimapButton == nil, "made a button with nowhere to put it")
+  corpse({ coins() })
+  ok(list(looted) == "12 Copper", list(looted))
+  local o = cmd("minimap")
+  ok(o:find("no minimap"), o)
+  panel():Show()
+  panel().minimap:Click()
 ''',
 
 # ---- automatic rolls ----
@@ -1273,7 +1590,7 @@ SCENARIOS = {
 "/plunder help lists the commands": r'''
   login()
   local o = cmd("help")
-  for _, word in ipairs({ "/plunder rolls", "/plunder roll ", "/plunder leave", "/plunder test", "/plunder debug" }) do
+  for _, word in ipairs({ "/plunder rolls", "/plunder roll ", "/plunder leave", "/plunder move", "/plunder minimap", "/plunder test", "/plunder debug" }) do
     ok(o:find(word, 1, true), "no " .. word .. " in: " .. o)
   end
 ''',

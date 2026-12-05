@@ -133,6 +133,11 @@ local function loadSettings()
   end
   if not TRADE_LABEL[db.trade] then db.trade = DEFAULTS.trade end
   if not TOAST_QUALITY[db.toastQuality] then db.toastQuality = DEFAULTS.toastQuality end
+  -- How trades were summed up before the minimap list switched that off.
+  if type(db.tradeWas) ~= "string" or not TRADE_LABEL[db.tradeWas] or db.tradeWas == "off" then db.tradeWas = nil end
+  if type(db.minimap) ~= "table" then db.minimap = {} end
+  if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
+  if type(db.minimap.angle) ~= "number" then db.minimap.angle = 200 end  -- left, a little below the middle
   if type(db.leave) ~= "table" then db.leave = {} end  -- item ID -> name: containers to keep closed
   local at = db.toastAt
   if type(at) ~= "table" or type(at[1]) ~= "string" or type(at[2]) ~= "number" or type(at[3]) ~= "number" then
@@ -547,9 +552,14 @@ do
     tint:SetColorTexture(0.1, 0.4, 0.6, 0.5)
     local words = handle:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     words:SetPoint("CENTER")
-    words:SetText("Plunder toasts: drag me")
+    words:SetText("Plunder toasts: drag me\nRight-click when done")
     handle:Hide()
+    handle.words = words
     frame.handle = handle
+    -- The frame only catches the mouse while the box shows.
+    frame:SetScript("OnMouseUp", function(_, button)
+      if button == "RightButton" then W.moveToasts(false) end
+    end)
 
     frame.lines = {}
     for i = 1, MAX_LINES do
@@ -567,11 +577,14 @@ do
     end
   end
 
-  -- Show or hide the box the toasts are dragged by. Returns whether it shows.
-  function W.moveToasts()
-    local moving = not frame.handle:IsShown()
+  -- Show or hide the box the toasts are dragged by: on, off, or the other
+  -- way round when nothing is said. Returns whether it shows. It closes
+  -- with the settings page, by a right-click on it, or by /plunder move.
+  function W.moveToasts(moving)
+    if moving == nil then moving = not frame.handle:IsShown() end
     frame.handle:SetShown(moving)
     frame:EnableMouse(moving)
+    if panel then panel.move:SetText(moving and "Done moving" or "Move the toasts") end
     return moving
   end
 end
@@ -1010,6 +1023,7 @@ do
     panel.toastGroup:SetChecked(db.toastGroup)
     panel.toastQuality:SetText(TOAST_QUALITY[db.toastQuality])
     panel.trade:SetText(TRADE_LABEL[db.trade])
+    panel.minimap:SetChecked(not db.minimap.hide)
     panel.debug:SetChecked(debugging)
     local auto = W.autoLootOn()
     panel.autoLoot:SetShown(not auto)
@@ -1057,9 +1071,7 @@ do
         refreshPanel()
       end)
     end)
-    panel.move = button(panel, "Move the toasts", 150, function(self)
-      self:SetText(W.moveToasts() and "Done moving" or "Move the toasts")
-    end)
+    panel.move = button(panel, "Move the toasts", 150, function() W.moveToasts() end)
     panel.move:SetPoint("LEFT", panel.toastQuality, "RIGHT", 16, 0)
 
     heading(panel, "Trades", -356)
@@ -1072,6 +1084,7 @@ do
       local choices = {}
       for _, mode in ipairs(TRADE_MODES) do choices[#choices + 1] = { mode, TRADE_LABEL[mode] } end
       openMenu(self, choices, db.trade, function(mode)
+        if mode == "off" and db.trade ~= "off" then db.tradeWas = db.trade end
         db.trade = mode
         refreshPanel()
       end)
@@ -1079,13 +1092,20 @@ do
 
     note(panel, "Automatic rolls have their own page: Automatic rolls, under Plunder in the list on the left.", 16, -414)
 
+    panel.minimap = tick(panel, "Show the minimap button", 14, -440, function(v) W.showMinimap(v) end)
+    note(panel, "Left-click it for a list that switches Plunder's parts on and off. Same as /plunder minimap.", 44, -468, WIDTH - 60)
+
     -- Ticking the box does what /plunder debug does.
-    panel.debug = tick(panel, "Debug messages", 14, -440, function(v) switchDebug(v) end)
+    panel.debug = tick(panel, "Debug messages", 14, -490, function(v) switchDebug(v) end)
     note(panel, "Print what Plunder sees and why it holds back, in grey, in your chat window. "
-      .. "Same as /plunder debug. Stays on until you switch it off.", 44, -468, WIDTH - 60)
+      .. "Same as /plunder debug. Stays on until you switch it off.", 44, -518, WIDTH - 60)
 
     panel:SetScript("OnShow", refreshPanel)
-    panel:SetScript("OnHide", closeMenu)
+    -- The box the toasts are dragged by goes away with the page.
+    panel:SetScript("OnHide", function()
+      closeMenu()
+      W.moveToasts(false)
+    end)
     panel.menu, panel.catcher = menu, catcher
   end
 
@@ -1247,6 +1267,8 @@ local HELP = {
   "/plunder rolls  -  open the automatic rolls page",
   "/plunder roll [item] need, greed, pass, de, ask or none  -  give an item its own roll; with just the item, say what would be rolled",
   "/plunder leave [item]  -  keep a kind of container closed, or let it open again",
+  "/plunder move  -  show the box the toasts are dragged by; right-click it when you're done",
+  "/plunder minimap  -  hide the minimap button, or show it again",
   "/plunder test  -  show two sample toasts",
   "/plunder debug  -  print what Plunder sees and why it holds back",
 }
@@ -1271,6 +1293,217 @@ end
 on("PLAYER_REGEN_ENABLED", function()
   if settingsWaiting then openSettings(settingsWaiting) end
 end)
+
+---------------------------------------------------------------------------
+-- The minimap button
+--
+-- Left-click opens one flat list of Plunder's parts, each with a tick: a
+-- click on a line switches that part, and the list stays open. Right-click
+-- opens the settings. The button sits on the minimap's edge at
+-- PlunderDB.minimap.angle (degrees, 0 = right, 90 = top) and can be dragged
+-- around it.
+---------------------------------------------------------------------------
+do
+  local ICON = "Interface\\Icons\\INV_Misc_Coin_01"
+  local LINE, LIST_WIDTH, TOP = 20, 250, 24
+  local button, quickList, catcher
+
+  -- on() says whether the part is switched on, flip() switches it, detail()
+  -- is how it is on when there is more than one way.
+  local SWITCHES = {
+    { name = "Fast loot", on = function() return db.fast end, flip = function() db.fast = not db.fast end },
+    { name = "Open clams and crates", on = function() return db.open end, flip = function()
+        db.open = not db.open
+        if db.open then W.lookAgain() end
+      end },
+    { name = "Loot toasts on screen", on = function() return db.toasts end, flip = function() db.toasts = not db.toasts end },
+    { name = "Automatic rolls", on = function() return cdb.rolls end, flip = function() cdb.rolls = not cdb.rolls end },
+    { name = "Trade summary", on = function() return db.trade ~= "off" end,
+      detail = function() return TRADE_LABEL[db.trade]:lower() end,
+      flip = function()
+        if db.trade == "off" then
+          db.trade = db.tradeWas or DEFAULTS.trade
+        else
+          db.tradeWas, db.trade = db.trade, "off"
+        end
+      end },
+  }
+
+  local function refreshList()
+    for i, row in ipairs(quickList.rows) do
+      local switch = SWITCHES[i]
+      local isOn = switch.on() and true or false
+      row.check:SetShown(isOn)
+      row.label:SetText((isOn and switch.detail) and (switch.name .. ": " .. switch.detail()) or switch.name)
+    end
+  end
+
+  local function closeList()
+    if quickList then quickList:Hide() end
+  end
+
+  local function toggleList()
+    if quickList:IsShown() then
+      closeList()
+      return
+    end
+    refreshList()
+    quickList:ClearAllPoints()
+    quickList:SetPoint("TOPRIGHT", button, "BOTTOMLEFT", 6, 6)
+    catcher:Show()
+    quickList:Show()
+  end
+
+  local function buildList()
+    -- Covers the screen while the list is open, so a click anywhere else closes it.
+    catcher = CreateFrame("Button", nil, UIParent)
+    catcher:SetAllPoints(UIParent)
+    catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    catcher:SetFrameLevel(100)
+    catcher:RegisterForClicks("AnyUp")
+    catcher:SetScript("OnClick", closeList)
+    catcher:Hide()
+
+    quickList = CreateFrame("Frame", "PlunderQuickList", UIParent)
+    quickList:SetFrameStrata("FULLSCREEN_DIALOG")
+    quickList:SetFrameLevel(110)
+    quickList:SetClampedToScreen(true)
+    quickList:EnableMouse(true)
+    quickList:SetSize(LIST_WIDTH, TOP + #SWITCHES * LINE + 6)
+    quickList.catcher = catcher
+    quickList:SetScript("OnHide", function() catcher:Hide() end)
+    quickList:Hide()
+    tinsert(UISpecialFrames, "PlunderQuickList")  -- Escape closes it
+
+    local edge = quickList:CreateTexture(nil, "BACKGROUND")
+    edge:SetAllPoints()
+    edge:SetColorTexture(0.6, 0.5, 0.2, 1)
+    local back = quickList:CreateTexture(nil, "BORDER")
+    back:SetPoint("TOPLEFT", 1, -1)
+    back:SetPoint("BOTTOMRIGHT", -1, 1)
+    back:SetColorTexture(0.05, 0.05, 0.05, 1)
+    local title = quickList:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    title:SetPoint("TOPLEFT", 8, -6)
+    title:SetText("Plunder")
+
+    quickList.rows = {}
+    for i = 1, #SWITCHES do
+      local row = CreateFrame("Button", nil, quickList)
+      row:SetSize(LIST_WIDTH - 8, LINE)
+      row:SetPoint("TOPLEFT", 4, -TOP - (i - 1) * LINE)
+      row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+      local box = row:CreateTexture(nil, "ARTWORK")
+      box:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+      box:SetSize(LINE, LINE)
+      box:SetPoint("LEFT", 0, 0)
+      row.check = row:CreateTexture(nil, "OVERLAY")
+      row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+      row.check:SetSize(LINE, LINE)
+      row.check:SetPoint("LEFT", 0, 0)
+      row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      row.label:SetPoint("LEFT", box, "RIGHT", 4, 0)
+      row.label:SetJustifyH("LEFT")
+      row:SetScript("OnClick", function()
+        SWITCHES[i].flip()
+        refreshList()
+        refreshPanel()
+        refreshRolls()
+      end)
+      quickList.rows[i] = row
+    end
+  end
+
+  local function place()
+    local angle = math.rad(db.minimap.angle)
+    local radius = (Minimap:GetWidth() or 140) / 2 + 5
+    button:ClearAllPoints()
+    button:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+  end
+
+  -- While dragging: keep the button on the edge, towards the mouse.
+  local function followCursor()
+    local cx, cy = Minimap:GetCenter()
+    local x, y = GetCursorPosition()
+    local scale = Minimap:GetEffectiveScale() or 1
+    if not (cx and cy and x and y) or scale == 0 then return end
+    db.minimap.angle = math.deg(math.atan2(y / scale - cy, x / scale - cx))
+    place()
+  end
+
+  local function showTip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText("Plunder")
+    for _, switch in ipairs(SWITCHES) do
+      if switch.on() then
+        GameTooltip:AddLine(switch.name .. ": " .. (switch.detail and switch.detail() or "on"), 1, 1, 1)
+      else
+        GameTooltip:AddLine(switch.name .. ": off", 0.6, 0.6, 0.6)
+      end
+    end
+    GameTooltip:AddLine("Left-click: switch these on or off", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Right-click: settings", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Drag: move around the minimap", 0.5, 0.8, 1)
+    GameTooltip:Show()
+  end
+
+  function W.buildMinimap()
+    if type(Minimap) ~= "table" then return end
+    buildList()
+    local b = CreateFrame("Button", "PlunderMinimapButton", Minimap)
+    b:SetSize(31, 31)
+    b:SetFrameStrata("MEDIUM")
+    b:SetFrameLevel(8)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:RegisterForDrag("LeftButton")
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+    local back = b:CreateTexture(nil, "BACKGROUND")
+    back:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    back:SetSize(20, 20)
+    back:SetPoint("TOPLEFT", 7, -5)
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture(ICON)
+    icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+    icon:SetSize(17, 17)
+    icon:SetPoint("TOPLEFT", 7, -6)
+    local border = b:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+
+    b:SetScript("OnClick", function(_, which)
+      if which == "RightButton" then
+        closeList()
+        openSettings(category)
+      else
+        toggleList()
+      end
+    end)
+    b:SetScript("OnDragStart", function(self)
+      closeList()
+      self:SetScript("OnUpdate", followCursor)
+    end)
+    b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+    b:SetScript("OnEnter", showTip)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    button = b
+    place()
+    W.showMinimap()
+  end
+
+  -- Show or hide the button: on, off, or as saved when nothing is said.
+  -- Returns whether there is a button at all.
+  function W.showMinimap(show)
+    if show ~= nil then db.minimap.hide = not show end
+    if button then
+      button:SetShown(not db.minimap.hide)
+      if db.minimap.hide then closeList() end
+    end
+    refreshPanel()
+    return button ~= nil
+  end
+end
 
 -- The item link in what was typed, its ID, and the words after it.
 local function linked(rest)
@@ -1376,7 +1609,22 @@ SlashCmdList.PLUNDER = function(msg)
   elseif word == "test" then
     W.toast("|cff1eff00[A sample of loot]|r x2")
     W.toast("12 Silver, 40 Copper", "Interface\\Icons\\INV_Misc_Coin_01")
-    say("two sample toasts are showing. Move them from the settings page.")
+    say("two sample toasts are showing. /plunder move lets you drag them somewhere else.")
+  elseif word == "move" then
+    if W.moveToasts() then
+      say("drag the blue box to where the toasts should be. Right-click it, or type /plunder move again, when you're done.")
+    else
+      say("the toasts stay where you put them.")
+    end
+  elseif word == "minimap" then
+    local show = db.minimap.hide
+    if not W.showMinimap(show) then
+      say("there is no minimap here to put a button on.")
+    elseif show then
+      say("the minimap button is showing.")
+    else
+      say("the minimap button is hidden. /plunder minimap brings it back.")
+    end
   elseif word == "debug" then
     switchDebug(not debugging)
   elseif word == "help" then
@@ -1401,6 +1649,8 @@ events:SetScript("OnEvent", function(_, event, ...)
     if not db then return end
     W.buildToasts()
     buildPanels()
+    local built, err = pcall(W.buildMinimap)   -- an extra: Plunder works without it
+    if not built then dbg("no minimap button: %s", tostring(err)) end
     W.hookTooltip()
     if debugging then say("debug is on. /plunder debug or the settings page switches it off.") end
   elseif db and panel then

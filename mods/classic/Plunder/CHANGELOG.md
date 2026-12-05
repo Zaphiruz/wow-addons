@@ -1,5 +1,13 @@
 # Plunder changelog
 
+## 0.2.0 (2026-12-05)
+
+- A minimap button. Left-click it for one list with a tick for each part of Plunder: fast loot, opening clams and crates, loot toasts, automatic rolls and the trade summary. Click a line to switch that part on or off; the list stays open until you click somewhere else.
+- Switching the trade summary back on from the list brings it back the way you had it (whisper, group or printed for you).
+- Right-click the button for the settings, hover it to see what is on, drag it around the minimap. Hide it with the "Show the minimap button" box in the settings or `/plunder minimap`.
+- Fixed: the blue box for moving the toasts stayed on screen after the settings were closed. It now goes away with the settings page.
+- `/plunder move` shows that box without the settings window in the way. Right-click the box, or type `/plunder move` again, when you're done.
+
 ## 0.1.0 (2026-12-04)
 
 - Fast loot: when the game's Auto Loot is picking things up, the loot goes to your bags without the loot window opening. The window still appears for anything that needs you: a bind-on-pickup question, full bags, or an item the master looter has to hand out.
