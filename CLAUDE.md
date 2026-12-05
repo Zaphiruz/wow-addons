@@ -1,6 +1,6 @@
 # WoW addons
 
-World of Warcraft Classic Era addons (Bushel, Downcast, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Storied), released to
+World of Warcraft Classic Era addons (Bushel, Downcast, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Plunder, Storied), released to
 CurseForge and GitHub from this one repository. The README covers the layout
 and release commands for people; this file is how we work on it.
 
@@ -24,7 +24,7 @@ and release commands for people; this file is how we work on it.
   `D:\Battle.net\Games\World of Warcraft\_forever_`, version 1.60.1,
   `## Interface: 16001`. Its UI is built on modern retail code (12.1), so check
   APIs against the `forever` branch of wow-ui-source, not `classic_era`.
-- Bushel, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah and Storied support both games from one folder:
+- Bushel, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Plunder and Storied support both games from one folder:
   `## Interface: 11509, 16001`. Downcast is Classic Era only.
 - On Forever the CurseForge app installs the released addons as real folders
   (it replaced the junctions), so the game there runs the last release, not
@@ -322,7 +322,10 @@ commit SHA to `--target`) instead of pushing the tag.
 
 ## Adding a new addon
 
-1. Check the name is free with CurseForge's WoW addon search.
+1. Check the name is free on CurseForge: open
+   `https://www.curseforge.com/wow/addons/<name>` as well as searching. The
+   search leaves out unlisted projects, and one of those held "Windfall"
+   (4 Dec 2026). A 404 there means free or still in review.
 2. Add the addon folder, tests, `CHANGELOG.md`, and a 400x400 logo drawn by
    `mods/classic/tools/<addon>_logo.py` with the shared `badge.py` style.
 3. Junction-link it into the game and have the player try it.

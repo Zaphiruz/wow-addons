@@ -1,0 +1,13 @@
+# Plunder changelog
+
+## 0.1.0 (2026-12-04)
+
+- Fast loot: when the game's Auto Loot is picking things up, the loot goes to your bags without the loot window opening. The window still appears for anything that needs you: a bind-on-pickup question, full bags, or an item the master looter has to hand out.
+- Opens clams, crates, bags and unlocked lockboxes in your bags by itself, out of combat. `/plunder leave` and an item link keeps one kind closed.
+- Shows what you loot as short lines on screen, with the item's icon. You can include coin and what your group loots, set the lowest quality shown, and drag the lines where you want them.
+- Automatic rolls on group loot, from a list of rules you put in order: the first rule that fits an item decides between Need, Greed, Pass, Disenchant or asking you. For example: ask me about cloth armor, greed on everything else green. It starts switched off, and with a box ticked that keeps it out of raids.
+- A single item can have its own roll that beats the list: `/plunder roll`, an item link, and need, greed, pass, de or ask.
+- While you are in a group, an item's tooltip says what Plunder would roll on it.
+- Sums up a finished trade: what you gave and what you got, whispered to the other player, said to your group, or only shown to you.
+- Settings are in Options > AddOns > Plunder, or type `/plunder`. `/plunder help` lists every command.
+- Works on Classic Era and World of Warcraft: Forever.

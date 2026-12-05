@@ -16,6 +16,7 @@ body:
         - Hitched
         - Hopscotch
         - Huzzah
+        - Plunder
         - Storied
     validations:
       required: true

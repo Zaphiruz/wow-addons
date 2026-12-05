@@ -1,0 +1,1357 @@
+"""Runs Plunder.lua against a small fake WoW API. Usage: python run_tests.py path/to/Plunder.lua"""
+import pathlib
+import sys
+from lupa import lua51
+
+ADDON = open(sys.argv[1], encoding="utf-8").read()
+GUARD = (pathlib.Path(__file__).parent.parent / "guard_globals.lua").read_text(encoding="utf-8")
+
+MOCK = r'''
+out, events = {}, {}
+function print(...) local t = {} for i = 1, select("#", ...) do t[#t+1] = tostring(select(i, ...)) end out[#out+1] = table.concat(t, " ") end
+format, tinsert, tremove = string.format, table.insert, table.remove
+function strtrim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+SlashCmdList = {}
+UISpecialFrames = {}
+StaticPopupDialogs = {}
+now = 100
+function GetTime() return now end
+
+timers = {}
+C_Timer = { After = function(d, fn) table.insert(timers, { at = now + d, fn = fn }) end }
+function advance(seconds)
+  local stop = now + seconds
+  while true do
+    local nextIdx
+    for i, t in ipairs(timers) do
+      if t.at <= stop and (not nextIdx or t.at < timers[nextIdx].at) then nextIdx = i end
+    end
+    if not nextIdx then break end
+    local t = table.remove(timers, nextIdx)
+    if t.at > now then now = t.at end
+    t.fn()
+  end
+  now = stop
+end
+
+-- The addon calls the game under pcall, which would swallow an error raised
+-- here. So when it does something the game punishes, that is remembered and
+-- the scenario fails at its end.
+violations = {}
+function must(cond, msg) if not cond then table.insert(violations, msg); error(msg, 2) end end
+
+-- Which game: 11509 is Classic Era, 16001 is Forever.
+tocVersion = 11509
+function GetBuildInfo() return "1.15.9", "60000", "Nov 1 2026", tocVersion end
+
+-- The game's own words.
+LOOT_ITEM_SELF = "You receive loot: %s."
+LOOT_ITEM_SELF_MULTIPLE = "You receive loot: %sx%d."
+LOOT_ITEM = "%s receives loot: %s."
+LOOT_ITEM_MULTIPLE = "%s receives loot: %sx%d."
+LOOT_ITEM_CREATED_SELF = "You create: %s."
+YOU_LOOT_MONEY = "You loot %s"
+LOOT_MONEY_SPLIT = "Your share of the loot is %s."
+LOCKED = "Locked"
+ERR_INV_FULL = "Inventory is full."
+ERR_ITEM_MAX_COUNT = "You can't carry any more of those items."
+ERR_TRADE_COMPLETE = "Trade complete."
+
+-- Hidden values (Forever).
+SECRET = setmetatable({}, { __index = function() error("read a secret value") end })
+function issecretvalue(v) return rawequal(v, SECRET) end
+
+-- You, your group, and what you're doing.
+ME = "Player-1-00000001"
+units = { player = { name = "Zaphiruz", guid = ME } }
+function UnitGUID(u) local x = units[u]; if x then return x.guid end end
+function UnitName(u) local x = units[u]; if x then return x.name, x.second end end
+grouped, raid, fighting, dead, casting, channeling = false, false, false, false, nil, nil
+function IsInGroup() return grouped or raid end
+function IsInRaid() return raid end
+function InCombatLockdown() return fighting end
+function UnitIsDeadOrGhost(u) return dead end
+function UnitCastingInfo(u) return casting end
+function UnitChannelInfo(u) return channeling end
+
+-- Settings the game keeps, and the key that flips auto loot for one corpse.
+cvars = { autoLootDefault = "1" }
+function GetCVar(n) return cvars[n] end
+function GetCVarBool(n) return cvars[n] == "1" end
+function SetCVar(n, v) cvars[n] = tostring(v) end
+shift = false
+function IsModifiedClick(action) assert(action == "AUTOLOOTTOGGLE", "asked about another key: " .. tostring(action)); return shift end
+
+-- Items the game knows. class / sub are the game's numbers: armor is 4
+-- (cloth 1, leather 2, mail 3), weapons 2, trade goods 7, recipes 9,
+-- miscellaneous 15 (mounts 5). bind: 1 is bind on pickup, 2 bind on equip.
+items = {
+  [2589] = { name = "Linen Cloth", quality = 1, class = 7, sub = 5 },
+  [101] = { name = "Silk Mantle", quality = 2, class = 4, sub = 1, equip = "INVTYPE_SHOULDER", bind = 2 },
+  [102] = { name = "Rough Hide Belt", quality = 2, class = 4, sub = 2, equip = "INVTYPE_WAIST", bind = 2 },
+  [103] = { name = "Warden's Cloak", quality = 2, class = 4, sub = 1, equip = "INVTYPE_CLOAK", bind = 2 },
+  [104] = { name = "Band of Tides", quality = 2, class = 4, sub = 0, equip = "INVTYPE_FINGER", bind = 2 },
+  [105] = { name = "Stonecutter Axe", quality = 3, class = 2, sub = 1, equip = "INVTYPE_2HWEAPON", bind = 2 },
+  [106] = { name = "Deepfathom Girdle", quality = 3, class = 4, sub = 3, equip = "INVTYPE_WAIST", bind = 1 },
+  [107] = { name = "Recipe: Elixir of Tides", quality = 2, class = 9, sub = 6 },
+  [108] = { name = "Whistle of the Ram", quality = 3, class = 15, sub = 5 },
+  [109] = { name = "Edge of the Ancients", quality = 5, class = 2, sub = 7, equip = "INVTYPE_WEAPON", bind = 1 },
+  [110] = { name = "Bloodvine", quality = 2, class = 7, sub = 9 },
+  [111] = { name = "Greenleaf Vest", quality = 2, class = 4, sub = 2, equip = "INVTYPE_CHEST", bind = 1 },
+  [112] = { name = "Worn Dagger", quality = 0, class = 2, sub = 15, equip = "INVTYPE_WEAPON" },
+  [113] = { name = "Glowing Shard", quality = 4, class = 7, sub = 12 },
+  [200] = { name = "Big-mouth Clam", quality = 1, class = 15, sub = 0 },
+  [201] = { name = "Iron Lockbox", quality = 2, class = 15, sub = 0 },
+  [202] = { name = "Heavy Crate", quality = 1, class = 15, sub = 0 },
+}
+COLORS = { [0] = "9d9d9d", "ffffff", "1eff00", "0070dd", "a335ee", "ff8000" }
+function link(id)
+  local it = items[id]
+  return "|cff" .. COLORS[it.quality] .. "|Hitem:" .. id .. "::::::::60:::::::|h[" .. it.name .. "]|h|r"
+end
+uncached = {}  -- item IDs the game hasn't loaded yet
+local function idOf(x) return type(x) == "number" and x or tonumber(tostring(x):match("item:(%d+)")) end
+C_Item = {
+  GetItemInfo = function(x)
+    local id = idOf(x)
+    local it = items[id]
+    if not it or uncached[id] then return end
+    return it.name, link(id), it.quality, 20, 15, "type", "subtype", 20, it.equip or "", 134400, 100, it.class, it.sub, it.bind or 0
+  end,
+  GetItemInfoInstant = function(x)
+    local id = idOf(x)
+    local it = items[id]
+    if not it then return end
+    return id, "type", "subtype", it.equip or "", 134400, it.class, it.sub
+  end,
+}
+
+-- Loot. A slot: kind (1 item, 2 coins, 0 nothing), name, quality, and why it
+-- can't be taken: locked (not yours to take), bop (asks first), full (bags
+-- are full), stays (the game just doesn't hand it over).
+loot, looted, asked, lootOpen = {}, {}, {}, false
+function GetNumLootItems() return #loot end
+function GetLootSlotType(i) local s = loot[i]; return (s and not s.taken) and s.kind or 0 end
+function GetLootSlotInfo(i)
+  local s = loot[i]
+  if s and not s.taken then return 134400, s.name, s.count or 1, nil, s.quality or 1, s.locked or false end
+end
+function LootSlot(i)
+  local s = loot[i]
+  must(lootOpen, "took loot with nothing open")
+  if not s or s.taken then return end
+  table.insert(asked, s.name)
+  must(not s.locked, "tried to take a locked slot: " .. s.name)
+  if s.bop then fire("LOOT_BIND_CONFIRM", i) return end
+  if s.full then fire("UI_ERROR_MESSAGE", 1, ERR_INV_FULL) return end
+  if s.stays then return end
+  s.taken = true
+  table.insert(looted, s.name)
+end
+function left() local n = 0 for _, s in ipairs(loot) do if not s.taken and s.kind ~= 0 then n = n + 1 end end return n end
+function closeLoot() lootOpen = false; LootFrame.shown = false; loot = {}; fire("LOOT_CLOSED") end
+-- You open a corpse (or a container). The game says whether it will auto
+-- loot it: its Auto Loot setting, flipped by the key. hold = true keeps the
+-- loot open even when everything was taken, as it is until the server answers.
+function corpse(slots, o)
+  o = o or {}
+  loot, lootOpen = slots, true
+  local auto = o.auto
+  if auto == nil then auto = (cvars.autoLootDefault == "1") ~= shift end
+  fire("LOOT_READY", auto)
+  LootFrame.shown = true
+  fire("LOOT_OPENED", auto, o.fromItem or false)
+  if left() == 0 and not o.hold then closeLoot() end
+end
+coins, cloth = function() return { kind = 2, name = "12 Copper" } end, function() return { kind = 1, name = "Linen Cloth" } end
+
+-- Master loot.
+Enum = { LootMethod = { Freeforall = 0, Roundrobin = 1, Masterlooter = 2, Group = 3, Needbeforegreed = 4 },
+         TooltipDataType = { Item = 0 } }
+lootMethod, threshold = 3, 2
+C_PartyInfo = { GetLootMethod = function() return lootMethod end }
+function GetLootThreshold() return threshold end
+
+-- Bags. bags[bag][slot] = { id, hasLoot, locked (a lockbox nobody has picked),
+-- contents (loot slots), stuck (using it does nothing) }.
+bags = { [0] = {}, {}, {}, {}, {} }
+used = {}
+windowOpen = nil
+function put(bag, slot, o) o.name = items[o.id].name; bags[bag][slot] = o end
+C_Container = {
+  GetContainerNumSlots = function(bag) return bags[bag] and 16 or 0 end,
+  GetContainerItemInfo = function(bag, slot)
+    local it = bags[bag] and bags[bag][slot]
+    if it then
+      return { itemID = it.id, hasLoot = it.hasLoot == true, isLocked = false, hyperlink = link(it.id),
+               stackCount = it.count or 1, itemName = it.name, quality = items[it.id].quality }
+    end
+  end,
+  UseContainerItem = function(bag, slot)
+    local it = bags[bag] and bags[bag][slot]
+    must(it, "used an empty bag slot")
+    must(it.hasLoot, "used something that isn't a container: " .. it.name)
+    must(not it.locked, "tried to open a locked lockbox: " .. it.name)
+    must(not fighting, "used a bag item in a fight")
+    must(not dead, "used a bag item while dead")
+    must(not casting and not channeling, "used a bag item while casting")
+    must(not windowOpen, "used a bag item with the " .. tostring(windowOpen) .. " window open: that sells, banks or sends it")
+    must(not lootOpen, "used a bag item while looting")
+    table.insert(used, it.name)
+    if it.stuck then return end
+    bags[bag][slot] = nil
+    corpse(it.contents or { { kind = 1, name = "Small Pearl" } }, { auto = cvars.autoLootDefault == "1", fromItem = true, hold = it.hold })
+    fire("BAG_UPDATE_DELAYED")
+  end,
+}
+WINDOWS = { vendor = { "MERCHANT_SHOW", "MERCHANT_CLOSED" }, bank = { "BANKFRAME_OPENED", "BANKFRAME_CLOSED" },
+            mail = { "MAIL_SHOW", "MAIL_CLOSED" }, auction = { "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED" } }
+function openWindow(w) windowOpen = w; fire(WINDOWS[w][1]) end
+function closeWindow(w) windowOpen = nil; fire(WINDOWS[w][2]) end
+
+-- Group rolls. rollItems[rollID] = { id, canNeed, canGreed, canDE }.
+rollItems, rolled, confirmed, popupsHidden = {}, {}, {}, {}
+function GetLootRollItemInfo(r)
+  local x = rollItems[r]
+  if not x then return end
+  local it = items[x.id]
+  return 134400, it.name, 1, it.quality, it.bind == 1, x.canNeed ~= false, x.canGreed ~= false, x.canDE == true
+end
+function GetLootRollItemLink(r) local x = rollItems[r]; return x and link(x.id) end
+function RollOnLoot(r, t)
+  must(rolled[r] == nil, "rolled twice on one item")
+  rolled[r] = t
+  if items[rollItems[r].id].bind == 1 and t > 0 then fire("CONFIRM_LOOT_ROLL", r, t, 0) end
+end
+function ConfirmLootRoll(r, t) confirmed[r] = t end
+function StaticPopup_Hide(which) table.insert(popupsHidden, which) end
+function startRoll(r, id, o)
+  o = o or {}
+  o.id = id
+  rollItems[r] = o
+  fire("START_LOOT_ROLL", r, 60000)
+end
+ROLLS = { [0] = "pass", "need", "greed", "disenchant" }
+function rolledAs(r) return rolled[r] and ROLLS[rolled[r]] or "nothing" end
+
+-- Chat.
+said, blocked, lockdown = {}, {}, false
+C_ChatInfo = {
+  SendChatMessage = function(msg, chatType, lang, target)
+    must(#msg <= 255, "message too long: " .. #msg)
+    if lockdown then table.insert(blocked, msg); return end
+    table.insert(said, chatType .. (target and (":" .. target) or "") .. ": " .. msg)
+  end,
+  InChatMessagingLockdown = function() return lockdown end,
+}
+function getLoot(id, count) fire("CHAT_MSG_LOOT", count and format(LOOT_ITEM_SELF_MULTIPLE, link(id), count) or format(LOOT_ITEM_SELF, link(id)), "", "", "", "Zaphiruz") end
+function theyLoot(who, id, count) fire("CHAT_MSG_LOOT", count and format(LOOT_ITEM_MULTIPLE, who, link(id), count) or format(LOOT_ITEM, who, link(id)), "", "", "", who) end
+
+-- Trades. Each side's seven slots hold { id, count, enchant }; the seventh
+-- is "will not be traded".
+theirs, mine, theirMoney, myMoney = {}, {}, 0, 0
+function GetTradeTargetItemInfo(i) local x = theirs[i]; if x then return items[x.id].name, 134400, x.count or 1, items[x.id].quality, true, x.enchant, x.id end end
+function GetTradePlayerItemInfo(i) local x = mine[i]; if x then return items[x.id].name, 134400, x.count or 1, items[x.id].quality, x.enchant, false, false, x.id end end
+function GetTradeTargetItemLink(i) local x = theirs[i]; return x and link(x.id) end
+function GetTradePlayerItemLink(i) local x = mine[i]; return x and link(x.id) end
+function GetTargetTradeMoney() return theirMoney end
+function GetPlayerTradeMoney() return myMoney end
+function openTrade(p)
+  units.NPC = p
+  theirs, mine, theirMoney, myMoney = {}, {}, 0, 0
+  windowOpen = "trade"
+  fire("TRADE_SHOW")
+end
+function theyAdd(slot, id, count, enchant) theirs[slot] = id and { id = id, count = count, enchant = enchant }; fire("TRADE_TARGET_ITEM_CHANGED", slot) end
+function iAdd(slot, id, count, enchant) mine[slot] = id and { id = id, count = count, enchant = enchant }; fire("TRADE_PLAYER_ITEM_CHANGED", slot) end
+function theyAddMoney(copper) theirMoney = copper; fire("TRADE_MONEY_CHANGED") end
+function iAddMoney(copper) myMoney = copper; fire("TRADE_MONEY_CHANGED") end
+function completeTrade()
+  fire("TRADE_ACCEPT_UPDATE", 1, 1)
+  theirs, mine, theirMoney, myMoney = {}, {}, 0, 0
+  fire("TRADE_TARGET_ITEM_CHANGED", 1)
+  fire("TRADE_PLAYER_ITEM_CHANGED", 1)
+  units.NPC, windowOpen = nil, nil
+  fire("TRADE_CLOSED")
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+end
+function cancelTrade() units.NPC, windowOpen = nil, nil; fire("TRADE_CLOSED") end
+Bob = { name = "Bob", guid = "Player-1-00000003" }
+
+-- Frames.
+local noop = function() end
+local widgetMT = { __index = function() return noop end }
+function widget(kind, name, parent, template)
+  local w = setmetatable({ kind = kind, name = name, parent = parent, template = template, scripts = {},
+                           shown = true, text = "", checked = false, enabled = true, alpha = 1, moving = false }, widgetMT)
+  function w:SetScript(s, fn) self.scripts[s] = fn end
+  function w:GetScript(s) return self.scripts[s] end
+  function w:RegisterEvent(e) events[e] = self end
+  function w:SetText(t) self.text = t == nil and "" or tostring(t) end
+  function w:GetText() return self.text end
+  function w:SetChecked(v) self.checked = not not v end
+  function w:GetChecked() return self.checked end
+  function w:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
+  function w:Hide() self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
+  function w:SetShown(v) if v then self:Show() else self:Hide() end end
+  function w:IsShown() return self.shown end
+  function w:SetAlpha(a) self.alpha = a end
+  function w:GetAlpha() return self.alpha end
+  function w:CreateFontString(n) return widget("FontString", n, self) end
+  function w:CreateTexture(n) return widget("Texture", n, self) end
+  function w:SetEnabled(v) self.enabled = not not v end
+  function w:IsEnabled() return self.enabled end
+  function w:SetPoint(point, a, b, c, d)
+    if type(a) == "number" then self.point = { point, nil, point, a, b } else self.point = { point, a, b, c, d } end
+  end
+  function w:ClearAllPoints() self.point = nil end
+  function w:GetPoint() local p = self.point or { "CENTER", nil, "CENTER", 0, 0 }; return p[1], p[2], p[3], p[4], p[5] end
+  function w:StartMoving() self.moving = true end
+  function w:StopMovingOrSizing() self.moving = false end
+  function w:Click(button)
+    if not self.enabled or not self.shown then return end
+    if self.kind == "CheckButton" then self.checked = not self.checked end
+    if self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end
+  end
+  -- The player drags the frame somewhere and lets go.
+  function w:Drag(point, x, y)
+    if self.scripts.OnDragStart then self.scripts.OnDragStart(self) end
+    self.point = { point, nil, point, x, y }
+    if self.scripts.OnDragStop then self.scripts.OnDragStop(self) end
+  end
+  if kind == "GameTooltip" then
+    -- A tooltip the addon makes to read an item's lines.
+    function w:SetBagItem(bag, slot)
+      local it = bags[bag] and bags[bag][slot]
+      self.tipLines = {}
+      if it then
+        self.tipLines[1] = it.name
+        if it.locked then self.tipLines[2] = LOCKED end
+      end
+    end
+    function w:NumLines() return #(self.tipLines or {}) end
+    if name then
+      for i = 1, 10 do
+        _G[name .. "TextLeft" .. i] = { GetText = function() return w.tipLines and w.tipLines[i] end }
+      end
+    end
+  end
+  return w
+end
+function CreateFrame(kind, name, parent, template)
+  local w = widget(kind, name, parent, template)
+  if name then _G[name] = w end
+  return w
+end
+UIParent = widget("Frame", "UIParent")
+-- The game's loot window.
+LootFrame = widget("Frame", "LootFrame")
+LootFrame.shown = false
+-- The game's tooltip. hover(id) puts an item in it and returns the lines an
+-- addon added.
+GameTooltip = widget("Frame", "GameTooltip")
+GameTooltip.hooks, GameTooltip.added = {}, {}
+function GameTooltip:HookScript(s, fn) self.hooks[s] = self.hooks[s] or {}; table.insert(self.hooks[s], fn) end
+function GameTooltip:HasScript(s) return s == "OnTooltipSetItem" and tocVersion < 16000 end
+function GameTooltip:GetItem() if self.item then return items[self.item].name, link(self.item) end end
+function GameTooltip:AddLine(t) table.insert(self.added, t) end
+postCalls = {}
+function hover(id)
+  GameTooltip.item, GameTooltip.added = id, {}
+  if tocVersion >= 16000 then
+    for _, fn in ipairs(postCalls) do fn(GameTooltip, { id = id, hyperlink = link(id) }) end
+  else
+    for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetItem or {}) do fn(GameTooltip) end
+  end
+  return plain(table.concat(GameTooltip.added, "\n"))
+end
+
+-- World of Warcraft: Forever: a bag item's tooltip is read as data, tooltips
+-- are added to through TooltipDataProcessor, names have surnames.
+function forever()
+  tocVersion = 16001
+  units.player = { name = "Brann", second = "Quickfoot", guid = ME }
+  C_TooltipInfo = {
+    GetBagItem = function(bag, slot)
+      local it = bags[bag] and bags[bag][slot]
+      if not it then return end
+      local lines = { { leftText = it.name } }
+      if it.locked then lines[2] = { leftText = LOCKED } end
+      return { lines = lines }
+    end,
+  }
+  TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn) assert(kind == 0, "not the item tooltip"); table.insert(postCalls, fn) end }
+end
+
+-- The game's settings window.
+categories, opened = {}, nil
+Settings = {
+  RegisterCanvasLayoutCategory = function(frame, name)
+    local c = { frame = frame, name = name, id = 77 }
+    function c:GetID() return self.id end
+    table.insert(categories, c)
+    return c
+  end,
+  RegisterCanvasLayoutSubcategory = function(parent, frame, name)
+    local c = { frame = frame, name = name, id = 78, parent = parent }
+    function c:GetID() return self.id end
+    table.insert(categories, c)
+    return c
+  end,
+  RegisterAddOnCategory = function(c) c.registered = true end,
+  OpenToCategory = function(id)
+    must(not fighting, "opened the settings in combat: the game blocks that and blames the addon")
+    opened = id
+  end,
+}
+
+function fire(e, ...) local f = events[e]; if f then f.scripts.OnEvent(f, e, ...) end end
+function login(saved, char)
+  PlunderDB, PlunderCharDB = saved, char
+  events, timers, categories = {}, {}, {}
+  assert(loadstring(ADDON_SRC, "Plunder.lua"))("Plunder")
+  fire("ADDON_LOADED", "Plunder")
+  fire("PLAYER_LOGIN")
+  fire("PLAYER_ENTERING_WORLD", true, false)
+end
+-- Log in with automatic rolls switched on.
+function rolling(char)
+  char = char or {}
+  char.rolls = true
+  login(nil, char)
+  grouped = true
+end
+function cmd(s) out = {}; SlashCmdList.PLUNDER(s); return plain(table.concat(out, "\n")) end
+function printed() return plain(table.concat(out, "\n")) end
+function ok(c, m) if not c then error("FAIL: " .. tostring(m), 2) end end
+function list(t) return table.concat(t, " | ") end
+function panel() return categories[1].frame end
+function rollsPage() return categories[2].frame end
+-- Text without colours and link codes: a link reads as [Its Name].
+function plain(s) return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|H.-|h", ""):gsub("|h", "")) end
+-- What the open menu offers, top to bottom.
+function menu()
+  local t = {}
+  if not panel().menu:IsShown() then return t end
+  for _, item in ipairs(panel().menu.items) do
+    if item:IsShown() then t[#t + 1] = plain(item:GetText()) end
+  end
+  return t
+end
+function choose(label)
+  for _, item in ipairs(panel().menu.items) do
+    if item:IsShown() and plain(item:GetText()) == label then item:Click() return end
+  end
+  error("no '" .. label .. "' in the menu: " .. list(menu()), 2)
+end
+-- The toasts on screen, top to bottom.
+function toasts()
+  local t = {}
+  for _, line in ipairs(PlunderToasts.lines) do
+    if line:IsShown() then t[#t + 1] = plain(line.label:GetText()) end
+  end
+  return t
+end
+-- A rule row on the rolls page, as words: "cloth armor -> Ask me".
+function rule(i)
+  local r = rollsPage().rows[i]
+  if not r.frame:IsShown() then return nil end
+  local value = r.value:IsShown() and (": " .. r.value:GetText()) or ""
+  return r.when:GetText() .. value .. " -> " .. r.roll:GetText()
+end
+function rules() local t = {} for i = 1, #rollsPage().rows do t[#t + 1] = rule(i) end return t end
+'''
+
+SCENARIOS = {
+# ---- settings ----
+"first login sets up the defaults": r'''
+  login(nil, nil)
+  ok(PlunderDB.fast == true and PlunderDB.open == true, "fast loot and opening on")
+  ok(PlunderDB.toasts == true and PlunderDB.toastMoney == true and PlunderDB.toastGroup == false, "toasts for your own loot")
+  ok(PlunderDB.toastQuality == 0 and PlunderDB.trade == "whisper", "every quality; trades whispered")
+  ok(PlunderCharDB.rolls == false, "automatic rolls start switched off")
+  ok(PlunderCharDB.noRaid == true, "and never in raids")
+  ok(#PlunderCharDB.rules == 7, "the starting rules: " .. #PlunderCharDB.rules)
+''',
+"saved settings are kept and missing ones filled in": r'''
+  login({ fast = false, trade = "group", toastQuality = 2 }, { rolls = true, rules = { { when = "any", roll = "greed" } }, items = { [110] = "need" } })
+  ok(PlunderDB.fast == false and PlunderDB.trade == "group" and PlunderDB.toastQuality == 2, "kept")
+  ok(PlunderDB.open == true and PlunderDB.toasts == true, "filled in")
+  ok(PlunderCharDB.rolls == true and #PlunderCharDB.rules == 1 and PlunderCharDB.items[110] == "need", "the character's rules are kept")
+''',
+"saved values that make no sense go back to the defaults": r'''
+  login({ trade = "shout", toastQuality = "all", leave = "x" },
+        { rules = { { when = "armor", value = 99, roll = "greed" }, { when = "any", roll = "dance" }, "junk", { when = "any", roll = "pass" } },
+          items = { [110] = "dance", [107] = "pass" } })
+  ok(PlunderDB.trade == "whisper" and PlunderDB.toastQuality == 0 and type(PlunderDB.leave) == "table", "account")
+  ok(#PlunderCharDB.rules == 1 and PlunderCharDB.rules[1].roll == "pass", "broken rules are dropped: " .. #PlunderCharDB.rules)
+  ok(PlunderCharDB.items[110] == nil and PlunderCharDB.items[107] == "pass", "and a broken item choice")
+''',
+
+# ---- fast loot ----
+"fast loot takes everything at once and keeps the window out of sight": r'''
+  login()
+  corpse({ coins(), cloth() }, { hold = true })
+  ok(list(looted) == "Linen Cloth | 12 Copper", list(looted))
+  ok(LootFrame.alpha == 0, "the window is in sight")
+  closeLoot()
+  ok(LootFrame.alpha == 1, "the window is back for next time")
+''',
+"holding the auto loot key shows the window and takes nothing": r'''
+  login()
+  shift = true
+  corpse({ coins(), cloth() }, { hold = true })
+  ok(#asked == 0 and LootFrame.alpha == 1, list(asked))
+''',
+"with the game's Auto Loot off, fast loot only runs while the key is held": r'''
+  login()
+  cvars.autoLootDefault = "0"
+  corpse({ coins() }, { hold = true })
+  ok(#asked == 0 and LootFrame.alpha == 1, "took loot without being asked: " .. list(asked))
+  closeLoot()
+  shift = true
+  corpse({ coins() })
+  ok(list(looted) == "12 Copper", list(looted))
+''',
+"fast loot switched off: nothing is taken": r'''
+  login({ fast = false })
+  corpse({ coins(), cloth() }, { hold = true })
+  ok(#asked == 0 and LootFrame.alpha == 1, list(asked))
+''',
+"a slot that isn't yours to take is left, and the window stays in sight": r'''
+  login()
+  corpse({ coins(), { kind = 1, name = "Silk Mantle", quality = 2, locked = true } }, { hold = true })
+  ok(list(looted) == "12 Copper", list(looted))
+  ok(LootFrame.alpha == 1, "the window is hidden with loot left in it")
+''',
+"an item that asks before binding brings the window back": r'''
+  login()
+  corpse({ { kind = 1, name = "Deepfathom Girdle", quality = 3, bop = true }, cloth() }, { hold = true })
+  ok(list(looted) == "Linen Cloth", list(looted))
+  ok(LootFrame.alpha == 1, "the window is hidden behind the question")
+''',
+"full bags bring the window back": r'''
+  login()
+  corpse({ { kind = 1, name = "Linen Cloth", full = true } }, { hold = true })
+  ok(LootFrame.alpha == 1, "the window is hidden with loot left in it")
+''',
+"loot the game doesn't hand over shows up after a moment": r'''
+  login()
+  corpse({ { kind = 1, name = "Linen Cloth", stays = true } }, { hold = true })
+  ok(LootFrame.alpha == 0, "hidden at first")
+  advance(1)
+  ok(LootFrame.alpha == 1, "still hidden with loot left in it")
+''',
+"as master looter, items to hand out are left in the window": r'''
+  login()
+  grouped, lootMethod, threshold = true, 2, 2
+  corpse({ coins(), cloth(), { kind = 1, name = "Silk Mantle", quality = 2 }, { kind = 1, name = "Stonecutter Axe", quality = 3 } }, { hold = true })
+  ok(list(looted) == "Linen Cloth | 12 Copper", list(looted))
+  ok(LootFrame.alpha == 1, "the window is hidden with items to hand out")
+''',
+"master loot only counts in a group": r'''
+  login()
+  grouped, lootMethod, threshold = false, 2, 2
+  corpse({ { kind = 1, name = "Silk Mantle", quality = 2 } })
+  ok(list(looted) == "Silk Mantle", list(looted))
+''',
+"empty slots are skipped, and a second ready signal takes nothing twice": r'''
+  login()
+  loot, lootOpen = { coins(), { kind = 0, name = "gone" }, cloth() }, true
+  fire("LOOT_READY", true)
+  fire("LOOT_READY", true)
+  ok(list(asked) == "Linen Cloth | 12 Copper", list(asked))
+''',
+"the window comes back by itself if the loot never closes": r'''
+  login()
+  corpse({ coins() }, { hold = true })
+  advance(10)
+  ok(LootFrame.alpha == 1, "left invisible")
+''',
+
+# ---- opening ----
+"a clam in your bags is opened and its loot taken": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  ok(#used == 0, "waits a moment first")
+  advance(2)
+  ok(list(used) == "Big-mouth Clam", list(used))
+  ok(list(looted) == "Small Pearl", list(looted))
+''',
+"what Plunder opens is looted even with the game's Auto Loot off": r'''
+  login()
+  cvars.autoLootDefault = "0"
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(2)
+  ok(list(looted) == "Small Pearl", list(looted))
+  -- and a corpse you open afterwards is still yours to look through
+  corpse({ coins() }, { hold = true })
+  ok(list(looted) == "Small Pearl", "took loot from a corpse: " .. list(looted))
+''',
+"a locked lockbox is left alone, an unlocked one is opened": r'''
+  login()
+  put(0, 1, { id = 201, hasLoot = true, locked = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+  bags[0][1].locked = false
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(list(used) == "Iron Lockbox", list(used))
+''',
+"Forever: a locked lockbox is left alone, an unlocked one is opened": r'''
+  forever()
+  login()
+  put(0, 1, { id = 201, hasLoot = true, locked = true })
+  put(1, 4, { id = 202, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(list(used) == "Heavy Crate", list(used))
+''',
+"nothing is opened in a fight; it opens when the fight ends": r'''
+  login()
+  fighting = true
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+  fighting = false
+  fire("PLAYER_REGEN_ENABLED")
+  advance(2)
+  ok(list(used) == "Big-mouth Clam", list(used))
+''',
+"nothing is opened at a vendor, bank, mailbox or auction house": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  for _, w in ipairs({ "vendor", "bank", "mail", "auction" }) do
+    openWindow(w)
+    fire("BAG_UPDATE_DELAYED")
+    advance(5)
+    ok(#used == 0, w .. ": " .. list(used))
+    closeWindow(w)
+    if w ~= "auction" then openWindow("auction") advance(5) closeWindow("auction") end
+    ok(#used == 0, "opened in the gap")
+  end
+  advance(2)
+  ok(list(used) == "Big-mouth Clam", "opens once they are all closed: " .. list(used))
+''',
+"nothing is opened during a trade": r'''
+  login({ trade = "off" })
+  put(0, 3, { id = 200, hasLoot = true })
+  openTrade(Bob)
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+  cancelTrade()
+  advance(2)
+  ok(list(used) == "Big-mouth Clam", list(used))
+''',
+"nothing is opened while you cast, channel, or are dead": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  casting = "Hearthstone"
+  fire("BAG_UPDATE_DELAYED")
+  advance(1)
+  ok(#used == 0, "while casting")
+  casting, channeling = nil, "Fishing"
+  advance(3)
+  ok(#used == 0, "while channeling")
+  channeling, dead = nil, true
+  advance(3)
+  ok(#used == 0, "while dead")
+  dead = false
+  advance(3)
+  ok(list(used) == "Big-mouth Clam", "keeps looking until it can: " .. list(used))
+''',
+"containers are opened one at a time": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true, hold = true })
+  put(0, 4, { id = 202, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(list(used) == "Big-mouth Clam", "opened the second while looting the first: " .. list(used))
+  closeLoot()
+  advance(2)
+  ok(list(used) == "Big-mouth Clam | Heavy Crate", list(used))
+''',
+"a container that won't open is tried twice and then left": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true, stuck = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(#used == 2, "tries: " .. #used)
+''',
+"things that aren't containers are never used": r'''
+  login()
+  put(0, 1, { id = 2589 })
+  put(0, 2, { id = 107 })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+''',
+"opening switched off: nothing is opened": r'''
+  login({ open = false })
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+''',
+"/plunder leave keeps a container closed, and again lets it open": r'''
+  login()
+  local o = cmd("leave " .. link(200))
+  ok(o:find("%[Big%-mouth Clam%]") and o:find("closed"), o)
+  ok(PlunderDB.leave[200] == "Big-mouth Clam", "saved")
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+  ok(cmd("leave"):find("Big%-mouth Clam"), cmd("leave"))
+  o = cmd("leave " .. link(200))
+  ok(o:find("open"), o)
+  advance(5)
+  ok(list(used) == "Big-mouth Clam", list(used))
+''',
+"/plunder leave without an item says how to use it": r'''
+  login()
+  local o = cmd("leave")
+  ok(o:find("shift") or o:find("Shift"), o)
+''',
+
+# ---- toasts ----
+"an item you loot shows as a toast, then goes away": r'''
+  login()
+  getLoot(101)
+  ok(list(toasts()) == "[Silk Mantle]", list(toasts()))
+  advance(30)
+  ok(#toasts() == 0, list(toasts()))
+''',
+"a stack shows how many": r'''
+  login()
+  getLoot(2589, 3)
+  ok(list(toasts()) == "[Linen Cloth] x3", list(toasts()))
+''',
+"the newest toast is at the bottom, and only so many fit": r'''
+  login()
+  for _, id in ipairs({ 101, 102, 103, 104, 105, 106, 107, 108 }) do getLoot(id) end
+  local t = toasts()
+  ok(#t == 6, "lines: " .. #t)
+  ok(t[1] == "[Warden's Cloak]" and t[6] == "[Whistle of the Ram]", list(t))
+''',
+"toasts leave in the order they came": r'''
+  login()
+  getLoot(101)
+  advance(3)
+  getLoot(102)
+  advance(3)
+  ok(list(toasts()) == "[Rough Hide Belt]", list(toasts()))
+''',
+"toasts can be kept to better loot": r'''
+  login({ toastQuality = 2 })
+  getLoot(2589)
+  getLoot(112)
+  getLoot(101)
+  ok(list(toasts()) == "[Silk Mantle]", list(toasts()))
+''',
+"coins you loot show as a toast, unless that is switched off": r'''
+  login()
+  fire("CHAT_MSG_MONEY", "You loot 3 Silver, 20 Copper")
+  fire("CHAT_MSG_MONEY", "Your share of the loot is 1 Silver, 5 Copper.")
+  ok(list(toasts()) == "3 Silver, 20 Copper | 1 Silver, 5 Copper", list(toasts()))
+  login({ toastMoney = false })
+  fire("CHAT_MSG_MONEY", "You loot 3 Silver, 20 Copper")
+  ok(#toasts() == 0, list(toasts()))
+''',
+"your group's loot shows only if you ask for it, with who got it": r'''
+  login()
+  theyLoot("Ann", 105)
+  ok(#toasts() == 0, list(toasts()))
+  login({ toastGroup = true })
+  theyLoot("Ann", 105)
+  theyLoot("Cid", 2589, 2)
+  ok(list(toasts()) == "[Stonecutter Axe]  Ann | [Linen Cloth] x2  Cid", list(toasts()))
+''',
+"toasts switched off: nothing shows": r'''
+  login({ toasts = false })
+  getLoot(101)
+  fire("CHAT_MSG_MONEY", "You loot 3 Silver, 20 Copper")
+  ok(#toasts() == 0, list(toasts()))
+''',
+"things you make, and lines that can't be read, are not toasts": r'''
+  forever()
+  login({ toastGroup = true })
+  fire("CHAT_MSG_LOOT", format(LOOT_ITEM_CREATED_SELF, link(2589)), "", "", "", "Brann")
+  fire("CHAT_MSG_LOOT", "Ann rolls Need on something", "", "", "", "Ann")
+  fire("CHAT_MSG_LOOT", SECRET, "", "", "", SECRET)
+  fire("CHAT_MSG_MONEY", SECRET)
+  ok(#toasts() == 0, list(toasts()))
+''',
+"/plunder test shows sample toasts": r'''
+  login()
+  local o = cmd("test")
+  ok(#toasts() >= 2, list(toasts()))
+  ok(o:find("toast"), o)
+''',
+"the toasts can be moved, and stay where you put them": r'''
+  login()
+  panel():Show()
+  ok(PlunderToasts.handle:IsShown() == false, "the handle is hidden to start with")
+  panel().move:Click()
+  ok(PlunderToasts.handle:IsShown(), "the handle shows")
+  PlunderToasts:Drag("TOPLEFT", 40, -300)
+  ok(PlunderDB.toastAt[1] == "TOPLEFT" and PlunderDB.toastAt[2] == 40 and PlunderDB.toastAt[3] == -300, "saved")
+  panel().move:Click()
+  ok(PlunderToasts.handle:IsShown() == false, "and hides again")
+  local saved = PlunderDB
+  login(saved)
+  local point, _, _, x, y = PlunderToasts:GetPoint()
+  ok(point == "TOPLEFT" and x == 40 and y == -300, tostring(point) .. " " .. tostring(x) .. " " .. tostring(y))
+''',
+
+# ---- automatic rolls ----
+"automatic rolls are off until you switch them on": r'''
+  login()
+  grouped = true
+  startRoll(1, 102)
+  ok(rolled[1] == nil, rolledAs(1))
+''',
+"the starting rules: greed on greens, but ask for cloth": r'''
+  rolling()
+  out = {}
+  startRoll(1, 102)
+  ok(rolledAs(1) == "greed", rolledAs(1))
+  ok(printed():find("Greed on %[Rough Hide Belt%]") and printed():find("green or lower"), printed())
+  out = {}
+  startRoll(2, 101)
+  ok(rolled[2] == nil, "cloth: " .. rolledAs(2))
+  ok(printed() == "", "being asked needs no chat line: " .. printed())
+''',
+"the starting rules ask for recipes, mounts, legendaries, bind on pickup and anything blue": r'''
+  rolling()
+  for r, id in ipairs({ 107, 108, 109, 111, 105, 113 }) do
+    startRoll(r, id)
+    ok(rolled[r] == nil, items[id].name .. ": " .. rolledAs(r))
+  end
+''',
+"greys, whites and green trade goods are greeded": r'''
+  rolling()
+  for r, id in ipairs({ 112, 2589, 110 }) do
+    startRoll(r, id)
+    ok(rolledAs(r) == "greed", items[id].name .. ": " .. rolledAs(r))
+  end
+''',
+"a cloak isn't cloth armor, and a ring is jewelry": r'''
+  rolling({ rules = { { when = "armor", value = 1, roll = "pass" }, { when = "armor", value = "jewelry", roll = "need" },
+                      { when = "armor", value = "cloak", roll = "greed" } } })
+  startRoll(1, 101)
+  startRoll(2, 103)
+  startRoll(3, 104)
+  ok(rolledAs(1) == "pass" and rolledAs(2) == "greed" and rolledAs(3) == "need", rolledAs(1) .. " " .. rolledAs(2) .. " " .. rolledAs(3))
+''',
+"rules are read from the top: the first that fits wins": r'''
+  rolling({ rules = { { when = "quality_max", value = 2, roll = "greed" }, { when = "armor", value = 1, roll = "pass" } } })
+  startRoll(1, 101)
+  ok(rolledAs(1) == "greed", rolledAs(1))
+  rolled = {}
+  rolling({ rules = { { when = "armor", value = 1, roll = "pass" }, { when = "quality_max", value = 2, roll = "greed" } } })
+  startRoll(1, 101)
+  ok(rolledAs(1) == "pass", rolledAs(1))
+''',
+"every kind of rule fits what it says": r'''
+  rolling({ rules = {
+    { when = "kind", value = "recipe", roll = "need" },
+    { when = "kind", value = "companion", roll = "pass" },
+    { when = "kind", value = "trade", roll = "greed" },
+    { when = "weapon", value = 1, roll = "need" },
+    { when = "weapon", value = -1, roll = "pass" },
+    { when = "bind", value = "equip", roll = "greed" },
+    { when = "quality_min", value = 3, roll = "pass" },
+  } })
+  local want = { [107] = "need", [108] = "pass", [110] = "greed", [105] = "need", [112] = "pass", [102] = "greed", [106] = "pass", [200] = "nothing" }
+  local r = 0
+  for id, roll in pairs(want) do
+    r = r + 1
+    startRoll(r, id)
+    ok(rolledAs(r) == roll, items[id].name .. ": " .. rolledAs(r) .. ", wanted " .. roll)
+  end
+''',
+"nothing fits: you're asked": r'''
+  rolling({ rules = { { when = "armor", value = 4, roll = "need" } } })
+  startRoll(1, 102)
+  ok(rolled[1] == nil, rolledAs(1))
+''',
+"an item on your list has its own roll, whatever the rules say": r'''
+  rolling()
+  local o = cmd("roll " .. link(101) .. " need")
+  ok(o:find("%[Silk Mantle%]") and o:find("Need"), o)
+  ok(PlunderCharDB.items[101] == "need", "saved")
+  out = {}
+  startRoll(1, 101)
+  ok(rolledAs(1) == "need" and printed():find("your list"), rolledAs(1) .. " / " .. printed())
+  o = cmd("roll " .. link(101) .. " none")
+  ok(PlunderCharDB.items[101] == nil and o:find("list"), o)
+  startRoll(2, 101)
+  ok(rolled[2] == nil, rolledAs(2))
+''',
+"/plunder roll with just an item says what would be rolled": r'''
+  rolling()
+  local o = cmd("roll " .. link(102))
+  ok(o:find("%[Rough Hide Belt%]") and o:find("Greed") and o:find("rule 6"), o)
+  o = cmd("roll " .. link(101))
+  ok(o:find("ask") and o:find("rule 5"), o)
+  ok(#rolled == 0, "it only says")
+''',
+"/plunder roll lists your items, and refuses a word it doesn't know": r'''
+  rolling()
+  cmd("roll " .. link(110) .. " pass")
+  local o = cmd("roll")
+  ok(o:find("Bloodvine") and o:find("Pass"), o)
+  o = cmd("roll " .. link(110) .. " maybe")
+  ok(o:find("need") and o:find("greed") and PlunderCharDB.items[110] == "pass", o)
+''',
+"a roll the game doesn't offer becomes your call": r'''
+  rolling({ rules = { { when = "any", roll = "need" } } })
+  out = {}
+  startRoll(1, 102, { canNeed = false })
+  ok(rolled[1] == nil, rolledAs(1))
+  ok(printed():find("%[Rough Hide Belt%]") and printed():find("your call"), printed())
+''',
+"disenchant is rolled when the game offers it": r'''
+  rolling({ rules = { { when = "any", roll = "de" } } })
+  startRoll(1, 102, { canDE = true })
+  startRoll(2, 102)
+  ok(rolledAs(1) == "disenchant" and rolled[2] == nil, rolledAs(1) .. " " .. rolledAs(2))
+''',
+"a pass rule passes": r'''
+  rolling({ rules = { { when = "any", roll = "pass" } } })
+  startRoll(1, 102)
+  ok(rolledAs(1) == "pass", rolledAs(1))
+''',
+"never in raids, unless you untick it": r'''
+  rolling()
+  raid = true
+  startRoll(1, 102)
+  ok(rolled[1] == nil, rolledAs(1))
+  PlunderCharDB.noRaid = false
+  startRoll(2, 102)
+  ok(rolledAs(2) == "greed", rolledAs(2))
+''',
+"an item the game can't describe yet is your call": r'''
+  rolling({ rules = { { when = "any", roll = "greed" } } })
+  rollItems[1] = { id = 102 }
+  local real = GetLootRollItemLink
+  GetLootRollItemLink = function() return nil end
+  fire("START_LOOT_ROLL", 1, 60000)
+  ok(rolled[1] == nil, rolledAs(1))
+  GetLootRollItemLink = real
+  fire("START_LOOT_ROLL", 99, 60000)
+  ok(rolled[99] == nil, "a roll that isn't there")
+''',
+"a rule that rolls on bind on pickup answers the game's question itself": r'''
+  rolling({ rules = { { when = "bind", value = "pickup", roll = "greed" } } })
+  startRoll(1, 111)
+  advance(1)
+  ok(rolledAs(1) == "greed" and confirmed[1] == 2, rolledAs(1) .. " / confirmed " .. tostring(confirmed[1]))
+  ok(list(popupsHidden) == "CONFIRM_LOOT_ROLL", list(popupsHidden))
+''',
+"a question about a roll you made yourself is left to you": r'''
+  rolling()
+  rollItems[5] = { id = 111 }
+  fire("CONFIRM_LOOT_ROLL", 5, 1, 0)
+  advance(1)
+  ok(confirmed[5] == nil and #popupsHidden == 0, "answered for you")
+''',
+"an item's tooltip says what would be rolled, in a group": r'''
+  rolling()
+  local t = hover(102)
+  ok(t:find("Plunder") and t:find("Greed"), t)
+  t = hover(101)
+  ok(t:find("ask"), t)
+  grouped = false
+  ok(hover(102) == "", "alone: " .. hover(102))
+  grouped = true
+  PlunderCharDB.rolls = false
+  ok(hover(102) == "", "switched off: " .. hover(102))
+''',
+"Forever: an item's tooltip says what would be rolled": r'''
+  forever()
+  rolling()
+  local t = hover(102)
+  ok(t:find("Plunder") and t:find("Greed"), t)
+  ok(#(GameTooltip.hooks.OnTooltipSetItem or {}) == 0, "used the old tooltip hook")
+''',
+
+# ---- the rolls page ----
+"the rolls page lists the rules in order": r'''
+  login()
+  rollsPage():Show()
+  local r = rules()
+  ok(#r == 7, list(r))
+  ok(r[1] == "Kind: Recipe -> Ask me", r[1])
+  ok(r[4] == "Binding: Bind on pickup -> Ask me", r[4])
+  ok(r[5] == "Armor: Cloth -> Ask me", r[5])
+  ok(r[6] == "Quality up to: Green -> Greed", r[6])
+  ok(r[7] == "Anything else -> Ask me", r[7])
+  ok(rollsPage().on.checked == false and rollsPage().noRaid.checked == true, "the two boxes")
+''',
+"ticking the boxes switches automatic rolls on, and on in raids": r'''
+  login()
+  rollsPage():Show()
+  rollsPage().on:Click()
+  rollsPage().noRaid:Click()
+  ok(PlunderCharDB.rolls == true and PlunderCharDB.noRaid == false, "saved")
+  raid = true
+  startRoll(1, 102)
+  ok(rolledAs(1) == "greed", rolledAs(1))
+''',
+"a rule's roll is changed from its dropdown": r'''
+  rolling()
+  rollsPage():Show()
+  rollsPage().rows[5].roll:Click()
+  ok(list(menu()) == "Need | Greed | Pass | Disenchant | Ask me", list(menu()))
+  choose("Pass")
+  ok(rule(5) == "Armor: Cloth -> Pass", rule(5))
+  startRoll(1, 101)
+  ok(rolledAs(1) == "pass", rolledAs(1))
+''',
+"a rule's condition is changed from its two dropdowns": r'''
+  rolling()
+  rollsPage():Show()
+  rollsPage().rows[5].when:Click()
+  ok(list(menu()) == "Quality up to | Quality from | Armor | Weapon | Kind | Binding | Anything else", list(menu()))
+  choose("Weapon")
+  ok(rule(5) == "Weapon: Any weapon -> Ask me", rule(5))
+  rollsPage().rows[5].value:Click()
+  ok(list(menu()):find("Dagger") and list(menu()):find("Two%-handed axe"), list(menu()))
+  choose("Dagger")
+  rollsPage().rows[5].roll:Click()
+  choose("Need")
+  ok(rule(5) == "Weapon: Dagger -> Need", rule(5))
+  startRoll(1, 112)
+  ok(rolledAs(1) == "need", rolledAs(1))
+  rollsPage().rows[5].when:Click()
+  choose("Anything else")
+  ok(rule(5) == "Anything else -> Need", rule(5))
+''',
+"rules move up and down, and the order decides": r'''
+  rolling()
+  rollsPage():Show()
+  rollsPage().rows[6].up:Click()
+  ok(rule(5) == "Quality up to: Green -> Greed" and rule(6) == "Armor: Cloth -> Ask me", list(rules()))
+  startRoll(1, 101)
+  ok(rolledAs(1) == "greed", rolledAs(1))
+  rollsPage().rows[5].down:Click()
+  ok(rule(5) == "Armor: Cloth -> Ask me", list(rules()))
+  rollsPage().rows[1].up:Click()
+  rollsPage().rows[7].down:Click()
+  ok(rule(1) == "Kind: Recipe -> Ask me" and rule(7) == "Anything else -> Ask me", "the ends stay put")
+''',
+"rules can be removed and added": r'''
+  rolling()
+  rollsPage():Show()
+  rollsPage().rows[5].remove:Click()
+  ok(#rules() == 6 and rule(5) == "Quality up to: Green -> Greed", list(rules()))
+  startRoll(1, 101)
+  ok(rolledAs(1) == "greed", "cloth is greeded now: " .. rolledAs(1))
+  rollsPage().add:Click()
+  ok(#rules() == 7 and rule(7) == "Anything else -> Ask me", list(rules()))
+  ok(#PlunderCharDB.rules == 7, "saved")
+''',
+"the list stops at twelve rules": r'''
+  login()
+  rollsPage():Show()
+  for i = 1, 10 do rollsPage().add:Click() end
+  ok(#rules() == 12 and #PlunderCharDB.rules == 12, "rules: " .. #PlunderCharDB.rules)
+  ok(rollsPage().add:IsEnabled() == false, "the button greys out")
+  rollsPage().rows[12].remove:Click()
+  ok(rollsPage().add:IsEnabled() == true, "and comes back")
+''',
+"a click outside a dropdown closes it": r'''
+  login()
+  rollsPage():Show()
+  rollsPage().rows[1].roll:Click()
+  ok(panel().menu:IsShown() and panel().catcher:IsShown(), "open")
+  panel().catcher:Click()
+  ok(not panel().menu:IsShown() and not panel().catcher:IsShown(), "closed")
+  rollsPage().rows[1].roll:Click()
+  rollsPage():Hide()
+  ok(not panel().menu:IsShown(), "closed with the page")
+''',
+"the rolls page lists the items with their own roll": r'''
+  rolling()
+  cmd("roll " .. link(110) .. " pass")
+  rollsPage():Show()
+  local t = plain(rollsPage().items:GetText())
+  ok(t:find("Bloodvine") and t:find("Pass"), t)
+''',
+
+# ---- trades ----
+"a finished trade is summed up in a whisper to the other player": r'''
+  login()
+  openTrade(Bob)
+  iAdd(1, 2589, 20)
+  iAddMoney(12050)
+  theyAdd(1, 101)
+  theyAdd(2, 110, 2)
+  completeTrade()
+  ok(#said == 2, list(said))
+  ok(plain(said[1]) == "WHISPER:Bob: I gave you: [Linen Cloth] x20, 1g 20s 50c.", plain(said[1]))
+  ok(plain(said[2]) == "WHISPER:Bob: You gave me: [Silk Mantle], [Bloodvine] x2.", plain(said[2]))
+''',
+"only the side that gave something gets a line": r'''
+  login()
+  openTrade(Bob)
+  theyAddMoney(500)
+  completeTrade()
+  ok(#said == 1 and plain(said[1]) == "WHISPER:Bob: You gave me: 5s.", list(said))
+''',
+"an enchant is named with the item it went on": r'''
+  login()
+  openTrade(Bob)
+  iAdd(7, 105, 1, "Crusader")
+  iAddMoney(100000)
+  completeTrade()
+  ok(plain(said[1]) == "WHISPER:Bob: I gave you: 10g.", plain(said[1]))
+  ok(plain(said[2]) == "WHISPER:Bob: You gave me: Crusader on [Stonecutter Axe].", plain(said[2]))
+''',
+"the item in the last slot isn't counted as traded": r'''
+  login()
+  openTrade(Bob)
+  iAdd(7, 201)
+  completeTrade()
+  ok(#said == 0, list(said))
+''',
+"a cancelled trade says nothing": r'''
+  login()
+  openTrade(Bob)
+  theyAdd(1, 101)
+  cancelTrade()
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 0, list(said))
+''',
+"the summary can go to your group instead": r'''
+  login({ trade = "group" })
+  grouped = true
+  openTrade(Bob)
+  iAdd(1, 2589, 20)
+  theyAdd(1, 101)
+  completeTrade()
+  ok(plain(said[1]) == "PARTY: I gave Bob: [Linen Cloth] x20." and plain(said[2]) == "PARTY: Bob gave me: [Silk Mantle].", list(said))
+  said = {}
+  raid = true
+  openTrade(Bob)
+  theyAdd(1, 101)
+  completeTrade()
+  ok(plain(said[1]) == "RAID: Bob gave me: [Silk Mantle].", list(said))
+''',
+"with no group, or set to just you, it is printed for you alone": r'''
+  login({ trade = "group" })
+  out = {}
+  openTrade(Bob)
+  theyAdd(1, 101)
+  completeTrade()
+  ok(#said == 0 and printed():find("Bob gave you: %[Silk Mantle%]"), list(said) .. " / " .. printed())
+  login({ trade = "me" })
+  out = {}
+  openTrade(Bob)
+  iAdd(1, 2589, 20)
+  completeTrade()
+  ok(#said == 0 and printed():find("You gave Bob: %[Linen Cloth%] x20"), printed())
+''',
+"trade summaries switched off: nothing": r'''
+  login({ trade = "off" })
+  out = {}
+  openTrade(Bob)
+  theyAdd(1, 101)
+  completeTrade()
+  ok(#said == 0 and printed() == "", list(said) .. printed())
+''',
+"a long summary is split so every line fits in chat": r'''
+  login()
+  openTrade(Bob)
+  for i = 1, 6 do theyAdd(i, 109, 5) end
+  completeTrade()
+  ok(#said >= 2, "lines: " .. #said)
+  local n = 0
+  for _, line in ipairs(said) do n = n + select(2, line:gsub("Edge of the Ancients", "")) end
+  ok(n == 6, "items named: " .. n)
+  ok(plain(said[2]):find("^WHISPER:Bob: and: "), plain(said[2]))
+''',
+"a summary is dropped while chat is locked": r'''
+  login()
+  lockdown = true
+  openTrade(Bob)
+  theyAdd(1, 101)
+  completeTrade()
+  ok(#said == 0 and #blocked == 0, list(blocked))
+''',
+"Forever: the whisper goes to the first name and surname": r'''
+  forever()
+  login()
+  openTrade({ name = "Ann", second = "Brightwood" })
+  theyAdd(1, 101)
+  completeTrade()
+  ok(plain(said[1]) == "WHISPER:Ann-Brightwood: You gave me: [Silk Mantle].", list(said))
+''',
+"a trade partner the game won't name is skipped without an error": r'''
+  login()
+  openTrade({ name = SECRET })
+  theyAdd(1, 101)
+  completeTrade()
+  ok(#said == 0, list(said))
+''',
+
+# ---- the settings page ----
+"the settings page shows what is saved": r'''
+  login({ fast = false, toastGroup = true, toastQuality = 2, trade = "group" })
+  panel():Show()
+  ok(panel().fast.checked == false and panel().open.checked == true, "looting")
+  ok(panel().toasts.checked == true and panel().toastMoney.checked == true and panel().toastGroup.checked == true, "toasts")
+  ok(panel().toastQuality:GetText() == "Green and better", panel().toastQuality:GetText())
+  ok(panel().trade:GetText() == "Tell your group", panel().trade:GetText())
+''',
+"ticking boxes on the settings page changes what Plunder does": r'''
+  login()
+  panel():Show()
+  panel().fast:Click()
+  panel().open:Click()
+  panel().toasts:Click()
+  ok(PlunderDB.fast == false and PlunderDB.open == false and PlunderDB.toasts == false, "saved")
+  corpse({ coins() }, { hold = true })
+  ok(#asked == 0, list(asked))
+  panel().toastGroup:Click()
+  panel().toastMoney:Click()
+  ok(PlunderDB.toastGroup == true and PlunderDB.toastMoney == false, "saved")
+''',
+"the toast quality and the trade summary are picked from dropdowns": r'''
+  login()
+  panel():Show()
+  panel().toastQuality:Click()
+  ok(list(menu()) == "Everything | White and better | Green and better | Blue and better | Purple and better", list(menu()))
+  choose("Blue and better")
+  ok(PlunderDB.toastQuality == 3 and panel().toastQuality:GetText() == "Blue and better", tostring(PlunderDB.toastQuality))
+  panel().trade:Click()
+  ok(list(menu()) == "Off | Print it for you | Whisper the other player | Tell your group", list(menu()))
+  choose("Print it for you")
+  ok(PlunderDB.trade == "me" and panel().trade:GetText() == "Print it for you", PlunderDB.trade)
+''',
+"with the game's Auto Loot off, the page says so and offers to switch it on": r'''
+  login()
+  panel():Show()
+  ok(panel().autoLoot:IsShown() == false, "no button while Auto Loot is on")
+  panel():Hide()
+  cvars.autoLootDefault = "0"
+  panel():Show()
+  ok(panel().autoLoot:IsShown(), "the button shows")
+  panel().autoLoot:Click()
+  ok(cvars.autoLootDefault == "1" and panel().autoLoot:IsShown() == false, "switched on, and the button goes")
+''',
+
+# ---- commands ----
+"/plunder opens the settings": r'''
+  login()
+  cmd("")
+  ok(opened == 77, tostring(opened))
+''',
+"/plunder rolls opens the rolls page": r'''
+  login()
+  cmd("rolls")
+  ok(opened == 78, tostring(opened))
+''',
+"/plunder in a fight waits and opens the settings afterwards": r'''
+  login()
+  fighting = true
+  local o = cmd("")
+  ok(opened == nil and o:find("fight"), o)
+  fighting = false
+  fire("PLAYER_REGEN_ENABLED")
+  ok(opened == 77, "opened after the fight")
+''',
+"/plunder help lists the commands": r'''
+  login()
+  local o = cmd("help")
+  for _, word in ipairs({ "/plunder rolls", "/plunder roll ", "/plunder leave", "/plunder test", "/plunder debug" }) do
+    ok(o:find(word, 1, true), "no " .. word .. " in: " .. o)
+  end
+''',
+"an unknown command says so": r'''
+  login()
+  local o = cmd("dance")
+  ok(o:find("no command called dance") and o:find("/plunder help", 1, true), o)
+''',
+
+# ---- debug ----
+"/plunder debug prints what it sees and why it holds back": r'''
+  login()
+  local o = cmd("debug")
+  ok(o:find("debug on"), o)
+  out = {}
+  corpse({ coins(), { kind = 1, name = "Silk Mantle", quality = 2, locked = true } }, { hold = true })
+  ok(printed():find("Silk Mantle") and printed():find("locked"), printed())
+  closeLoot()
+  out = {}
+  fighting = true
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(2)
+  ok(printed():find("fight"), printed())
+''',
+"debug is saved, shown on the settings page, and says so at login": r'''
+  login()
+  ok(PlunderDB.debug == false, "off to start with")
+  panel():Show()
+  ok(panel().debug.checked == false, "the box is unticked")
+  panel().debug:Click()
+  ok(PlunderDB.debug == true and printed():find("debug on"), printed())
+  local saved = PlunderDB
+  out = {}
+  login(saved)
+  local o = printed()
+  ok(o:find("debug is on", 1, true) and o:find("/plunder debug", 1, true), o)
+  ok(select(2, o:gsub("\n", "\n")) == 0, "one line at login: " .. o)
+  panel():Show()
+  ok(panel().debug.checked == true, "the box is ticked")
+  ok(cmd("debug"):find("debug off"), "off")
+  ok(panel().debug.checked == false, "the box follows the command")
+''',
+"login prints nothing unless debug is on": r'''
+  out = {}
+  login()
+  ok(printed() == "", printed())
+  login({ debug = "yes" })
+  ok(PlunderDB.debug == false and printed() == "", "a debug value that isn't on or off counts as off")
+''',
+"/plunder says so if loading failed": r'''
+  login()
+  events = {}
+  assert(loadstring(ADDON_SRC, "Plunder.lua"))("Plunder")
+  ok(cmd("test"):find("didn't finish loading"), cmd("test"))
+''',
+"a game missing the newer functions still loads": r'''
+  C_TooltipInfo, TooltipDataProcessor, C_PartyInfo, GetLootThreshold, StaticPopup_Hide = nil, nil, nil, nil, nil
+  GetCVarBool = nil
+  login()
+  corpse({ coins() })
+  ok(list(looted) == "12 Copper", list(looted))
+  ok(cmd("help"):find("/plunder test", 1, true), "commands work")
+''',
+}
+
+failed = 0
+for name, body in SCENARIOS.items():
+    L = lua51.LuaRuntime()
+    L.globals().ADDON_SRC = ADDON
+    try:
+        L.execute(MOCK)
+        L.execute(GUARD)
+        L.execute(body)
+        L.execute('assert(#violations == 0, "the addon did something the game punishes: " .. table.concat(violations, "; "))')
+        print("PASS", name)
+    except Exception as e:
+        failed += 1
+        print("FAIL", name, "->", str(e).splitlines()[0])
+print("failed:", failed)
+sys.exit(1 if failed else 0)

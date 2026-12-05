@@ -1,0 +1,1414 @@
+-- Plunder: looting without the fuss. Loot goes straight to your bags,
+-- clams and crates open by themselves, what you looted shows on screen,
+-- group rolls follow your own rules, and a finished trade is summed up.
+local ADDON = ...
+
+local db, cdb               -- PlunderDB (the account), PlunderCharDB (this character)
+local category, rollsCategory, panel, rollsPanel
+local debugging = false
+local switchDebug           -- switches debug on or off, from /plunder debug or the settings page
+
+local function say(fmt, ...) print("|cff7fd0ffPlunder|r: " .. format(fmt, ...)) end
+local function dbg(fmt, ...) if debugging then say("|cff999999" .. fmt .. "|r", ...) end end
+
+-- Forever hides some values from addons at restricted moments ("secret
+-- values"). They can't be compared or used as keys, so anything that might
+-- be one is checked first. Classic Era has no issecretvalue.
+local function isSecret(v) return issecretvalue ~= nil and issecretvalue(v) end
+local function text(v) if not isSecret(v) and type(v) == "string" and v ~= "" then return v end end
+local function number(v) if not isSecret(v) and type(v) == "number" then return v end end
+
+-- Several parts of the addon listen to the same event, so each event has a
+-- list of handlers. W is what one part offers the others.
+local HANDLERS = {}
+local function on(event, fn)
+  local list = HANDLERS[event]
+  if not list then
+    list = {}
+    HANDLERS[event] = list
+  end
+  list[#list + 1] = fn
+end
+local W = {}
+
+local function chatLocked()
+  return C_ChatInfo ~= nil and C_ChatInfo.InChatMessagingLockdown ~= nil and C_ChatInfo.InChatMessagingLockdown()
+end
+local function sendChat(msg, channel, to)
+  local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
+  return send ~= nil and (pcall(send, msg, channel, nil, to))
+end
+
+---------------------------------------------------------------------------
+-- Rules for automatic rolls: what they can say
+--
+-- A rule is { when, value, roll }. when is one of the groups below, value
+-- one of that group's values (none for "any"), roll one of ROLLS. Each
+-- value has the word shown in the dropdown and a phrase for chat lines.
+---------------------------------------------------------------------------
+local MAX_RULES = 12
+local ROLLS = { "need", "greed", "pass", "de", "ask" }
+local ROLL_LABEL = { need = "Need", greed = "Greed", pass = "Pass", de = "Disenchant", ask = "Ask me" }
+local ROLL_TYPE = { pass = 0, need = 1, greed = 2, de = 3 }  -- what RollOnLoot takes
+
+local GROUPS = {
+  { "quality_max", "Quality up to", {
+    { 0, "Grey", "grey" }, { 1, "White", "white or lower" }, { 2, "Green", "green or lower" },
+    { 3, "Blue", "blue or lower" }, { 4, "Purple", "purple or lower" } } },
+  { "quality_min", "Quality from", {
+    { 3, "Blue", "blue or higher" }, { 4, "Purple", "purple or higher" }, { 5, "Legendary", "legendary" } } },
+  -- The numbers are the game's armor kinds. A cloak counts as cloth and a
+  -- ring as "miscellaneous" there, so those two have values of their own.
+  { "armor", "Armor", {
+    { 1, "Cloth", "cloth armor" }, { 2, "Leather", "leather armor" }, { 3, "Mail", "mail armor" },
+    { 4, "Plate", "plate armor" }, { 6, "Shield", "a shield" }, { "cloak", "Cloak", "a cloak" },
+    { "jewelry", "Ring, necklace or trinket", "a ring, necklace or trinket" } } },
+  -- The game's weapon kinds; -1 is any of them.
+  { "weapon", "Weapon", {
+    { -1, "Any weapon", "a weapon" }, { 0, "One-handed axe", "a one-handed axe" }, { 1, "Two-handed axe", "a two-handed axe" },
+    { 4, "One-handed mace", "a one-handed mace" }, { 5, "Two-handed mace", "a two-handed mace" },
+    { 7, "One-handed sword", "a one-handed sword" }, { 8, "Two-handed sword", "a two-handed sword" },
+    { 15, "Dagger", "a dagger" }, { 13, "Fist weapon", "a fist weapon" }, { 6, "Polearm", "a polearm" },
+    { 10, "Staff", "a staff" }, { 2, "Bow", "a bow" }, { 18, "Crossbow", "a crossbow" }, { 3, "Gun", "a gun" },
+    { 16, "Thrown", "a thrown weapon" }, { 19, "Wand", "a wand" } } },
+  { "kind", "Kind", {
+    { "recipe", "Recipe", "a recipe" }, { "companion", "Mount or pet", "a mount or pet" },
+    { "trade", "Trade goods", "trade goods" }, { "consumable", "Consumable", "a consumable" },
+    { "quest", "Quest item", "a quest item" }, { "bag", "Bag", "a bag" } } },
+  { "bind", "Binding", { { "pickup", "Bind on pickup", "bind on pickup" }, { "equip", "Bind on equip", "bind on equip" } } },
+  { "any", "Anything else", {} },
+}
+local GROUP = {}
+for _, g in ipairs(GROUPS) do GROUP[g[1]] = g end
+
+-- The { value, label, phrase } of a rule's value, or nil if it has none.
+local function valueOf(rule)
+  local g = GROUP[rule.when]
+  if not g then return end
+  for _, v in ipairs(g[3]) do
+    if v[1] == rule.value then return v end
+  end
+end
+
+local function validRule(rule)
+  if type(rule) ~= "table" or not GROUP[rule.when] or not ROLL_LABEL[rule.roll] then return false end
+  if #GROUP[rule.when][3] == 0 then return true end
+  return valueOf(rule) ~= nil
+end
+
+-- A rule's condition in words: "cloth armor", "green or lower".
+function W.phrase(rule)
+  local v = valueOf(rule)
+  return v and v[3] or "anything else"
+end
+
+local function defaultRules()
+  return {
+    { when = "kind", value = "recipe", roll = "ask" },
+    { when = "kind", value = "companion", roll = "ask" },
+    { when = "quality_min", value = 5, roll = "ask" },
+    { when = "bind", value = "pickup", roll = "ask" },
+    { when = "armor", value = 1, roll = "ask" },
+    { when = "quality_max", value = 2, roll = "greed" },
+    { when = "any", roll = "ask" },
+  }
+end
+
+---------------------------------------------------------------------------
+-- Settings
+---------------------------------------------------------------------------
+local DEFAULTS = { fast = true, open = true, toasts = true, toastMoney = true, toastGroup = false,
+                   toastQuality = 0, trade = "whisper" }
+local CHAR_DEFAULTS = { rolls = false, noRaid = true }
+local TRADE_MODES = { "off", "me", "whisper", "group" }
+local TRADE_LABEL = { off = "Off", me = "Print it for you", whisper = "Whisper the other player", group = "Tell your group" }
+local TOAST_QUALITY = { [0] = "Everything", "White and better", "Green and better", "Blue and better", "Purple and better" }
+
+local function loadSettings()
+  if type(PlunderDB) ~= "table" then PlunderDB = {} end
+  if type(PlunderCharDB) ~= "table" then PlunderCharDB = {} end
+  db, cdb = PlunderDB, PlunderCharDB
+  for k, v in pairs(DEFAULTS) do
+    if type(db[k]) ~= type(v) then db[k] = v end
+  end
+  if not TRADE_LABEL[db.trade] then db.trade = DEFAULTS.trade end
+  if not TOAST_QUALITY[db.toastQuality] then db.toastQuality = DEFAULTS.toastQuality end
+  if type(db.leave) ~= "table" then db.leave = {} end  -- item ID -> name: containers to keep closed
+  local at = db.toastAt
+  if type(at) ~= "table" or type(at[1]) ~= "string" or type(at[2]) ~= "number" or type(at[3]) ~= "number" then
+    db.toastAt = nil
+  end
+  db.debug = db.debug == true   -- saved, so it is still on after a /reload
+  debugging = db.debug
+
+  for k, v in pairs(CHAR_DEFAULTS) do
+    if type(cdb[k]) ~= type(v) then cdb[k] = v end
+  end
+  if type(cdb.rules) ~= "table" then
+    cdb.rules = defaultRules()
+  else
+    local kept = {}
+    for _, rule in ipairs(cdb.rules) do
+      if validRule(rule) and #kept < MAX_RULES then
+        kept[#kept + 1] = { when = rule.when, value = rule.value, roll = rule.roll }
+      end
+    end
+    cdb.rules = kept
+  end
+  local items = {}
+  if type(cdb.items) == "table" then
+    for id, roll in pairs(cdb.items) do
+      if type(id) == "number" and ROLL_LABEL[roll] then items[id] = roll end
+    end
+  end
+  cdb.items = items  -- item ID -> roll: items with a roll of their own
+end
+
+---------------------------------------------------------------------------
+-- Items
+---------------------------------------------------------------------------
+local getInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local getInstant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+
+local function itemID(link)
+  if type(link) == "number" then return link end
+  return type(link) == "string" and tonumber(link:match("item:(%d+)")) or nil
+end
+
+-- What the rules need to know about an item, from its link or ID, or nil
+-- when the game hasn't loaded it yet. name, quality and bop can be given
+-- when something else already said them.
+function W.describe(link, name, quality, bop)
+  local id = itemID(link)
+  if not (id and getInfo and getInstant) then return end
+  local item = { id = id, link = link, name = name, quality = quality, bop = bop }
+  local instant = { pcall(getInstant, id) }  -- ok, id, type, subtype, equip slot, icon, class, subclass
+  if not instant[1] or not number(instant[7]) then return end
+  item.equip, item.class, item.sub = text(instant[5]) or "", instant[7], number(instant[8])
+  local info = { pcall(getInfo, link) }      -- ok, name, link, quality, ... , [15] how it binds
+  if info[1] then
+    item.name = item.name or text(info[2])
+    item.quality = item.quality or number(info[4])
+    item.bind = number(info[15])
+    if item.bop == nil and item.bind then item.bop = item.bind == 1 end
+  end
+  if not item.quality then return end
+  return item
+end
+
+---------------------------------------------------------------------------
+-- Fast loot
+--
+-- When the game would auto loot a corpse (its Auto Loot setting, flipped by
+-- the Auto Loot key), every slot is taken at once instead of one by one.
+-- The loot window is made see-through meanwhile and comes back the moment
+-- something is left that needs you: a locked slot, an item for the master
+-- looter to hand out, a bind question, full bags.
+---------------------------------------------------------------------------
+do
+  local REVEAL_WAIT, REVEAL_MAX = 0.3, 3  -- seconds until leftovers show, and until the window shows whatever happened
+  local LOOTING_MAX = 60                  -- seconds a loot window is believed to stay open
+  local OPENED_FOR = 3                    -- seconds a container Plunder opened takes to show its loot
+  local SLOT_ITEM = 1
+  local hidden, hides = false, 0
+  local lootingSince
+
+  function W.looting() return lootingSince ~= nil and GetTime() - lootingSince < LOOTING_MAX end
+
+  function W.autoLootOn()
+    if GetCVarBool then return GetCVarBool("autoLootDefault") == true end
+    return GetCVar ~= nil and GetCVar("autoLootDefault") == "1"
+  end
+
+  -- Would the game auto loot this corpse?
+  local function autoLooting()
+    local flipped = IsModifiedClick ~= nil and IsModifiedClick("AUTOLOOTTOGGLE")
+    return W.autoLootOn() ~= (flipped and true or false)
+  end
+
+  function W.lootLeft()
+    local n = 0
+    for slot = 1, GetNumLootItems() do
+      local kind = GetLootSlotType(slot)
+      if kind and kind ~= 0 then n = n + 1 end
+    end
+    return n
+  end
+
+  local function reveal()
+    if not hidden then return end
+    hidden = false
+    if LootFrame then LootFrame:SetAlpha(1) end
+  end
+
+  local function hide()
+    if not LootFrame then return end
+    hidden = true
+    hides = hides + 1
+    local mine = hides
+    LootFrame:SetAlpha(0)
+    C_Timer.After(REVEAL_WAIT, function()
+      if hidden and mine == hides and W.lootLeft() > 0 then
+        dbg("something is still in the loot window: showing it")
+        reveal()
+      end
+    end)
+    C_Timer.After(REVEAL_MAX, function()
+      if hidden and mine == hides then reveal() end
+    end)
+  end
+
+  -- Under master loot, items at or above the threshold are handed out by
+  -- the master looter, not taken.
+  local function handedOut(quality)
+    if not (IsInGroup and IsInGroup()) then return false end
+    local get = C_PartyInfo and C_PartyInfo.GetLootMethod
+    local master = Enum and Enum.LootMethod and Enum.LootMethod.Masterlooter
+    if not (get and master) or get() ~= master then return false end
+    return (number(quality) or 0) >= (GetLootThreshold and number(GetLootThreshold()) or 2)
+  end
+
+  local function takeAll()
+    local held = 0
+    for slot = GetNumLootItems(), 1, -1 do
+      local kind = GetLootSlotType(slot)
+      if kind and kind ~= 0 then
+        local _, name, _, _, quality, locked = GetLootSlotInfo(slot)
+        if locked then
+          held = held + 1
+          dbg("%s is locked (not yours to take): left in the window", text(name) or "a slot")
+        elseif kind == SLOT_ITEM and handedOut(quality) then
+          held = held + 1
+          dbg("%s is for the master looter to hand out: left in the window", text(name) or "an item")
+        else
+          LootSlot(slot)
+        end
+      end
+    end
+    return held
+  end
+
+  on("LOOT_READY", function()
+    lootingSince = GetTime()
+    local opened = W.opened and GetTime() - W.opened < OPENED_FOR
+    if not opened then
+      if not db.fast then return end
+      if not autoLooting() then
+        dbg("loot: the game isn't auto looting this one (its Auto Loot setting, or the key is held), so the window is yours")
+        return
+      end
+    end
+    hide()
+    if takeAll() > 0 then reveal() end
+  end)
+  on("LOOT_OPENED", function() lootingSince = GetTime() end)
+  on("LOOT_CLOSED", function()
+    lootingSince, W.opened = nil, nil
+    reveal()
+  end)
+  on("LOOT_BIND_CONFIRM", reveal)
+  on("UI_ERROR_MESSAGE", function(_, msg)
+    msg = text(msg)
+    if hidden and msg and (msg == ERR_INV_FULL or msg == ERR_ITEM_MAX_COUNT) then
+      dbg("%s Showing the loot window.", msg)
+      reveal()
+    end
+  end)
+end
+
+---------------------------------------------------------------------------
+-- Opening containers
+--
+-- A bag item the game marks as holding loot (a clam, a crate, a lockbox
+-- that has been picked) is used, one at a time. Using an item at a vendor
+-- sells it, at the bank stores it, at a mailbox attaches it and in a trade
+-- offers it, so nothing is opened while one of those is up.
+---------------------------------------------------------------------------
+do
+  local OPEN_WAIT, RETRY_WAIT, POLL = 0.5, 2, 1  -- seconds
+  local MAX_TRIES = 2
+  local BAGS = 4
+  local windows = {}  -- the windows that are open, by name
+  local tried = {}    -- "bag:slot:item" -> times it was used without going away
+  local waiting = false
+  local scanTip
+
+  -- Is this a lockbox nobody has picked yet? Its tooltip says "Locked".
+  local function lockedBox(bag, slot)
+    if C_TooltipInfo and C_TooltipInfo.GetBagItem then
+      local ok, data = pcall(C_TooltipInfo.GetBagItem, bag, slot)
+      if not ok or isSecret(data) or type(data) ~= "table" or type(data.lines) ~= "table" then return true end
+      for _, line in ipairs(data.lines) do
+        if type(line) == "table" and text(line.leftText) == LOCKED then return true end
+      end
+      return false
+    end
+    if not scanTip then scanTip = CreateFrame("GameTooltip", "PlunderScanTip", nil, "GameTooltipTemplate") end
+    scanTip:SetOwner(UIParent, "ANCHOR_NONE")
+    scanTip:ClearLines()
+    scanTip:SetBagItem(bag, slot)
+    for i = 1, scanTip:NumLines() or 0 do
+      local line = _G["PlunderScanTipTextLeft" .. i]
+      if line and line:GetText() == LOCKED then return true end
+    end
+    return false
+  end
+
+  -- The first container to open: bag, slot, its key in tried, its name.
+  local function candidate()
+    for bag = 0, BAGS do
+      for slot = 1, number(C_Container.GetContainerNumSlots(bag)) or 0 do
+        local info = C_Container.GetContainerItemInfo(bag, slot)
+        if not isSecret(info) and type(info) == "table" and not isSecret(info.hasLoot) and info.hasLoot == true
+           and not info.isLocked then
+          local id = number(info.itemID)
+          if id and not db.leave[id] then
+            local key = bag .. ":" .. slot .. ":" .. id
+            if (tried[key] or 0) < MAX_TRIES and not lockedBox(bag, slot) then
+              return bag, slot, key, text(info.itemName) or text(info.hyperlink) or "a container"
+            end
+          end
+        end
+      end
+    end
+  end
+
+  -- Why nothing can be opened right now, and whether to look again by
+  -- itself (true) or wait for the game to say it's over.
+  local function blocked()
+    if InCombatLockdown() then return "you're in a fight" end
+    local window = next(windows)
+    if window then return "the " .. window .. " window is open" end
+    if UnitIsDeadOrGhost("player") then return "you're dead", true end
+    if (UnitCastingInfo and UnitCastingInfo("player")) or (UnitChannelInfo and UnitChannelInfo("player"))
+       or (CastingInfo and CastingInfo()) or (ChannelInfo and ChannelInfo()) then
+      return "you're casting", true
+    end
+    if W.looting() then return "you're looting", true end
+  end
+
+  local function look()
+    waiting = false
+    if not (db.open and C_Container and C_Container.UseContainerItem) then return end
+    local bag, slot, key, name = candidate()
+    if not bag then return end
+    local why, passing = blocked()
+    if why then
+      dbg("not opening %s yet: %s", name, why)
+      if passing then W.lookSoon(POLL) end
+      return
+    end
+    tried[key] = (tried[key] or 0) + 1
+    dbg("opening %s", name)
+    W.opened = GetTime()
+    pcall(C_Container.UseContainerItem, bag, slot)
+    W.lookSoon(RETRY_WAIT)
+  end
+
+  function W.lookSoon(wait)
+    if waiting then return end
+    waiting = true
+    C_Timer.After(wait or OPEN_WAIT, look)
+  end
+  function W.lookAgain()
+    tried = {}
+    W.lookSoon()
+  end
+
+  local function window(name, shows, hides)
+    on(shows, function() windows[name] = true end)
+    on(hides, function()
+      windows[name] = nil
+      W.lookSoon()
+    end)
+  end
+  window("vendor", "MERCHANT_SHOW", "MERCHANT_CLOSED")
+  window("bank", "BANKFRAME_OPENED", "BANKFRAME_CLOSED")
+  window("mail", "MAIL_SHOW", "MAIL_CLOSED")
+  window("auction", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED")
+  window("trade", "TRADE_SHOW", "TRADE_CLOSED")
+  on("BAG_UPDATE_DELAYED", function() W.lookSoon() end)
+  on("LOOT_CLOSED", function() W.lookSoon() end)
+  on("PLAYER_REGEN_ENABLED", function() W.lookSoon() end)
+  on("PLAYER_ENTERING_WORLD", function() W.lookAgain() end)
+end
+
+---------------------------------------------------------------------------
+-- Toasts
+--
+-- The chat lines the game writes for loot are read with the game's own
+-- wording turned into patterns, so it works in any language the game is in.
+---------------------------------------------------------------------------
+do
+  local MAX_LINES, TOAST_TIME = 6, 5
+  local LINE_HEIGHT, WIDTH = 20, 320
+  local COIN = "Interface\\Icons\\INV_Misc_Coin_01"
+  local frame
+  local active = {}  -- the toasts on screen, oldest first: { text, icon, till }
+
+  -- "%s receives loot: %sx%d." -> "^(.+) receives loot: (.+)x(%d+)%.$"
+  local function pattern(fmt)
+    if type(fmt) ~= "string" then return end
+    fmt = fmt:gsub("[%(%)%.%+%-%*%?%[%]%^%$]", "%%%0")
+    fmt = fmt:gsub("%%%d?%$?s", "(.+)"):gsub("%%%d?%$?d", "(%%d+)")
+    return "^" .. fmt .. "$"
+  end
+  local SELF, SELF_MANY = pattern(LOOT_ITEM_SELF), pattern(LOOT_ITEM_SELF_MULTIPLE)
+  local OTHER, OTHER_MANY = pattern(LOOT_ITEM), pattern(LOOT_ITEM_MULTIPLE)
+  local MONEY, SHARE = pattern(YOU_LOOT_MONEY), pattern(LOOT_MONEY_SPLIT)
+
+  local function render()
+    local first = math.max(1, #active - MAX_LINES + 1)
+    for i = 1, MAX_LINES do
+      local line, toast = frame.lines[i], active[first + i - 1]
+      if toast then
+        line.label:SetText(toast.text)
+        line.icon:SetTexture(toast.icon)
+        line:Show()
+      else
+        line:Hide()
+      end
+    end
+  end
+
+  local function expire()
+    local t = GetTime()
+    while active[1] and active[1].till <= t do tremove(active, 1) end
+    render()
+  end
+
+  function W.toast(label, icon)
+    if not frame then return end
+    active[#active + 1] = { text = label, icon = icon, till = GetTime() + TOAST_TIME }
+    while #active > MAX_LINES do tremove(active, 1) end
+    render()
+    C_Timer.After(TOAST_TIME + 0.05, expire)
+  end
+
+  on("CHAT_MSG_LOOT", function(msg)
+    if not db.toasts then return end
+    msg = text(msg)
+    if not msg then return end
+    local who, link, count
+    if SELF_MANY then link, count = msg:match(SELF_MANY) end
+    if not link and SELF then link = msg:match(SELF) end
+    if not link and db.toastGroup then
+      if OTHER_MANY then who, link, count = msg:match(OTHER_MANY) end
+      if not link and OTHER then who, link = msg:match(OTHER) end
+    end
+    if not (link and link:find("|Hitem:")) then return end
+    local info = getInfo and { pcall(getInfo, link) } or {}
+    local quality = info[1] and number(info[4])
+    if quality and quality < db.toastQuality then return end
+    local label = link
+    if count and (tonumber(count) or 1) > 1 then label = label .. " x" .. count end
+    if who then label = label .. "  |cffaaaaaa" .. who .. "|r" end
+    W.toast(label, info[1] and info[11] or nil)
+  end)
+
+  on("CHAT_MSG_MONEY", function(msg)
+    if not (db.toasts and db.toastMoney) then return end
+    msg = text(msg)
+    if not msg then return end
+    W.toast((MONEY and msg:match(MONEY)) or (SHARE and msg:match(SHARE)) or msg, COIN)
+  end)
+
+  local function place()
+    local at = db.toastAt
+    frame:ClearAllPoints()
+    if at then
+      frame:SetPoint(at[1], UIParent, at[1], at[2], at[3])
+    else
+      frame:SetPoint("CENTER", UIParent, "CENTER", 320, -80)
+    end
+  end
+
+  function W.buildToasts()
+    frame = CreateFrame("Frame", "PlunderToasts", UIParent)
+    frame:SetSize(WIDTH, MAX_LINES * LINE_HEIGHT)
+    frame:SetFrameStrata("MEDIUM")
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
+    frame:EnableMouse(false)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    frame:SetScript("OnDragStop", function(self)
+      self:StopMovingOrSizing()
+      local point, _, _, x, y = self:GetPoint()
+      if type(point) == "string" and type(x) == "number" and type(y) == "number" then db.toastAt = { point, x, y } end
+    end)
+    place()
+
+    -- Shown while the toasts are being moved: a tinted box to drag.
+    local handle = CreateFrame("Frame", nil, frame)
+    handle:SetAllPoints()
+    local tint = handle:CreateTexture(nil, "BACKGROUND")
+    tint:SetAllPoints()
+    tint:SetColorTexture(0.1, 0.4, 0.6, 0.5)
+    local words = handle:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    words:SetPoint("CENTER")
+    words:SetText("Plunder toasts: drag me")
+    handle:Hide()
+    frame.handle = handle
+
+    frame.lines = {}
+    for i = 1, MAX_LINES do
+      local line = CreateFrame("Frame", nil, frame)
+      line:SetSize(WIDTH, LINE_HEIGHT)
+      line:SetPoint("TOPLEFT", 0, -(i - 1) * LINE_HEIGHT)
+      line.icon = line:CreateTexture(nil, "ARTWORK")
+      line.icon:SetSize(LINE_HEIGHT - 4, LINE_HEIGHT - 4)
+      line.icon:SetPoint("LEFT", 0, 0)
+      line.label = line:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+      line.label:SetPoint("LEFT", line.icon, "RIGHT", 5, 0)
+      line.label:SetJustifyH("LEFT")
+      line:Hide()
+      frame.lines[i] = line
+    end
+  end
+
+  -- Show or hide the box the toasts are dragged by. Returns whether it shows.
+  function W.moveToasts()
+    local moving = not frame.handle:IsShown()
+    frame.handle:SetShown(moving)
+    frame:EnableMouse(moving)
+    return moving
+  end
+end
+
+---------------------------------------------------------------------------
+-- Automatic rolls
+--
+-- When a roll starts, the item is looked up in your own list, then in the
+-- rules from the top. "Ask me" (and anything that doesn't fit a rule)
+-- leaves the game's roll window alone.
+---------------------------------------------------------------------------
+do
+  local JEWELRY = { INVTYPE_FINGER = true, INVTYPE_NECK = true, INVTYPE_TRINKET = true }
+  local ARMOR, WEAPON = 4, 2
+  local KIND = { recipe = 9, trade = 7, consumable = 0, quest = 12, bag = 1 }
+  local MISC, PET, MOUNT = 15, 2, 5
+  local rolledFor = {}  -- roll ID -> the roll Plunder made, to answer the game's bind question
+
+  local function fits(rule, item)
+    local when, value = rule.when, rule.value
+    if when == "any" then
+      return true
+    elseif when == "quality_max" then
+      return item.quality <= value
+    elseif when == "quality_min" then
+      return item.quality >= value
+    elseif when == "armor" then
+      if item.class ~= ARMOR then return false end
+      if value == "cloak" then return item.equip == "INVTYPE_CLOAK" end
+      if value == "jewelry" then return JEWELRY[item.equip] == true end
+      return item.sub == value and item.equip ~= "INVTYPE_CLOAK"
+    elseif when == "weapon" then
+      return item.class == WEAPON and (value == -1 or item.sub == value)
+    elseif when == "kind" then
+      if value == "companion" then return item.class == MISC and (item.sub == PET or item.sub == MOUNT) end
+      return item.class == KIND[value]
+    elseif when == "bind" then
+      if value == "pickup" then return item.bop == true end
+      return item.bind == 2
+    end
+    return false
+  end
+
+  -- The roll for an item, and why: "your list" or "rule 6: green or lower".
+  function W.decide(item)
+    local own = cdb.items[item.id]
+    if own then return own, "your list" end
+    for i, rule in ipairs(cdb.rules) do
+      if fits(rule, item) then return rule.roll, format("rule %d: %s", i, W.phrase(rule)) end
+    end
+    return "ask", "no rule fits"
+  end
+
+  on("START_LOOT_ROLL", function(rollID)
+    if not cdb.rolls then return end
+    rollID = number(rollID)
+    if not rollID then return end
+    if cdb.noRaid and IsInRaid() then
+      dbg("a roll started: automatic rolls are off in raids")
+      return
+    end
+    local _, name, _, quality, bop, canNeed, canGreed, canDisenchant = GetLootRollItemInfo(rollID)
+    name = text(name)
+    if not name then return end
+    local link = text(GetLootRollItemLink(rollID))
+    local item = W.describe(link, name, number(quality), bop == true)
+    if not item then
+      dbg("%s: the game can't describe it yet, so it's your call", name)
+      return
+    end
+    local roll, why = W.decide(item)
+    if roll == "ask" then
+      dbg("%s: your call (%s)", link, why)
+      return
+    end
+    local offered = roll == "pass" or (roll == "need" and canNeed == true) or (roll == "greed" and canGreed == true)
+      or (roll == "de" and canDisenchant == true)
+    if not offered then
+      say("%s: %s says %s, but the game doesn't offer that here: your call.", link, why, ROLL_LABEL[roll])
+      return
+    end
+    rolledFor[rollID] = ROLL_TYPE[roll]
+    say("%s on %s (%s).", ROLL_LABEL[roll], link, why)
+    RollOnLoot(rollID, ROLL_TYPE[roll])
+  end)
+
+  -- The game asks before a roll that would bind the item to you. A rule
+  -- that rolls on such an item has already said yes.
+  local function answer(rollID, rollType)
+    rollID = number(rollID)
+    if not rollID or rolledFor[rollID] == nil or rolledFor[rollID] ~= number(rollType) then return end
+    ConfirmLootRoll(rollID, rollType)
+    C_Timer.After(0, function()
+      if StaticPopup_Hide then pcall(StaticPopup_Hide, "CONFIRM_LOOT_ROLL", rollID) end
+    end)
+  end
+  on("CONFIRM_LOOT_ROLL", answer)
+  on("CONFIRM_DISENCHANT_ROLL", answer)
+  on("PLAYER_ENTERING_WORLD", function() rolledFor = {} end)
+
+  -- A line on an item's tooltip, while you're in a group: what the rules
+  -- would do with it.
+  local function tooltipLine(tip, link)
+    if not (cdb and cdb.rolls and IsInGroup()) then return end
+    if isSecret(link) then return end
+    local item = W.describe(link)
+    if not item then return end
+    local roll, why = W.decide(item)
+    tip:AddLine(format("|cff7fd0ffPlunder|r would %s (%s)", roll == "ask" and "ask you" or ("roll " .. ROLL_LABEL[roll]), why))
+  end
+
+  function W.hookTooltip()
+    if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+      pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(tip, data)
+        if tip ~= GameTooltip or isSecret(data) or type(data) ~= "table" then return end
+        pcall(tooltipLine, tip, data.hyperlink or data.id)
+      end)
+    elseif GameTooltip and GameTooltip.HookScript then
+      pcall(GameTooltip.HookScript, GameTooltip, "OnTooltipSetItem", function(tip)
+        local ok, _, link = pcall(tip.GetItem, tip)
+        if ok then pcall(tooltipLine, tip, link) end
+      end)
+    end
+  end
+end
+
+---------------------------------------------------------------------------
+-- Trades
+--
+-- What each side put in is read while the window is open and kept from the
+-- moment both accept (the slots empty as the items change hands). When the
+-- game says the trade is complete, it is summed up.
+---------------------------------------------------------------------------
+do
+  local ENCHANT_SLOT = TRADE_ENCHANT_SLOT or 7  -- "will not be traded": an enchant or a lock to pick
+  local MAX_CHAT = 255
+  local RECENT = 5  -- seconds from the window closing to the game saying the trade is complete
+  local trade       -- the open trade: { partner, mine, theirs, locked, closed }
+
+  local function coins(copper)
+    local parts = {}
+    local gold, silver = math.floor(copper / 10000), math.floor(copper % 10000 / 100)
+    if gold > 0 then parts[#parts + 1] = gold .. "g" end
+    if silver > 0 then parts[#parts + 1] = silver .. "s" end
+    if copper % 100 > 0 then parts[#parts + 1] = (copper % 100) .. "c" end
+    return table.concat(parts, " ")
+  end
+
+  -- What one side put in the six slots that change hands, and its coins.
+  local function side(itemInfo, itemLink, money)
+    local parts = {}
+    for slot = 1, ENCHANT_SLOT - 1 do
+      local name, _, count = itemInfo(slot)
+      name = text(name)
+      if name then
+        local link = text(itemLink(slot)) or ("[" .. name .. "]")
+        count = number(count) or 1
+        parts[#parts + 1] = count > 1 and (link .. " x" .. count) or link
+      end
+    end
+    local copper = number(money()) or 0
+    if copper > 0 then parts[#parts + 1] = coins(copper) end
+    return parts
+  end
+
+  local function read()
+    if not trade or trade.locked then return end
+    local mine = side(GetTradePlayerItemInfo, GetTradePlayerItemLink, GetPlayerTradeMoney)
+    local theirs = side(GetTradeTargetItemInfo, GetTradeTargetItemLink, GetTargetTradeMoney)
+    -- An enchant on the item in the last slot is given by the other side.
+    local name, _, _, _, enchant = GetTradePlayerItemInfo(ENCHANT_SLOT)
+    if text(name) and text(enchant) then
+      theirs[#theirs + 1] = enchant .. " on " .. (text(GetTradePlayerItemLink(ENCHANT_SLOT)) or name)
+    end
+    local theirName, _, _, _, _, myEnchant = GetTradeTargetItemInfo(ENCHANT_SLOT)
+    if text(theirName) and text(myEnchant) then
+      mine[#mine + 1] = myEnchant .. " on " .. (text(GetTradeTargetItemLink(ENCHANT_SLOT)) or theirName)
+    end
+    trade.mine, trade.theirs = mine, theirs
+  end
+
+  -- prefix and the parts as chat lines of at most MAX_CHAT letters.
+  local function lines(prefix, parts)
+    local out, line, started = {}, prefix, false
+    for _, part in ipairs(parts) do
+      local piece = started and (", " .. part) or part
+      if started and #line + #piece + 1 > MAX_CHAT then
+        out[#out + 1] = line .. ","
+        line, piece = "and: ", part
+      end
+      line, started = line .. piece, true
+    end
+    out[#out + 1] = line .. "."
+    return out
+  end
+
+  local function finish()
+    local t = trade
+    trade = nil
+    if not t or db.trade == "off" or not t.locked or not t.mine then return end
+    if t.closed and GetTime() - t.closed > RECENT then return end
+    if #t.mine == 0 and #t.theirs == 0 then return end
+    local partner = t.partner
+    local mode = db.trade
+    local channel = "WHISPER"
+    if mode == "group" then
+      channel = (IsInRaid() and "RAID") or (IsInGroup() and "PARTY") or nil
+      if not channel then mode = "me" end
+    end
+    if mode == "me" then
+      local who = partner and partner.name or "them"
+      if #t.mine > 0 then say("You gave %s: %s.", who, table.concat(t.mine, ", ")) end
+      if #t.theirs > 0 then say("%s gave you: %s.", partner and partner.name or "They", table.concat(t.theirs, ", ")) end
+      return
+    end
+    if not partner then
+      dbg("the game didn't name who you traded with: no summary")
+      return
+    end
+    if chatLocked() then
+      dbg("chat is locked right now: no trade summary")
+      return
+    end
+    local mineFirst = mode == "whisper" and "I gave you: " or ("I gave " .. partner.name .. ": ")
+    local theirsFirst = mode == "whisper" and "You gave me: " or (partner.name .. " gave me: ")
+    local to = mode == "whisper" and partner.to or nil
+    local all = {}
+    if #t.mine > 0 then
+      for _, line in ipairs(lines(mineFirst, t.mine)) do all[#all + 1] = line end
+    end
+    if #t.theirs > 0 then
+      for _, line in ipairs(lines(theirsFirst, t.theirs)) do all[#all + 1] = line end
+    end
+    for _, line in ipairs(all) do
+      if #line <= MAX_CHAT then sendChat(line, channel, to) end
+    end
+    dbg("trade summary sent: %d line(s) by %s", #all, channel:lower())
+  end
+
+  on("TRADE_SHOW", function()
+    trade = {}
+    local ok, first, second = pcall(UnitName, "NPC")
+    first = ok and text(first)
+    if first then
+      -- The second name is the realm on Classic Era and the surname on Forever;
+      -- a whisper takes "First-Second" for both.
+      second = text(second)
+      trade.partner = { name = first, to = second and (first .. "-" .. second) or first }
+    end
+    read()
+  end)
+  on("TRADE_PLAYER_ITEM_CHANGED", read)
+  on("TRADE_TARGET_ITEM_CHANGED", read)
+  on("TRADE_MONEY_CHANGED", read)
+  on("TRADE_ACCEPT_UPDATE", function(mine, theirs)
+    if not trade then return end
+    if number(mine) == 1 and number(theirs) == 1 then
+      read()
+      trade.locked = true
+    else
+      trade.locked = false
+    end
+  end)
+  on("TRADE_CLOSED", function()
+    if trade and not trade.closed then trade.closed = GetTime() end
+  end)
+  on("UI_INFO_MESSAGE", function(_, msg)
+    if trade and ERR_TRADE_COMPLETE and text(msg) == ERR_TRADE_COMPLETE then finish() end
+  end)
+end
+
+---------------------------------------------------------------------------
+-- Settings pages (Options > AddOns > Plunder, and Automatic rolls under it)
+--
+-- The dropdowns are Plunder's own: one menu frame, filled for whichever
+-- button opened it. Blizzard's dropdown templates differ between the games.
+---------------------------------------------------------------------------
+local GOLD = "|cffffd100"
+local buildPanels, refreshPanel, refreshRolls
+
+do
+  local WIDTH = 600
+  local MENU_WIDTH, MENU_LINE, MENU_ITEMS = 200, 18, 18
+  local ROW_HEIGHT = 24
+  local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
+  local menu, catcher
+
+  local function closeMenu()
+    if not menu then return end
+    menu:Hide()
+    catcher:Hide()
+    menu.owner = nil
+  end
+
+  -- Open the menu under a button, or close it if that button has it open.
+  -- choices is a list of { value, label }; pick is called with the value.
+  local function openMenu(owner, choices, current, pick)
+    if menu:IsShown() and menu.owner == owner then
+      closeMenu()
+      return
+    end
+    menu.owner, menu.pick = owner, pick
+    for i, item in ipairs(menu.items) do
+      local choice = choices[i]
+      if choice then
+        item.value = choice[1]
+        item:SetText(choice[1] == current and (GOLD .. choice[2] .. "|r") or choice[2])
+        item:Show()
+      else
+        item:Hide()
+      end
+    end
+    menu:SetSize(MENU_WIDTH, math.min(#choices, MENU_ITEMS) * MENU_LINE + 8)
+    menu:ClearAllPoints()
+    menu:SetPoint("TOPLEFT", owner, "BOTTOMLEFT", 0, -2)
+    catcher:Show()
+    menu:Show()
+  end
+
+  local function buildMenu()
+    catcher = CreateFrame("Button", nil, UIParent)
+    catcher:SetAllPoints(UIParent)
+    catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    catcher:SetFrameLevel(100)
+    catcher:RegisterForClicks("AnyUp")
+    catcher:SetScript("OnClick", closeMenu)
+    catcher:Hide()
+
+    menu = CreateFrame("Frame", nil, UIParent)
+    menu:SetFrameStrata("FULLSCREEN_DIALOG")
+    menu:SetFrameLevel(110)
+    menu:SetClampedToScreen(true)
+    menu:EnableMouse(true)
+    menu:SetSize(MENU_WIDTH, MENU_LINE + 8)
+    menu:Hide()
+    local edge = menu:CreateTexture(nil, "BACKGROUND")
+    edge:SetAllPoints()
+    edge:SetColorTexture(0.6, 0.5, 0.2, 1)
+    local back = menu:CreateTexture(nil, "BORDER")
+    back:SetPoint("TOPLEFT", 1, -1)
+    back:SetPoint("BOTTOMRIGHT", -1, 1)
+    back:SetColorTexture(0.05, 0.05, 0.05, 1)
+    menu.items = {}
+    for i = 1, MENU_ITEMS do
+      local item = CreateFrame("Button", nil, menu)
+      item:SetSize(MENU_WIDTH - 8, MENU_LINE)
+      item:SetPoint("TOPLEFT", 4, -4 - (i - 1) * MENU_LINE)
+      item:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+      item:SetNormalFontObject("GameFontHighlightSmall")
+      item:SetText(" ")
+      local label = item:GetFontString()
+      if type(label) == "table" then
+        label:ClearAllPoints()
+        label:SetPoint("LEFT", 6, 0)
+        label:SetPoint("RIGHT", -6, 0)
+        label:SetJustifyH("LEFT")
+      end
+      item:SetScript("OnClick", function(self)
+        local pick, value = menu.pick, self.value
+        closeMenu()
+        if pick then pick(value) end
+      end)
+      item:Hide()
+      menu.items[i] = item
+    end
+  end
+
+  -- A button that looks like a dropdown: its text is the current choice.
+  local function dropdown(parent, width)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(width, 20)
+    local edge = b:CreateTexture(nil, "BACKGROUND")
+    edge:SetAllPoints()
+    edge:SetColorTexture(0.4, 0.4, 0.4, 1)
+    local back = b:CreateTexture(nil, "BORDER")
+    back:SetPoint("TOPLEFT", 1, -1)
+    back:SetPoint("BOTTOMRIGHT", -1, 1)
+    back:SetColorTexture(0.08, 0.08, 0.08, 1)
+    local arrow = b:CreateTexture(nil, "ARTWORK")
+    arrow:SetSize(16, 16)
+    arrow:SetPoint("RIGHT", -1, 0)
+    arrow:SetTexture(ARROW)
+    b:SetNormalFontObject("GameFontHighlightSmall")
+    b:SetText(" ")
+    local label = b:GetFontString()
+    if type(label) == "table" then
+      label:ClearAllPoints()
+      label:SetPoint("LEFT", 6, 0)
+      label:SetPoint("RIGHT", -18, 0)
+      label:SetJustifyH("LEFT")
+    end
+    return b
+  end
+
+  local function heading(parent, words, y)
+    local h = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    h:SetPoint("TOPLEFT", 16, y)
+    h:SetText(words)
+    return h
+  end
+
+  local function note(parent, words, x, y, width)
+    local n = parent:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    n:SetPoint("TOPLEFT", x, y)
+    n:SetWidth(width or (WIDTH - x))
+    n:SetJustifyH("LEFT")
+    n:SetText(words)
+    return n
+  end
+
+  -- A tick box with its words; click(checked) runs when it is clicked.
+  local function tick(parent, words, x, y, click)
+    local box = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    box:SetPoint("TOPLEFT", x, y)
+    box:SetScript("OnClick", function(self) click(self:GetChecked() and true or false) end)
+    local label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    label:SetPoint("LEFT", box, "RIGHT", 2, 0)
+    label:SetText(words)
+    return box
+  end
+
+  local function button(parent, words, width, click)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(width, 22)
+    b:SetText(words)
+    b:SetScript("OnClick", click)
+    return b
+  end
+
+  function refreshPanel()
+    if not panel then return end
+    panel.fast:SetChecked(db.fast)
+    panel.open:SetChecked(db.open)
+    panel.toasts:SetChecked(db.toasts)
+    panel.toastMoney:SetChecked(db.toastMoney)
+    panel.toastGroup:SetChecked(db.toastGroup)
+    panel.toastQuality:SetText(TOAST_QUALITY[db.toastQuality])
+    panel.trade:SetText(TRADE_LABEL[db.trade])
+    panel.debug:SetChecked(debugging)
+    local auto = W.autoLootOn()
+    panel.autoLoot:SetShown(not auto)
+    panel.fastNote:SetText(auto
+      and "It follows the game's Auto Loot: hold the Auto Loot key (Shift, unless you changed it) to see the loot window instead."
+      or "The game's Auto Loot is off, so fast loot only runs while you hold the Auto Loot key (Shift, unless you changed it).")
+  end
+
+  local function buildPanel()
+    panel = CreateFrame("Frame")
+    panel.name = "Plunder"
+    local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("Plunder")
+
+    heading(panel, "Looting", -48)
+    panel.fast = tick(panel, "Fast loot: take everything at once, without the loot window", 14, -64, function(v) db.fast = v end)
+    panel.fastNote = note(panel, " ", 44, -92, WIDTH - 60)
+    panel.autoLoot = button(panel, "Switch the game's Auto Loot on", 230, function()
+      if SetCVar then SetCVar("autoLootDefault", "1") end
+      refreshPanel()
+    end)
+    panel.autoLoot:SetPoint("TOPLEFT", 44, -122)
+    panel.open = tick(panel, "Open clams, crates and unlocked lockboxes by themselves", 14, -148, function(v)
+      db.open = v
+      if v then W.lookAgain() end
+    end)
+    note(panel, "Never in a fight, or at a vendor, bank, mailbox, auction house or trade. "
+      .. "/plunder leave and a shift-clicked item keeps that kind of container closed.", 44, -176, WIDTH - 60)
+
+    heading(panel, "Toasts", -214)
+    panel.toasts = tick(panel, "Show what you loot on screen", 14, -230, function(v) db.toasts = v end)
+    panel.toastMoney = tick(panel, "Coins too", 44, -256, function(v) db.toastMoney = v end)
+    panel.toastGroup = tick(panel, "Your group's loot too, with who got it", 44, -282, function(v) db.toastGroup = v end)
+    local show = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    show:SetPoint("TOPLEFT", 50, -318)
+    show:SetText("Show")
+    panel.toastQuality = dropdown(panel, 150)
+    panel.toastQuality:SetPoint("LEFT", show, "RIGHT", 8, 0)
+    panel.toastQuality:SetScript("OnClick", function(self)
+      local choices = {}
+      for q = 0, #TOAST_QUALITY do choices[#choices + 1] = { q, TOAST_QUALITY[q] } end
+      openMenu(self, choices, db.toastQuality, function(q)
+        db.toastQuality = q
+        refreshPanel()
+      end)
+    end)
+    panel.move = button(panel, "Move the toasts", 150, function(self)
+      self:SetText(W.moveToasts() and "Done moving" or "Move the toasts")
+    end)
+    panel.move:SetPoint("LEFT", panel.toastQuality, "RIGHT", 16, 0)
+
+    heading(panel, "Trades", -356)
+    local after = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    after:SetPoint("TOPLEFT", 20, -378)
+    after:SetText("After a trade, sum up what changed hands:")
+    panel.trade = dropdown(panel, 190)
+    panel.trade:SetPoint("LEFT", after, "RIGHT", 8, 0)
+    panel.trade:SetScript("OnClick", function(self)
+      local choices = {}
+      for _, mode in ipairs(TRADE_MODES) do choices[#choices + 1] = { mode, TRADE_LABEL[mode] } end
+      openMenu(self, choices, db.trade, function(mode)
+        db.trade = mode
+        refreshPanel()
+      end)
+    end)
+
+    note(panel, "Automatic rolls have their own page: Automatic rolls, under Plunder in the list on the left.", 16, -414)
+
+    -- Ticking the box does what /plunder debug does.
+    panel.debug = tick(panel, "Debug messages", 14, -440, function(v) switchDebug(v) end)
+    note(panel, "Print what Plunder sees and why it holds back, in grey, in your chat window. "
+      .. "Same as /plunder debug. Stays on until you switch it off.", 44, -468, WIDTH - 60)
+
+    panel:SetScript("OnShow", refreshPanel)
+    panel:SetScript("OnHide", closeMenu)
+    panel.menu, panel.catcher = menu, catcher
+  end
+
+  local function groupChoices()
+    local choices = {}
+    for _, g in ipairs(GROUPS) do choices[#choices + 1] = { g[1], g[2] } end
+    return choices
+  end
+  local function valueChoices(when)
+    local choices = {}
+    for _, v in ipairs(GROUP[when][3]) do choices[#choices + 1] = { v[1], v[2] } end
+    return choices
+  end
+  local function rollChoices()
+    local choices = {}
+    for _, roll in ipairs(ROLLS) do choices[#choices + 1] = { roll, ROLL_LABEL[roll] } end
+    return choices
+  end
+
+  function refreshRolls()
+    if not rollsPanel then return end
+    rollsPanel.on:SetChecked(cdb.rolls)
+    rollsPanel.noRaid:SetChecked(cdb.noRaid)
+    for i, row in ipairs(rollsPanel.rows) do
+      local rule = cdb.rules[i]
+      if rule then
+        local value = valueOf(rule)
+        row.when:SetText(GROUP[rule.when][2])
+        row.value:SetText(value and value[2] or " ")
+        row.value:SetShown(value ~= nil)
+        row.roll:SetText(ROLL_LABEL[rule.roll])
+        row.frame:Show()
+      else
+        row.frame:Hide()
+      end
+    end
+    rollsPanel.add:SetEnabled(#cdb.rules < MAX_RULES)
+    local own = {}
+    for id, roll in pairs(cdb.items) do
+      local info = getInfo and { pcall(getInfo, id) } or {}
+      own[#own + 1] = format("%s: %s", (info[1] and text(info[3])) or ("item " .. id), ROLL_LABEL[roll])
+    end
+    table.sort(own)
+    rollsPanel.items:SetText((#own > 0 and ("Items with a roll of their own: " .. table.concat(own, ", ") .. ".\n") or "")
+      .. "Give an item its own roll with /plunder roll, the item shift-clicked, then need, greed, pass, de, ask or none.")
+  end
+
+  local function buildRolls()
+    rollsPanel = CreateFrame("Frame")
+    rollsPanel.name = "Automatic rolls"
+    local title = rollsPanel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("Automatic rolls")
+
+    rollsPanel.on = tick(rollsPanel, "Roll for me by these rules (this character)", 14, -44, function(v) cdb.rolls = v end)
+    rollsPanel.noRaid = tick(rollsPanel, "Never roll for me in a raid", 14, -70, function(v) cdb.noRaid = v end)
+    note(rollsPanel, "Read from the top: the first rule that fits the item decides. Ask me leaves the game's roll window up for you.",
+      16, -104)
+
+    rollsPanel.rows = {}
+    for i = 1, MAX_RULES do
+      local frame = CreateFrame("Frame", nil, rollsPanel)
+      frame:SetSize(WIDTH, ROW_HEIGHT)
+      frame:SetPoint("TOPLEFT", 16, -130 - (i - 1) * ROW_HEIGHT)
+      local row = { frame = frame }
+      local n = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      n:SetPoint("LEFT", 0, 0)
+      n:SetWidth(18)
+      n:SetText(tostring(i))
+
+      row.when = dropdown(frame, 120)
+      row.when:SetPoint("LEFT", 22, 0)
+      row.when:SetScript("OnClick", function(self)
+        local rule = cdb.rules[i]
+        openMenu(self, groupChoices(), rule.when, function(when)
+          if when ~= rule.when then
+            local first = GROUP[when][3][1]
+            rule.when, rule.value = when, first and first[1] or nil
+          end
+          refreshRolls()
+        end)
+      end)
+
+      row.value = dropdown(frame, 180)
+      row.value:SetPoint("LEFT", row.when, "RIGHT", 6, 0)
+      row.value:SetScript("OnClick", function(self)
+        local rule = cdb.rules[i]
+        openMenu(self, valueChoices(rule.when), rule.value, function(value)
+          rule.value = value
+          refreshRolls()
+        end)
+      end)
+
+      row.roll = dropdown(frame, 100)
+      row.roll:SetPoint("LEFT", row.value, "RIGHT", 6, 0)
+      row.roll:SetScript("OnClick", function(self)
+        local rule = cdb.rules[i]
+        openMenu(self, rollChoices(), rule.roll, function(roll)
+          rule.roll = roll
+          refreshRolls()
+        end)
+      end)
+
+      row.up = button(frame, "Up", 40, function()
+        closeMenu()
+        if i > 1 then cdb.rules[i], cdb.rules[i - 1] = cdb.rules[i - 1], cdb.rules[i] end
+        refreshRolls()
+      end)
+      row.up:SetPoint("LEFT", row.roll, "RIGHT", 8, 0)
+      row.down = button(frame, "Down", 50, function()
+        closeMenu()
+        if i < #cdb.rules then cdb.rules[i], cdb.rules[i + 1] = cdb.rules[i + 1], cdb.rules[i] end
+        refreshRolls()
+      end)
+      row.down:SetPoint("LEFT", row.up, "RIGHT", 2, 0)
+      row.remove = button(frame, "X", 24, function()
+        closeMenu()
+        tremove(cdb.rules, i)
+        refreshRolls()
+      end)
+      row.remove:SetPoint("LEFT", row.down, "RIGHT", 2, 0)
+      rollsPanel.rows[i] = row
+    end
+
+    rollsPanel.add = button(rollsPanel, "Add a rule", 110, function()
+      closeMenu()
+      if #cdb.rules < MAX_RULES then cdb.rules[#cdb.rules + 1] = { when = "any", roll = "ask" } end
+      refreshRolls()
+    end)
+    rollsPanel.add:SetPoint("TOPLEFT", 38, -134 - MAX_RULES * ROW_HEIGHT)
+    rollsPanel.items = note(rollsPanel, " ", 16, -168 - MAX_RULES * ROW_HEIGHT)
+
+    rollsPanel:SetScript("OnShow", refreshRolls)
+    rollsPanel:SetScript("OnHide", closeMenu)
+    rollsPanel.menu, rollsPanel.catcher = menu, catcher
+  end
+
+  function buildPanels()
+    buildMenu()
+    buildPanel()
+    buildRolls()
+    if Settings and Settings.RegisterCanvasLayoutCategory then
+      category = Settings.RegisterCanvasLayoutCategory(panel, "Plunder")
+      if Settings.RegisterCanvasLayoutSubcategory then
+        rollsCategory = Settings.RegisterCanvasLayoutSubcategory(category, rollsPanel, "Automatic rolls")
+      end
+      Settings.RegisterAddOnCategory(category)
+    end
+    refreshPanel()
+    refreshRolls()
+  end
+end
+
+---------------------------------------------------------------------------
+-- Commands
+---------------------------------------------------------------------------
+local HELP = {
+  "/plunder  -  open the settings",
+  "/plunder rolls  -  open the automatic rolls page",
+  "/plunder roll [item] need, greed, pass, de, ask or none  -  give an item its own roll; with just the item, say what would be rolled",
+  "/plunder leave [item]  -  keep a kind of container closed, or let it open again",
+  "/plunder test  -  show two sample toasts",
+  "/plunder debug  -  print what Plunder sees and why it holds back",
+}
+local ROLL_WORD = { need = "need", greed = "greed", pass = "pass", de = "de", disenchant = "de", ask = "ask" }
+
+-- Open the settings window at one of our pages. The game blocks addons from
+-- opening it during combat (and blames the addon), so in a fight it waits
+-- and opens when the fight ends.
+local settingsWaiting
+
+local function openSettings(which)
+  if not which then
+    say("the settings window isn't available here.")
+  elseif InCombatLockdown() then
+    settingsWaiting = which
+    say("the settings can't be opened in a fight. They'll open when it ends.")
+  else
+    settingsWaiting = nil
+    pcall(Settings.OpenToCategory, which:GetID())
+  end
+end
+on("PLAYER_REGEN_ENABLED", function()
+  if settingsWaiting then openSettings(settingsWaiting) end
+end)
+
+-- The item link in what was typed, its ID, and the words after it.
+local function linked(rest)
+  local from, to = rest:find("|Hitem:.-|h.-|h")
+  if not from then return end
+  local link = rest:sub(from, to)
+  local colored = rest:match("(|c%x%x%x%x%x%x%x%x" .. link:gsub("%p", "%%%0") .. "|r)")
+  local after = rest:sub(to + 1):gsub("^|r", "")
+  return colored or link, itemID(link), strtrim(after):lower()
+end
+
+local function rollCommand(rest)
+  local link, id, word = linked(rest)
+  if not id then
+    if rest ~= "" then
+      say("shift-click an item into the chat box after /plunder roll, then say need, greed, pass, de, ask or none.")
+      return
+    end
+    local own = {}
+    for itemId, roll in pairs(cdb.items) do
+      local info = getInfo and { pcall(getInfo, itemId) } or {}
+      own[#own + 1] = format("%s: %s", (info[1] and text(info[3])) or ("item " .. itemId), ROLL_LABEL[roll])
+    end
+    table.sort(own)
+    if #own == 0 then
+      say("no item has a roll of its own. Shift-click one into the chat box after /plunder roll, then say need, greed, pass, de or ask.")
+    else
+      say("items with a roll of their own: %s.", table.concat(own, ", "))
+    end
+    return
+  end
+  if word == "" then
+    local item = W.describe(link)
+    if not item then
+      say("%s: the game hasn't loaded that item yet. Try again in a moment.", link)
+      return
+    end
+    local roll, why = W.decide(item)
+    say("%s: Plunder would %s (%s).%s", link, roll == "ask" and "ask you" or ("roll " .. ROLL_LABEL[roll]), why,
+      cdb.rolls and "" or " Automatic rolls are switched off.")
+  elseif word == "none" or word == "clear" then
+    cdb.items[id] = nil
+    say("%s is off your list: the rules decide.", link)
+  elseif ROLL_WORD[word] then
+    cdb.items[id] = ROLL_WORD[word]
+    say("%s is on your list: %s.", link, ROLL_LABEL[ROLL_WORD[word]])
+  else
+    say("say need, greed, pass, de, ask or none after the item.")
+  end
+  refreshRolls()
+end
+
+local function leaveCommand(rest)
+  local link, id = linked(rest)
+  if not id then
+    local kept = {}
+    for _, name in pairs(db.leave) do kept[#kept + 1] = tostring(name) end
+    table.sort(kept)
+    if #kept > 0 then say("kept closed: %s.", table.concat(kept, ", ")) end
+    say("Shift-click a container into the chat box after /plunder leave to keep that kind closed, or to let it open again.")
+    return
+  end
+  if db.leave[id] then
+    db.leave[id] = nil
+    say("%s will be opened again.", link)
+    W.lookAgain()
+  else
+    db.leave[id] = link:match("%[(.-)%]") or ("item " .. id)
+    say("%s stays closed from now on.", link)
+  end
+end
+
+-- Debug is saved for the account: it stays on over a /reload, until it is
+-- switched off again.
+function switchDebug(on)
+  debugging = on and true or false
+  db.debug = debugging
+  if panel then panel.debug:SetChecked(debugging) end
+  say("debug %s.", debugging and "on" or "off")
+  if not debugging then return end
+  say("The game's Auto Loot is %s. Fast loot %s, opening %s, toasts %s, automatic rolls %s, trade summary: %s.",
+    W.autoLootOn() and "on" or "off", db.fast and "on" or "off", db.open and "on" or "off",
+    db.toasts and "on" or "off", cdb.rolls and "on" or "off", TRADE_LABEL[db.trade]:lower())
+end
+
+SLASH_PLUNDER1 = "/plunder"
+SlashCmdList.PLUNDER = function(msg)
+  if not (db and panel) then
+    say("didn't finish loading. Try /reload, and check for errors.")
+    return
+  end
+  msg = strtrim(msg or "")
+  local word, rest = msg:match("^(%S*)%s*(.-)$")
+  word = word:lower()
+  if word == "" then
+    openSettings(category)
+  elseif word == "rolls" then
+    openSettings(rollsCategory or category)
+  elseif word == "roll" then
+    rollCommand(rest)
+  elseif word == "leave" then
+    leaveCommand(rest)
+  elseif word == "test" then
+    W.toast("|cff1eff00[A sample of loot]|r x2")
+    W.toast("12 Silver, 40 Copper", "Interface\\Icons\\INV_Misc_Coin_01")
+    say("two sample toasts are showing. Move them from the settings page.")
+  elseif word == "debug" then
+    switchDebug(not debugging)
+  elseif word == "help" then
+    for _, line in ipairs(HELP) do say("%s", line) end
+  else
+    say("no command called %s. Type /plunder help for commands.", word)
+  end
+end
+
+---------------------------------------------------------------------------
+-- Startup
+---------------------------------------------------------------------------
+local events = CreateFrame("Frame")
+pcall(events.RegisterEvent, events, "ADDON_LOADED")
+pcall(events.RegisterEvent, events, "PLAYER_LOGIN")
+for e in pairs(HANDLERS) do pcall(events.RegisterEvent, events, e) end
+
+events:SetScript("OnEvent", function(_, event, ...)
+  if event == "ADDON_LOADED" then
+    if ... == ADDON then loadSettings() end
+  elseif event == "PLAYER_LOGIN" then
+    if not db then return end
+    W.buildToasts()
+    buildPanels()
+    W.hookTooltip()
+    if debugging then say("debug is on. /plunder debug or the settings page switches it off.") end
+  elseif db and panel then
+    -- Some values are hidden on Forever and error when tested, so each
+    -- handler runs under pcall: a hidden value is skipped.
+    for _, fn in ipairs(HANDLERS[event]) do
+      local ok, err = pcall(fn, ...)
+      if not ok then dbg("%s: %s", event, tostring(err)) end
+    end
+  end
+end)
