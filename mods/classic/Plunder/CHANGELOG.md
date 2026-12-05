@@ -1,5 +1,9 @@
 # Plunder changelog
 
+## 0.2.1 (2026-12-05)
+
+- A toast for coins is now one line with each coin's own picture: the gold, silver and copper you got, each number followed by its coin. Coins you got none of are left out. The single gold coin beside the line is gone.
+
 ## 0.2.0 (2026-12-05)
 
 - A minimap button. Left-click it for one list with a tick for each part of Plunder: fast loot, opening clams and crates, loot toasts, automatic rolls and the trade summary. Click a line to switch that part on or off; the list stays open until you click somewhere else.

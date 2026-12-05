@@ -51,6 +51,7 @@ LOOT_ITEM = "%s receives loot: %s."
 LOOT_ITEM_MULTIPLE = "%s receives loot: %sx%d."
 LOOT_ITEM_CREATED_SELF = "You create: %s."
 YOU_LOOT_MONEY = "You loot %s"
+GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "%d Gold", "%d Silver", "%d Copper"
 LOOT_MONEY_SPLIT = "Your share of the loot is %s."
 LOCKED = "Locked"
 ERR_INV_FULL = "Inventory is full."
@@ -290,6 +291,7 @@ function widget(kind, name, parent, template)
   function w:RegisterEvent(e) events[e] = self end
   function w:SetText(t) self.text = t == nil and "" or tostring(t) end
   function w:GetText() return self.text end
+  function w:SetTexture(t) self.texture = t end
   function w:SetChecked(v) self.checked = not not v end
   function w:GetChecked() return self.checked end
   function w:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
@@ -459,6 +461,18 @@ function toasts()
   local t = {}
   for _, line in ipairs(PlunderToasts.lines) do
     if line:IsShown() then t[#t + 1] = plain(line.label:GetText()) end
+  end
+  return t
+end
+-- The same, with each coin's picture written as (gold), (silver) or (copper),
+-- and "icon:" in front of a line that has a picture at its left.
+function coinToasts()
+  local t = {}
+  for _, line in ipairs(PlunderToasts.lines) do
+    if line:IsShown() then
+      local words = line.label:GetText():gsub("|TInterface\\MoneyFrame\\UI%-(%a+)Icon:0:0:2:0|t", function(coin) return "(" .. coin:lower() .. ")" end)
+      t[#t + 1] = ((type(line.icon.texture) == "string" or type(line.icon.texture) == "number") and "icon:" or "") .. words
+    end
   end
   return t
 end
@@ -792,10 +806,46 @@ SCENARIOS = {
   login()
   fire("CHAT_MSG_MONEY", "You loot 3 Silver, 20 Copper")
   fire("CHAT_MSG_MONEY", "Your share of the loot is 1 Silver, 5 Copper.")
-  ok(list(toasts()) == "3 Silver, 20 Copper | 1 Silver, 5 Copper", list(toasts()))
+  ok(list(coinToasts()) == "3(silver) 20(copper) | 1(silver) 5(copper)", "one line, each coin with its own picture: " .. list(coinToasts()))
+  ok(PlunderToasts.lines[1].label:GetText() == "3|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t 20|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t", PlunderToasts.lines[1].label:GetText())
   login({ toastMoney = false })
   fire("CHAT_MSG_MONEY", "You loot 3 Silver, 20 Copper")
   ok(#toasts() == 0, list(toasts()))
+''',
+"a coin toast leaves out the coins you got none of": r'''
+  login()
+  fire("CHAT_MSG_MONEY", "You loot 2 Gold, 5 Copper")
+  fire("CHAT_MSG_MONEY", "You loot 1 Gold, 14 Silver, 7 Copper")
+  fire("CHAT_MSG_MONEY", "You loot 40 Copper")
+  fire("CHAT_MSG_MONEY", "You loot 1,250 Gold, 3 Silver")
+  ok(list(coinToasts()) == "2(gold) 5(copper) | 1(gold) 14(silver) 7(copper) | 40(copper) | 1250(gold) 3(silver)", list(coinToasts()))
+''',
+"a coin toast after an item toast has no picture left over at its side": r'''
+  login()
+  getLoot(101)
+  fire("CHAT_MSG_MONEY", "You loot 3 Silver")
+  local t = coinToasts()
+  ok(t[1]:find("^icon:") and t[2] == "3(silver)", "the item keeps its picture, the coins have theirs in the line: " .. list(t))
+  advance(6)
+  fire("CHAT_MSG_MONEY", "You loot 4 Silver")
+  ok(list(coinToasts()) == "4(silver)", "and the first line doesn't keep the item's: " .. list(coinToasts()))
+''',
+"coins are read in the game's own language": r'''
+  YOU_LOOT_MONEY, LOOT_MONEY_SPLIT = "Vous ramassez %s", "Votre part du butin : %s."
+  GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = "%d Or", "%d Argent", "%d Cuivre (pc.)"
+  login()
+  fire("CHAT_MSG_MONEY", "Vous ramassez 1 Or, 3 Argent, 20 Cuivre (pc.)")
+  fire("CHAT_MSG_MONEY", "Votre part du butin : 2 Argent.")
+  ok(list(coinToasts()) == "1(gold) 3(silver) 20(copper) | 2(silver)", list(coinToasts()))
+''',
+"coins the addon can't count show as the game wrote them, with a coin beside them": r'''
+  login()
+  fire("CHAT_MSG_MONEY", "You loot a handful of buttons")
+  ok(list(coinToasts()) == "icon:a handful of buttons", list(coinToasts()))
+  GOLD_AMOUNT, SILVER_AMOUNT, COPPER_AMOUNT = nil, nil, 7
+  login()
+  fire("CHAT_MSG_MONEY", "You loot 3 Silver, 20 Copper")
+  ok(list(coinToasts()) == "icon:3 Silver, 20 Copper", "a game without the coin words: " .. list(coinToasts()))
 ''',
 "your group's loot shows only if you ask for it, with who got it": r'''
   login()
@@ -825,6 +875,7 @@ SCENARIOS = {
   login()
   local o = cmd("test")
   ok(#toasts() >= 2, list(toasts()))
+  ok(coinToasts()[2] == "12(silver) 40(copper)", "the coin sample looks like the real thing: " .. list(coinToasts()))
   ok(o:find("toast"), o)
 ''',
 "the toasts can be moved, and stay where you put them": r'''

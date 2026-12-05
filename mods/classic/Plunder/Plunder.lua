@@ -462,6 +462,46 @@ do
   local OTHER, OTHER_MANY = pattern(LOOT_ITEM), pattern(LOOT_ITEM_MULTIPLE)
   local MONEY, SHARE = pattern(YOU_LOOT_MONEY), pattern(LOOT_MONEY_SPLIT)
 
+  -- The three coins, with the game's own words for an amount of each
+  -- ("%d Gold") turned into a pattern that finds the number in a chat line.
+  local COINS = {
+    { words = GOLD_AMOUNT, icon = "Interface\\MoneyFrame\\UI-GoldIcon" },
+    { words = SILVER_AMOUNT, icon = "Interface\\MoneyFrame\\UI-SilverIcon" },
+    { words = COPPER_AMOUNT, icon = "Interface\\MoneyFrame\\UI-CopperIcon" },
+  }
+  for _, coin in ipairs(COINS) do
+    local fmt = coin.words
+    local from, to
+    if type(fmt) == "string" then from, to = fmt:find("%%%d?%$?d") end
+    if from then
+      local function exact(s) return (s:gsub("%p", "%%%0")) end
+      coin.pattern = exact(fmt:sub(1, from - 1)) .. "(%d[%d%.,]*)" .. exact(fmt:sub(to + 1))
+    end
+  end
+
+  -- One line for an amount of money: each coin's number with its own
+  -- picture after it, leaving out the coins there are none of.
+  function W.coinLine(gold, silver, copper)
+    local parts = {}
+    for i, n in ipairs({ gold, silver, copper }) do
+      if n > 0 then parts[#parts + 1] = n .. "|T" .. COINS[i].icon .. ":0:0:2:0|t" end
+    end
+    return table.concat(parts, " ")
+  end
+
+  -- The same from the game's words ("3 Silver, 20 Copper"), or nil when
+  -- no amount can be read from them.
+  local function coinsIn(words)
+    local amounts, any = {}, false
+    for i, coin in ipairs(COINS) do
+      local n = coin.pattern and words:match(coin.pattern)
+      n = n and tonumber((n:gsub("%D", ""))) or 0
+      amounts[i] = n
+      any = any or n > 0
+    end
+    if any then return W.coinLine(amounts[1], amounts[2], amounts[3]) end
+  end
+
   local function render()
     local first = math.max(1, #active - MAX_LINES + 1)
     for i = 1, MAX_LINES do
@@ -515,7 +555,10 @@ do
     if not (db.toasts and db.toastMoney) then return end
     msg = text(msg)
     if not msg then return end
-    W.toast((MONEY and msg:match(MONEY)) or (SHARE and msg:match(SHARE)) or msg, COIN)
+    local words = (MONEY and msg:match(MONEY)) or (SHARE and msg:match(SHARE)) or msg
+    local line = coinsIn(words)
+    -- Words that can't be counted show as the game wrote them, beside a coin.
+    W.toast(line or words, not line and COIN or nil)
   end)
 
   local function place()
@@ -1608,7 +1651,7 @@ SlashCmdList.PLUNDER = function(msg)
     leaveCommand(rest)
   elseif word == "test" then
     W.toast("|cff1eff00[A sample of loot]|r x2")
-    W.toast("12 Silver, 40 Copper", "Interface\\Icons\\INV_Misc_Coin_01")
+    W.toast(W.coinLine(0, 12, 40))
     say("two sample toasts are showing. /plunder move lets you drag them somewhere else.")
   elseif word == "move" then
     if W.moveToasts() then
