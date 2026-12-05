@@ -3083,7 +3083,17 @@
       }
      },
      "name": "Snapjaw Crocolisk",
-     "spells": {}
+     "spells": {
+      "3604": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Stranglethorn Vale"
+     ]
     },
     "11520": {
      "in": [
@@ -10314,16 +10324,16 @@
      "name": "Bruuz",
      "spells": {
       "3147": {
-       "at": "2026-11-28",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 19,
-       "spawns": 2
+       "n": 23,
+       "spawns": 3
       },
       "3604": {
-       "at": "2026-11-28",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 19,
-       "spawns": 2
+       "n": 23,
+       "spawns": 3
       }
      },
      "zones": [
@@ -16291,10 +16301,10 @@
      "name": "Redridge Brute",
      "spells": {
       "7165": {
-       "at": "2026-11-28",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 6
+       "n": 7,
+       "spawns": 7
       }
      },
      "zones": [
@@ -22444,16 +22454,16 @@
      "name": "Brinescale Skirmisher",
      "spells": {
       "6548": {
-       "at": "2026-11-27",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 17,
-       "spawns": 9
+       "n": 18,
+       "spawns": 10
       },
       "7165": {
-       "at": "2026-12-03",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 256,
-       "spawns": 209
+       "n": 265,
+       "spawns": 218
       }
      },
      "zones": [
@@ -22857,7 +22867,10 @@
       }
      },
      "name": "Glade Viper",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Riverglades"
+     ]
     },
     "263315": {
      "levels": {
@@ -22943,7 +22956,17 @@
       }
      },
      "name": "Low Plains Buzzard",
-     "spells": {}
+     "spells": {
+      "8139": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Riverglades"
+     ]
     },
     "263348": {
      "levels": {
@@ -24705,7 +24728,17 @@
       }
      },
      "name": "Outraged Pillager",
-     "spells": {}
+     "spells": {
+      "8078": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "268624": {
      "levels": {
@@ -28857,12 +28890,15 @@
      "name": "Thornstarter Igleg",
      "spells": {
       "21335": {
-       "at": "2026-11-26",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 2
+       "n": 3,
+       "spawns": 3
       }
-     }
+     },
+     "zones": [
+      "Mulgore"
+     ]
     },
     "276171": {
      "levels": {
@@ -34343,10 +34379,10 @@
      "name": "Burning Blade Fanatic",
      "spells": {
       "5262": {
-       "at": "2026-12-03",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 196,
-       "spawns": 60
+       "n": 202,
+       "spawns": 62
       }
      },
      "zones": [
@@ -34381,10 +34417,10 @@
      "name": "Burning Blade Apprentice",
      "spells": {
       "12746": {
-       "at": "2026-12-02",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 58,
-       "spawns": 57
+       "n": 59,
+       "spawns": 58
       },
       "20791": {
        "at": "2026-12-03",
@@ -34443,16 +34479,16 @@
        "spawns": 2
       },
       "20791": {
-       "at": "2026-11-26",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 38,
-       "spawns": 4
+       "n": 39,
+       "spawns": 5
       },
       "20798": {
-       "at": "2026-12-02",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 14,
-       "spawns": 10
+       "n": 15,
+       "spawns": 11
       }
      },
      "zones": [
@@ -34769,10 +34805,10 @@
      "name": "Corrupted Scorpid",
      "spells": {
       "11918": {
-       "at": "2026-11-27",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 2,
+       "spawns": 2
       }
      },
      "zones": [
@@ -35121,10 +35157,10 @@
      "name": "Thunderhead",
      "spells": {
       "5401": {
-       "at": "2026-12-02",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 83,
-       "spawns": 15
+       "n": 95,
+       "spawns": 18
       }
      },
      "zones": [
@@ -35159,10 +35195,10 @@
      "name": "Stormsnout",
      "spells": {
       "5401": {
-       "at": "2026-11-30",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 2
+       "n": 6,
+       "spawns": 3
       }
      },
      "zones": [
@@ -35444,10 +35480,10 @@
      "name": "Greater Thunderhawk",
      "spells": {
       "8078": {
-       "at": "2026-11-29",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 3
+       "n": 10,
+       "spawns": 5
       }
      },
      "zones": [
@@ -35748,7 +35784,17 @@
       }
      },
      "name": "Bristleback Hunter",
-     "spells": {}
+     "spells": {
+      "6660": {
+       "at": "2026-12-04",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
     },
     "3260": {
      "levels": {
@@ -35812,10 +35858,10 @@
        "spawns": 2
       },
       "782": {
-       "at": "2026-11-28",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 3
+       "n": 6,
+       "spawns": 4
       }
      },
      "zones": [
@@ -41033,7 +41079,10 @@
       }
      },
      "name": "Wildthorn Stalker",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Ashenvale"
+     ]
     },
     "3820": {
      "levels": {
@@ -46602,7 +46651,10 @@
       }
      },
      "name": "Overlord Mok'Morokk",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Dustwallow Marsh"
+     ]
     },
     "4502": {
      "levels": {
@@ -59699,10 +59751,10 @@
      "name": "Lost One Hunter",
      "spells": {
       "6660": {
-       "at": "2026-11-27",
+       "at": "2026-12-04",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 4,
+       "spawns": 2
       }
      },
      "zones": [
