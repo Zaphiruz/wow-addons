@@ -17,6 +17,11 @@ and release commands for people; this file is how we work on it.
 - Look up Blizzard's own UI code in the `classic_era` branch of
   https://github.com/Gethe/wow-ui-source before relying on an event, function
   or template. Names differ from retail, and a wrong one can break loading.
+- Item and spell numbers come from Wowhead, which has a section for each game:
+  `wowhead.com/classic/...` and `wowhead.com/forever/...` (Forever's own items
+  are numbered 24xxxx to 28xxxx). It refuses `curl` (403): open a page in the
+  browser and read it there. A list page holds its rows in `listviewitems`,
+  and `nether.wowhead.com/<game>/tooltip/item/<id>` gives one item's tooltip.
 
 ### Forever
 
@@ -153,6 +158,10 @@ confirmations (`ConfirmBindOnUse`) and Logout in Downcast and Hawker 0.2.0.
   point, so put a new section's locals inside `do ... end` and declare only
   what the rest of the file calls outside it, as "Sending to the database"
   and the bestiary do.
+- A page under an addon's settings page (`Settings.RegisterCanvasLayoutSubcategory`)
+  is shown by the settings window when it is picked and hidden when another
+  is (from Blizzard's source, both games). Hide it when it is made and fill
+  it from `OnShow`, as Shipshape's category pages do.
 - A template's own scripts are replaced by `SetScript`. `SearchBoxTemplate`
   (in both games) shows its grey hint and clear button from `OnTextChanged`,
   so add to it with `HookScript`. The bestiary's dropdowns are Gander's own

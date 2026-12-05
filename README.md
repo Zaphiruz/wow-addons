@@ -14,7 +14,7 @@ World of Warcraft addons, released to CurseForge from this repository.
 | [Hopscotch](mods/classic/Hopscotch) | Classic Era, Forever | Counts every hop off the ground, for each character and the whole account |
 | [Huzzah](mods/classic/Huzzah) | Classic Era, Forever | Emotes and sends a message when your group, guild, a stranger nearby or you level up |
 | [Plunder](mods/classic/Plunder) | Classic Era, Forever | Looting without the fuss: fast loot, clams and crates opened for you, your loot shown on screen, group rolls by your own rules, and a summary of each trade |
-| [Shipshape](mods/classic/Shipshape) | Classic Era, Forever | A small window that lists the buffs your group is missing and the items you still have to use; click a row to cast or use it |
+| [Shipshape](mods/classic/Shipshape) | Classic Era, Forever | A small window that lists the buffs your group is missing and the oils, elixirs, potions, scrolls and food in your bags you haven't used; click a row to cast or use it |
 | [Storied](mods/classic/Storied) | Classic Era, Forever | Remembers your gear's history, who you grouped with and who helped you, and your level-ups and deaths |
 
 ## Layout

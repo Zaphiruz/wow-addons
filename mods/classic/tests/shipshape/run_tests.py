@@ -64,6 +64,23 @@ spell("Fear Ward", 600, { 6346 })
 spell("Inner Fire", 600, { 588, 7128, 602, 1006, 10951, 10952 })
 spell("Touch of Weakness", 120, { 2652, 19261, 19262, 19264, 19265, 19266 })
 spell("Arcane Intellect", 1800, { 1459 })
+spell("Arcane Brilliance", 3600, { 23028 }, true)
+spell("Dampen Magic", 600, { 604 })
+spell("Mage Armor", 1800, { 6117 }); spell("Ice Armor", 1800, { 7302 }); spell("Frost Armor", 1800, { 168 })
+spell("Blessing of Might", 300, { 19740 }); spell("Blessing of Wisdom", 300, { 19742 }); spell("Blessing of Kings", 300, { 20217 })
+spell("Devotion Aura", 0, { 465 }); spell("Retribution Aura", 0, { 7294 })
+spell("Trueshot Aura", 1800, { 19506 })
+spell("Aspect of the Hawk", 0, { 13165 }); spell("Aspect of the Monkey", 0, { 13163 }); spell("Aspect of the Cheetah", 0, { 5118 })
+spell("Lightning Shield", 600, { 324 })
+spell("Windfury Weapon", 0, { 8232 }); spell("Rockbiter Weapon", 0, { 8017 })
+SPELLS[8232].enchants, SPELLS[8017].enchants = true, true  -- these go on your weapon, not on you
+spell("Battle Shout", 120, { 6673 })
+-- What food leaves: Well Fed (many spells share the name) or a buff of its own.
+spell("Well Fed", 900, { 19705, 24799 })
+spell("Increased Agility", 600, { 18192 })
+spell("Food", 0, { 433 })
+spell("Fire Protection", 3600, { 17543 })
+spell("Strength", 1800, { 12179 })
 known = {}
 function learn(...) for _, id in ipairs({ ... }) do assert(SPELLS[id], "no spell " .. id); known[id] = true end end
 function forget(...) for _, id in ipairs({ ... }) do known[id] = nil end end
@@ -140,11 +157,16 @@ C_UnitAuras = {
   end,
 }
 -- A unit gets a buff; left is the minutes it has left (its full time if not given).
-function buff(unit, name, left)
+local function lowestId(name)
+  local low
+  for id, s in pairs(SPELLS) do if s.name == name and (not low or id < low) then low = id end end
+  return low
+end
+function buff(unit, name, left, id)
   local s = assert(byName(name), "no spell called " .. name)
   local u = assert(units[unit], "nobody is " .. unit)
   for i = #u.auras, 1, -1 do if u.auras[i].name == name then table.remove(u.auras, i) end end
-  table.insert(u.auras, { name = name, dur = s.dur, ends = now + (left and left * 60 or s.dur) })
+  table.insert(u.auras, { name = name, id = id or lowestId(name), dur = s.dur, ends = now + (left and left * 60 or s.dur) })
   fire("UNIT_AURA", unit)
 end
 function unbuff(unit, name)
@@ -180,15 +202,48 @@ ITEMS = {
   [18262] = { name = "Elemental Sharpening Stone", spell = 25122, sub = 0, weapon = true },
   [2589] = { name = "Linen Cloth", class = 7, sub = 5 },
 }
+-- More from Shipshape's own lists: a potion, an oil, a poison, food, and every scroll.
+ITEMS[13457] = { name = "Greater Fire Protection Potion", spell = 17543, sub = 1 }
+ITEMS[3829] = { name = "Frost Oil", spell = 25122, sub = 6, weapon = true }
+ITEMS[2892] = { name = "Deadly Poison", spell = 25122, sub = 0, weapon = true }
+ITEMS[13928] = { name = "Grilled Squid", spell = 433, sub = 5, buff = "Increased Agility" }
+ITEMS[12218] = { name = "Monster Omelet", spell = 433, sub = 5, buff = "Well Fed", buffId = 24799 }
+ITEMS[13930] = { name = "Filet of Redgill", spell = 433, sub = 5, buff = "Well Fed", buffId = 24799 }
+SCROLLS = { 954, 955, 1180, 1181, 1477, 1478, 1711, 1712, 2289, 2290, 3012, 3013, 4419, 4421, 4422, 4424, 4425, 4426,
+            10305, 10306, 10307, 10308, 10309, 10310 }
+for i, id in ipairs(SCROLLS) do ITEMS[id] = { name = format("Scroll %02d", i), spell = 12179, sub = 4 } end
+-- Items that are on none of Shipshape's lists.
 for i = 1, 9 do ITEMS[9000 + i] = { name = "Elixir number " .. i, spell = 17538, sub = 2 } end
-bag, unloaded = {}, {}
+ITEMS[9101] = { name = "Strange Oil", spell = 25122, sub = 6, weapon = true }
+ITEMS[9102] = { name = "Odd Stone", spell = 25122, sub = 0, weapon = true }
+-- bag is the backpack and bag2 the bag next to it: item number -> how many.
+bag, bag2, unloaded, secretBags = {}, {}, {}, false
+local function slotsOf(b)
+  local t = b == 0 and bag or (b == 1 and bag2 or {})
+  local ids = {}
+  for id, n in pairs(t) do if n > 0 then ids[#ids + 1] = id end end
+  table.sort(ids)
+  return ids, t
+end
+bagReads = 0  -- how often the addon looks into a bag
+C_Container = {
+  GetContainerNumSlots = function(b) bagReads = bagReads + 1; return #slotsOf(b) + 2 end,
+  GetContainerItemInfo = function(b, slot)
+    local ids, t = slotsOf(b)
+    local id = ids[slot]
+    if not id then return nil end
+    if secretBags then return { itemID = SECRET, stackCount = SECRET } end
+    return { itemID = id, stackCount = t[id] }
+  end,
+}
 function link(id) return "|cffffffff|Hitem:" .. id .. "::::::::60:::::|h[" .. ITEMS[id].name .. "]|h|r" end
 function have(id, n) bag[id] = n; fire("BAG_UPDATE_DELAYED") end
 -- The game hears about an item it didn't have the details of.
 function arrive(id) unloaded[id] = nil; fire("GET_ITEM_INFO_RECEIVED", id, true) end
 local function itemID(x) return type(x) == "number" and x or tonumber(tostring(x):match("item:(%d+)")) end
 C_Item = {
-  GetItemCount = function(x) return bag[itemID(x)] or 0 end,
+  GetItemCount = function(x) local id = itemID(x); return (bag[id] or 0) + (bag2[id] or 0) end,
+  DoesItemExistByID = function(x) return ITEMS[itemID(x)] ~= nil end,
   GetItemNameByID = function(x) local id = itemID(x); local it = ITEMS[id]; if it and not unloaded[id] then return it.name end end,
   GetItemIconByID = function(x) local it = ITEMS[itemID(x)]; return it and ("icon:" .. it.name) end,
   GetItemSpell = function(x)
@@ -220,6 +275,7 @@ function carry(id) cursor = { "item", id, link(id) } end
 -- World of Warcraft: Forever: a weapon's enchants are asked for by slot.
 function forever()
   tocVersion = 16001
+  ITEMS[250327] = { name = "Elixir of Tomorrow", spell = 17539, sub = 2 }  -- one of Forever's own
   GetWeaponEnchantInfo = nil
   C_Item.GetWeaponEnchantInfo = function(slot)
     assert(slot == 0, "asked about another weapon slot: " .. tostring(slot))
@@ -259,6 +315,14 @@ function widget(kind, name, parent, template)
   function w:Hide() guard(self, "Hide"); self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
   function w:SetShown(v) if v then self:Show() else self:Hide() end end
   function w:IsShown() return self.shown end
+  function w:IsVisible()
+    local f = self
+    while f do
+      if not f.shown then return false end
+      f = rawget(f, "parent")
+    end
+    return true
+  end
   function w:SetAlpha(a) self.alpha = a end
   function w:GetAlpha() return self.alpha end
   function w:SetScale(v) guard(self, "SetScale"); self.scale = v end
@@ -309,6 +373,12 @@ function CreateFrame(kind, name, parent, template)
   return w
 end
 UIParent = widget("Frame", "UIParent")
+Minimap = widget("Frame", "Minimap")
+function Minimap:GetCenter() return 100, 100 end
+function Minimap:GetWidth() return 140 end
+function Minimap:GetEffectiveScale() return 1 end
+cursorX, cursorY = 0, 0
+function GetCursorPosition() return cursorX, cursorY end
 
 -- The game shows and hides a frame by a rule, even in a fight.
 drivers = {}
@@ -338,12 +408,20 @@ function GameTooltip:IsOwned(f) return self.owner == f end
 
 -- The game's settings window.
 categories, opened = {}, nil
+subpages, subOrder = {}, {}  -- the pages under Shipshape: title -> frame, and the titles in order
 Settings = {
   RegisterCanvasLayoutCategory = function(frame, name)
     local c = { frame = frame, name = name, id = 77 }
     function c:GetID() return self.id end
     table.insert(categories, c)
     return c
+  end,
+  RegisterCanvasLayoutSubcategory = function(parent, frame, name)
+    must(parent == categories[1], "a page under a category that isn't Shipshape's")
+    must(not frame.shown, "a page is shown by the settings window, not before")
+    subpages[name] = frame
+    table.insert(subOrder, name)
+    return { frame = frame, name = name }
   end,
   RegisterAddOnCategory = function(c) c.registered = true end,
   OpenToCategory = function(id)
@@ -356,6 +434,7 @@ function fire(e, ...) local f = events[e]; if f then f.scripts.OnEvent(f, e, ...
 function login(saved, char)
   ShipshapeDB, ShipshapeCharDB = saved, char
   events, timers, categories, drivers = {}, {}, {}, {}
+  subpages, subOrder = {}, {}
   assert(loadstring(ADDON_SRC, "Shipshape.lua"))("Shipshape")
   fire("ADDON_LOADED", "Shipshape")
   fire("PLAYER_LOGIN")
@@ -417,7 +496,7 @@ function click(i, button)
       oil(30)
     else
       bag[id] = bag[id] - 1
-      buff("player", SPELLS[ITEMS[id].spell].name)
+      buff("player", ITEMS[id].buff or SPELLS[ITEMS[id].spell].name, nil, ITEMS[id].buffId)
     end
     fire("BAG_UPDATE_DELAYED")
     return
@@ -427,7 +506,9 @@ function click(i, button)
   table.insert(casts, name .. " on " .. tostring(unit))
   local s, u = byName(name), units[unit]
   if s and u and knownByName(name) and not u.far then
-    if s.group then
+    if s.enchants then
+      oil(30)
+    elseif s.group then
       local done = {}
       for token, x in pairs(units) do if not done[x] and not x.far then done[x] = true; buff(token, name) end end
     else
@@ -463,14 +544,59 @@ function choose(label)
   error("no '" .. label .. "' in the menu: " .. list(menu()), 2)
 end
 function pick(dropdown, label) dropdown:Click(); choose(label) end
--- The items on the settings page, top to bottom: "Name [weapon] [dungeon]".
-function itemList()
+-- The settings window shows one page at a time: open the one with this title.
+function page(title)
+  local p = subpages[title]
+  ok(p, "no page called " .. title .. ": " .. list(subOrder))
+  for _, other in pairs(subpages) do if other ~= p and other.shown then other:Hide() end end
+  p:Show()
+  return p
+end
+local function pageRows(title)
+  local p = subpages[title]
+  ok(p and p:IsVisible(), "the " .. title .. " page isn't open")
   local t = {}
-  for _, row in ipairs(panel().items) do
-    if row.frame:IsShown() then
-      t[#t + 1] = plain(row.name:GetText()) .. (row.weapon.checked and " [weapon]" or "") .. (row.dungeon.checked and " [dungeon]" or "")
-    end
+  for _, row in ipairs(p.rows) do if row.frame.shown then t[#t + 1] = row end end
+  return t
+end
+-- The list on an open page, top to bottom: "[x] Name", with " [+]" when the
+-- line's second box is ticked.
+function lines(title)
+  local t = {}
+  for _, row in ipairs(pageRows(title)) do
+    t[#t + 1] = (row.tick.checked and "[x] " or "[ ] ") .. plain(row.name:GetText()) .. ((row.extra and row.extra.checked) and " [+]" or "")
   end
+  return list(t)
+end
+local function line(title, label)
+  for _, row in ipairs(pageRows(title)) do
+    if plain(row.name:GetText()) == label then return row end
+  end
+  error("no '" .. label .. "' on the " .. title .. " page: " .. lines(title), 3)
+end
+function tickLine(title, label) line(title, label).tick:Click() end
+function extraLine(title, label) line(title, label).extra:Click() end
+function removeLine(title, label) line(title, label).remove:Click() end
+-- The list under the minimap button: "[x] Buffs for others | ...", "" when closed.
+function quick()
+  local t = {}
+  if not (ShipshapeQuickList and ShipshapeQuickList.shown) then return "" end
+  for _, row in ipairs(ShipshapeQuickList.rows) do
+    t[#t + 1] = (row.check.shown and "[x] " or "[ ] ") .. row.label:GetText()
+  end
+  return list(t)
+end
+function flip(words)
+  for _, row in ipairs(ShipshapeQuickList.rows) do
+    if row.label:GetText() == words then row:Click() return end
+  end
+  error("no '" .. words .. "' in the list: " .. quick(), 2)
+end
+-- The mouse goes over the minimap button: the tooltip's lines.
+function tip()
+  ShipshapeMinimapButton.scripts.OnEnter(ShipshapeMinimapButton)
+  local t = {}
+  for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
   return list(t)
 end
 '''
@@ -695,17 +821,18 @@ SCENARIOS = {
   fire("PLAYER_UNGHOST")
   ok(rows() ~= "", "back")
 ''',
-"a class without buffs yet has no window and no errors": r'''
-  me("WARRIOR")
+"a class with no buffs has no buff pages, and no errors": r'''
+  me("ROGUE")
   login()
   ok(rows() == "", rows())
   join("party1", "Bob", "MAGE")
   ok(rows() == "" and printed() == "", "quiet: " .. printed())
-  panel():Show()
-  ok(panel().none:IsShown() and panel().none:GetText():find("Warrior", 1, true), "the page says why: " .. panel().none:GetText())
+  ok(list(subOrder) == "Weapon oils and stones | Elixirs and flasks | Protection potions | Scrolls | Buff food | Other items", list(subOrder))
+  me("WARRIOR")
+  login()
+  ok(subOrder[1] == "Buffs for yourself" and subOrder[2] == "Weapon oils and stones", "a warrior has a buff for himself only: " .. list(subOrder))
   priest()
-  panel():Show()
-  ok(not panel().none:IsShown(), "a priest doesn't see that")
+  ok(list(subOrder) == "Buffs for others | Buffs for yourself | Weapon oils and stones | Elixirs and flasks | Protection potions | Scrolls | Buff food | Other items", list(subOrder))
 ''',
 "buffs on someone who isn't in your group are not read": r'''
   priest()
@@ -738,15 +865,20 @@ SCENARIOS = {
 ''',
 
 # ---- where it shows -------------------------------------------------------
-"shown only in a group, if you say so": r'''
+"version 0.1.0's 'in a group' choice carries over to every category": r'''
   priest({ where = "group" })
   ok(rows() == "", "alone: " .. rows())
   join("party1", "Bob", "MAGE")
   ok(rows() ~= "", "in a group")
   leave("party1"); grouped = false; fire("GROUP_ROSTER_UPDATE")
   ok(rows() == "", "alone again: " .. rows())
+  local p = page("Buffs for others")
+  ok(p.solo.checked == false and p.party.checked == true and p.raid.checked == true, "the boxes say so")
+  ok(page("Buff food").solo.checked == false, "on every page")
+  page("Buffs for others").solo:Click()
+  ok(rows():find("Fortitude", 1, true), "and alone can be ticked again: " .. rows())
 ''',
-"shown only in a dungeon or raid, if you say so": r'''
+"version 0.1.0's 'in a dungeon or raid' choice carries over to every category": r'''
   priest({ where = "instance" })
   join("party1", "Bob", "MAGE")
   ok(rows() == "", "outside: " .. rows())
@@ -758,6 +890,7 @@ SCENARIOS = {
   ok(rows() ~= "", "in a raid")
   enter("pvp")
   ok(rows() == "", "a battleground is neither: " .. rows())
+  ok(page("Buffs for others").instance.checked == true and page("Buffs for yourself").instance.checked == true, "the boxes say so")
 ''',
 
 # ---- only in a dungeon ----------------------------------------------------
@@ -765,9 +898,9 @@ SCENARIOS = {
   priest()
   allBuffed()
   unbuff("player", "Fear Ward"); unbuff("player", "Inner Fire")
-  panel():Show()
-  ok(panel().dungeon.fear.checked == false, "not to start with")
-  panel().dungeon.fear:Click()
+  page("Buffs for others")
+  ok(lines("Buffs for others") == "[x] Power Word: Fortitude | [x] Divine Spirit | [x] Shadow Protection | [x] Fear Ward", "not to start with: " .. lines("Buffs for others"))
+  extraLine("Buffs for others", "Fear Ward")
   ok(ShipshapeCharDB.dungeon.fear == true, "saved")
   ok(rows() == "Inner Fire: you", "Fear Ward waits for a dungeon: " .. rows())
   enter("party")
@@ -775,18 +908,18 @@ SCENARIOS = {
   enter("none")
   ok(rows() == "Inner Fire: you", rows())
   priest(ShipshapeDB, ShipshapeCharDB)
-  panel():Show()
-  ok(panel().dungeon.fear.checked == true and panel().dungeon.fort.checked == false, "remembered")
+  page("Buffs for others")
+  ok(lines("Buffs for others") == "[x] Power Word: Fortitude | [x] Divine Spirit | [x] Shadow Protection | [x] Fear Ward [+]", "remembered: " .. lines("Buffs for others"))
+  extraLine("Buffs for others", "Fear Ward")
+  ok(ShipshapeCharDB.dungeon.fear == nil and rows():find("Fear Ward", 1, true), "and unticked again: " .. rows())
 ''',
 
 # ---- items ----------------------------------------------------------------
-"an item you add is asked for in a dungeon, and a click uses it": r'''
+"an elixir in your bags is asked for in a dungeon, and a click uses it": r'''
   priest()
   allBuffed()
   have(13452, 2)
-  local o = cmd("add " .. link(13452))
-  ok(o:find("[Elixir of the Mongoose]", 1, true) and o:find("dungeon", 1, true), o)
-  ok(rows() == "", "not outside a dungeon: " .. rows())
+  ok(rows() == "", "items wait for a dungeon or raid: " .. rows())
   enter("party")
   ok(rows() == "Elixir of the Mongoose: you", rows())
   click(1)
@@ -800,7 +933,6 @@ SCENARIOS = {
   priest()
   allBuffed()
   have(3825, 1)
-  cmd("add " .. link(3825))
   enter("party")
   ok(rows() == "Elixir of Fortitude: you", rows())
   buff("player", "Health II")
@@ -810,7 +942,6 @@ SCENARIOS = {
   priest()
   allBuffed()
   have(13452, 2)
-  cmd("add " .. link(13452))
   enter("party")
   buff("player", "Elixir of the Mongoose", 30)
   ok(rows() == "", rows())
@@ -821,7 +952,6 @@ SCENARIOS = {
   priest()
   allBuffed()
   have(13452, 1)
-  cmd("add " .. link(13452))
   enter("party")
   buff("player", "Elixir of the Mongoose")
   join("party1", "Bob", "MAGE")
@@ -836,7 +966,6 @@ SCENARIOS = {
 "an item you have none of has no row": r'''
   priest()
   allBuffed()
-  cmd("add " .. link(13452))
   enter("party")
   ok(rows() == "", "none in the bags: " .. rows())
   have(13452, 1)
@@ -849,8 +978,6 @@ SCENARIOS = {
   priest()
   allBuffed()
   have(20749, 3)
-  local o = cmd("add " .. link(20749))
-  ok(o:find("weapon", 1, true), "it guessed this goes on a weapon: " .. o)
   enter("party")
   ok(rows() == "Brilliant Wizard Oil: your weapon", rows())
   click(1)
@@ -867,59 +994,68 @@ SCENARIOS = {
   priest()
   allBuffed()
   have(20749, 3)
-  cmd("add " .. link(20749))
   enter("party")
   enchant = now + 180
   ok(rows() == "", rows())
   advance(90)
   ok(rows() == "Brilliant Wizard Oil: your weapon", rows())
 ''',
-"an item can be asked for everywhere, and told it goes on a weapon": r'''
+"an item you add can be asked for everywhere, and told it goes on a weapon": r'''
   priest()
   allBuffed()
-  have(18262, 2)
-  cmd("add " .. link(18262))
-  panel():Show()
-  ok(itemList() == "Elemental Sharpening Stone [dungeon]", "it didn't know this one is for a weapon: " .. itemList())
-  panel().items[1].dungeon:Click()
-  ok(rows() == "Elemental Sharpening Stone: you", "everywhere now: " .. rows())
+  have(9102, 2)
+  local o = cmd("add " .. link(9102))
+  ok(o:find("[Odd Stone]", 1, true) and o:find("Other items", 1, true), o)
+  local p = page("Other items")
+  ok(lines("Other items") == "[x] Odd Stone", "it didn't know this one is for a weapon: " .. lines("Other items"))
+  ok(rows() == "" and p.instance.checked == true, "only in a dungeon or raid to start with: " .. rows())
+  p.instance:Click()
+  ok(rows() == "Odd Stone: you", "everywhere now: " .. rows())
   click(1)
-  ok(rows() == "Elemental Sharpening Stone: you", "used like a potion it does nothing: " .. rows())
-  panel().items[1].weapon:Click()
-  ok(itemList() == "Elemental Sharpening Stone [weapon]", itemList())
-  ok(rows() == "Elemental Sharpening Stone: your weapon", rows())
+  ok(rows() == "Odd Stone: you", "used like a potion it does nothing: " .. rows())
+  extraLine("Other items", "Odd Stone")
+  ok(lines("Other items") == "[x] Odd Stone [+]", lines("Other items"))
+  ok(rows() == "Odd Stone: your weapon", rows())
   click(1)
-  ok(lastCast() == "Elemental Sharpening Stone on slot 16" and rows() == "", lastCast() .. " / " .. rows())
+  ok(lastCast() == "Odd Stone on slot 16" and rows() == "", lastCast() .. " / " .. rows())
+  oil(nil)
+  tickLine("Other items", "Odd Stone")
+  ok(rows() == "" and ShipshapeCharDB.cats.other.picks[9102] == false, "unticked, it isn't asked for: " .. rows())
   priest(ShipshapeDB, ShipshapeCharDB)
-  panel():Show()
-  ok(itemList() == "Elemental Sharpening Stone [weapon]", "kept for this character: " .. itemList())
+  page("Other items")
+  ok(lines("Other items") == "[ ] Odd Stone [+]", "kept for this character: " .. lines("Other items"))
 ''',
-"an item is added by dropping it on the settings page": r'''
+"an item is added by dropping it on the Other items page": r'''
   priest()
-  panel():Show()
-  ok(itemList() == "", itemList())
-  carry(13452)
-  panel().drop:Click()
-  ok(itemList() == "Elixir of the Mongoose [dungeon]", itemList())
+  local p = page("Other items")
+  ok(lines("Other items") == "" and p.range:GetText() == "Nothing added yet.", lines("Other items") .. " / " .. p.range:GetText())
+  carry(9001)
+  p.drop:Click()
+  ok(lines("Other items") == "[x] Elixir number 1" and p.range:GetText() == "1 to 1 of 1", lines("Other items") .. " / " .. p.range:GetText())
   ok(cursor == nil, "the item is put back")
   out = {}
-  panel().drop:Click()
+  p.drop:Click()
   ok(printed():find("pick up an item", 1, true), "nothing on the mouse: " .. printed())
   cursor = { "spell", 5 }
   out = {}
-  panel().drop:Click()
-  ok(printed():find("pick up an item", 1, true) and itemList() == "Elixir of the Mongoose [dungeon]", printed())
+  p.drop:Click()
+  ok(printed():find("pick up an item", 1, true) and lines("Other items") == "[x] Elixir number 1", printed())
+  carry(9002)
+  p.drop.scripts.OnReceiveDrag(p.drop)
+  ok(lines("Other items") == "[x] Elixir number 1 | [x] Elixir number 2", "let go of on the button: " .. lines("Other items"))
 ''',
 "an item is removed from the page or by command": r'''
   priest()
-  cmd("add " .. link(13452)); cmd("add " .. link(20749))
-  panel():Show()
-  ok(itemList() == "Elixir of the Mongoose [dungeon] | Brilliant Wizard Oil [weapon] [dungeon]", itemList())
-  panel().items[1].remove:Click()
-  ok(itemList() == "Brilliant Wizard Oil [weapon] [dungeon]", itemList())
-  local o = cmd("remove " .. link(20749))
-  ok(o:find("[Brilliant Wizard Oil]", 1, true) and itemList() == "", o .. " / " .. itemList())
-  o = cmd("remove " .. link(20749))
+  cmd("add " .. link(9001)); cmd("add " .. link(9101))
+  page("Other items")
+  ok(lines("Other items") == "[x] Elixir number 1 | [x] Strange Oil [+]", lines("Other items"))
+  tickLine("Other items", "Elixir number 1")
+  removeLine("Other items", "Elixir number 1")
+  ok(lines("Other items") == "[x] Strange Oil [+]", lines("Other items"))
+  ok(ShipshapeCharDB.cats.other.picks[9001] == nil, "its tick goes with it")
+  local o = cmd("remove " .. link(9101))
+  ok(o:find("[Strange Oil]", 1, true) and lines("Other items") == "", o .. " / " .. lines("Other items"))
+  o = cmd("remove " .. link(9101))
   ok(o:find("isn't on your list", 1, true), o)
 ''',
 "what can't be added says why": r'''
@@ -928,49 +1064,56 @@ SCENARIOS = {
   ok(o:find("shift-click", 1, true), "no item given: " .. o)
   o = cmd("add " .. link(2589))
   ok(o:find("can't be used", 1, true) and #ShipshapeCharDB.items == 0, o)
-  cmd("add " .. link(13452))
   o = cmd("add " .. link(13452))
-  ok(o:find("already", 1, true) and #ShipshapeCharDB.items == 1, o)
-  for i = 1, 7 do cmd("add " .. link(9000 + i)) end
+  ok(o:find("already knows", 1, true) and o:find("Elixirs and flasks", 1, true) and #ShipshapeCharDB.items == 0, "one of its own: " .. o)
+  cmd("add " .. link(9001))
+  o = cmd("add " .. link(9001))
+  ok(o:find("already on your list", 1, true) and #ShipshapeCharDB.items == 1, o)
+  for i = 2, 8 do cmd("add " .. link(9000 + i)) end
   ok(#ShipshapeCharDB.items == 8, "eight fit: " .. #ShipshapeCharDB.items)
-  o = cmd("add " .. link(9008))
+  o = cmd("add " .. link(9009))
   ok(o:find("8 items", 1, true) and #ShipshapeCharDB.items == 8, o)
 ''',
 "/shipshape add with no item lists yours": r'''
   priest()
-  cmd("add " .. link(13452)); cmd("add " .. link(20749))
   local o = cmd("add")
-  ok(o:find("[Elixir of the Mongoose]", 1, true) and o:find("[Brilliant Wizard Oil]", 1, true), o)
+  ok(o:find("nothing added yet", 1, true) and o:find("its own lists", 1, true), o)
+  cmd("add " .. link(9001)); cmd("add " .. link(9101))
+  o = cmd("add")
+  ok(o:find("[Elixir number 1]", 1, true) and o:find("[Strange Oil], on your weapon", 1, true), o)
 ''',
 "an item the game hasn't loaded yet gets its row once it has": r'''
   me("PRIEST")
   learn(1244)
-  unloaded[13452] = true
-  bag[13452] = 1
+  unloaded[13452], unloaded[9001] = true, true
+  bag[13452], bag[9001] = 1, 1
   inInstance, instanceType = true, "party"
-  login(nil, { items = { { id = 13452, dungeon = true } } })
+  login(nil, { items = { { id = 9001, dungeon = true } } })
   buff("player", "Power Word: Fortitude")
-  ok(rows() == "", "nothing known about it yet: " .. rows())
-  ok(asked[1] == 13452, "the game is asked for it")
+  ok(rows() == "", "nothing known about them yet: " .. rows())
+  ok(#asked == 2 and list(asked):find("13452", 1, true) and list(asked):find("9001", 1, true), "the game is asked for both: " .. list(asked))
+  advance(10)
+  ok(#asked == 2, "and only once: " .. list(asked))
   arrive(13452)
   ok(rows() == "Elixir of the Mongoose: you", rows())
+  arrive(9001)
+  ok(rows() == "Elixir of the Mongoose: you | Elixir number 1: you", rows())
 ''',
 "the tooltip for an item says how many are left": r'''
   priest()
   allBuffed()
   have(20749, 3); have(13452, 1)
-  cmd("add " .. link(20749)); cmd("add " .. link(13452))
+  bag2[13452] = 2
   enter("party")
   oil(1)
   ok(rows() == "Brilliant Wizard Oil: your weapon | Elixir of the Mongoose: you", rows())
   ok(hover(1) == "Brilliant Wizard Oil | your weapon (1 min left) | 3 in your bags | Click: use it on your weapon", hover(1))
-  ok(hover(2) == "Elixir of the Mongoose | you | 1 in your bags | Click: use it", hover(2))
+  ok(hover(2) == "Elixir of the Mongoose | you | 3 in your bags | Click: use it", "counted over both bags: " .. hover(2))
 ''',
 "a row turned from an item into a spell forgets the item": r'''
   priest()
   allBuffed()
   have(20749, 3)
-  cmd("add " .. link(20749))
   enter("party")
   ok(rows() == "Brilliant Wizard Oil: your weapon", rows())
   unbuff("player", "Inner Fire")
@@ -984,26 +1127,29 @@ SCENARIOS = {
 "an item added in a fight shows up after it": r'''
   priest({ hideInFight = false })
   allBuffed()
-  have(13452, 1)
+  have(9001, 1)
   enter("party")
   fight()
-  local o = cmd("add " .. link(13452))
+  local o = cmd("add " .. link(9001))
   ok(o:find("when the fight ends", 1, true), o)
   ok(rows() == "" and #violations == 0, rows() .. table.concat(violations, "; "))
   peace()
-  ok(rows() == "Elixir of the Mongoose: you", rows())
+  ok(rows() == "Elixir number 1: you", rows())
 ''',
 "a saved item list that makes no sense is tidied": r'''
-  priest(nil, { items = { "oil", { id = "x" }, { id = 13452, weapon = "yes", dungeon = 0 }, { id = 13452 }, { id = 20749, weapon = true, dungeon = false } } })
-  panel():Show()
-  ok(itemList() == "Elixir of the Mongoose [dungeon] | Brilliant Wizard Oil [weapon]", itemList())
+  priest(nil, { items = { "oil", { id = "x" }, { id = 9001, weapon = "yes", dungeon = 0 }, { id = 9001 }, { id = 9101, weapon = true, dungeon = true } } })
+  page("Other items")
+  ok(lines("Other items") == "[x] Elixir number 1 | [x] Strange Oil [+]", lines("Other items"))
+  allBuffed()
+  have(9001, 1)
+  enter("party")
+  ok(rows() == "Elixir number 1: you", "and the elixir isn't taken for a weapon oil: " .. rows())
 ''',
 "Forever: a weapon's enchant is read the new way": r'''
   forever()
   priest()
   allBuffed()
   have(20749, 2)
-  cmd("add " .. link(20749))
   enter("party")
   ok(rows() == "Brilliant Wizard Oil: your weapon", rows())
   click(1)
@@ -1011,15 +1157,12 @@ SCENARIOS = {
   oil(1)
   ok(rows() == "Brilliant Wizard Oil: your weapon", rows())
 ''',
-"a class without buffs yet can still use items": r'''
-  me("WARRIOR")
+"a class with no buffs still gets its items": r'''
+  me("ROGUE")
   login()
-  have(18262, 1)
-  cmd("add " .. link(18262))
-  panel():Show()
-  panel().items[1].weapon:Click()
+  have(18262, 1); have(2892, 5)
   enter("party")
-  ok(rows() == "Elemental Sharpening Stone: your weapon", rows())
+  ok(rows() == "Deadly Poison: your weapon | Elemental Sharpening Stone: your weapon", rows())
 ''',
 
 # ---- fights ---------------------------------------------------------------
@@ -1095,8 +1238,9 @@ SCENARIOS = {
 "a setting changed in a fight takes effect after it": r'''
   priest({ hideInFight = false })
   ok(rows():find("Inner Fire", 1, true), rows())
+  page("Buffs for yourself")
   fight()
-  panel().buffs.inner:Click()
+  tickLine("Buffs for yourself", "Inner Fire")
   ok(printed():find("when the fight ends", 1, true), "it says it's waiting: " .. printed())
   ok(rows():find("Inner Fire", 1, true), "still there in the fight")
   peace()
@@ -1147,38 +1291,32 @@ SCENARIOS = {
 # ---- settings -------------------------------------------------------------
 "each buff has a tick box, kept for this character": r'''
   priest()
-  panel():Show()
-  for _, key in ipairs({ "fort", "spirit", "shadow", "fear", "inner", "touch" }) do
-    ok(panel().buffs[key].checked == true, key .. " starts ticked")
-  end
-  panel().buffs.shadow:Click()
-  panel().buffs.touch:Click()
+  page("Buffs for others")
+  ok(lines("Buffs for others") == "[x] Power Word: Fortitude | [x] Divine Spirit | [x] Shadow Protection | [x] Fear Ward", lines("Buffs for others"))
+  tickLine("Buffs for others", "Shadow Protection")
+  page("Buffs for yourself")
+  ok(lines("Buffs for yourself") == "[x] Inner Fire | [x] Touch of Weakness | [x] Shadowguard (not learned)", lines("Buffs for yourself"))
+  tickLine("Buffs for yourself", "Touch of Weakness")
   ok(rows() == "Power Word: Fortitude: you | Divine Spirit: you | Fear Ward: you | Inner Fire: you", rows())
-  ok(ShipshapeCharDB.off.shadow == true and ShipshapeCharDB.off.touch == true, "saved")
+  ok(ShipshapeCharDB.cats.others.picks.shadow == false and ShipshapeCharDB.cats.self.picks.touch == false, "saved")
   priest(ShipshapeDB, ShipshapeCharDB)
-  panel():Show()
-  ok(panel().buffs.shadow.checked == false and panel().buffs.fort.checked == true, "remembered")
+  page("Buffs for others")
+  ok(lines("Buffs for others") == "[x] Power Word: Fortitude | [x] Divine Spirit | [ ] Shadow Protection | [x] Fear Ward", "remembered: " .. lines("Buffs for others"))
   ok(rows() == "Power Word: Fortitude: you | Divine Spirit: you | Fear Ward: you | Inner Fire: you", rows())
-  panel().buffs.shadow:Click()
-  ok(rows():find("Shadow Protection", 1, true) and ShipshapeCharDB.off.shadow == nil, "ticked again")
+  tickLine("Buffs for others", "Shadow Protection")
+  ok(rows():find("Shadow Protection", 1, true) and ShipshapeCharDB.cats.others.picks.shadow == true, "ticked again")
 ''',
 "a buff you haven't learned says so on the page": r'''
   me("PRIEST")
   learn(1243)
   login()
-  panel():Show()
-  ok(plain(panel().buffs.fort.label:GetText()) == "Power Word: Fortitude", panel().buffs.fort.label:GetText())
-  ok(plain(panel().buffs.fear.label:GetText()) == "Fear Ward (not learned)", panel().buffs.fear.label:GetText())
-''',
-"where it shows is a choice on the page": r'''
-  priest()
-  panel():Show()
-  ok(panel().where:GetText() == "Always", panel().where:GetText())
-  panel().where:Click()
-  ok(list(menu()) == "Always | In a group | In a dungeon or raid", list(menu()))
-  choose("In a dungeon or raid")
-  ok(ShipshapeDB.where == "instance" and panel().where:GetText() == "In a dungeon or raid", "saved and shown")
-  ok(rows() == "", "not in a dungeon: " .. rows())
+  page("Buffs for others")
+  ok(lines("Buffs for others") == "[x] Power Word: Fortitude | [x] Divine Spirit (not learned) | [x] Shadow Protection (not learned) | [x] Fear Ward (not learned)", lines("Buffs for others"))
+  learn(6346)
+  fire("SPELLS_CHANGED")
+  advance(0.5)
+  ok(lines("Buffs for others") == "[x] Power Word: Fortitude | [x] Divine Spirit (not learned) | [x] Shadow Protection (not learned) | [x] Fear Ward",
+    "learned while the page is open: " .. lines("Buffs for others"))
 ''',
 "the minutes before a buff counts as running out are a choice": r'''
   priest()
@@ -1249,7 +1387,7 @@ SCENARIOS = {
 "/shipshape help lists every command": r'''
   priest()
   local h = cmd("help")
-  for _, c in ipairs({ "/shipshape  ", "/shipshape add", "/shipshape remove", "/shipshape move", "/shipshape debug" }) do ok(h:find(c, 1, true), "help lacks " .. c .. ": " .. h) end
+  for _, c in ipairs({ "/shipshape  ", "/shipshape add", "/shipshape remove", "/shipshape move", "/shipshape minimap", "/shipshape debug" }) do ok(h:find(c, 1, true), "help lacks " .. c .. ": " .. h) end
 ''',
 "an unknown command says so": r'''
   priest()
@@ -1261,10 +1399,16 @@ SCENARIOS = {
   learn(1244, 21562, 588)
   login()
   join("party1", "Bob", "MAGE")
+  have(13452, 1); have(2589, 4)
+  page("Buffs for yourself").on:Click()
   local o = cmd("debug")
   ok(o:find("debug on", 1, true), o)
-  ok(o:find("Power Word: Fortitude", 1, true) and o:find("Prayer of Fortitude", 1, true), "the buffs it knows: " .. o)
+  ok(o:find("Priest.", 1, true) and o:find("Power Word: Fortitude", 1, true) and o:find("Prayer of Fortitude", 1, true), "the buffs it knows: " .. o)
   ok(o:find("Fear Ward: not learned", 1, true), "and those it doesn't: " .. o)
+  ok(o:find("You are in a party, not inside a dungeon or raid", 1, true), "where you are: " .. o)
+  ok(o:find("Asked for now: Buffs for others.", 1, true), "what is asked for: " .. o)
+  ok(o:find("Buffs for yourself (switched off)", 1, true) and o:find(", Elixirs and flasks,", 1, true), "and what isn't: " .. o)
+  ok(o:find("Elixir of the Mongoose (Elixirs and flasks)", 1, true) and not o:find("Linen Cloth", 1, true), "what it knows in the bags: " .. o)
   ok(o:find("Bob", 1, true), "who is missing what: " .. o)
   out = {}
   buff("party1", "Power Word: Fortitude")
@@ -1296,11 +1440,16 @@ SCENARIOS = {
   ok(ShipshapeDB.debug == false and printed() == "", "a debug value that isn't on or off counts as off")
 ''',
 "saved settings that make no sense are put right": r'''
-  priest({ where = "moon", minutes = "lots", scale = 40, at = "there", hideInFight = "maybe", pets = 3 }, { off = "all" })
-  ok(ShipshapeDB.where == "always" and ShipshapeDB.minutes == 2 and ShipshapeDB.scale == 1, "defaults")
+  priest({ where = "moon", minutes = "lots", scale = 40, at = "there", hideInFight = "maybe", pets = 3, minimap = "no" },
+         { off = "all", dungeon = 5, cats = { others = "x", self = { on = "y", solo = 1, picks = { inner = "no", touch = false } }, food = { picks = 7 } } })
+  ok(ShipshapeDB.minutes == 2 and ShipshapeDB.scale == 1, "defaults")
   ok(ShipshapeDB.hideInFight == true and ShipshapeDB.pets == false, "boxes")
-  ok(type(ShipshapeDB.at) == "table" and type(ShipshapeCharDB.off) == "table", "tables")
-  ok(rows() ~= "", "and it works")
+  ok(type(ShipshapeDB.at) == "table" and ShipshapeDB.minimap.hide == false and ShipshapeDB.minimap.angle == 170, "tables")
+  local c = ShipshapeCharDB.cats
+  ok(c.others.on == true and c.others.instance == false and c.self.on == true and c.self.solo == true and c.elixir.instance == true, "categories")
+  ok(c.self.picks.inner == nil and c.self.picks.touch == false and type(c.food.picks) == "table", "ticks")
+  ok(ShipshapeCharDB.off == nil and type(ShipshapeCharDB.dungeon) == "table", "the old list is gone")
+  ok(rows() == "Power Word: Fortitude: you | Divine Spirit: you | Shadow Protection: you | Fear Ward: you | Inner Fire: you", "and it works: " .. rows())
 ''',
 "/shipshape says so if loading failed": r'''
   priest()
@@ -1319,12 +1468,15 @@ SCENARIOS = {
   local nameOf, iconOf = C_Item.GetItemNameByID, C_Item.GetItemIconByID
   GetItemInfo = function(x) local n = nameOf(x); if n then return n, link(x), 1, 1, 1, "", "", 1, "", iconOf(x) end end
   C_Item = nil
+  C_Container = nil
   login()
-  bag[13452] = 1
-  cmd("add " .. link(13452))
+  bag[9001], bag[13454] = 1, 1
+  cmd("add " .. link(9001))
   inInstance, instanceType = true, "party"
   fire("ZONE_CHANGED_NEW_AREA")
-  ok(rows() == "Power Word: Fortitude: you | Inner Fire: you | Elixir of the Mongoose: you", rows())
+  ok(rows() == "Power Word: Fortitude: you | Inner Fire: you | Elixir number 1: you", "with no way to look in the bags, only what you added: " .. rows())
+  ok(cmd("debug"):find("no way to look in your bags", 1, true), "and debug says so")
+  cmd("debug")
   inInstance, instanceType = false, "none"
   fire("ZONE_CHANGED_NEW_AREA")
   ok(rows() == "Power Word: Fortitude: you | Inner Fire: you", rows())
@@ -1334,14 +1486,483 @@ SCENARIOS = {
 "Forever: buffs are found by name when their numbers differ": r'''
   tocVersion = 16001
   SPELLS = { [900001] = { name = "Power Word: Fortitude", dur = 3600 }, [900002] = { name = "Inner Fire", dur = 1800 },
-             [900003] = { name = "Fear Ward", dur = 180 } }
+             [900003] = { name = "Fear Ward", dur = 180 }, [900004] = { name = "Prayer of Fortitude", dur = 3600, group = true } }
   me("PRIEST")
-  learn(900001, 900002, 900003)
+  learn(900001, 900002, 900003, 900004)
   login()
   ok(rows() == "Power Word: Fortitude: you | Fear Ward: you | Inner Fire: you", rows())
   click(1)
   ok(lastCast() == "Power Word: Fortitude on player", lastCast())
   ok(rows() == "Fear Ward: you | Inner Fire: you", rows())
+  unbuff("player", "Power Word: Fortitude")
+  ok(rows() == "Power Word: Fortitude: you | Fear Ward: you | Inner Fire: you", rows())
+  click(1, "RightButton")
+  ok(lastCast() == "Prayer of Fortitude on player", lastCast())
+  ok(rows() == "Fear Ward: you | Inner Fire: you", "the prayer's buff counts, by its name: " .. rows())
+''',
+# ---- when a category is asked for ---------------------------------------------
+"each category says when it is asked for: alone, in a party, in a raid": r'''
+  priest()
+  ok(rows():find("Fortitude", 1, true) and rows():find("Inner Fire", 1, true), rows())
+  local p = page("Buffs for others")
+  ok(p.solo.checked and p.party.checked and p.raid.checked and not p.instance.checked, "buffs start out everywhere")
+  p.solo:Click()
+  ok(ShipshapeCharDB.cats.others.solo == false, "saved for this character")
+  ok(rows() == "Inner Fire: you | Touch of Weakness: you", "alone, only your own buffs: " .. rows())
+  join("party1", "Bob", "MAGE")
+  ok(rows():find("Power Word: Fortitude 2: you, Bob", 1, true), "in a party: " .. rows())
+  p.party:Click()
+  ok(not rows():find("Fortitude", 1, true), "not in a party either now: " .. rows())
+  leave("party1")
+  raidUp(); join("raid2", "Bob", "MAGE")
+  ok(rows():find("Power Word: Fortitude 2: you, Bob", 1, true), "in a raid: " .. rows())
+  p.raid:Click()
+  ok(rows() == "Inner Fire: you | Touch of Weakness: you", "nowhere: " .. rows())
+  priest(ShipshapeDB, ShipshapeCharDB)
+  p = page("Buffs for others")
+  ok(not p.solo.checked and not p.party.checked and not p.raid.checked and p.on.checked, "remembered")
+''',
+"a category can be kept for dungeons and raids": r'''
+  priest()
+  local p = page("Buffs for yourself")
+  p.instance:Click()
+  ok(ShipshapeCharDB.cats.self.instance == true, "saved")
+  ok(not rows():find("Inner Fire", 1, true) and rows():find("Fortitude", 1, true), "outside: " .. rows())
+  enter("party")
+  ok(rows():find("Inner Fire", 1, true), "in a dungeon: " .. rows())
+  enter("pvp")
+  ok(not rows():find("Inner Fire", 1, true), "a battleground is neither: " .. rows())
+  enter("raid")
+  ok(rows():find("Inner Fire", 1, true), "in a raid: " .. rows())
+''',
+"a category can be switched off, and then nobody else's buffs are read": r'''
+  priest()
+  join("party1", "Bob", "MAGE")
+  rows()
+  local before = auraReads
+  fire("UNIT_AURA", "player")
+  advance(0.2)
+  local both = auraReads - before
+  local p = page("Buffs for others")
+  ok(p.on.checked == true, "on to start with")
+  p.on:Click()
+  ok(ShipshapeCharDB.cats.others.on == false, "saved")
+  ok(rows() == "Inner Fire: you | Touch of Weakness: you", rows())
+  before = auraReads
+  fire("UNIT_AURA", "player")
+  advance(0.2)
+  ok(auraReads - before < both, "only your own buffs are looked at: " .. (auraReads - before) .. " against " .. both)
+  before = auraReads
+  fire("UNIT_AURA", "party1")
+  advance(0.2)
+  ok(auraReads == before, "and Bob's changing means nothing")
+  p.on:Click()
+  ok(rows():find("Bob", 1, true), "on again: " .. rows())
+''',
+"with every category off nothing is read at all": r'''
+  priest()
+  ShipshapeMinimapButton:Click()
+  for _, title in ipairs(subOrder) do flip(title) end
+  ok(rows() == "" and not ShipshapeWindow.shown, rows())
+  local before = auraReads
+  advance(10)
+  ok(auraReads == before, "no buffs looked at")
+''',
+"items start out only inside a dungeon or raid, and that can be unticked": r'''
+  priest()
+  allBuffed()
+  have(13452, 1)
+  ok(rows() == "", rows())
+  local p = page("Elixirs and flasks")
+  ok(p.instance.checked == true and p.on.checked == true, "the box says so")
+  p.instance:Click()
+  ok(rows() == "Elixir of the Mongoose: you", "everywhere: " .. rows())
+  p.solo:Click()
+  ok(rows() == "", "but not alone: " .. rows())
+  join("party1", "Bob", "MAGE")
+  allBuffed()
+  ok(rows() == "Elixir of the Mongoose: you", "in a party: " .. rows())
+''',
+"version 0.1.0's items keep where they were asked for": r'''
+  priest(nil, { items = { { id = 9001, dungeon = false }, { id = 9002, dungeon = true } } })
+  allBuffed()
+  have(9001, 1)
+  ok(rows() == "Elixir number 1: you", "one was asked for everywhere, so they still are: " .. rows())
+  ok(page("Other items").instance.checked == false and page("Elixirs and flasks").instance.checked == true, "only the items you added")
+  priest(ShipshapeDB, ShipshapeCharDB)
+  ok(page("Other items").instance.checked == false, "and it stays that way")
+  priest(nil, { items = { { id = 9001, dungeon = true } } })
+  allBuffed()
+  ok(rows() == "", "one that waited for a dungeon still does: " .. rows())
+  enter("party")
+  ok(rows() == "Elixir number 1: you", rows())
+''',
+"version 0.1.0's unticked buffs stay unticked": r'''
+  priest(nil, { off = { shadow = true, touch = true } })
+  ok(rows() == "Power Word: Fortitude: you | Divine Spirit: you | Fear Ward: you | Inner Fire: you", rows())
+  ok(ShipshapeCharDB.off == nil and ShipshapeCharDB.cats.others.picks.shadow == false and ShipshapeCharDB.cats.self.picks.touch == false, "moved to the categories")
+''',
+
+# ---- Shipshape's own lists ----------------------------------------------------------
+"what is in your bags from Shipshape's lists is asked for, by kind and then by name": r'''
+  priest()
+  allBuffed()
+  have(13452, 1); have(3825, 1); have(20749, 1); have(18262, 1); have(13457, 1); have(10310, 1); have(12218, 1); have(2589, 3); have(9001, 1)
+  enter("party")
+  ok(rows() == "Brilliant Wizard Oil: your weapon | Elemental Sharpening Stone: your weapon | Elixir of Fortitude: you | Elixir of the Mongoose: you | Greater Fire Protection Potion: you | Scroll 24: you | Monster Omelet: you", rows())
+''',
+"an item can be unticked on its kind's page": r'''
+  priest()
+  allBuffed()
+  have(13452, 1); have(3825, 1)
+  enter("party")
+  ok(rows() == "Elixir of Fortitude: you | Elixir of the Mongoose: you", rows())
+  page("Elixirs and flasks")
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Greater Arcane Elixir", "what the game has of the list, by name: " .. lines("Elixirs and flasks"))
+  tickLine("Elixirs and flasks", "Elixir of Fortitude")
+  ok(ShipshapeCharDB.cats.elixir.picks[3825] == false, "saved")
+  ok(rows() == "Elixir of the Mongoose: you", rows())
+  priest(ShipshapeDB, ShipshapeCharDB)
+  allBuffed()
+  page("Elixirs and flasks")
+  ok(lines("Elixirs and flasks") == "[ ] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Greater Arcane Elixir", "remembered: " .. lines("Elixirs and flasks"))
+  ok(rows() == "Elixir of the Mongoose: you", rows())
+  tickLine("Elixirs and flasks", "Elixir of Fortitude")
+  ok(rows() == "Elixir of Fortitude: you | Elixir of the Mongoose: you", "ticked again: " .. rows())
+''',
+"a page can tick or untick its whole list": r'''
+  priest()
+  allBuffed()
+  have(13452, 1); have(3825, 1)
+  enter("party")
+  local p = page("Elixirs and flasks")
+  p.none:Click()
+  ok(lines("Elixirs and flasks") == "[ ] Elixir of Fortitude | [ ] Elixir of the Mongoose | [ ] Greater Arcane Elixir", lines("Elixirs and flasks"))
+  ok(rows() == "", rows())
+  p.all:Click()
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Greater Arcane Elixir", lines("Elixirs and flasks"))
+  ok(rows() == "Elixir of Fortitude: you | Elixir of the Mongoose: you", rows())
+''',
+"a long list is moved with two buttons and the mouse wheel": r'''
+  priest()
+  local p = page("Scrolls")
+  ok(p.range:GetText() == "1 to 14 of 24", p.range:GetText())
+  local l = lines("Scrolls")
+  ok(l:find("[x] Scroll 01 |", 1, true) == 1 and l:find("Scroll 14", 1, true) and not l:find("Scroll 15", 1, true), l)
+  ok(not p.up:IsEnabled() and p.down:IsEnabled(), "at the top")
+  p.down:Click()
+  ok(p.range:GetText() == "11 to 24 of 24", p.range:GetText())
+  ok(p.up:IsEnabled() and not p.down:IsEnabled(), "at the bottom")
+  p.scripts.OnMouseWheel(p, 1)
+  ok(p.range:GetText() == "8 to 21 of 24", "the wheel moves three lines: " .. p.range:GetText())
+  p.scripts.OnMouseWheel(p, -1)
+  ok(p.range:GetText() == "11 to 24 of 24", "and back: " .. p.range:GetText())
+  p.up:Click()
+  ok(p.range:GetText() == "1 to 14 of 24", p.range:GetText())
+  p.scripts.OnMouseWheel(p, 1)
+  ok(p.range:GetText() == "1 to 14 of 24", "no further than the top: " .. p.range:GetText())
+  p.down:Click()
+  tickLine("Scrolls", "Scroll 24")
+  ok(ShipshapeCharDB.cats.scroll.picks[10310] == false and ShipshapeCharDB.cats.scroll.picks[954] == nil, "a tick is for the line it is on")
+  ok(lines("Scrolls"):find("[ ] Scroll 24", 1, true), lines("Scrolls"))
+''',
+"the window holds twenty rows": r'''
+  priest()
+  allBuffed()
+  for _, id in ipairs(SCROLLS) do bag[id] = 1 end
+  enter("party")
+  rows()
+  ok(#shownRows() == 20, "twenty-four scrolls, twenty rows: " .. #shownRows())
+''',
+"an item of the other game isn't on the list": r'''
+  unloaded[13454] = true
+  priest()
+  page("Elixirs and flasks")
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose", lines("Elixirs and flasks"))
+  ok(#asked == 1 and asked[1] == 13454, "only an item this game has is asked for: " .. list(asked))
+  arrive(13454)
+  advance(0.5)
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Greater Arcane Elixir", "the open page takes it in: " .. lines("Elixirs and flasks"))
+  forever()
+  priest()
+  page("Elixirs and flasks")
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Elixir of Tomorrow | [x] Greater Arcane Elixir", "Forever has its own: " .. lines("Elixirs and flasks"))
+''',
+"an item you added in 0.1.0 that Shipshape now knows is asked for once": r'''
+  priest(nil, { items = { { id = 20749, weapon = true, dungeon = true } } })
+  allBuffed()
+  have(20749, 2)
+  enter("party")
+  ok(rows() == "Brilliant Wizard Oil: your weapon", rows())
+  page("Other items")
+  ok(lines("Other items") == "[x] Brilliant Wizard Oil [+]", "it stays where you put it: " .. lines("Other items"))
+''',
+"the bags are only looked through when a kind of item is asked for": r'''
+  priest()
+  have(13452, 1)
+  advance(10)
+  ok(bagReads == 0, "outside a dungeon no kind of item is asked for: " .. bagReads)
+  enter("party")
+  advance(1)
+  ok(bagReads > 0, "inside one they are")
+''',
+"bags the game hides are not guessed at": r'''
+  priest()
+  allBuffed()
+  have(13452, 1)
+  enter("party")
+  ok(rows() == "Elixir of the Mongoose: you", rows())
+  secretBags = true
+  fire("BAG_UPDATE_DELAYED")
+  ok(rows() == "" and printed() == "", "nothing to go on, and no errors: " .. rows() .. printed())
+''',
+
+# ---- food ---------------------------------------------------------------------
+"food is asked for while you have no food buff, whatever it is called": r'''
+  priest()
+  allBuffed()
+  have(13928, 2); have(12218, 2); have(13930, 1)
+  enter("party")
+  ok(rows() == "Grilled Squid: you | Monster Omelet: you", "the filet gives nothing in Classic Era: " .. rows())
+  click(1)
+  ok(rows() == "", "the squid's buff isn't called Well Fed, and still counts: " .. rows())
+  unbuff("player", "Increased Agility")
+  ok(rows() == "Grilled Squid: you | Monster Omelet: you", rows())
+  click(2)
+  ok(rows() == "", "Well Fed, by its name: " .. rows())
+  buff("player", "Well Fed", 1, 24799)
+  ok(rows() == "Grilled Squid: you | Monster Omelet: you", "about to run out: " .. rows())
+''',
+"food is ticked by what it gives": r'''
+  priest()
+  allBuffed()
+  have(13928, 2); have(12218, 1)
+  enter("party")
+  page("Buff food")
+  local l = lines("Buff food")
+  ok(l:find("[x] Stamina and Spirit (53 foods)", 1, true) == 1 and l:find("[x] Agility (1 food)", 1, true), l)
+  ok(not l:find("Fishing", 1, true) and not l:find("Critical", 1, true), "only what food gives in this game: " .. l)
+  tickLine("Buff food", "Agility (1 food)")
+  ok(ShipshapeCharDB.cats.food.picks.agility == false, "saved by what it gives")
+  ok(rows() == "Monster Omelet: you", rows())
+  priest(ShipshapeDB, ShipshapeCharDB)
+  allBuffed()
+  ok(rows() == "Monster Omelet: you", "remembered: " .. rows())
+''',
+"Forever: the same food gives something else": r'''
+  forever()
+  priest()
+  allBuffed()
+  have(13928, 1); have(13930, 1)
+  enter("party")
+  ok(rows() == "Filet of Redgill: you | Grilled Squid: you", rows())
+  page("Buff food")
+  local l = lines("Buff food")
+  ok(l:find("[x] Critical strike (3 foods)", 1, true) and l:find("[x] Fishing skill (6 foods)", 1, true), l)
+  tickLine("Buff food", "Fishing skill (6 foods)")
+  ok(rows() == "Grilled Squid: you", rows())
+  tickLine("Buff food", "Critical strike (3 foods)")
+  ok(rows() == "", "the squid gives critical strike here: " .. rows())
+''',
+
+# ---- other classes ----------------------------------------------------------------
+"a mage is asked for one armor, the first that is ticked and learned": r'''
+  me("MAGE")
+  learn(1459, 6117, 7302, 168, 604)
+  login()
+  ok(rows() == "Arcane Intellect: you | Mage Armor: you", "one armor, and Dampen Magic starts unticked: " .. rows())
+  buff("player", "Frost Armor")
+  ok(rows() == "Arcane Intellect: you", "any ticked armor will do: " .. rows())
+  unbuff("player", "Frost Armor")
+  page("Buffs for yourself")
+  ok(lines("Buffs for yourself") == "[x] Mage Armor | [x] Ice Armor | [x] Frost Armor", lines("Buffs for yourself"))
+  tickLine("Buffs for yourself", "Mage Armor")
+  ok(rows() == "Arcane Intellect: you | Ice Armor: you", "the next one: " .. rows())
+  buff("player", "Mage Armor")
+  ok(rows() == "Arcane Intellect: you | Ice Armor: you", "an armor you unticked doesn't count: " .. rows())
+  page("Buffs for others")
+  ok(lines("Buffs for others") == "[x] Arcane Intellect | [ ] Dampen Magic | [ ] Amplify Magic (not learned)", lines("Buffs for others"))
+  tickLine("Buffs for others", "Dampen Magic")
+  ok(rows() == "Arcane Intellect: you | Dampen Magic: you | Ice Armor: you", rows())
+  known = {}
+  me("MAGE")
+  learn(168)
+  login()
+  ok(rows() == "Frost Armor: you", "a young mage has only Frost Armor: " .. rows())
+''',
+"a mage's group buff is on the right click": r'''
+  me("MAGE")
+  learn(1459, 23028)
+  login()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST")
+  ok(rows() == "Arcane Intellect 2: you, Alice", "nothing for the warrior: " .. rows())
+  click(1, "RightButton")
+  ok(lastCast() == "Arcane Brilliance on player" and rows() == "", lastCast() .. " / " .. rows())
+''',
+"a paladin gives each person one blessing": r'''
+  me("PALADIN")
+  learn(19740, 19742, 20217, 465, 7294)
+  login()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "MAGE")
+  ok(rows() == "Blessing of Might 2: you, Bob | Blessing of Wisdom 1: Alice | Devotion Aura: you", rows())
+  click(1)
+  ok(rows() == "Blessing of Might 1: Bob | Blessing of Wisdom 1: Alice | Devotion Aura: you", rows())
+  buff("player", "Retribution Aura")
+  ok(rows() == "Blessing of Might 1: Bob | Blessing of Wisdom 1: Alice", "any aura will do: " .. rows())
+  page("Buffs for others")
+  ok(lines("Buffs for others"):find("[x] Blessing of Might | [x] Blessing of Wisdom | [x] Blessing of Kings | [x] Blessing of Salvation (not learned)", 1, true) == 1, lines("Buffs for others"))
+  tickLine("Buffs for others", "Blessing of Might"); tickLine("Buffs for others", "Blessing of Wisdom")
+  ok(rows() == "Blessing of Kings 3: you, Bob, Alice", "Kings is next in line: " .. rows())
+''',
+"a hunter is asked for one aspect": r'''
+  me("HUNTER")
+  learn(13165, 13163, 5118, 19506)
+  login()
+  ok(rows() == "Trueshot Aura: you | Aspect of the Hawk: you", rows())
+  buff("player", "Aspect of the Monkey")
+  ok(rows() == "Trueshot Aura: you", "the Monkey is ticked too: " .. rows())
+  unbuff("player", "Aspect of the Monkey")
+  buff("player", "Aspect of the Cheetah")
+  ok(rows() == "Trueshot Aura: you | Aspect of the Hawk: you", "the Cheetah starts unticked: " .. rows())
+  page("Buffs for yourself")
+  tickLine("Buffs for yourself", "Aspect of the Cheetah")
+  ok(rows() == "Trueshot Aura: you", "ticked, it will do: " .. rows())
+''',
+"a shaman's weapon buff is known by the weapon, not by a buff": r'''
+  me("SHAMAN")
+  learn(324, 8232, 8017)
+  login()
+  ok(rows() == "Lightning Shield: you | Windfury Weapon: you", rows())
+  click(2)
+  ok(lastCast() == "Windfury Weapon on player" and rows() == "Lightning Shield: you", lastCast() .. " / " .. rows())
+  oil(1)
+  ok(rows() == "Lightning Shield: you | Windfury Weapon: you", "about to wear off: " .. rows())
+  oil(nil)
+  mainHand = nil
+  fire("UNIT_INVENTORY_CHANGED", "player")
+  ok(rows() == "Lightning Shield: you", "no weapon in hand, nothing to put it on: " .. rows())
+''',
+"a buff that starts unticked is there to tick": r'''
+  me("WARRIOR")
+  learn(6673)
+  login()
+  ok(rows() == "", rows())
+  page("Buffs for yourself")
+  ok(lines("Buffs for yourself") == "[ ] Battle Shout", lines("Buffs for yourself"))
+  tickLine("Buffs for yourself", "Battle Shout")
+  ok(rows() == "Battle Shout: you" and ShipshapeCharDB.cats.self.picks.shout == true, rows())
+  page("Buffs for yourself").none:Click()
+  ok(rows() == "", rows())
+  page("Buffs for yourself").all:Click()
+  ok(rows() == "Battle Shout: you", "Tick all ticks it too: " .. rows())
+''',
+
+# ---- the minimap button -------------------------------------------------------------
+"the minimap button lists the categories, each with a tick": r'''
+  priest()
+  local b = ShipshapeMinimapButton
+  ok(b and b:IsShown() and b.parent == Minimap, "no button on the minimap")
+  local x, y = b.point[4], b.point[5]
+  ok(b.point[2] == Minimap and math.abs(math.sqrt(x * x + y * y) - 75) < 1, "on the edge: " .. tostring(x) .. ", " .. tostring(y))
+  ok(quick() == "", "no list until it is clicked")
+  b:Click()
+  ok(quick() == "[x] Buffs for others | [x] Buffs for yourself | [x] Weapon oils and stones | [x] Elixirs and flasks | [x] Protection potions | [x] Scrolls | [x] Buff food | [x] Other items", quick())
+  flip("Buffs for yourself")
+  ok(quick():find("[ ] Buffs for yourself", 1, true), "the list stays open, and the tick is gone: " .. quick())
+  ok(ShipshapeCharDB.cats.self.on == false, "saved")
+  ok(rows() == "Power Word: Fortitude: you | Divine Spirit: you | Shadow Protection: you | Fear Ward: you", rows())
+  flip("Buffs for yourself")
+  ok(rows():find("Inner Fire", 1, true) and quick():find("[x] Buffs for yourself", 1, true), "and on again")
+  b:Click()
+  ok(quick() == "", "a second click closes it")
+  b:Click()
+  ShipshapeQuickList.catcher:Click()
+  ok(quick() == "" and not ShipshapeQuickList.catcher.shown, "and so does a click anywhere else")
+''',
+"the minimap list and a category's page agree": r'''
+  priest()
+  local p = page("Elixirs and flasks")
+  ShipshapeMinimapButton:Click()
+  flip("Elixirs and flasks")
+  ok(p.on.checked == false, "the open page follows the list")
+  ShipshapeMinimapButton:Click()
+  p.on:Click()
+  ShipshapeMinimapButton:Click()
+  ok(quick():find("[x] Elixirs and flasks", 1, true), "and the list follows the page: " .. quick())
+''',
+"a class with no buffs has a shorter minimap list": r'''
+  me("ROGUE")
+  login()
+  ShipshapeMinimapButton:Click()
+  ok(quick() == "[x] Weapon oils and stones | [x] Elixirs and flasks | [x] Protection potions | [x] Scrolls | [x] Buff food | [x] Other items", quick())
+''',
+"the minimap button's tooltip says what is on": r'''
+  priest()
+  page("Scrolls").on:Click()
+  local t = tip()
+  ok(t:find("Shipshape", 1, true) == 1 and t:find("Scrolls: off", 1, true) and t:find("Buff food: on", 1, true), t)
+  ok(t:find("Left-click", 1, true) and t:find("Right-click: settings", 1, true) and t:find("Drag", 1, true), t)
+  ShipshapeMinimapButton.scripts.OnLeave(ShipshapeMinimapButton)
+  ok(not GameTooltip.shown, "gone when the mouse leaves")
+''',
+"a right click on the minimap button opens the settings, after the fight if there is one": r'''
+  priest()
+  ShipshapeMinimapButton:Click()
+  ShipshapeMinimapButton:Click("RightButton")
+  ok(opened == 77 and quick() == "", "settings open, list closed")
+  opened = nil
+  fight()
+  out = {}
+  ShipshapeMinimapButton:Click("RightButton")
+  ok(opened == nil and printed():find("fight", 1, true), printed())
+  peace()
+  ok(opened == 77, "when it ends")
+''',
+"the minimap button can be hidden and brought back": r'''
+  priest()
+  panel():Show()
+  ok(panel().minimap.checked == true, "the box starts ticked")
+  ShipshapeMinimapButton:Click()
+  local o = cmd("minimap")
+  ok(o:find("hidden", 1, true) and o:find("/shipshape minimap", 1, true), o)
+  ok(not ShipshapeMinimapButton:IsShown() and ShipshapeDB.minimap.hide == true, "hidden and saved")
+  ok(quick() == "", "its list goes with it")
+  ok(panel().minimap.checked == false, "the box follows the command")
+  priest(ShipshapeDB)
+  ok(not ShipshapeMinimapButton:IsShown(), "still hidden after a reload")
+  panel().minimap:Click()
+  ok(ShipshapeMinimapButton:IsShown() and ShipshapeDB.minimap.hide == false, "the box brings it back")
+  ok(cmd("minimap"):find("hidden", 1, true) and not ShipshapeMinimapButton:IsShown(), "off")
+  ok(cmd("minimap"):find("showing", 1, true) and ShipshapeMinimapButton:IsShown(), "and on")
+''',
+"the minimap button is dragged around the edge, and stays there": r'''
+  priest()
+  local b = ShipshapeMinimapButton
+  b:Click()
+  b.scripts.OnDragStart(b)
+  ok(quick() == "", "dragging closes the list")
+  cursorX, cursorY = 100, 300   -- straight above the minimap's centre
+  b.scripts.OnUpdate(b)
+  b.scripts.OnDragStop(b)
+  ok(b.scripts.OnUpdate == nil, "it lets go")
+  ok(math.abs(ShipshapeDB.minimap.angle - 90) < 0.01, "saved: " .. tostring(ShipshapeDB.minimap.angle))
+  local x, y = b.point[4], b.point[5]
+  ok(math.abs(x) < 0.01 and math.abs(y - 75) < 0.01, "at the top: " .. x .. ", " .. y)
+  priest(ShipshapeDB)
+  x, y = ShipshapeMinimapButton.point[4], ShipshapeMinimapButton.point[5]
+  ok(math.abs(x) < 0.01 and math.abs(y - 75) < 0.01, "and there after a reload: " .. x .. ", " .. y)
+''',
+"a category switched from the minimap in a fight waits for it to end": r'''
+  priest({ hideInFight = false })
+  rows()
+  fight()
+  ShipshapeMinimapButton:Click()
+  out = {}
+  flip("Buffs for yourself")
+  ok(printed():find("when the fight ends", 1, true), printed())
+  ok(rows():find("Inner Fire", 1, true) and #violations == 0, "untouched in the fight")
+  peace()
+  ok(not rows():find("Inner Fire", 1, true), rows())
 ''',
 }
 

@@ -1,7 +1,9 @@
 -- Shipshape: a small window that lists the buffs your group is missing and
--- the items you still have to use (weapon oil, elixirs), one row each. A
--- click casts the buff on the next person who needs it, or uses the item.
--- Every setting is on the page in Options > AddOns.
+-- the items in your bags you still have to use (weapon oil, elixirs, food),
+-- one row each. A click casts the buff on the next person who needs it, or
+-- uses the item. What is asked for comes in categories; each has a page
+-- under Shipshape in Options > AddOns, and the minimap button switches a
+-- whole category on or off.
 local ADDON = ...
 
 local db, cdb               -- ShipshapeDB (the account), ShipshapeCharDB (this character)
@@ -33,35 +35,213 @@ local W = {}
 ---------------------------------------------------------------------------
 -- The buffs each class can give
 ---------------------------------------------------------------------------
--- ids are every rank's spell number in Classic Era, lowest first; name is
--- the English name, tried when none of the numbers is known (Forever may
--- number its spells differently). groupIds / groupName are the version that
--- buffs a whole party, cast with a right click. self marks a buff only for
--- you. skip lists classes that have no use for it.
+-- ids are spell numbers of the buff (any rank; for priests every rank,
+-- lowest first); name is the English name, tried when none of the numbers
+-- is known. groupIds / groupName are the version that buffs a whole party
+-- or class, cast with a right click. self marks a buff only for you. skip
+-- lists classes that have no use for it. off marks one that starts
+-- unticked. weapon marks one that goes on your main hand weapon.
+--
+-- set names buffs that replace each other (armors, aspects, auras, a
+-- paladin's blessings): each person gets the first one of the set that is
+-- ticked, learned and of use to them, and no row for the others.
+--
+-- The numbers were checked against Wowhead's Classic and Forever lists
+-- (5 Dec 2026). Forever has no Salvation, Sanctuary or Light.
+local CASTERS = { MAGE = true, PRIEST = true, WARLOCK = true }
+local NO_MANA = { WARRIOR = true, ROGUE = true }
 local CLASS_BUFFS = {
   PRIEST = {
     { key = "fort", name = "Power Word: Fortitude", ids = { 1243, 1244, 1245, 2791, 10937, 10938 },
       groupName = "Prayer of Fortitude", groupIds = { 21562, 21564 } },
     { key = "spirit", name = "Divine Spirit", ids = { 14752, 14818, 14819, 27841 },
-      groupName = "Prayer of Spirit", groupIds = { 27681 }, skip = { WARRIOR = true, ROGUE = true } },
+      groupName = "Prayer of Spirit", groupIds = { 27681 }, skip = NO_MANA },
     { key = "shadow", name = "Shadow Protection", ids = { 976, 10957, 10958 },
       groupName = "Prayer of Shadow Protection", groupIds = { 27683 } },
     { key = "fear", name = "Fear Ward", ids = { 6346 } },
     { key = "inner", name = "Inner Fire", ids = { 588, 7128, 602, 1006, 10951, 10952 }, self = true },
     { key = "touch", name = "Touch of Weakness", ids = { 2652, 19261, 19262, 19264, 19265, 19266 }, self = true },
+    { key = "shadowguard", name = "Shadowguard", ids = { 18137 }, self = true },
+  },
+  MAGE = {
+    { key = "intellect", name = "Arcane Intellect", ids = { 1459 },
+      groupName = "Arcane Brilliance", groupIds = { 23028 }, skip = NO_MANA },
+    { key = "dampen", name = "Dampen Magic", ids = { 604 }, off = true },
+    { key = "amplify", name = "Amplify Magic", ids = { 1008 }, off = true },
+    { key = "magearmor", name = "Mage Armor", ids = { 6117 }, self = true, set = "armor" },
+    { key = "icearmor", name = "Ice Armor", ids = { 7302 }, self = true, set = "armor" },
+    { key = "frostarmor", name = "Frost Armor", ids = { 168 }, self = true, set = "armor" },
+  },
+  DRUID = {
+    { key = "mark", name = "Mark of the Wild", ids = { 1126 }, groupName = "Gift of the Wild", groupIds = { 21849 } },
+    { key = "thorns", name = "Thorns", ids = { 467 }, off = true },
+    { key = "omen", name = "Omen of Clarity", ids = { 16864 }, self = true },
+  },
+  PALADIN = {
+    { key = "might", name = "Blessing of Might", ids = { 19740 }, set = "blessing", skip = CASTERS,
+      groupName = "Greater Blessing of Might", groupIds = { 25782 } },
+    { key = "wisdom", name = "Blessing of Wisdom", ids = { 19742 }, set = "blessing", skip = NO_MANA,
+      groupName = "Greater Blessing of Wisdom", groupIds = { 25894 } },
+    { key = "kings", name = "Blessing of Kings", ids = { 20217 }, set = "blessing",
+      groupName = "Greater Blessing of Kings", groupIds = { 25898 } },
+    { key = "salvation", name = "Blessing of Salvation", ids = { 1038 }, set = "blessing",
+      groupName = "Greater Blessing of Salvation", groupIds = { 25895 } },
+    { key = "sanctuary", name = "Blessing of Sanctuary", ids = { 20911 }, set = "blessing",
+      groupName = "Greater Blessing of Sanctuary", groupIds = { 25899 } },
+    { key = "light", name = "Blessing of Light", ids = { 19977 }, set = "blessing",
+      groupName = "Greater Blessing of Light", groupIds = { 25890 } },
+    { key = "fury", name = "Righteous Fury", ids = { 25780 }, self = true, off = true },
+    { key = "devotion", name = "Devotion Aura", ids = { 465 }, self = true, set = "aura" },
+    { key = "retribution", name = "Retribution Aura", ids = { 7294 }, self = true, set = "aura" },
+    { key = "concentration", name = "Concentration Aura", ids = { 19746 }, self = true, set = "aura" },
+    { key = "sanctity", name = "Sanctity Aura", ids = { 20218 }, self = true, set = "aura" },
+    { key = "shadowaura", name = "Shadow Resistance Aura", ids = { 19876 }, self = true, set = "aura", off = true },
+    { key = "frostaura", name = "Frost Resistance Aura", ids = { 19888 }, self = true, set = "aura", off = true },
+    { key = "fireaura", name = "Fire Resistance Aura", ids = { 19891 }, self = true, set = "aura", off = true },
+  },
+  WARLOCK = {
+    { key = "breath", name = "Unending Breath", ids = { 5697 }, off = true },
+    { key = "demonarmor", name = "Demon Armor", ids = { 706 }, self = true, set = "armor" },
+    { key = "demonskin", name = "Demon Skin", ids = { 687 }, self = true, set = "armor" },
+    { key = "detect3", name = "Detect Greater Invisibility", ids = { 11743 }, self = true, set = "detect", off = true },
+    { key = "detect2", name = "Detect Invisibility", ids = { 2970 }, self = true, set = "detect", off = true },
+    { key = "detect1", name = "Detect Lesser Invisibility", ids = { 132 }, self = true, set = "detect", off = true },
+  },
+  HUNTER = {
+    { key = "trueshot", name = "Trueshot Aura", ids = { 19506 }, self = true },
+    { key = "hawk", name = "Aspect of the Hawk", ids = { 13165 }, self = true, set = "aspect" },
+    { key = "monkey", name = "Aspect of the Monkey", ids = { 13163 }, self = true, set = "aspect" },
+    { key = "cheetah", name = "Aspect of the Cheetah", ids = { 5118 }, self = true, set = "aspect", off = true },
+    { key = "pack", name = "Aspect of the Pack", ids = { 13159 }, self = true, set = "aspect", off = true },
+    { key = "wild", name = "Aspect of the Wild", ids = { 20043 }, self = true, set = "aspect", off = true },
+    { key = "beast", name = "Aspect of the Beast", ids = { 13161 }, self = true, set = "aspect", off = true },
+  },
+  SHAMAN = {
+    { key = "waterbreathing", name = "Water Breathing", ids = { 131 }, off = true },
+    { key = "waterwalking", name = "Water Walking", ids = { 546 }, off = true },
+    { key = "lightning", name = "Lightning Shield", ids = { 324 }, self = true },
+    { key = "windfury", name = "Windfury Weapon", ids = { 8232 }, self = true, set = "imbue", weapon = true },
+    { key = "flametongue", name = "Flametongue Weapon", ids = { 8024 }, self = true, set = "imbue", weapon = true },
+    { key = "rockbiter", name = "Rockbiter Weapon", ids = { 8017 }, self = true, set = "imbue", weapon = true },
+    { key = "frostbrand", name = "Frostbrand Weapon", ids = { 8033 }, self = true, set = "imbue", weapon = true },
+  },
+  WARRIOR = {
+    { key = "shout", name = "Battle Shout", ids = { 6673 }, self = true, off = true },
   },
 }
 local classBuffs = {}       -- this character's list from the table above
+local buffsOf = { others = {}, self = {} }  -- the same buffs by who they are for
 local className = ""        -- the class as the game writes it ("Priest")
 
-local MAX_ITEMS = 8
+---------------------------------------------------------------------------
+-- The items Shipshape knows
+---------------------------------------------------------------------------
+-- Item numbers of both games, from Wowhead's Classic and Forever lists
+-- (5 Dec 2026). An item in your bags that is on one of these gets a row
+-- while what it gives isn't on you. Items of the other game never match.
+local ITEM_KINDS = {
+  { key = "weapon", title = "Weapon oils and stones", ids = {
+    -- sharpening stones and weightstones
+    2862, 2863, 2871, 7964, 12404, 18262, 23122, 3239, 3240, 3241, 7965, 12643, 211845, 237810, 238241, 287978, 287980,
+    -- oils
+    3824, 3829, 20744, 20745, 20746, 20747, 20748, 20749, 20750, 23123, 211848, 238234, 287979,
+    -- a rogue's poisons
+    2892, 2893, 8984, 8985, 20844, 3775, 3776, 5237, 6951, 9186, 5654, 6947, 6949, 6950, 8926, 8927, 8928,
+    10918, 10920, 10921, 10922, 217345, 217346, 217347, 226374, 234444 } },
+  { key = "elixir", title = "Elixirs and flasks", ids = {
+    2454, 2457, 2458, 3382, 3383, 3388, 3389, 3390, 3391, 3825, 3826, 3828, 5996, 5997, 6373, 6662, 8410, 8411, 8412,
+    8423, 8424, 8827, 8949, 8951, 9088, 9154, 9155, 9179, 9187, 9206, 9224, 9233, 9264, 10592, 12820, 13445, 13447,
+    13452, 13453, 13454, 13510, 13511, 13512, 13513, 17708, 18294, 20004, 20007, 20079, 20080, 20081, 21546,
+    -- Forever's own
+    246948, 247754, 247755, 250327, 250328, 250329, 250330, 250331, 250332, 250333, 250334, 250335, 250336, 250337,
+    250338, 250339, 250340, 250341, 250342, 250343, 250344, 250345, 250346, 250347, 250348, 250349, 250350, 250351,
+    250353, 250354, 274273, 274274, 274275, 274276 } },
+  { key = "protect", title = "Protection potions", ids = {
+    6048, 6049, 6050, 6051, 6052, 13456, 13457, 13458, 13459, 13460, 13461, 3384, 9036 } },
+  { key = "scroll", title = "Scrolls", ids = {
+    954, 955, 1180, 1181, 1477, 1478, 1711, 1712, 2289, 2290, 3012, 3013, 4419, 4421, 4422, 4424, 4425, 4426,
+    10305, 10306, 10307, 10308, 10309, 10310 } },
+  { key = "food", title = "Buff food", ids = {} },  -- filled from FOOD below, for the game being played
+}
+
+-- Food that leaves a buff, by what the buff gives: the two games give the
+-- same food different buffs, so each has its own lists. On the food page a
+-- whole group is ticked or unticked, not each food.
+local FOOD_GROUPS = {
+  { key = "staspi", title = "Stamina and Spirit" }, { key = "stamina", title = "Stamina" },
+  { key = "strength", title = "Strength" }, { key = "agility", title = "Agility" },
+  { key = "intellect", title = "Intellect" }, { key = "spirit", title = "Spirit" },
+  { key = "attack", title = "Attack power" }, { key = "spell", title = "Spell damage" },
+  { key = "healing", title = "Healing" }, { key = "crit", title = "Critical strike" },
+  { key = "mana", title = "Mana regeneration" }, { key = "health", title = "Health regeneration" },
+  { key = "fishing", title = "Fishing skill" }, { key = "misc", title = "Other" },
+}
+local FOOD = {
+  classic = {
+    staspi = { 724, 1017, 1082, 2680, 2683, 2684, 2687, 2888, 3220, 3662, 3663, 3664, 3665, 3666, 3726, 3727, 3728,
+               3729, 4457, 5472, 5474, 5476, 5477, 5479, 5480, 5525, 5527, 6038, 6888, 7806, 7807, 7808, 11584, 12209,
+               12210, 12211, 12212, 12213, 12214, 12215, 12216, 12218, 12224, 13851, 16971, 17197, 17198, 17199, 17222,
+               18045, 20074, 20516, 21254 },
+    stamina = { 13927, 13934, 21023 },
+    strength = { 13810, 20452 },
+    agility = { 13928 },
+    intellect = { 18254 },
+    spirit = { 13929 },
+    mana = { 13931, 21072, 21217 },
+    health = { 13932 },
+  },
+  forever = {
+    staspi = { 7806, 7807, 7808, 11584, 16971, 17197, 17198, 20516, 21254 },
+    stamina = { 3663, 3665, 3666, 3729, 5472, 5474, 5479, 5525, 5526, 5527, 6038, 6888, 12213, 12214, 12215, 12218,
+                16766, 17222, 21023, 250068, 250078, 250080, 250081, 263509, 268912, 268913 },
+    strength = { 724, 2681, 2685, 2687, 2888, 3220, 3726, 5480, 6890, 20452, 250065, 250070, 250071, 250074, 274976 },
+    agility = { 1017, 2680, 2684, 3662, 3664, 3727, 3728, 12209, 12212, 13851, 18045, 20074, 250069, 250072, 287973 },
+    intellect = { 1082, 2682, 2683, 4457, 5477, 12210, 12216, 12224, 18254, 250066, 250067, 250073, 250075, 250076,
+                  250077, 250079, 263512 },
+    spirit = { 249871, 249872, 249873, 249874, 249875, 249876 },
+    attack = { 787, 4592, 6290, 8364, 13927, 13932, 13934 },
+    spell = { 5095, 6887, 13931, 13933, 13935, 21072, 21217, 274971 },
+    healing = { 249865, 249866, 249867, 249868, 249869, 249870 },
+    crit = { 13928, 13929, 287974 },
+    fishing = { 4593, 4594, 5476, 6316, 8957, 13930 },
+    misc = { 733, 10841, 238638, 267341, 286152 },
+  },
+}
+local onForever = (select(4, GetBuildInfo()) or 0) >= 16000
+local FOOD_GROUP = {}       -- item number -> the key of its food group, in this game
+for group, ids in pairs(onForever and FOOD.forever or FOOD.classic) do
+  for _, id in ipairs(ids) do
+    FOOD_GROUP[id] = group
+    tinsert(ITEM_KINDS[#ITEM_KINDS].ids, id)
+  end
+end
+-- The buffs food leaves. Most are called Well Fed; the rest are known by
+-- their numbers (Increased Stamina, Agility, Spirit and Intellect, Mana and
+-- Health Regeneration, Blessed Sunfruit). Any one on you means you have eaten.
+local WELL_FED = 19705
+local FOOD_BUFFS = { 18191, 18192, 18193, 18194, 18222, 22730, 18125 }
+local ITEM_KIND = {}        -- item number -> the kind above it belongs to
+for _, kind in ipairs(ITEM_KINDS) do
+  for _, id in ipairs(kind.ids) do ITEM_KIND[id] = kind end
+end
+
+-- Everything Shipshape can ask for comes in categories. Each has its own
+-- page in the settings, its own on/off switch and its own "when".
+local CATS = {
+  { key = "others", title = "Buffs for others" },
+  { key = "self", title = "Buffs for yourself" },
+}
+for _, kind in ipairs(ITEM_KINDS) do CATS[#CATS + 1] = kind end
+CATS[#CATS + 1] = { key = "other", title = "Other items" }
+local WHEN = { "solo", "party", "raid" }
+
+local MAX_ITEMS = 8         -- items you can add yourself (Other items)
+local MAX_ROWS = 20         -- rows the window can show at once
 local MAIN_HAND = 16        -- the inventory slot of the main hand weapon
 
 ---------------------------------------------------------------------------
 -- Settings
 ---------------------------------------------------------------------------
-local WHERE = { "always", "group", "instance" }
-local WHERE_LABEL = { always = "Always", group = "In a group", instance = "In a dungeon or raid" }
 local MINUTES = { 0, 1, 2, 3, 5, 10 }
 local SIZES = { 0.8, 0.9, 1, 1.1, 1.25, 1.5 }
 local DEFAULT_AT = { "CENTER", 300, 60 }
@@ -77,11 +257,22 @@ local function oneOf(list, v)
   return false
 end
 
+-- A category as it starts out. Buffs are asked for everywhere, items only
+-- inside a dungeon or raid. Version 0.1.0 had one "show the window" choice
+-- for everything (ShipshapeDB.where), which each category takes over.
+local function defaultCat(key, itemsEverywhere)
+  local buffs = key == "others" or key == "self"
+  local c = { on = true, solo = true, party = true, raid = true, instance = not buffs, picks = {} }
+  if key == "other" and itemsEverywhere then c.instance = false end
+  if db.where == "group" then c.solo = false end
+  if db.where == "instance" then c.instance = true end
+  return c
+end
+
 local function loadSettings()
   if type(ShipshapeDB) ~= "table" then ShipshapeDB = {} end
   if type(ShipshapeCharDB) ~= "table" then ShipshapeCharDB = {} end
   db, cdb = ShipshapeDB, ShipshapeCharDB
-  if not oneOf(WHERE, db.where) then db.where = "always" end
   if not oneOf(MINUTES, db.minutes) then db.minutes = 2 end
   if not oneOf(SIZES, db.scale) then db.scale = 1 end
   if db.hideInFight ~= false then db.hideInFight = true end
@@ -90,21 +281,64 @@ local function loadSettings()
   if type(at) ~= "table" or type(at[1]) ~= "string" or type(at[2]) ~= "number" or type(at[3]) ~= "number" then
     db.at = { DEFAULT_AT[1], DEFAULT_AT[2], DEFAULT_AT[3] }
   end
+  if type(db.minimap) ~= "table" then db.minimap = {} end
+  if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
+  if type(db.minimap.angle) ~= "number" then db.minimap.angle = 170 end  -- left of the minimap
   db.debug = db.debug == true
   debugging = db.debug
 
-  if type(cdb.off) ~= "table" then cdb.off = {} end
   if type(cdb.dungeon) ~= "table" then cdb.dungeon = {} end
-  local items, seen = {}, {}
+  -- Version 0.1.0 kept "only in a dungeon or raid" on each item you added;
+  -- now the Other items category has it. It starts as those items had it.
+  local items, seen, everywhere = {}, {}, false
   if type(cdb.items) == "table" then
     for _, it in ipairs(cdb.items) do
       if type(it) == "table" and type(it.id) == "number" and not seen[it.id] and #items < MAX_ITEMS then
         seen[it.id] = true
-        items[#items + 1] = { id = it.id, weapon = it.weapon == true, dungeon = it.dungeon ~= false }
+        items[#items + 1] = { id = it.id, weapon = it.weapon == true }
+        if it.dungeon == false then everywhere = true end
       end
     end
   end
   cdb.items = items
+
+  if type(cdb.cats) ~= "table" then cdb.cats = {} end
+  for _, cat in ipairs(CATS) do
+    local start = defaultCat(cat.key, everywhere)
+    local c = cdb.cats[cat.key]
+    if type(c) ~= "table" then
+      c = start
+      cdb.cats[cat.key] = c
+    end
+    for _, field in ipairs({ "on", "solo", "party", "raid", "instance" }) do
+      if type(c[field]) ~= "boolean" then c[field] = start[field] end
+    end
+    local picks = {}
+    if type(c.picks) == "table" then
+      for k, v in pairs(c.picks) do
+        if type(v) == "boolean" then picks[k] = v end
+      end
+    end
+    c.picks = picks
+  end
+end
+
+-- Whether one buff or item of a category is ticked. Unticked ones are
+-- remembered as false, ticked ones as true; anything else starts as the
+-- list says (off marks one that starts unticked).
+local function picked(cat, key, off)
+  local v = cdb.cats[cat].picks[key]
+  if v == nil then return not off end
+  return v
+end
+
+-- Whether a category is asked for right now: switched on, and ticked for
+-- being alone, in a party or in a raid, and inside an instance if it wants one.
+local function catOpen(key, dungeon)
+  local c = cdb.cats[key]
+  if not c.on then return false end
+  local now = IsInRaid() and "raid" or (IsInGroup() and "party" or "solo")
+  return c[now] and (not c.instance or dungeon)
 end
 
 ---------------------------------------------------------------------------
@@ -159,6 +393,15 @@ local function learned(ids, english)
       if name then return name, spellIcon(id) end
     end
   end
+  -- A higher rank than the ones listed goes by the same name, in whatever
+  -- language the game is in.
+  for _, id in ipairs(ids) do
+    local name = spellName(id)
+    if name then
+      local found, icon = castable(name)
+      if found then return found, icon end
+    end
+  end
   return castable(english)
 end
 
@@ -211,11 +454,34 @@ local function forWeapon(id)
   local _, _, _, _, _, class, sub = get(id)
   return class == 0 and sub == 6
 end
+-- Ask the game to load an item's details, once. An item number of the
+-- other game isn't asked for: there is nothing to load.
 local requested = {}
 local function requestItem(id)
   if requested[id] then return end
   requested[id] = true
-  if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+  if not (C_Item and C_Item.RequestLoadItemDataByID) then return end
+  if C_Item.DoesItemExistByID and not C_Item.DoesItemExistByID(id) then return end
+  pcall(C_Item.RequestLoadItemDataByID, id)
+end
+
+-- What is in your bags: item number -> how many. nil when the game has no
+-- way to look (then only the items you added yourself are found).
+local function carried()
+  local C = C_Container
+  if not (C and C.GetContainerNumSlots and C.GetContainerItemInfo) then return nil end
+  local have = {}
+  for bag = 0, 5 do  -- the backpack, four bags, and Forever's reagent bag
+    local ok, slots = pcall(C.GetContainerNumSlots, bag)
+    for slot = 1, (ok and type(slots) == "number") and slots or 0 do
+      local okInfo, info = pcall(C.GetContainerItemInfo, bag, slot)
+      if okInfo and type(info) == "table" and not isSecret(info.itemID) and type(info.itemID) == "number" then
+        local n = info.stackCount
+        have[info.itemID] = (have[info.itemID] or 0) + ((not isSecret(n) and type(n) == "number") and n or 1)
+      end
+    end
+  end
+  return have
 end
 
 -- The buffs on a unit, by name and by spell number: each { left, dur } in
@@ -322,6 +588,48 @@ do
     return list
   end
 
+  -- The buffs food leaves, as the game names them: Well Fed by name (many
+  -- spells share it), the others by their numbers.
+  local function fed(mine)
+    local has = mine.byName[spellName(WELL_FED) or "Well Fed"]
+    for _, id in ipairs(FOOD_BUFFS) do has = has or mine.byId[id] end
+    return has
+  end
+
+  -- The row for an item in your bags, or nil when what it gives is on you.
+  -- how is "weapon" for one that goes on your main hand, "food" for food.
+  local function itemRow(id, count, how, mine)
+    local name = itemName(id)
+    if not name then
+      requestItem(id)
+      return nil
+    end
+    local row = { title = name, icon = itemIcon(id), count = "", item = id, bags = count }
+    if how == "weapon" then
+      if not (GetInventoryItemID and GetInventoryItemID("player", MAIN_HAND)) then return nil end
+      local left = weaponLeft()
+      if left and not runningOut(left) then return nil end
+      row.names, row.slot = "your weapon", MAIN_HAND
+      row.who = { { name = "your weapon", left = left } }
+      return row
+    end
+    local has
+    if how == "food" then
+      has = fed(mine)
+    else
+      local cast, spell = itemSpell(id)
+      if not cast then
+        requestItem(id)
+        return nil
+      end
+      has = (spell and mine.byId[spell]) or mine.byName[cast]
+    end
+    if has and not runningOut(has.left, has.dur) then return nil end
+    row.names = "you"
+    row.who = { { name = "you", left = has and has.left } }
+    return row
+  end
+
   -- The rows there should be right now, top to bottom, or nil when the game
   -- won't say what buffs people have. Each is { title, icon, count, names,
   -- who = { { name, far, left } }, then what a click does: spell, group and
@@ -329,12 +637,20 @@ do
   local function wanted()
     local want = {}
     if UnitIsDeadOrGhost("player") then return want end
-    if db.where == "group" and not IsInGroup() then return want end
     local dungeon = inDungeon()
-    if db.where == "instance" and not dungeon then return want end
+    local open, any = {}, false
+    for _, cat in ipairs(CATS) do
+      open[cat.key] = catOpen(cat.key, dungeon)
+      any = any or open[cat.key]
+    end
+    if not any then
+      watched = {}
+      return want
+    end
 
+    -- Other people's buffs are only read when buffs for others are asked for.
     local units, auras = {}, {}
-    for _, unit in ipairs(roster()) do
+    for _, unit in ipairs(open.others and roster() or { "player" }) do
       if unit == "player" or (not UnitIsDeadOrGhost(unit) and UnitIsConnected(unit)) then
         local byName, byId = aurasOf(unit)
         if not byName then return nil end
@@ -345,74 +661,103 @@ do
     watched = {}
     for _, unit in ipairs(units) do watched[unit] = true end
 
-    for _, buff in ipairs(classBuffs) do
-      local found = not cdb.off[buff.key] and (not cdb.dungeon[buff.key] or dungeon) and resolve(buff)
-      if found then
-        local who = {}
-        for _, unit in ipairs(units) do
-          local _, class = UnitClass(unit)
-          if (unit == "player" or not buff.self) and not (buff.skip and class and buff.skip[class]) then
-            local a = auras[unit]
-            local has = a.byName[found.name] or (found.group and a.byName[found.group])
-            if not has then
-              for _, id in ipairs(buff.ids) do has = has or a.byId[id] end
-              for _, id in ipairs(buff.groupIds or {}) do has = has or a.byId[id] end
+    local taken = {}  -- taken[set][unit]: a buff of that set is already asked for (or not needed) there
+    for _, target in ipairs({ "others", "self" }) do
+      for _, buff in ipairs(open[target] and buffsOf[target] or {}) do
+        local found = picked(target, buff.key, buff.off) and (not cdb.dungeon[buff.key] or dungeon) and resolve(buff)
+        if found then
+          local who = {}
+          for _, unit in ipairs(units) do
+            local _, class = UnitClass(unit)
+            local fits = (unit == "player" or not buff.self) and not (buff.skip and class and buff.skip[class])
+            if fits and buff.set then
+              taken[buff.set] = taken[buff.set] or {}
+              if taken[buff.set][unit] then fits = false end
+              taken[buff.set][unit] = true
             end
-            if not has or runningOut(has.left, has.dur) then
-              who[#who + 1] = { unit = unit, name = unit == "player" and "you" or (UnitName(unit)) or "?",
-                                far = unit ~= "player" and not inRange(found.name, unit), left = has and has.left }
+            if fits then
+              local a = auras[unit]
+              local has
+              if buff.weapon then
+                local left = weaponLeft()
+                has = left and { left = left }
+                if not (GetInventoryItemID and GetInventoryItemID("player", MAIN_HAND)) then has = { left = math.huge } end
+              else
+                has = a.byName[found.name] or (found.group and a.byName[found.group])
+                if not has then
+                  for _, id in ipairs(buff.ids) do has = has or a.byId[id] end
+                  for _, id in ipairs(buff.groupIds or {}) do has = has or a.byId[id] end
+                end
+                -- Of buffs you put on yourself that replace each other, any
+                -- one that is ticked will do.
+                if not has and buff.set and buff.self then
+                  for _, other in ipairs(buffsOf.self) do
+                    if other.set == buff.set and picked("self", other.key, other.off) then
+                      has = has or a.byName[gameName(other)]
+                    end
+                  end
+                end
+              end
+              if not has or runningOut(has.left, has.dur) then
+                who[#who + 1] = { unit = unit, name = unit == "player" and "you" or (UnitName(unit)) or "?",
+                                  far = unit ~= "player" and not inRange(found.name, unit), left = has and has.left }
+              end
             end
           end
-        end
-        if #who > 0 then
-          local target = who[1]
-          for _, w in ipairs(who) do
-            if not w.far then target = w break end
+          if #who > 0 then
+            local target1 = who[1]
+            for _, w in ipairs(who) do
+              if not w.far then target1 = w break end
+            end
+            local names = {}
+            for i = 1, math.min(#who, NAMES) do
+              names[i] = who[i].far and (GREY .. who[i].name .. "|r") or who[i].name
+            end
+            local text = table.concat(names, ", ")
+            if #who > NAMES then text = text .. " +" .. (#who - NAMES) end
+            want[#want + 1] = { title = found.name, icon = found.icon, names = text, who = who,
+                                count = (not buff.self and #units > 1) and tostring(#who) or "",
+                                spell = found.name, group = found.group, unit = target1.unit, target = target1.name }
           end
-          local names = {}
-          for i = 1, math.min(#who, NAMES) do
-            names[i] = who[i].far and (GREY .. who[i].name .. "|r") or who[i].name
-          end
-          local text = table.concat(names, ", ")
-          if #who > NAMES then text = text .. " +" .. (#who - NAMES) end
-          want[#want + 1] = { title = found.name, icon = found.icon, names = text, who = who,
-                              count = (not buff.self and #units > 1) and tostring(#who) or "",
-                              spell = found.name, group = found.group, unit = target.unit, target = target.name }
         end
       end
     end
 
+    -- Items: the ones on Shipshape's lists that are in your bags, by kind
+    -- and then by name, and last the ones you added yourself (which are
+    -- never listed twice).
     local mine = auras.player
-    for _, it in ipairs(cdb.items) do
-      if not it.dungeon or dungeon then
-        local name = itemName(it.id)
+    local own = {}
+    for _, it in ipairs(cdb.items) do own[it.id] = true end
+    local itemsOpen = false
+    for _, kind in ipairs(ITEM_KINDS) do itemsOpen = itemsOpen or open[kind.key] end
+    local have = itemsOpen and carried() or nil  -- the bags are only looked through when it matters
+    local byKind = {}
+    for id, count in pairs(have or {}) do
+      local kind = ITEM_KIND[id]
+      if kind and open[kind.key] and not own[id] and picked(kind.key, FOOD_GROUP[id] or id) then
+        local row = itemRow(id, count, (kind.key == "weapon" and "weapon") or (kind.key == "food" and "food") or nil, mine)
+        if row then
+          byKind[kind.key] = byKind[kind.key] or {}
+          tinsert(byKind[kind.key], row)
+        end
+      end
+    end
+    for _, kind in ipairs(ITEM_KINDS) do
+      local found = byKind[kind.key] or {}
+      table.sort(found, function(a, b)
+        local x, y = a.title:lower(), b.title:lower()
+        if x ~= y then return x < y end
+        return a.item < b.item
+      end)
+      for _, row in ipairs(found) do want[#want + 1] = row end
+    end
+    if open.other then
+      for _, it in ipairs(cdb.items) do
         local count = itemCount(it.id)
-        if not name then
-          requestItem(it.id)
-        elseif count > 0 then
-          local row = { title = name, icon = itemIcon(it.id), count = "", item = it.id, bags = count }
-          if it.weapon then
-            if GetInventoryItemID and GetInventoryItemID("player", MAIN_HAND) then
-              local left = weaponLeft()
-              if not left or runningOut(left) then
-                row.names, row.slot = "your weapon", MAIN_HAND
-                row.who = { { name = "your weapon", left = left } }
-                want[#want + 1] = row
-              end
-            end
-          else
-            local cast, id = itemSpell(it.id)
-            if cast then
-              local has = mine.byName[cast] or (id and mine.byId[id])
-              if not has or runningOut(has.left, has.dur) then
-                row.names = "you"
-                row.who = { { name = "you", left = has and has.left } }
-                want[#want + 1] = row
-              end
-            else
-              requestItem(it.id)
-            end
-          end
+        if picked("other", it.id) and (count > 0 or not itemName(it.id)) then
+          local row = itemRow(it.id, count, it.weapon and "weapon" or nil, mine)
+          if row and count > 0 then want[#want + 1] = row end
         end
       end
     end
@@ -628,7 +973,7 @@ do
     back:SetColorTexture(0, 0, 0, 0.55)
     window:Hide()
 
-    for i = 1, #classBuffs + MAX_ITEMS do
+    for i = 1, MAX_ROWS do
       local row = CreateFrame("Button", "ShipshapeRow" .. i, window, "SecureActionButtonTemplate")
       row:SetSize(WIDTH - 6, ROW - 2)
       row:SetPoint("TOPLEFT", window, "TOPLEFT", 3, -3 - (i - 1) * ROW)
@@ -673,13 +1018,11 @@ do
     if unit == "player" then W.soon() end
   end)
   on("GET_ITEM_INFO_RECEIVED", function(id)
-    for _, it in ipairs(cdb.items) do
-      if it.id == id then
-        W.soon()
-        if panel and panel:IsShown() then W.refreshPanel() end
-        return
-      end
-    end
+    local ours = ITEM_KIND[id] ~= nil
+    for _, it in ipairs(cdb.items) do ours = ours or it.id == id end
+    if not ours then return end
+    W.soon()
+    W.pagesSoon()
   end)
   for _, event in ipairs({ "GROUP_ROSTER_UPDATE", "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "SPELLS_CHANGED",
                            "UNIT_PET", "UNIT_CONNECTION", "PLAYER_DEAD", "PLAYER_ALIVE", "PLAYER_UNGHOST",
@@ -698,7 +1041,7 @@ local function changed()
 end
 
 ---------------------------------------------------------------------------
--- Your items
+-- Items you add yourself (the Other items category)
 ---------------------------------------------------------------------------
 local function itemText(id, link) return link or ("[" .. (itemName(id) or ("item " .. id)) .. "]") end
 
@@ -707,6 +1050,9 @@ local function addItem(id, link)
   for _, it in ipairs(cdb.items) do
     if it.id == id then return format("%s is already on your list.", itemText(id, link)) end
   end
+  if ITEM_KIND[id] then
+    return format("Shipshape already knows %s: it is on the %s page in the settings.", itemText(id, link), ITEM_KIND[id].title)
+  end
   if #cdb.items >= MAX_ITEMS then return format("the list holds %d items. Remove one first.", MAX_ITEMS) end
   if not itemName(id) then
     requestItem(id)
@@ -714,12 +1060,12 @@ local function addItem(id, link)
   end
   if not itemSpell(id) then return format("%s can't be used, so there is nothing to ask for.", itemText(id, link)) end
   local weapon = forWeapon(id)
-  cdb.items[#cdb.items + 1] = { id = id, weapon = weapon, dungeon = true }
-  local msg = format("added %s. %s asked for in a dungeon or raid; the settings page changes that.", itemText(id, link),
-    weapon and "It goes on your weapon, and is" or "It is")
+  cdb.items[#cdb.items + 1] = { id = id, weapon = weapon }
+  local msg = format("added %s to Other items.%s The Other items page in the settings says when it is asked for.",
+    itemText(id, link), weapon and " It goes on your weapon." or "")
   if InCombatLockdown() then msg = msg .. " It shows up when the fight ends." end
   W.settle()
-  if panel and panel:IsShown() then W.refreshPanel() end
+  W.refreshPanel()
   return msg
 end
 
@@ -727,8 +1073,9 @@ local function removeItem(id, link)
   for i, it in ipairs(cdb.items) do
     if it.id == id then
       tremove(cdb.items, i)
+      cdb.cats.other.picks[id] = nil
       W.settle()
-      if panel and panel:IsShown() then W.refreshPanel() end
+      W.refreshPanel()
       return format("removed %s.", itemText(id, link))
     end
   end
@@ -736,18 +1083,25 @@ local function removeItem(id, link)
 end
 
 ---------------------------------------------------------------------------
--- Settings page (Options > AddOns > Shipshape)
+-- Settings: the main page (Options > AddOns > Shipshape) and, under it, a
+-- page for each category
 ---------------------------------------------------------------------------
--- The dropdowns are Shipshape's own: one menu frame, filled for whichever
--- button opened it. Blizzard's dropdown templates differ between the games.
+-- A category's page has its switch, when it is asked for (alone, in a
+-- party, in a raid; only inside a dungeon or raid), and a list with a tick
+-- for each buff, item or group of food. The dropdowns are Shipshape's own:
+-- one menu frame, filled for whichever button opened it. Blizzard's
+-- dropdown templates differ between the games.
 local GOLD = "|cffffd100"
 local buildPanel
+local pages = {}            -- category key -> its page
+local shownCats = {}        -- the categories this character has, in order
 
 do
   local WIDTH = 600
   local MENU_WIDTH, MENU_LINE, MENU_ITEMS = 180, 18, 8
-  local LINE, ITEM_LINE = 24, 22
+  local VISIBLE, ROW_HEIGHT = 14, 22  -- list rows on a page
   local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
+  local GREY = "|cff999999"
   local menu, catcher
 
   local function closeMenu()
@@ -892,35 +1246,115 @@ do
     return b
   end
 
-  function W.refreshPanel()
-    if not panel then return end
-    for _, buff in ipairs(classBuffs) do
-      panel.buffs[buff.key]:SetChecked(not cdb.off[buff.key])
-      panel.dungeon[buff.key]:SetChecked(cdb.dungeon[buff.key] == true)
+  -- What a page lists: each entry is { key, label, icon, checked, extra }.
+  local function buffEntries(target)
+    local list = {}
+    for _, buff in ipairs(buffsOf[target]) do
       local found = resolve(buff)
-      panel.buffs[buff.key].label:SetText(found and found.name or (gameName(buff) .. " |cff999999(not learned)|r"))
+      list[#list + 1] = { key = buff.key, icon = found and found.icon or spellIcon(buff.ids[1]),
+                          label = found and found.name or (gameName(buff) .. " " .. GREY .. "(not learned)|r"),
+                          checked = picked(target, buff.key, buff.off), extra = cdb.dungeon[buff.key] == true }
     end
-    for i, row in ipairs(panel.items) do
-      local it = cdb.items[i]
-      if it then
-        if not itemName(it.id) then requestItem(it.id) end
-        row.icon:SetTexture(itemIcon(it.id))
-        row.name:SetText(itemName(it.id) or ("Item " .. it.id))
-        row.weapon:SetChecked(it.weapon)
-        row.dungeon:SetChecked(it.dungeon)
+    return list
+  end
+
+  -- Every item of the kind that this game has, by name.
+  local function itemEntries(kind)
+    local list = {}
+    for _, id in ipairs(kind.ids) do
+      local name = itemName(id)
+      if name then
+        list[#list + 1] = { key = id, label = name, icon = itemIcon(id), checked = picked(kind.key, id) }
+      else
+        requestItem(id)
+      end
+    end
+    table.sort(list, function(a, b)
+      local x, y = a.label:lower(), b.label:lower()
+      if x ~= y then return x < y end
+      return a.key < b.key
+    end)
+    return list
+  end
+
+  -- Food is ticked by what it gives, not one by one.
+  local function foodEntries()
+    local counts, list = {}, {}
+    for _, group in pairs(FOOD_GROUP) do counts[group] = (counts[group] or 0) + 1 end
+    for _, group in ipairs(FOOD_GROUPS) do
+      if counts[group.key] then
+        local n = counts[group.key]
+        list[#list + 1] = { key = group.key, checked = picked("food", group.key),
+                            label = format("%s (%s)", group.title, n == 1 and "1 food" or (n .. " foods")) }
+      end
+    end
+    return list
+  end
+
+  local function otherEntries()
+    local list = {}
+    for _, it in ipairs(cdb.items) do
+      if not itemName(it.id) then requestItem(it.id) end
+      list[#list + 1] = { key = it.id, label = itemName(it.id) or ("Item " .. it.id), icon = itemIcon(it.id),
+                          checked = picked("other", it.id), extra = it.weapon }
+    end
+    return list
+  end
+
+  local function fillPage(page)
+    local c = cdb.cats[page.key]
+    for _, field in ipairs({ "on", "solo", "party", "raid", "instance" }) do page[field]:SetChecked(c[field]) end
+    local entries = page.spec.entries()
+    local last = math.max(0, #entries - VISIBLE)
+    if page.offset > last then page.offset = last end
+    for i, row in ipairs(page.rows) do
+      local e = entries[page.offset + i]
+      row.entry = e
+      if e then
+        row.icon:SetTexture(e.icon)
+        row.name:SetText(e.label)
+        row.tick:SetChecked(e.checked)
+        if row.extra then row.extra:SetChecked(e.extra == true) end
         row.frame:Show()
       else
         row.frame:Hide()
       end
     end
-    panel.where:SetText(WHERE_LABEL[db.where])
+    if #entries == 0 then
+      page.range:SetText(page.spec.empty or "")
+    else
+      page.range:SetText(format("%d to %d of %d", page.offset + 1, math.min(page.offset + VISIBLE, #entries), #entries))
+    end
+    page.up:SetEnabled(page.offset > 0)
+    page.down:SetEnabled(page.offset < last)
+  end
+
+  function W.refreshPanel()
+    if not panel then return end
     panel.minutes:SetText(minutesLabel(db.minutes))
     panel.size:SetText(sizeLabel(db.scale))
     panel.fight:SetChecked(db.hideInFight)
     panel.pets:SetChecked(db.pets)
     panel.move:SetText(moving and "Done moving" or "Move the window")
+    panel.minimap:SetChecked(not db.minimap.hide)
     panel.debug:SetChecked(debugging)
+    for _, cat in ipairs(shownCats) do
+      local page = pages[cat.key]
+      if page:IsVisible() then fillPage(page) end
+    end
   end
+
+  -- Item names arrive from the game one by one: the pages are redrawn once.
+  local asked = false
+  function W.pagesSoon()
+    if asked then return end
+    asked = true
+    C_Timer.After(0.2, function()
+      asked = false
+      W.refreshPanel()
+    end)
+  end
+  on("SPELLS_CHANGED", function() W.pagesSoon() end)  -- a buff was learned
 
   -- The item on the mouse goes on the list.
   local function takeCursor()
@@ -931,8 +1365,145 @@ do
     end
     ClearCursor()
     say("%s", addItem(id, link))
-    W.refreshPanel()
   end
+
+  local function buildPage(cat, spec)
+    local page = CreateFrame("Frame")
+    page.name = cat.title
+    page.key, page.spec, page.offset = cat.key, spec, 0
+    local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("Shipshape: " .. cat.title)
+
+    local function flag(field, text, x, y)
+      page[field] = tick(page, text, x, y, function(v)
+        cdb.cats[cat.key][field] = v
+        changed()
+      end)
+    end
+    flag("on", "Ask for these", 14, -44)
+    words(page, "When you are", 20, -80)
+    flag("solo", "alone", 120, -74)
+    flag("party", "in a party", 220, -74)
+    flag("raid", "in a raid", 350, -74)
+    flag("instance", "Only inside a dungeon or raid", 14, -102)
+
+    local function tickAll(v)
+      for _, e in ipairs(spec.entries()) do spec.pick(e, v) end
+      fillPage(page)
+      changed()
+    end
+    if spec.add then
+      page.drop = button(page, "Add the item on your mouse", 200, spec.add)
+      page.drop:SetPoint("TOPLEFT", 16, -138)
+      page.drop:SetScript("OnReceiveDrag", spec.add)
+    else
+      page.all = button(page, "Tick all", 90, function() tickAll(true) end)
+      page.all:SetPoint("TOPLEFT", 16, -138)
+      page.none = button(page, "Untick all", 90, function() tickAll(false) end)
+      page.none:SetPoint("TOPLEFT", 112, -138)
+    end
+    if spec.note then
+      local note = words(page, spec.note, 230, -136, "GameFontDisableSmall")
+      note:SetWidth(WIDTH - 240)
+      note:SetJustifyH("LEFT")
+    end
+
+    page.rows = {}
+    for i = 1, VISIBLE do
+      local frame = CreateFrame("Frame", nil, page)
+      frame:SetSize(WIDTH - 20, ROW_HEIGHT)
+      frame:SetPoint("TOPLEFT", 14, -170 - (i - 1) * ROW_HEIGHT)
+      local row = { frame = frame }
+      row.tick = tick(frame, "", 0, 0, function(v)
+        if row.entry then spec.pick(row.entry, v) end
+        changed()
+      end, true)
+      row.icon = frame:CreateTexture(nil, "ARTWORK")
+      row.icon:SetSize(18, 18)
+      row.icon:SetPoint("LEFT", 28, 0)
+      row.name = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+      row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
+      row.name:SetWidth(250)
+      row.name:SetJustifyH("LEFT")
+      row.name:SetWordWrap(false)
+      if spec.extraLabel then
+        row.extra = tick(frame, spec.extraLabel, 312, 0, function(v)
+          if row.entry then spec.extra(row.entry, v) end
+          changed()
+        end, true)
+      end
+      if spec.remove then
+        row.remove = button(frame, "Remove", 70, function()
+          if row.entry then spec.remove(row.entry) end
+        end)
+        row.remove:SetPoint("RIGHT", frame, "RIGHT", -4, 0)
+      end
+      frame:Hide()
+      page.rows[i] = row
+    end
+
+    -- The list is longer than the page: the mouse wheel and two buttons move it.
+    function page.scroll(by)
+      page.offset = math.max(0, page.offset + by)
+      fillPage(page)
+    end
+    page.up = button(page, "Up", 60, function() page.scroll(-VISIBLE) end)
+    page.up:SetPoint("TOPLEFT", 16, -174 - VISIBLE * ROW_HEIGHT)
+    page.down = button(page, "Down", 60, function() page.scroll(VISIBLE) end)
+    page.down:SetPoint("TOPLEFT", 82, -174 - VISIBLE * ROW_HEIGHT)
+    page.range = words(page, "", 154, -179 - VISIBLE * ROW_HEIGHT, "GameFontDisableSmall")
+    page:EnableMouseWheel(true)
+    page:SetScript("OnMouseWheel", function(_, delta) page.scroll(-3 * delta) end)
+    -- The settings window shows a page when it is picked and hides it after.
+    page:Hide()
+    page:SetScript("OnShow", function() fillPage(page) end)
+    pages[cat.key] = page
+    return page
+  end
+
+  local SETS_NOTE = "Of buffs that replace each other (armors, aspects, auras, blessings), "
+    .. "each person gets the first one that is ticked. On yourself, any ticked one will do."
+
+  local function buffSpec(target)
+    return {
+      entries = function() return buffEntries(target) end,
+      pick = function(e, v) cdb.cats[target].picks[e.key] = v end,
+      extraLabel = "only inside a dungeon or raid",
+      extra = function(e, v) cdb.dungeon[e.key] = v or nil end,
+      note = SETS_NOTE,
+    }
+  end
+
+  local function itemSpec(kind)
+    if kind.key == "food" then
+      return {
+        entries = foodEntries,
+        pick = function(e, v) cdb.cats.food.picks[e.key] = v end,
+        note = "A row shows for food in your bags from a ticked group, while you have no food buff.",
+      }
+    end
+    return {
+      entries = function() return itemEntries(kind) end,
+      pick = function(e, v) cdb.cats[kind.key].picks[e.key] = v end,
+      note = "A row shows for a ticked item that is in your bags, while what it gives isn't on you.",
+    }
+  end
+
+  local OTHER_SPEC = {
+    entries = otherEntries,
+    pick = function(e, v) cdb.cats.other.picks[e.key] = v end,
+    extraLabel = "on my weapon",
+    extra = function(e, v)
+      for _, it in ipairs(cdb.items) do
+        if it.id == e.key then it.weapon = v end
+      end
+    end,
+    remove = function(e) say("%s", removeItem(e.key)) end,
+    add = takeCursor,
+    empty = "Nothing added yet.",
+    note = "For anything that isn't on Shipshape's own lists. /shipshape add with a shift-clicked item does the same.",
+  }
 
   function buildPanel()
     panel = CreateFrame("Frame")
@@ -940,83 +1511,15 @@ do
     local title = panel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("Shipshape")
+    local intro = words(panel, "What is asked for, and when, is set on the pages under Shipshape in the list on the left: "
+      .. "one for each kind of buff and item.", 16, -44, "GameFontHighlight")
+    intro:SetWidth(WIDTH - 30)
+    intro:SetJustifyH("LEFT")
 
-    -- Your buffs: a tick box each, and whether it waits for a dungeon.
-    heading(panel, "Buffs to keep up", -44)
-    panel.buffs, panel.dungeon = {}, {}
-    for i, buff in ipairs(classBuffs) do
-      local y = -60 - (i - 1) * LINE
-      panel.buffs[buff.key] = tick(panel, buff.name, 14, y, function(v)
-        cdb.off[buff.key] = (not v) or nil
-        changed()
-      end)
-      panel.dungeon[buff.key] = tick(panel, "only in a dungeon or raid", 330, y - 2, function(v)
-        cdb.dungeon[buff.key] = v or nil
-        changed()
-      end, true)
-    end
-    panel.none = words(panel, format("Shipshape has no buffs for a %s yet: priests came first, and other classes follow. "
-      .. "The items below work for every class.", className), 20, -64, "GameFontDisable")
-    panel.none:SetWidth(WIDTH - 40)
-    panel.none:SetJustifyH("LEFT")
-    panel.none:SetShown(#classBuffs == 0)
-
-    -- Your items.
-    heading(panel, "Items to use yourself (weapon oil, elixirs)", -212)
-    panel.drop = button(panel, "Add the item on your mouse", 200, takeCursor)
-    panel.drop:SetPoint("TOPLEFT", 330, -206)
-    panel.drop:SetScript("OnReceiveDrag", takeCursor)
-    panel.items = {}
-    for i = 1, MAX_ITEMS do
-      local frame = CreateFrame("Frame", nil, panel)
-      frame:SetSize(WIDTH - 20, ITEM_LINE)
-      frame:SetPoint("TOPLEFT", 14, -232 - (i - 1) * ITEM_LINE)
-      local row = { frame = frame }
-      row.icon = frame:CreateTexture(nil, "ARTWORK")
-      row.icon:SetSize(18, 18)
-      row.icon:SetPoint("LEFT", 6, 0)
-      row.name = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-      row.name:SetPoint("LEFT", row.icon, "RIGHT", 6, 0)
-      row.name:SetWidth(180)
-      row.name:SetJustifyH("LEFT")
-      row.name:SetWordWrap(false)
-      row.weapon = tick(frame, "on my weapon", 214, 0, function(v)
-        local it = cdb.items[i]
-        if it then it.weapon = v end
-        changed()
-      end, true)
-      row.dungeon = tick(frame, "only in a dungeon or raid", 316, 0, function(v)
-        local it = cdb.items[i]
-        if it then it.dungeon = v end
-        changed()
-      end, true)
-      row.remove = button(frame, "Remove", 70, function()
-        local it = cdb.items[i]
-        if it then say("%s", removeItem(it.id)) end
-        W.refreshPanel()
-      end)
-      row.remove:SetPoint("RIGHT", frame, "RIGHT", -4, 0)
-      frame:Hide()
-      panel.items[i] = row
-    end
-
-    -- The window.
-    heading(panel, "The window", -416)
-    words(panel, "Show it", 20, -440)
-    panel.where = dropdown(panel, 160)
-    panel.where:SetPoint("TOPLEFT", 150, -436)
-    panel.where:SetScript("OnClick", function(self)
-      local choices = {}
-      for _, w in ipairs(WHERE) do choices[#choices + 1] = { w, WHERE_LABEL[w] } end
-      openMenu(self, choices, db.where, function(w)
-        db.where = w
-        W.refreshPanel()
-        changed()
-      end)
-    end)
-    words(panel, "Ask again under", 20, -466)
+    heading(panel, "The window", -92)
+    words(panel, "Ask again under", 20, -118)
     panel.minutes = dropdown(panel, 160)
-    panel.minutes:SetPoint("TOPLEFT", 150, -462)
+    panel.minutes:SetPoint("TOPLEFT", 150, -114)
     panel.minutes:SetScript("OnClick", function(self)
       local choices = {}
       for _, m in ipairs(MINUTES) do choices[#choices + 1] = { m, minutesLabel(m) } end
@@ -1026,9 +1529,9 @@ do
         changed()
       end)
     end)
-    words(panel, "Size", 20, -492)
+    words(panel, "Size", 20, -144)
     panel.size = dropdown(panel, 160)
-    panel.size:SetPoint("TOPLEFT", 150, -488)
+    panel.size:SetPoint("TOPLEFT", 150, -140)
     panel.size:SetScript("OnClick", function(self)
       local choices = {}
       for _, s in ipairs(SIZES) do choices[#choices + 1] = { s, sizeLabel(s) } end
@@ -1038,26 +1541,55 @@ do
         changed()
       end)
     end)
-    panel.fight = tick(panel, "Hide it in a fight", 340, -432, function(v)
+    panel.fight = tick(panel, "Hide it in a fight", 14, -172, function(v)
       db.hideInFight = v
       changed()
     end)
-    panel.pets = tick(panel, "Count pets", 340, -458, function(v)
+    panel.pets = tick(panel, "Count pets", 14, -198, function(v)
       db.pets = v
       changed()
     end)
     panel.move = button(panel, "Move the window", 160, function() W.move() end)
-    panel.move:SetPoint("TOPLEFT", 344, -488)
+    panel.move:SetPoint("TOPLEFT", 18, -232)
 
-    panel.debug = tick(panel, "Debug messages", 14, -520, function(v) switchDebug(v) end)
+    heading(panel, "The minimap button", -276)
+    panel.minimap = tick(panel, "Show the minimap button", 14, -292, function(v) W.showMinimap(v) end)
+    local hint = words(panel, "Left-click it for a list that switches each kind on and off. /shipshape minimap hides and shows it too.",
+      44, -320, "GameFontDisableSmall")
+    hint:SetWidth(WIDTH - 60)
+    hint:SetJustifyH("LEFT")
+
+    panel.debug = tick(panel, "Debug messages", 14, -352, function(v) switchDebug(v) end)
 
     buildMenu()
     panel.menu, panel.catcher = menu, catcher
     panel:SetScript("OnShow", W.refreshPanel)
     panel:SetScript("OnHide", closeMenu)
 
+    -- A class with no buffs of one kind (a rogue has none at all) has no page for it.
+    for _, cat in ipairs(CATS) do
+      local spec
+      if cat.key == "others" or cat.key == "self" then
+        if #buffsOf[cat.key] > 0 then spec = buffSpec(cat.key) end
+      elseif cat.key == "other" then
+        spec = OTHER_SPEC
+      else
+        spec = itemSpec(cat)
+      end
+      if spec then
+        buildPage(cat, spec)
+        shownCats[#shownCats + 1] = cat
+      end
+    end
+    panel.pages = pages
+
     if Settings and Settings.RegisterCanvasLayoutCategory then
       category = Settings.RegisterCanvasLayoutCategory(panel, "Shipshape")
+      if Settings.RegisterCanvasLayoutSubcategory then
+        for _, cat in ipairs(shownCats) do
+          Settings.RegisterCanvasLayoutSubcategory(category, pages[cat.key], cat.title)
+        end
+      end
       Settings.RegisterAddOnCategory(category)
     end
     W.refreshPanel()
@@ -1069,9 +1601,10 @@ end
 ---------------------------------------------------------------------------
 local HELP = {
   "/shipshape  -  open the settings",
-  "/shipshape add [item]  -  ask for an item you use yourself (weapon oil, an elixir); with no item, list them",
-  "/shipshape remove [item]  -  take an item off the list",
+  "/shipshape add [item]  -  ask for an item that isn't on Shipshape's own lists; with no item, list the ones you added",
+  "/shipshape remove [item]  -  take an item you added off the list",
   "/shipshape move  -  move the window, and again when you're done",
+  "/shipshape minimap  -  hide the minimap button, or show it again",
   "/shipshape debug  -  print what Shipshape sees and why it holds back",
 }
 
@@ -1095,6 +1628,194 @@ on("PLAYER_REGEN_ENABLED", function()
   if settingsWaiting then openSettings() end
 end)
 
+---------------------------------------------------------------------------
+-- The minimap button
+---------------------------------------------------------------------------
+-- Left-click opens one flat list of the categories, each with a tick: a
+-- click on a line switches that category on or off, and the list stays
+-- open. Right-click opens the settings. The button sits on the minimap's
+-- edge at ShipshapeDB.minimap.angle (degrees, 0 = right, 90 = top) and can
+-- be dragged around it.
+do
+  local ICON = "Interface\\Icons\\Spell_Holy_WordFortitude"
+  local LINE, LIST_WIDTH, TOP = 20, 220, 24
+  local button, quickList, catcher
+
+  local function refreshList()
+    for i, row in ipairs(quickList.rows) do
+      row.check:SetShown(cdb.cats[shownCats[i].key].on)
+    end
+  end
+
+  local function closeList()
+    if quickList then quickList:Hide() end
+  end
+
+  local function toggleList()
+    if quickList:IsShown() then
+      closeList()
+      return
+    end
+    refreshList()
+    quickList:ClearAllPoints()
+    quickList:SetPoint("TOPRIGHT", button, "BOTTOMLEFT", 6, 6)
+    catcher:Show()
+    quickList:Show()
+  end
+
+  local function buildList()
+    -- Covers the screen while the list is open, so a click anywhere else closes it.
+    catcher = CreateFrame("Button", nil, UIParent)
+    catcher:SetAllPoints(UIParent)
+    catcher:SetFrameStrata("FULLSCREEN_DIALOG")
+    catcher:SetFrameLevel(100)
+    catcher:RegisterForClicks("AnyUp")
+    catcher:SetScript("OnClick", closeList)
+    catcher:Hide()
+
+    quickList = CreateFrame("Frame", "ShipshapeQuickList", UIParent)
+    quickList:SetFrameStrata("FULLSCREEN_DIALOG")
+    quickList:SetFrameLevel(110)
+    quickList:SetClampedToScreen(true)
+    quickList:EnableMouse(true)
+    quickList:SetSize(LIST_WIDTH, TOP + #shownCats * LINE + 6)
+    quickList.catcher = catcher
+    quickList:SetScript("OnHide", function() catcher:Hide() end)
+    quickList:Hide()
+    tinsert(UISpecialFrames, "ShipshapeQuickList")  -- Escape closes it
+
+    local edge = quickList:CreateTexture(nil, "BACKGROUND")
+    edge:SetAllPoints()
+    edge:SetColorTexture(0.6, 0.5, 0.2, 1)
+    local back = quickList:CreateTexture(nil, "BORDER")
+    back:SetPoint("TOPLEFT", 1, -1)
+    back:SetPoint("BOTTOMRIGHT", -1, 1)
+    back:SetColorTexture(0.05, 0.05, 0.05, 1)
+    local title = quickList:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    title:SetPoint("TOPLEFT", 8, -6)
+    title:SetText("Shipshape: ask for")
+
+    quickList.rows = {}
+    for i, cat in ipairs(shownCats) do
+      local row = CreateFrame("Button", nil, quickList)
+      row:SetSize(LIST_WIDTH - 8, LINE)
+      row:SetPoint("TOPLEFT", 4, -TOP - (i - 1) * LINE)
+      row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+      local box = row:CreateTexture(nil, "ARTWORK")
+      box:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+      box:SetSize(LINE, LINE)
+      box:SetPoint("LEFT", 0, 0)
+      row.check = row:CreateTexture(nil, "OVERLAY")
+      row.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+      row.check:SetSize(LINE, LINE)
+      row.check:SetPoint("LEFT", 0, 0)
+      row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      row.label:SetPoint("LEFT", box, "RIGHT", 4, 0)
+      row.label:SetJustifyH("LEFT")
+      row.label:SetText(cat.title)
+      row:SetScript("OnClick", function()
+        local c = cdb.cats[cat.key]
+        c.on = not c.on
+        refreshList()
+        W.refreshPanel()
+        changed()
+      end)
+      quickList.rows[i] = row
+    end
+  end
+
+  local function place()
+    local angle = math.rad(db.minimap.angle)
+    local radius = (Minimap:GetWidth() or 140) / 2 + 5
+    button:ClearAllPoints()
+    button:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+  end
+
+  -- While dragging: keep the button on the edge, towards the mouse.
+  local function followCursor()
+    local cx, cy = Minimap:GetCenter()
+    local x, y = GetCursorPosition()
+    local scale = Minimap:GetEffectiveScale() or 1
+    if not (cx and cy and x and y) or scale == 0 then return end
+    db.minimap.angle = math.deg(math.atan2(y / scale - cy, x / scale - cx))
+    place()
+  end
+
+  local function showTip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText("Shipshape")
+    for _, cat in ipairs(shownCats) do
+      if cdb.cats[cat.key].on then
+        GameTooltip:AddLine(cat.title .. ": on", 1, 1, 1)
+      else
+        GameTooltip:AddLine(cat.title .. ": off", 0.6, 0.6, 0.6)
+      end
+    end
+    GameTooltip:AddLine("Left-click: switch these on or off", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Right-click: settings", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Drag: move around the minimap", 0.5, 0.8, 1)
+    GameTooltip:Show()
+  end
+
+  function W.buildMinimap()
+    if type(Minimap) ~= "table" then return end
+    buildList()
+    local b = CreateFrame("Button", "ShipshapeMinimapButton", Minimap)
+    b:SetSize(31, 31)
+    b:SetFrameStrata("MEDIUM")
+    b:SetFrameLevel(8)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:RegisterForDrag("LeftButton")
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+    local back = b:CreateTexture(nil, "BACKGROUND")
+    back:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    back:SetSize(20, 20)
+    back:SetPoint("TOPLEFT", 7, -5)
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture(ICON)
+    icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+    icon:SetSize(17, 17)
+    icon:SetPoint("TOPLEFT", 7, -6)
+    local border = b:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+
+    b:SetScript("OnClick", function(_, which)
+      if which == "RightButton" then
+        closeList()
+        openSettings()
+      else
+        toggleList()
+      end
+    end)
+    b:SetScript("OnDragStart", function(self)
+      closeList()
+      self:SetScript("OnUpdate", followCursor)
+    end)
+    b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+    b:SetScript("OnEnter", showTip)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    button = b
+    place()
+    W.showMinimap()
+  end
+
+  -- Show or hide the button: on, off, or as saved when nothing is said.
+  -- Returns whether there is a button at all.
+  function W.showMinimap(show)
+    if show ~= nil then db.minimap.hide = not show end
+    if button then
+      button:SetShown(not db.minimap.hide)
+      if db.minimap.hide then closeList() end
+    end
+    W.refreshPanel()
+    return button ~= nil
+  end
+end
+
 -- The item in what was typed: its number, and its link if one was given.
 local function typedItem(rest)
   local link = rest:match("|c.-|Hitem:.-|h.-|h|r") or rest:match("|Hitem:.-|h.-|h")
@@ -1104,11 +1825,12 @@ end
 
 local function listItems()
   if #cdb.items == 0 then
-    say("no items yet. Type /shipshape add and shift-click an item into the chat line.")
+    say("nothing added yet. Shipshape has its own lists of oils, elixirs, potions, scrolls and food; "
+      .. "for anything else, type /shipshape add and shift-click the item into the chat line.")
     return
   end
   for _, it in ipairs(cdb.items) do
-    say("%s%s%s", itemText(it.id), it.weapon and ", on your weapon" or "", it.dungeon and ", only in a dungeon or raid" or "")
+    say("%s%s", itemText(it.id), it.weapon and ", on your weapon" or "")
   end
   say("To add another, type /shipshape add and shift-click an item into the chat line.")
 end
@@ -1130,11 +1852,34 @@ function switchDebug(on)
       found[#found + 1] = gameName(buff) .. ": not learned"
     end
   end
-  say("%s. Buffs: %s.", className ~= "" and className or "Class unknown", #found > 0 and table.concat(found, "; ") or "none for this class yet")
+  say("%s. Buffs: %s.", className ~= "" and className or "Class unknown", #found > 0 and table.concat(found, "; ") or "none for this class")
   local inside, kind = IsInInstance()
-  say("Shown %s, %s in a fight. The game says: in an instance %s (%s), in a group %s, in a fight %s.",
-    WHERE_LABEL[db.where]:lower(), db.hideInFight and "hidden" or "kept",
-    inside and "yes" or "no", tostring(kind), IsInGroup() and "yes" or "no", InCombatLockdown() and "yes" or "no")
+  local dungeon = inDungeon()
+  say("You are %s, %s a dungeon or raid. The game says: in an instance %s (%s), in a fight %s. In a fight the window is %s.",
+    IsInRaid() and "in a raid" or (IsInGroup() and "in a party" or "alone"), dungeon and "inside" or "not inside",
+    inside and "yes" or "no", tostring(kind), InCombatLockdown() and "yes" or "no", db.hideInFight and "hidden" or "kept")
+  local open, closed = {}, {}
+  for _, cat in ipairs(shownCats) do
+    if catOpen(cat.key, dungeon) then
+      open[#open + 1] = cat.title
+    else
+      closed[#closed + 1] = cat.title .. (cdb.cats[cat.key].on and "" or " (switched off)")
+    end
+  end
+  say("Asked for now: %s. Not now: %s.", #open > 0 and table.concat(open, ", ") or "nothing",
+    #closed > 0 and table.concat(closed, ", ") or "nothing")
+  local have = carried()
+  if not have then
+    say("This game gives no way to look in your bags: only items you added yourself are found.")
+  else
+    local known = {}
+    for id in pairs(have) do
+      local kind = ITEM_KIND[id]
+      if kind then known[#known + 1] = format("%s (%s)", itemName(id) or ("item " .. id), kind.title) end
+    end
+    table.sort(known)
+    say("In your bags, from Shipshape's lists: %s.", #known > 0 and table.concat(known, ", ") or "nothing")
+  end
   W.refresh()
   say("Now: %s.", shownAs ~= "" and shownAs or "not looked yet")
 end
@@ -1161,6 +1906,15 @@ SlashCmdList.SHIPSHAPE = function(msg)
     end
   elseif word == "move" then
     if W.move() then say("Drag the green bar where you want the window, then type /shipshape move again.") end
+  elseif word == "minimap" then
+    local show = db.minimap.hide
+    if not W.showMinimap(show) then
+      say("there is no minimap here to put a button on.")
+    elseif show then
+      say("the minimap button is showing.")
+    else
+      say("the minimap button is hidden. /shipshape minimap brings it back.")
+    end
   elseif word == "debug" then
     switchDebug(not debugging)
   elseif word == "help" then
@@ -1186,7 +1940,19 @@ events:SetScript("OnEvent", function(_, event, ...)
     local name, class = UnitClass("player")
     className = type(name) == "string" and name or ""
     classBuffs = CLASS_BUFFS[class] or {}
+    for _, buff in ipairs(classBuffs) do
+      tinsert(buffsOf[buff.self and "self" or "others"], buff)
+    end
+    -- Version 0.1.0 kept the buffs you had unticked in one list.
+    if type(cdb.off) == "table" then
+      for _, buff in ipairs(classBuffs) do
+        if cdb.off[buff.key] then cdb.cats[buff.self and "self" or "others"].picks[buff.key] = false end
+      end
+    end
+    cdb.off = nil
     buildPanel()
+    local built, err = pcall(W.buildMinimap)  -- an extra: Shipshape works without it
+    if not built then dbg("no minimap button: %s", tostring(err)) end
     -- After a /reload in a fight the window is made when the fight ends.
     W.settle()
     if debugging then say("debug is on. /shipshape debug or the settings page switches it off.") end

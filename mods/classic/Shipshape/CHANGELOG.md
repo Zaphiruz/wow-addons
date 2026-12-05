@@ -1,5 +1,17 @@
 # Shipshape changelog
 
+## 0.2.0 (2026-12-05)
+
+- Shipshape now knows the consumables itself: weapon oils, sharpening stones and poisons, elixirs and flasks, protection potions, scrolls, and food that leaves a buff. Any of them in your bags gets a row while what it gives isn't on you. You no longer add them one by one.
+- Buffs for every class that has them, not only priests: mages, druids, paladins, warlocks, hunters, shamans and warriors.
+- Of buffs that replace each other (a mage's armors, a hunter's aspects, a paladin's auras and blessings, a shaman's weapon buffs) you are asked for one: the first that is ticked. Buffs for special moments, such as Dampen Magic, Thorns, the resistance auras or Battle Shout, start unticked.
+- Everything comes in categories: buffs for others, buffs for yourself, weapon oils and stones, elixirs and flasks, protection potions, scrolls, buff food, and other items. Each has its own page under Shipshape in Options > AddOns, with a tick for every buff or item and buttons to tick or untick them all.
+- Each category has its own boxes for when it is asked for: alone, in a party, in a raid, and only inside a dungeon or raid. Buffs start out everywhere, items only inside a dungeon or raid. These replace the single "Show it" choice, and what you had chosen carries over.
+- Food is ticked by what it gives (Stamina, Agility, Intellect, and on Forever also things like critical strike or fishing skill), not food by food. It is asked for while you have no food buff.
+- A minimap button: left-click for a list that switches each category on or off, right-click for the settings, drag it around the minimap. `/shipshape minimap` or a box in the settings hides it.
+- "Other items" keeps the list you made yourself, for anything Shipshape doesn't know. `/shipshape add` still adds to it.
+- The window shows up to 20 rows.
+
 ## 0.1.0 (2026-12-04)
 
 - A small window lists the buffs your group is missing, one row each, with who is missing it. It disappears when nobody is missing anything.
