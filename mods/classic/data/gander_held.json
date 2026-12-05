@@ -41,6 +41,113 @@
    "received": "2026-12-03",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "2731": {
+     "levels": {
+      "36": {
+       "at": 1796342198,
+       "v": {
+        "run": 5
+       }
+      }
+     },
+     "name": "Ridge Stalker",
+     "spells": {}
+    },
+    "2995": {
+     "levels": {
+      "55": {
+       "at": 1796390285,
+       "v": {
+        "armor": 3292
+       }
+      }
+     },
+     "name": "Tal",
+     "spells": {}
+    },
+    "3341": {
+     "levels": {
+      "18": {
+       "at": 1796432676,
+       "v": {
+        "dmax": 41.76,
+        "dmin": 31.46
+       }
+      }
+     },
+     "name": "Gann Stonespire",
+     "spells": {}
+    },
+    "5624": {
+     "levels": {
+      "55": {
+       "at": 1796304599,
+       "v": {
+        "dmax": 124.7,
+        "dmin": 94.04
+       }
+      }
+     },
+     "name": "Undercity Guardian",
+     "spells": {}
+    },
+    "6868": {
+     "levels": {
+      "35": {
+       "at": 1796063161,
+       "v": {
+        "dmax": 47.05,
+        "dmin": 35.46
+       }
+      }
+     },
+     "name": "Jarkal Mossmeld",
+     "spells": {}
+    },
+    "9079": {
+     "levels": {
+      "58": {
+       "at": 1796063099,
+       "v": {
+        "dmax": 123.07,
+        "dmin": 92.81
+       }
+      }
+     },
+     "name": "Hierophant Theodora Mulvadania",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-05",
+   "sender": "acd0d078eb62",
+   "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "263367": {
+     "levels": {
+      "40": {
+       "at": 1796434996,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Sleebo Fizzlespout",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-05",
+   "sender": "acd0d078eb62",
+   "spells": {}
   }
  ],
  "seen": [
@@ -114,7 +221,9 @@
   "4960f6269dc22efe",
   "2a60956aab248593",
   "b4b1b37ff5979970",
-  "f17126c72d3ab7aa"
+  "f17126c72d3ab7aa",
+  "e64a795d01d75088",
+  "f2196be7607598f8"
  ],
  "version": 1
 }
