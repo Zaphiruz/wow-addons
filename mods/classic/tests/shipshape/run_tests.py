@@ -325,9 +325,34 @@ function widget(kind, name, parent, template)
     while f and f ~= UIParent do f.protected = true; f = f.parent end
   end
   function w:SetScript(s, fn) self.scripts[s] = fn end
+  -- A hooked script runs after the frame's own, which stays.
+  function w:HookScript(s, fn)
+    self.hooks = rawget(self, "hooks") or {}
+    self.hooks[s] = self.hooks[s] or {}
+    table.insert(self.hooks[s], fn)
+  end
+  function w:Fire(s, ...)
+    if self.scripts[s] then self.scripts[s](self, ...) end
+    for _, fn in ipairs((rawget(self, "hooks") or {})[s] or {}) do fn(self, ...) end
+  end
+  function w:SetAutoFocus(v) self.autoFocus = v end
+  function w:SetMaxLetters(n) self.maxLetters = n end
+  -- The player types into an edit box.
+  function w:Type(t)
+    assert(self.kind == "EditBox", "typing into something that isn't a text box")
+    local limit = rawget(self, "maxLetters")
+    if limit and limit > 0 and #t > limit then t = t:sub(1, limit) end
+    self.text = t
+    self:Fire("OnTextChanged", true)
+  end
   function w:GetScript(s) return self.scripts[s] end
   function w:RegisterEvent(e) events[e] = self end
-  function w:SetText(t) self.text = t == nil and "" or tostring(t) end
+  function w:SetText(t)
+    local before = self.text
+    self.text = t == nil and "" or tostring(t)
+    -- A text box tells its scripts when code changes what it holds.
+    if self.kind == "EditBox" and self.text ~= before then self:Fire("OnTextChanged", false) end
+  end
   function w:GetText() return self.text end
   function w:SetTexture(t) self.texture = t end
   function w:SetChecked(v) self.checked = not not v end
@@ -390,6 +415,12 @@ function widget(kind, name, parent, template)
 end
 function CreateFrame(kind, name, parent, template)
   local w = widget(kind, name, parent, template)
+  -- The game's search box has its own script for typing: it hides the grey
+  -- "Search" hint and shows the clear button. An addon must hook it, not replace it.
+  if template == "SearchBoxTemplate" then
+    w.Instructions = widget("FontString", nil, w)
+    w.scripts.OnTextChanged = function(self) self.templateSaw = self.text end
+  end
   if name then _G[name] = w end
   return w
 end
@@ -615,6 +646,14 @@ function catalog(title)
     end
   end
   return list(t)
+end
+-- The player types in an open page's search box.
+function search(title, text)
+  local p = subpages[title]
+  ok(p and p:IsVisible(), "the " .. title .. " page isn't open")
+  local box = rawget(p, "search")
+  ok(box and box.shown, "the " .. title .. " page has no search box")
+  box:Type(text)
 end
 function roleLine(title, label, role) line(title, label).roles[role]:Click() end
 function line(title, label)
@@ -2152,6 +2191,140 @@ SCENARIOS = {
   cmd("debug")
   page("Buffs for others").on:Click()
   ok(not cmd("debug"):find("Roles:", 1, true), "nothing to say when buffs for others are off")
+''',
+
+# ---- a search box on every list -----------------------------------------------------------
+"a page's search box leaves only the lines with those letters": r'''
+  priest()
+  local p = page("Elixirs and flasks")
+  local box = rawget(p, "search")
+  ok(box and box.kind == "EditBox" and box.template == "SearchBoxTemplate", "the game's own search box")
+  ok(box.autoFocus == false, "it doesn't take the keyboard by itself")
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Greater Arcane Elixir", lines("Elixirs and flasks"))
+  search("Elixirs and flasks", "mong")
+  ok(lines("Elixirs and flasks") == "[x] Elixir of the Mongoose", lines("Elixirs and flasks"))
+  ok(p.range:GetText() == "1 to 1 of 1 found", p.range:GetText())
+  ok(box.templateSaw == "mong", "the box's own script still runs: it shows the hint and the clear button")
+  search("Elixirs and flasks", "  ELIXIR OF  ")
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose", "capitals and spaces around it don't matter: " .. lines("Elixirs and flasks"))
+  ok(p.range:GetText() == "1 to 2 of 2 found", p.range:GetText())
+  search("Elixirs and flasks", "")
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Greater Arcane Elixir", lines("Elixirs and flasks"))
+  ok(p.range:GetText() == "1 to 3 of 3", p.range:GetText())
+  search("Elixirs and flasks", "   ")
+  ok(p.range:GetText() == "1 to 3 of 3", "only spaces is no search: " .. p.range:GetText())
+''',
+"a search that finds nothing says so": r'''
+  priest()
+  local p = page("Elixirs and flasks")
+  search("Elixirs and flasks", "Zebra")
+  ok(lines("Elixirs and flasks") == "", lines("Elixirs and flasks"))
+  ok(p.range:GetText() == 'Nothing found for "Zebra".', p.range:GetText())
+  ok(not p.up.enabled and not p.down.enabled, "nowhere to go")
+  search("Elixirs and flasks", "e.")
+  ok(lines("Elixirs and flasks") == "", "the letters are looked for as they are, not as a pattern: " .. lines("Elixirs and flasks"))
+  search("Elixirs and flasks", "%a+")
+  ok(lines("Elixirs and flasks") == "" and printed() == "", "and no errors: " .. printed())
+''',
+"with a search, the two buttons tick only what was found": r'''
+  priest()
+  local p = page("Elixirs and flasks")
+  ok(p.all:GetText() == "Tick all" and p.none:GetText() == "Untick all", p.all:GetText())
+  search("Elixirs and flasks", "mong")
+  ok(p.all:GetText() == "Tick found" and p.none:GetText() == "Untick found", "the buttons say so: " .. p.all:GetText())
+  p.none:Click()
+  local picks = ShipshapeCharDB.cats.elixir.picks
+  ok(picks[13452] == false and picks[3825] == nil and picks[13454] == nil, "only the Mongoose")
+  ok(lines("Elixirs and flasks") == "[ ] Elixir of the Mongoose", "the search stays: " .. lines("Elixirs and flasks"))
+  search("Elixirs and flasks", "")
+  ok(p.all:GetText() == "Tick all" and p.none:GetText() == "Untick all", p.all:GetText())
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [ ] Elixir of the Mongoose | [x] Greater Arcane Elixir", lines("Elixirs and flasks"))
+  search("Elixirs and flasks", "fort")
+  tickLine("Elixirs and flasks", "Elixir of Fortitude")
+  ok(picks[3825] == false and lines("Elixirs and flasks") == "[ ] Elixir of Fortitude", "a tick on a found line: " .. lines("Elixirs and flasks"))
+  search("Elixirs and flasks", "elixir")
+  p.all:Click()
+  ok(picks[13452] == true and picks[3825] == true and picks[13454] == true, "Tick found")
+''',
+"a search on a buff page keeps the class's heading": r'''
+  priest()
+  local p = page("Buffs for others")
+  search("Buffs for others", "kings")
+  ok(catalog("Buffs for others") == "# Paladin | - Blessing of Kings", catalog("Buffs for others"))
+  search("Buffs for others", "ward")
+  ok(catalog("Buffs for others") == "# Priest | [x] Fear Ward THD", catalog("Buffs for others"))
+  search("Buffs for others", "water")
+  ok(catalog("Buffs for others") == "# Shaman | - Water Breathing | - Water Walking", catalog("Buffs for others"))
+  search("Buffs for others", "magic")
+  ok(catalog("Buffs for others") == "# Mage | - Dampen Magic | - Amplify Magic", catalog("Buffs for others"))
+  search("Buffs for others", "th")
+  ok(catalog("Buffs for others") == "# Shaman | - Water Breathing | # Warlock | - Unending Breath | # Druid | - Mark of the Wild | - Thorns", "from several classes: " .. catalog("Buffs for others"))
+  ok(p.range:GetText() == "1 to 7 of 7 found", "headings are counted as lines, as without a search: " .. p.range:GetText())
+  search("Buffs for others", "fear")
+  roleLine("Buffs for others", "Fear Ward", "HEALER"); roleLine("Buffs for others", "Fear Ward", "DAMAGER")
+  ok(catalog("Buffs for others") == "# Priest | [x] Fear Ward T--", "role boxes work on a found line: " .. catalog("Buffs for others"))
+''',
+"a class's name finds all its buffs": r'''
+  priest()
+  page("Buffs for others")
+  search("Buffs for others", "Paladin")
+  ok(catalog("Buffs for others") == "# Paladin | - Blessing of Might | - Blessing of Wisdom | - Blessing of Kings | - Blessing of Salvation | - Blessing of Sanctuary | - Blessing of Light", catalog("Buffs for others"))
+  search("Buffs for others", "ffff")
+  ok(catalog("Buffs for others") == "", "the colour of a name isn't part of it: " .. catalog("Buffs for others"))
+  page("Buffs for yourself")
+  search("Buffs for yourself", "warr")
+  ok(catalog("Buffs for yourself") == "# Warrior | - Battle Shout", catalog("Buffs for yourself"))
+  search("Buffs for yourself", "learned")
+  ok(catalog("Buffs for yourself") == "# Priest | [x] Shadowguard (not learned)", "and what a line says about a buff is: " .. catalog("Buffs for yourself"))
+''',
+"a search starts at the top of what it found": r'''
+  priest()
+  local p = page("Buffs for others")
+  p.down:Click()
+  ok(p.range:GetText() == "11 to 24 of 24", p.range:GetText())
+  search("Buffs for others", "bless")
+  ok(catalog("Buffs for others"):find("# Paladin | - Blessing of Might", 1, true) == 1, catalog("Buffs for others"))
+  ok(p.range:GetText() == "1 to 7 of 7 found", p.range:GetText())
+  search("Buffs for others", "")
+  ok(p.range:GetText() == "1 to 14 of 24", "and the whole list from the top again: " .. p.range:GetText())
+  p.down:Click()
+  search("Buffs for others", "a")
+  ok(p.range:GetText():find("^1 to 14 of %d+ found$"), "also when what it found is longer than the page: " .. p.range:GetText())
+''',
+"a search is forgotten when the page closes": r'''
+  priest()
+  local p = page("Elixirs and flasks")
+  search("Elixirs and flasks", "mong")
+  page("Scrolls")
+  ok(lines("Scrolls"):find("Scroll 01", 1, true) and lines("Scrolls"):find("Scroll 14", 1, true), "another page has its own box: " .. lines("Scrolls"))
+  page("Elixirs and flasks")
+  ok(rawget(p, "search"):GetText() == "", "the box is empty: " .. rawget(p, "search"):GetText())
+  ok(lines("Elixirs and flasks") == "[x] Elixir of Fortitude | [x] Elixir of the Mongoose | [x] Greater Arcane Elixir", lines("Elixirs and flasks"))
+  ok(p.all:GetText() == "Tick all", p.all:GetText())
+''',
+"the food page finds a group by a food's name": r'''
+  priest()
+  local p = page("Buff food")
+  search("Buff food", "squid")
+  ok(lines("Buff food") == "[x] Agility (1 food)", lines("Buff food"))
+  search("Buff food", "omelet")
+  ok(lines("Buff food") == "[x] Stamina and Spirit (53 foods)", lines("Buff food"))
+  search("Buff food", "agil")
+  ok(lines("Buff food") == "[x] Agility (1 food)", "or by what it gives: " .. lines("Buff food"))
+  search("Buff food", "s.uid")
+  ok(lines("Buff food") == "", "a food's name is looked for as typed, not as a pattern: " .. lines("Buff food"))
+  search("Buff food", "omeletfilet")
+  ok(lines("Buff food") == "", "two foods' names don't run together: " .. lines("Buff food"))
+  search("Buff food", "food")
+  ok(#lines("Buff food") > 60, "and the words on a line still count: " .. lines("Buff food"))
+''',
+"the search box is on every page with a long list": r'''
+  priest()
+  for _, title in ipairs({ "Buffs for others", "Buffs for yourself", "Weapon oils and stones", "Elixirs and flasks", "Protection potions", "Scrolls", "Buff food" }) do
+    local box = rawget(page(title), "search")
+    ok(box and box.maxLetters == 40, title .. " has no search box")
+  end
+  ok(rawget(page("Other items"), "search") == nil, "your own list is eight items at most: nothing to search")
 ''',
 
 # ---- gaps a later check found ------------------------------------------------------------

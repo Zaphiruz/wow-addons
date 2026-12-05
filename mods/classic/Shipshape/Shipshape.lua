@@ -1387,7 +1387,21 @@ do
       if counts[group.key] then
         local n = counts[group.key]
         list[#list + 1] = { key = group.key, checked = picked("food", group.key),
-                            label = format("%s (%s)", group.title, n == 1 and "1 food" or (n .. " foods")) }
+                            label = format("%s (%s)", group.title, n == 1 and "1 food" or (n .. " foods")),
+                            -- A search also finds the group by a food in it.
+                            more = function(text)
+                              for id, key in pairs(FOOD_GROUP) do
+                                if key == group.key then
+                                  local name = itemName(id)
+                                  if not name then
+                                    requestItem(id)
+                                  elseif name:lower():find(text, 1, true) then
+                                    return true
+                                  end
+                                end
+                              end
+                              return false
+                            end }
       end
     end
     return list
@@ -1403,10 +1417,34 @@ do
     return list
   end
 
+  -- Words as the player reads them: no colour codes, small letters.
+  local function bare(s) return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")):lower() end
+
+  -- A page's lines, or with letters in its search box only the lines that
+  -- have them. A class's heading stays over what was found under it, and a
+  -- class's name finds all its buffs.
+  local function listed(page)
+    local entries, text = page.spec.entries(), page.filter
+    if text == "" then return entries end
+    local out, head, whole = {}, nil, false
+    for _, e in ipairs(entries) do
+      if e.heading then
+        head, whole = e, bare(e.label):find(text, 1, true) ~= nil
+      elseif whole or bare(e.label):find(text, 1, true) or (e.more and e.more(text)) then
+        if head then
+          out[#out + 1] = head
+          head = nil
+        end
+        out[#out + 1] = e
+      end
+    end
+    return out
+  end
+
   local function fillPage(page)
     local c = cdb.cats[page.key]
     for _, field in ipairs({ "on", "solo", "party", "raid", "instance" }) do page[field]:SetChecked(c[field]) end
-    local entries = page.spec.entries()
+    local entries, searching = listed(page), page.filter ~= ""
     local last = math.max(0, #entries - VISIBLE)
     if page.offset > last then page.offset = last end
     for i, row in ipairs(page.rows) do
@@ -1438,9 +1476,15 @@ do
       end
     end
     if #entries == 0 then
-      page.range:SetText(page.spec.empty or "")
+      page.range:SetText(searching and format('Nothing found for "%s".', (page.typed:gsub("|", "||"))) or page.spec.empty or "")
     else
-      page.range:SetText(format("%d to %d of %d", page.offset + 1, math.min(page.offset + VISIBLE, #entries), #entries))
+      page.range:SetText(format(searching and "%d to %d of %d found" or "%d to %d of %d",
+        page.offset + 1, math.min(page.offset + VISIBLE, #entries), #entries))
+    end
+    -- With a search, the two buttons are for what it found.
+    if not page.spec.add then
+      page.all:SetText(searching and "Tick found" or "Tick all")
+      page.none:SetText(searching and "Untick found" or "Untick all")
     end
     page.up:SetEnabled(page.offset > 0)
     page.down:SetEnabled(page.offset < last)
@@ -1488,6 +1532,7 @@ do
     local page = CreateFrame("Frame")
     page.name = cat.title
     page.key, page.spec, page.offset = cat.key, spec, 0
+    page.filter, page.typed = "", ""  -- the search: in small letters, and as it was typed
     local title = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 16, -16)
     title:SetText("Shipshape: " .. cat.title)
@@ -1506,7 +1551,7 @@ do
     flag("instance", "Only inside a dungeon or raid", 14, -102)
 
     local function tickAll(v)
-      for _, e in ipairs(spec.entries()) do
+      for _, e in ipairs(listed(page)) do
         if not (e.heading or e.locked) then spec.pick(e, v) end
       end
       fillPage(page)
@@ -1517,10 +1562,23 @@ do
       page.drop:SetPoint("TOPLEFT", 16, -138)
       page.drop:SetScript("OnReceiveDrag", spec.add)
     else
-      page.all = button(page, "Tick all", 90, function() tickAll(true) end)
+      page.all = button(page, "Tick all", 100, function() tickAll(true) end)
       page.all:SetPoint("TOPLEFT", 16, -138)
-      page.none = button(page, "Untick all", 90, function() tickAll(false) end)
-      page.none:SetPoint("TOPLEFT", 112, -138)
+      page.none = button(page, "Untick all", 100, function() tickAll(false) end)
+      page.none:SetPoint("TOPLEFT", 122, -138)
+      -- The game's own search box. Its script for typing shows its grey hint
+      -- and its clear button, so ours is hooked on, not set in its place.
+      page.search = CreateFrame("EditBox", nil, page, "SearchBoxTemplate")
+      page.search:SetSize(180, 20)
+      page.search:SetPoint("TOPLEFT", WIDTH - 200, -48)
+      page.search:SetAutoFocus(false)
+      page.search:SetMaxLetters(40)
+      page.search:HookScript("OnTextChanged", function(self)
+        local typed = strtrim(self:GetText() or "")
+        if typed:lower() == page.filter then return end
+        page.typed, page.filter, page.offset = typed, typed:lower(), 0
+        if page:IsVisible() then fillPage(page) end
+      end)
     end
     if spec.note then
       local note = words(page, spec.note, 230, -136, "GameFontDisableSmall")
@@ -1595,6 +1653,11 @@ do
     -- The settings window shows a page when it is picked and hides it after.
     page:Hide()
     page:SetScript("OnShow", function() fillPage(page) end)
+    -- A search is for one look at the page: the next time it shows everything.
+    page:SetScript("OnHide", function()
+      page.typed, page.filter, page.offset = "", "", 0
+      if not spec.add then page.search:SetText("") end
+    end)
     pages[cat.key] = page
     return page
   end

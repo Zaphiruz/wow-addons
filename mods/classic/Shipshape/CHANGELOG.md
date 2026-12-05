@@ -1,5 +1,12 @@
 # Shipshape changelog
 
+## 0.4.0 (2026-12-05)
+
+- A search box on every list page in the settings: type part of a name and only the lines with it are left. It is forgotten when you leave the page.
+- On the buff pages a class's name finds all of that class's buffs, and what is found keeps its class heading.
+- On the food page a food's name finds the group it belongs to.
+- While you search, the two buttons read "Tick found" and "Untick found" and only change the lines that were found.
+
 ## 0.3.0 (2026-12-05)
 
 - Each buff for others has a box for each role: Tank, Healer and Damage. Untick a role and that buff is no longer asked for on people with it, so Fear Ward can be for tanks only, or Blessing of Might for everyone but healers.
