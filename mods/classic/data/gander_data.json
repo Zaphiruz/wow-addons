@@ -3289,6 +3289,17 @@
     },
     "11576": {
      "levels": {
+      "32": {
+       "at": 1796501070,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Whirlwind Ripper",
+        "run": 8,
+        "spd": 1.4,
+        "ty": "Elemental",
+        "z": "Desolace"
+       }
+      },
       "34": {
        "at": 1795749946,
        "v": {
@@ -3830,9 +3841,12 @@
     "11877": {
      "levels": {
       "45": {
-       "at": 1795577577,
+       "at": 1796505375,
        "v": {
+        "armor": 2742,
         "class": "WARRIOR",
+        "dmax": 120.38,
+        "dmin": 90.78,
         "n": "Roon Wildmane",
         "run": 8,
         "spd": 2,
@@ -4970,6 +4984,18 @@
         "z": "Ashenvale"
        }
       },
+      "37": {
+       "at": 1796506814,
+       "v": {
+        "class": "MAGE",
+        "fam": "Imp",
+        "n": "Imp Minion",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Swamp of Sorrows"
+       }
+      },
       "39": {
        "at": 1795750266,
        "v": {
@@ -5457,7 +5483,7 @@
     "1412": {
      "levels": {
       "1": {
-       "at": 1795650809,
+       "at": 1796511197,
        "v": {
         "class": "WARRIOR",
         "n": "Squirrel",
@@ -5931,7 +5957,7 @@
     "14567": {
      "levels": {
       "52": {
-       "at": 1795662791,
+       "at": 1796505990,
        "v": {
         "armor": 3128,
         "class": "WARRIOR",
@@ -7544,7 +7570,7 @@
     "16227": {
      "levels": {
       "55": {
-       "at": 1796187492,
+       "at": 1796510538,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -10942,7 +10968,7 @@
     "2215": {
      "levels": {
       "60": {
-       "at": 1795913758,
+       "at": 1796508128,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -10963,7 +10989,7 @@
     "2216": {
      "levels": {
       "35": {
-       "at": 1796067271,
+       "at": 1796509562,
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
@@ -11044,7 +11070,7 @@
     "2230": {
      "levels": {
       "1": {
-       "at": 1796067270,
+       "at": 1796509562,
        "v": {
         "armor": 20,
         "class": "WARRIOR",
@@ -11806,7 +11832,7 @@
     "2347": {
      "levels": {
       "40": {
-       "at": 1795746767,
+       "at": 1796507689,
        "v": {
         "class": "WARRIOR",
         "n": "Wild Gryphon",
@@ -11975,7 +12001,7 @@
        }
       },
       "26": {
-       "at": 1796076889,
+       "at": 1796507695,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -12154,7 +12180,7 @@
     "2389": {
      "levels": {
       "55": {
-       "at": 1795908500,
+       "at": 1796508169,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -12283,7 +12309,7 @@
     "2397": {
      "levels": {
       "32": {
-       "at": 1796066977,
+       "at": 1796508087,
        "v": {
         "class": "WARRIOR",
         "n": "Derak Nightfall",
@@ -12357,7 +12383,7 @@
     "2405": {
      "levels": {
       "55": {
-       "at": 1795802701,
+       "at": 1796508133,
        "v": {
         "class": "WARRIOR",
         "n": "Tarren Mill Deathguard",
@@ -12434,7 +12460,7 @@
     "2408": {
      "levels": {
       "30": {
-       "at": 1795747647,
+       "at": 1796509532,
        "v": {
         "class": "WARRIOR",
         "fam": "Turtle",
@@ -15527,9 +15553,12 @@
     "253066": {
      "levels": {
       "45": {
-       "at": 1795749986,
+       "at": 1796505228,
        "v": {
+        "armor": 2742,
         "class": "WARRIOR",
+        "dmax": 120.38,
+        "dmin": 90.78,
         "n": "Umarak",
         "rk": "ELITE",
         "run": 8,
@@ -19338,7 +19367,18 @@
     "2582": {
      "levels": {
       "30": {
-       "at": 1795746566,
+       "at": 1796507516,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dabyrie Laborer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      },
+      "31": {
+       "at": 1796507517,
        "v": {
         "class": "WARRIOR",
         "n": "Dabyrie Laborer",
@@ -23434,6 +23474,17 @@
         "z": "Stranglethorn Vale"
        }
       },
+      "39": {
+       "at": 1796504865,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "run": 9,
+        "spd": 1.7,
+        "ty": "Beast",
+        "z": "Desolace"
+       }
+      },
       "41": {
        "at": 1796076191,
        "v": {
@@ -23461,7 +23512,7 @@
     "265574": {
      "levels": {
       "22": {
-       "at": 1796084881,
+       "at": 1796510504,
        "v": {
         "class": "WARRIOR",
         "n": "Winklespark",
@@ -23512,7 +23563,7 @@
     "265809": {
      "levels": {
       "12": {
-       "at": 1795548405,
+       "at": 1796510102,
        "v": {
         "armor": 580,
         "class": "WARRIOR",
@@ -26217,6 +26268,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Swamp of Sorrows"
+       }
+      },
+      "50": {
+       "at": 1796509924,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "9": {
@@ -28962,7 +29024,7 @@
     "2761": {
      "levels": {
       "38": {
-       "at": 1795742465,
+       "at": 1796507496,
        "v": {
         "class": "PALADIN",
         "n": "Cresting Exile",
@@ -28973,7 +29035,7 @@
        }
       },
       "39": {
-       "at": 1795742435,
+       "at": 1796507497,
        "v": {
         "class": "PALADIN",
         "n": "Cresting Exile",
@@ -30323,7 +30385,7 @@
     "2914": {
      "levels": {
       "1": {
-       "at": 1795659962,
+       "at": 1796503506,
        "v": {
         "class": "WARRIOR",
         "n": "Snake",
@@ -30406,6 +30468,34 @@
       }
      },
      "name": "Servo",
+     "spells": {}
+    },
+    "2928": {
+     "levels": {
+      "44": {
+       "at": 1796508914,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Primitive Owlbeast",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      },
+      "45": {
+       "at": 1796446828,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Primitive Owlbeast",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Primitive Owlbeast",
      "spells": {}
     },
     "2934": {
@@ -33404,7 +33494,7 @@
     "3119": {
      "levels": {
       "6": {
-       "at": 1795557084,
+       "at": 1796510263,
        "v": {
         "class": "WARRIOR",
         "n": "Kolkar Drudge",
@@ -33614,7 +33704,7 @@
        }
       },
       "6": {
-       "at": 1795636747,
+       "at": 1796510247,
        "v": {
         "class": "WARRIOR",
         "fam": "Scorpid",
@@ -33854,7 +33944,7 @@
     "3140": {
      "levels": {
       "7": {
-       "at": 1795560198,
+       "at": 1796510231,
        "v": {
         "armor": 245,
         "class": "WARRIOR",
@@ -37900,7 +37990,7 @@
     "3390": {
      "levels": {
       "22": {
-       "at": 1795832969,
+       "at": 1796509595,
        "v": {
         "armor": 932,
         "class": "WARRIOR",
@@ -38284,7 +38374,7 @@
        }
       },
       "12": {
-       "at": 1795894635,
+       "at": 1796509611,
        "v": {
         "class": "WARRIOR",
         "fam": "Cat",
@@ -38682,7 +38772,7 @@
     "3442": {
      "levels": {
       "15": {
-       "at": 1796337694,
+       "at": 1796510498,
        "v": {
         "armor": 685,
         "class": "WARRIOR",
@@ -39581,7 +39671,7 @@
     "3496": {
      "levels": {
       "45": {
-       "at": 1795851307,
+       "at": 1796510506,
        "v": {
         "class": "WARRIOR",
         "n": "Fuzruckle",
@@ -43558,7 +43648,7 @@
        }
       },
       "29": {
-       "at": 1795759223,
+       "at": 1796505728,
        "v": {
         "class": "WARRIOR",
         "n": "Gravelsnout Digger",
@@ -43613,7 +43703,7 @@
     "4116": {
      "levels": {
       "29": {
-       "at": 1795759200,
+       "at": 1796505729,
        "v": {
         "class": "MAGE",
         "n": "Gravelsnout Surveyor",
@@ -43891,7 +43981,7 @@
     "4128": {
      "levels": {
       "22": {
-       "at": 1795578475,
+       "at": 1796510730,
        "v": {
         "class": "WARRIOR",
         "fam": "Hyena",
@@ -44173,7 +44263,7 @@
        }
       },
       "35": {
-       "at": 1795668157,
+       "at": 1796512269,
        "v": {
         "class": "WARRIOR",
         "n": "Saltstone Gazer",
@@ -48427,6 +48517,17 @@
     },
     "4638": {
      "levels": {
+      "32": {
+       "at": 1796501094,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magram Scout",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      },
       "33": {
        "at": 1796015172,
        "v": {
@@ -48478,6 +48579,17 @@
     },
     "4640": {
      "levels": {
+      "33": {
+       "at": 1796503295,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magram Wrangler",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      },
       "34": {
        "at": 1796015202,
        "v": {
@@ -48495,6 +48607,17 @@
     },
     "4641": {
      "levels": {
+      "33": {
+       "at": 1796503359,
+       "v": {
+        "class": "PALADIN",
+        "n": "Magram Windchaser",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      },
       "34": {
        "at": 1796015165,
        "v": {
@@ -48550,6 +48673,17 @@
         "ty": "Humanoid",
         "z": "Desolace"
        }
+      },
+      "35": {
+       "at": 1796502173,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magram Pack Runner",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
       }
      },
      "name": "Magram Pack Runner",
@@ -48557,6 +48691,17 @@
     },
     "4646": {
      "levels": {
+      "32": {
+       "at": 1796504044,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gelkis Outrunner",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      },
       "33": {
        "at": 1795749941,
        "v": {
@@ -48603,7 +48748,18 @@
     "4648": {
      "levels": {
       "33": {
-       "at": 1795749957,
+       "at": 1796504045,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gelkis Stamper",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      },
+      "34": {
+       "at": 1796505513,
        "v": {
         "class": "WARRIOR",
         "n": "Gelkis Stamper",
@@ -48655,6 +48811,18 @@
      "levels": {
       "37": {
        "at": 1796015216,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Hyena",
+        "n": "Magram Bonepaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Desolace"
+       }
+      },
+      "38": {
+       "at": 1796502934,
        "v": {
         "class": "WARRIOR",
         "fam": "Hyena",
@@ -48932,7 +49100,7 @@
     "4692": {
      "levels": {
       "32": {
-       "at": 1795750425,
+       "at": 1796503493,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -48944,7 +49112,7 @@
        }
       },
       "33": {
-       "at": 1795749995,
+       "at": 1796503491,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -48970,6 +49138,18 @@
      "levels": {
       "39": {
        "at": 1796500804,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Dread Ripper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Desolace"
+       }
+      },
+      "40": {
+       "at": 1796503945,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -49017,7 +49197,7 @@
     "4696": {
      "levels": {
       "31": {
-       "at": 1795750323,
+       "at": 1796501045,
        "v": {
         "class": "WARRIOR",
         "fam": "Scorpid",
@@ -49035,7 +49215,7 @@
     "4697": {
      "levels": {
       "35": {
-       "at": 1795749993,
+       "at": 1796503625,
        "v": {
         "class": "WARRIOR",
         "fam": "Scorpid",
@@ -49053,7 +49233,7 @@
     "4699": {
      "levels": {
       "38": {
-       "at": 1795610678,
+       "at": 1796503959,
        "v": {
         "class": "WARRIOR",
         "fam": "Scorpid",
@@ -49083,7 +49263,18 @@
     "4702": {
      "levels": {
       "36": {
-       "at": 1795750991,
+       "at": 1796504741,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ancient Kodo",
+        "run": 8,
+        "spd": 3,
+        "ty": "Beast",
+        "z": "Desolace"
+       }
+      },
+      "37": {
+       "at": 1796503410,
        "v": {
         "class": "WARRIOR",
         "n": "Ancient Kodo",
@@ -49198,7 +49389,7 @@
        }
       },
       "38": {
-       "at": 1795749881,
+       "at": 1796505279,
        "v": {
         "class": "WARRIOR",
         "fam": "Tallstrider",
@@ -49239,7 +49430,7 @@
        }
       },
       "34": {
-       "at": 1795649442,
+       "at": 1796503541,
        "v": {
         "class": "WARRIOR",
         "n": "Raging Thunder Lizard",
@@ -50580,7 +50771,7 @@
     "5272": {
      "levels": {
       "44": {
-       "at": 1795610814,
+       "at": 1796511737,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -50705,7 +50896,7 @@
        }
       },
       "46": {
-       "at": 1795650077,
+       "at": 1796511298,
        "v": {
         "class": "WARRIOR",
         "fam": "Wind Serpent",
@@ -58856,6 +59047,17 @@
         "ty": "Non-combat Pet",
         "z": "Thunder Bluff"
        }
+      },
+      "50": {
+       "at": 1796502046,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Siamese",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Desolace"
+       }
       }
      },
      "name": "Siamese",
@@ -59469,7 +59671,7 @@
     "7407": {
      "levels": {
       "50": {
-       "at": 1795907689,
+       "at": 1796505934,
        "v": {
         "class": "WARRIOR",
         "n": "Chief Engineer Bilgewhizzle",
@@ -59486,7 +59688,7 @@
     "7408": {
      "levels": {
       "40": {
-       "at": 1795907695,
+       "at": 1796505964,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -60059,6 +60261,17 @@
     },
     "757": {
      "levels": {
+      "35": {
+       "at": 1796506715,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lost One Fisherman",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      },
       "36": {
        "at": 1795705331,
        "v": {
@@ -60092,7 +60305,30 @@
      "spells": {}
     },
     "759": {
-     "levels": {},
+     "levels": {
+      "36": {
+       "at": 1796506778,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lost One Hunter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "37": {
+       "at": 1796506721,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lost One Hunter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
      "name": "Lost One Hunter",
      "spells": {
       "6660": {
@@ -60107,7 +60343,19 @@
      ]
     },
     "762": {
-     "levels": {},
+     "levels": {
+      "37": {
+       "at": 1796506842,
+       "v": {
+        "class": "MAGE",
+        "n": "Lost One Riftseeker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
      "name": "Lost One Riftseeker",
      "spells": {
       "20825": {
@@ -60275,7 +60523,19 @@
      "spells": {}
     },
     "7726": {
-     "levels": {},
+     "levels": {
+      "42": {
+       "at": 1796505662,
+       "v": {
+        "class": "PALADIN",
+        "n": "Grimtotem Naturalist",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Feralas"
+       }
+      }
+     },
      "name": "Grimtotem Naturalist",
      "spells": {
       "19030": {
@@ -60474,7 +60734,7 @@
     "7804": {
      "levels": {
       "55": {
-       "at": 1795663387,
+       "at": 1796505989,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -60510,9 +60770,12 @@
     "7823": {
      "levels": {
       "55": {
-       "at": 1795399264,
+       "at": 1796505993,
        "v": {
+        "armor": 3292,
         "class": "WARRIOR",
+        "dmax": 523.7,
+        "dmin": 394.97,
         "n": "Bera Stonehammer",
         "rk": "ELITE",
         "run": 8,
@@ -60528,7 +60791,7 @@
     "7824": {
      "levels": {
       "55": {
-       "at": 1795805550,
+       "at": 1796512334,
        "v": {
         "class": "WARRIOR",
         "n": "Bulkrek Ragefist",
@@ -60985,7 +61248,7 @@
     "8119": {
      "levels": {
       "45": {
-       "at": 1795851307,
+       "at": 1796510471,
        "v": {
         "class": "WARRIOR",
         "n": "Zikkel",
@@ -62049,7 +62312,7 @@
     "8736": {
      "levels": {
       "53": {
-       "at": 1795663353,
+       "at": 1796505958,
        "v": {
         "armor": 3183,
         "class": "WARRIOR",
@@ -63650,7 +63913,7 @@
     "983": {
      "levels": {
       "45": {
-       "at": 1795662929,
+       "at": 1796506662,
        "v": {
         "class": "WARRIOR",
         "n": "Thultazor",
@@ -63667,7 +63930,7 @@
     "984": {
      "levels": {
       "45": {
-       "at": 1795662879,
+       "at": 1796506673,
        "v": {
         "class": "WARRIOR",
         "n": "Thralosh",
@@ -63961,7 +64224,7 @@
     "9985": {
      "levels": {
       "30": {
-       "at": 1795573570,
+       "at": 1796506009,
        "v": {
         "class": "WARRIOR",
         "n": "Laziphus",
