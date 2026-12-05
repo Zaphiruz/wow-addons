@@ -1,5 +1,9 @@
 # Hattip changelog
 
+## 0.1.1 (2026-12-05)
+
+- Fixed: on World of Warcraft: Forever, signing in could send a thank-you aimed at nobody ("You thank everyone around you."). The buffs you already had were taken for new ones. Buffs that are listed while the world loads, or that have already been running for a while, are no longer thanked for.
+
 ## 0.1.0 (2026-12-04)
 
 - Says thanks for you when another player buffs you, resurrects you, summons you or gives you something in a trade.

@@ -219,6 +219,7 @@ local emoted                       -- when the last emote went out, for the debu
 
 local last, lastCount = {}, 0      -- "kind:who" -> when they were last thanked for it
 local loadingSince, loadedAt       -- a loading screen that is up, and when the last one ended
+local startedAt = GetTime()        -- Hattip itself loads behind one: signing in, or /reload
 local held = {}                    -- thanks waiting for a loading screen to finish
 
 local function chatLocked()
@@ -307,6 +308,14 @@ local function isLoading()
   return loadingSince ~= nil and GetTime() - loadingSince < LOADING_MAX
 end
 
+-- Is the world still loading, or only just loaded? True from the moment
+-- Hattip loads until its first loading screen has come down and settled.
+local function worldLoading()
+  if isLoading() then return true end
+  if loadedAt then return GetTime() - loadedAt < SETTLE end
+  return GetTime() - startedAt < LOADING_MAX
+end
+
 -- Run fn now, or once the loading screen is gone and the world has settled.
 local function whenSettled(fn)
   if isLoading() then
@@ -368,6 +377,7 @@ end
 -- the shaman instead it has no length of its own.
 ---------------------------------------------------------------------------
 local MIN_BUFF = 300   -- seconds a buff must last
+local NEW_BUFF = 5     -- seconds of a buff that may be gone when the game lists it as new
 local BUFF_LOOK = 0.5  -- seconds from the combat log line to looking at your buffs
 local MAX_BUFFS = 40
 
@@ -469,6 +479,21 @@ local function onNewAura(a)
   if isSecret(helpful) or not helpful then return end
   local spell = text(a.name)
   if not spell then return end
+  -- After signing in, /reload or a loading screen the game lists the buffs
+  -- you already have as if they were new. Whoever cast those may be long
+  -- gone, and an emote aimed at them goes to "everyone around you".
+  if worldLoading() then
+    dbg("%s was listed while the world was loading, so it isn't new: no thanks", spell)
+    return
+  end
+  local length, ends = number(a.duration), number(a.expirationTime)
+  if length and ends and length > 0 and ends > 0 then
+    local gone = length - (ends - GetTime())
+    if gone > NEW_BUFF then
+      dbg("%s was already on you (%d s of it gone), so it isn't new: no thanks", spell, gone)
+      return
+    end
+  end
   local unit = a.sourceUnit
   if isSecret(unit) then
     dbg("%s: who cast it is hidden right now", spell)
@@ -947,6 +972,10 @@ events:SetScript("OnEvent", function(_, event, ...)
     buildPanel()
     hookFunctions()
     if debugging then say("debug is on. /hattip debug or the settings page switches it off.") end
+  elseif event == "LOADING_SCREEN_ENABLED" or event == "LOADING_SCREEN_DISABLED" then
+    -- Kept track of from the start: the loading screen of signing in can
+    -- come down before PLAYER_LOGIN.
+    pcall(HANDLERS[event])
   elseif db and panel then
     -- Unit checks can return hidden values on Forever, which error when
     -- tested, so each handler runs under pcall: a hidden value is skipped.

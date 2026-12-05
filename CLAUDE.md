@@ -41,6 +41,12 @@ and release commands for people; this file is how we work on it.
   passes the name that way on Forever. Not tried: a player out of sight, and
   whether Classic Era does the same for a player nearby (the note under
   "Classic Era behaviour" says a name is ignored there).
+- An emote with a name the game can't place near you goes to nobody:
+  `/thank` at a player who isn't nearby gave "You thank everyone around you."
+  (seen in game, 5 Dec 2026). That came from Hattip at sign-in. The cause is
+  inferred, not seen with debug on: `UNIT_AURA` lists the buffs you already
+  have in `addedAuras` after a loading screen. Hattip 0.1.1 skips buffs
+  listed while the world loads and buffs with part of their time gone.
 - Forever has no `CombatLogGetCurrentEventInfo`: addons can't read the combat
   log. The `PARTY_KILL` event (attacker and victim GUIDs) works in both games.
 - Forever adds "secret values": some API results can't be read by addons in

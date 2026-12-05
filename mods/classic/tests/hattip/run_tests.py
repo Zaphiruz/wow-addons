@@ -131,12 +131,17 @@ function GetPlayerInfoByGUID(guid)
   local k = known[guid]
   if k then return "Mage", "MAGE", "Human", "Human", 2, k.name, k.second or "" end
 end
+-- left is how many seconds of the buff remain (all of it, for a buff cast
+-- just now); ends is when it runs out, on the game's clock.
 function gain(spell, o)
   o = o or {}
   local instance = o.instance or 7
   casters[instance] = o.caster
+  local duration = o.duration or 1800
+  local ends = o.ends
+  if ends == nil and duration ~= SECRET then ends = now + (o.left or duration) end
   fire("UNIT_AURA", "player", { addedAuras = { {
-    name = o.name or spell, spellId = o.id or 1243, duration = o.duration or 1800, auraInstanceID = instance,
+    name = o.name or spell, spellId = o.id or 1243, duration = duration, expirationTime = ends, auraInstanceID = instance,
     isHelpful = o.helpful == nil and true or o.helpful, sourceUnit = o.by } } })
 end
 
@@ -243,12 +248,20 @@ Settings = {
 }
 
 function fire(e, ...) local f = events[e]; if f then f.scripts.OnEvent(f, e, ...) end end
-function login(saved)
+-- Signing in (or /reload): the addon loads behind the loading screen, which
+-- then comes down, and a moment later the world has settled. how = "loading"
+-- stops while the loading screen is still up; "early" brings it down before
+-- PLAYER_LOGIN.
+function login(saved, how)
   HattipDB = saved
   events, timers, categories = {}, {}, {}
   assert(loadstring(ADDON_SRC, "Hattip.lua"))("Hattip")
   fire("ADDON_LOADED", "Hattip")
+  if how == "early" then fire("LOADING_SCREEN_DISABLED") end
   fire("PLAYER_LOGIN")
+  if how == "loading" then return end
+  if how ~= "early" then fire("LOADING_SCREEN_DISABLED") end
+  advance(3)
 end
 function cmd(s) out = {}; SlashCmdList.HATTIP(s); return table.concat(out, "\n") end
 function printed() return table.concat(out, "\n") end
@@ -403,6 +416,66 @@ SCENARIOS = {
   ok(quiet(), sent())
   ok(printed():find("Strength of Earth") and printed():find("isn't a player"), printed())
   ok(printed():find("Mana Spring") and printed():find("doesn't run out"), printed())
+''',
+"Forever: buffs you already had when you signed in aren't thanked for": r'''
+  forever()
+  login({ debug = true }, "loading")
+  known[ANN] = { name = "Ann", second = "Brightwood" }
+  out = {}
+  gain("Arcane Intellect", { caster = ANN })                   -- listed behind the loading screen
+  ok(printed():find("Arcane Intellect") and printed():find("loading"), "debug says why: " .. printed())
+  fire("LOADING_SCREEN_DISABLED")
+  gain("Dampen Magic", { caster = ANN, id = 604, instance = 8 })   -- and just after it came down
+  advance(60)
+  ok(quiet(), "thanked for a buff that was already there: " .. sent())
+  -- a buff cast on you later is still thanked for
+  gain("Mark of the Wild", { caster = ANN, id = 1126, instance = 9 })
+  advance(5)
+  ok(list(emotes) == "THANK Ann Brightwood", sent())
+''',
+"Forever: buffs listed again after a loading screen aren't thanked for": r'''
+  forever()
+  login(nil)
+  known[ANN] = { name = "Ann", second = "Brightwood" }
+  fire("LOADING_SCREEN_ENABLED")
+  gain("Arcane Intellect", { caster = ANN })
+  fire("LOADING_SCREEN_DISABLED")
+  advance(60)
+  ok(quiet(), sent())
+''',
+"Forever: a buff that has been running for a while isn't new, and isn't thanked for": r'''
+  forever()
+  login({ debug = true })
+  known[ANN] = { name = "Ann", second = "Brightwood" }
+  out = {}
+  gain("Arcane Intellect", { caster = ANN, left = 1500 })
+  advance(60)
+  ok(quiet(), "thanked for a buff five minutes old: " .. sent())
+  ok(printed():find("Arcane Intellect") and printed():find("already"), "debug says why: " .. printed())
+  -- a second or two gone is the game being slow to say so
+  gain("Dampen Magic", { caster = ANN, id = 604, instance = 8, duration = 600, left = 598 })
+  advance(5)
+  ok(list(emotes) == "THANK Ann Brightwood", sent())
+''',
+"Forever: a buff that hides when it ends, or doesn't say, is taken as new": r'''
+  forever()
+  login(nil)
+  known[ANN] = { name = "Ann", second = "Brightwood" }
+  gain("Arcane Intellect", { caster = ANN, ends = SECRET })
+  advance(5)
+  ok(list(emotes) == "THANK Ann Brightwood", sent())
+  known[BOB] = { name = "Bob", second = "Stone" }
+  gain("Dampen Magic", { caster = BOB, id = 604, instance = 8, ends = false })
+  advance(5)
+  ok(list(emotes) == "THANK Ann Brightwood | THANK Bob Stone", sent())
+''',
+"a loading screen that came down before login is still noticed": r'''
+  forever()
+  login(nil, "early")
+  known[ANN] = { name = "Ann", second = "Brightwood" }
+  gain("Arcane Intellect", { caster = ANN })
+  advance(5)
+  ok(list(emotes) == "THANK Ann Brightwood", "still waiting for a loading screen that is gone: " .. sent())
 ''',
 "Forever: totem buffs aren't thanked": r'''
   forever()
