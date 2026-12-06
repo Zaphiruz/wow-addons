@@ -1,5 +1,15 @@
 # Shipshape changelog
 
+## 0.9.0 (2026-12-06)
+
+- The tooltip of every spell of your class, in the spellbook and on your bars, has a new last line that says when your trainer sells the next rank and for how much. It is grey before you are high enough ("Rank 5 at level 32 (1g 10s)") and green once you are ("Rank 5 at your trainer now (1g 10s)"). For every class, on Classic Era and Forever.
+- When you gain a level, one line in chat says what your trainer has new for you and what it costs together, and how many things from earlier levels you still haven't bought.
+- Only what a trainer sells is offered: a rank that drops as a book never is, and the later ranks of a talent only once you have the talent. The price is the trainer's full price, before any discount.
+- The tooltips of Shipshape's own buff icons have the line too.
+- Two new boxes under "Your trainer" in Options > AddOns > Shipshape switch the tooltip line and the level-up line off.
+- A buff icon for someone out of range can't be clicked any more. Its tooltip says to come closer, and it works again within a few seconds of them being in range. Before, the click went through and the game answered that they were too far.
+- If you keep the window up in a fight, every icon can be clicked during it: the game doesn't let an addon switch them on or off then, so a faint one that is still too far gets the game's own message.
+
 ## 0.8.1 (2026-12-06)
 
 - Arcane Intellect is asked for on warriors and rogues too, as Divine Spirit is since 0.8.0. To leave a role out, untick its box beside the buff under Buffs for others.

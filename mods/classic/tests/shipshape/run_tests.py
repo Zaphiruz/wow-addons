@@ -4,6 +4,8 @@ import sys
 from lupa import lua51
 
 ADDON = open(sys.argv[1], encoding="utf-8").read()
+SPELLS_FILE = pathlib.Path(sys.argv[1]).parent / "ShipshapeSpells.lua"
+SPELLS_LUA = SPELLS_FILE.read_text(encoding="utf-8")
 GUARD = (pathlib.Path(__file__).parent.parent / "guard_globals.lua").read_text(encoding="utf-8")
 
 MOCK = r'''
@@ -81,6 +83,17 @@ spell("Increased Agility", 600, { 18192 })
 spell("Food", 0, { 433 })
 spell("Fire Protection", 3600, { 17543 })
 spell("Strength", 1800, { 12179 })
+-- Spells that are here for what the trainer sells, not for their buffs.
+spell("Renew", 15, { 139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25315 })
+spell("Power Word: Shield", 30, { 17, 592 })
+spell("Shadow Word: Pain", 18, { 589, 594 })
+spell("Fade", 10, { 586, 9578 })
+spell("Mind Blast", 0, { 8092 })
+spell("Resurrection", 0, { 2006 })
+spell("Lesser Heal", 0, { 2050, 2052, 2053 })
+spell("Smite", 0, { 585, 591 })
+spell("Mind Flay", 3, { 15407, 17311, 17312 })
+spell("Levitate", 120, { 1706 })
 known = {}
 function learn(...) for _, id in ipairs({ ... }) do assert(SPELLS[id], "no spell " .. id); known[id] = true end end
 function forget(...) for _, id in ipairs({ ... }) do known[id] = nil end end
@@ -394,7 +407,8 @@ function widget(kind, name, parent, template)
   function w:RegisterForClicks(...) self.clicks = { ... } end
   function w:CreateFontString(n) return widget("FontString", n, self) end
   function w:CreateTexture(n) return widget("Texture", n, self) end
-  function w:SetEnabled(v) self.enabled = not not v end
+  function w:SetEnabled(v) guard(self, "SetEnabled"); self.enabled = not not v end
+  function w:SetMotionScriptsWhileDisabled(v) self.motionOff = v == true end
   function w:IsEnabled() return self.enabled end
   function w:SetPoint(point, a, b, c, d)
     guard(self, "SetPoint")
@@ -470,7 +484,49 @@ GameTooltip = { lines = {}, shown = false }
 function GameTooltip:SetOwner(owner, anchor) self.owner, self.lines = owner, {} end
 function GameTooltip:ClearLines() self.lines = {} end
 function GameTooltip:SetText(t) self.lines = { t } end
-function GameTooltip:AddLine(t) table.insert(self.lines, t) end
+function GameTooltip:AddLine(t, r, g, b) table.insert(self.lines, t); self.colour = { r, g, b } end
+-- The game's own tooltip of a spell. Both games run every addon's "post
+-- call" for spells once the tooltip is filled; older clients ran the
+-- tooltip's OnTooltipSetSpell script instead.
+Enum = { TooltipDataType = { Item = 0, Spell = 1 } }
+tipCalls = {}
+TooltipDataProcessor = {
+  AddTooltipPostCall = function(kind, fn)
+    tipCalls[kind] = tipCalls[kind] or {}
+    table.insert(tipCalls[kind], fn)
+  end,
+}
+GameTooltip.hooks = {}
+function GameTooltip:HookScript(script, fn)
+  self.hooks[script] = self.hooks[script] or {}
+  table.insert(self.hooks[script], fn)
+end
+function GameTooltip:GetSpell() return self.spellName, self.spellID end
+-- The mouse goes over a spell in the spellbook or on a bar: the tooltip's lines.
+function spellTip(id)
+  local sp = SPELLS[id]
+  GameTooltip.owner, GameTooltip.shown, GameTooltip.colour = "a spell", true, nil
+  GameTooltip.lines = { sp and sp.name or ("spell " .. tostring(id)) }
+  GameTooltip.spellName, GameTooltip.spellID = sp and sp.name, id
+  for _, fn in ipairs(tipCalls[Enum.TooltipDataType.Spell] or {}) do fn(GameTooltip, { type = Enum.TooltipDataType.Spell, id = id }) end
+  for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetSpell or {}) do fn(GameTooltip) end
+  local t = {}
+  for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
+  return list(t)
+end
+-- The colour of the tooltip's last added line.
+function tipColour()
+  local c = GameTooltip.colour
+  if not c then return "none" end
+  if c[1] == 0.5 and c[2] == 0.9 and c[3] == 0.5 then return "green" end
+  if c[1] == c[2] and c[2] == c[3] then return "grey" end
+  return format("%s %s %s", tostring(c[1]), tostring(c[2]), tostring(c[3]))
+end
+
+-- Your level. At a level-up the event comes first and UnitLevel moves after.
+level = 60
+function UnitLevel(u) if u == "player" then return level end end
+function levelUp(n) fire("PLAYER_LEVEL_UP", n); level = n end
 function GameTooltip:Show() self.shown = true end
 function GameTooltip:Hide() self.shown = false; self.owner = nil end
 function GameTooltip:IsOwned(f) return self.owner == f end
@@ -504,6 +560,9 @@ function login(saved, char)
   ShipshapeDB, ShipshapeCharDB = saved, char
   events, timers, categories, drivers = {}, {}, {}, {}
   subpages, subOrder = {}, {}
+  tipCalls, GameTooltip.hooks = {}, {}
+  ShipshapeSpells = nil
+  if SPELLS_SRC then assert(loadstring(SPELLS_SRC, "ShipshapeSpells.lua"))() end
   assert(loadstring(ADDON_SRC, "Shipshape.lua"))("Shipshape")
   fire("ADDON_LOADED", "Shipshape")
   fire("PLAYER_LOGIN")
@@ -635,6 +694,7 @@ function blocks()
     local far, theirs = who.far == true, who.theirs == true
     ok(b.icon.alpha == (far and 0.35 or theirs and 0.7 or 1), "an icon as faint as " .. tostring(b.icon.alpha))
     ok((rawget(b.icon, "grey") == true) == (far or theirs), "an icon is grey for no reason, or not grey when it should be")
+    ok(fighting or (b.enabled == false) == far, "a button is off for someone in reach, or on for someone out of it")
     block.words = block.words .. sep .. pictured(b) .. (far and " (far)" or theirs and " (theirs)" or "")
   end
   local out, low = {}, 0
@@ -752,6 +812,7 @@ function press(r, button)
   local down, up = false, false
   for _, c in ipairs(r.clicks or {}) do if c == "AnyDown" then down = true elseif c == "AnyUp" then up = true end end
   ok(down and up, "the row must take the press and the release: which one casts is the player's setting")
+  if r.enabled == false then table.insert(casts, "nothing: the button is switched off"); return end
   local n = button == "RightButton" and "2" or "1"
   local kind, name, unit = r.attrs["*type" .. n], r.attrs["*spell" .. n], r.attrs.unit
   if kind == "item" then
@@ -790,6 +851,7 @@ end
 function lastCast() return casts[#casts] end
 -- The mouse goes over a row: the tooltip's lines.
 local function over(r)
+  if r.enabled == false and r.motionOff ~= true then return "" end
   if r.scripts.OnEnter then r.scripts.OnEnter(r) end
   if not GameTooltip.shown then return "" end
   local t = {}
@@ -1043,7 +1105,7 @@ SCENARIOS = {
   ok(lastCast() == "Power Word: Fortitude on party2", "Alice is the one in reach: " .. lastCast())
   ok(rows() == "Power Word: Fortitude 1: Bob", rows())
   click(1)
-  ok(lastCast() == "Power Word: Fortitude on party1", "only Bob is left, so the game says he's too far: " .. lastCast())
+  ok(lastCast() == "nothing: the button is switched off", "only Bob is left, and he is too far to click: " .. lastCast())
 ''',
 "someone walking into range is picked up without any event": r'''
   priest()
@@ -1056,7 +1118,7 @@ SCENARIOS = {
   advance(4)
   ok(blocks() == "Bob: Power Word: Fortitude (far) | Alice: Power Word: Fortitude", "Alice came close: " .. blocks())
   clickIcon("Bob", "Power Word: Fortitude")
-  ok(lastCast() == "Power Word: Fortitude on party1", "a faint icon still casts, and the game says he's too far: " .. lastCast())
+  ok(lastCast() == "nothing: the button is switched off", "a faint icon takes no click: " .. tostring(lastCast()))
   ok(blocks() == "Bob: Power Word: Fortitude (far) | Alice: Power Word: Fortitude", blocks())
 ''',
 "more than three names are counted, not listed": r'''
@@ -1583,13 +1645,14 @@ SCENARIOS = {
 # ---- the tooltip ----------------------------------------------------------
 "hovering an icon says what it is, who it is for, and what a click does": r'''
   priest()
+  ShipshapeDB.trainTip = false  -- the trainer's line has its own scenarios
   allBuffed()
   join("party1", "Bob", "WARRIOR", { far = true }); join("party2", "Alice", "MAGE")
   for _, u in ipairs({ "party1", "party2" }) do buff(u, "Shadow Protection"); buff(u, "Fear Ward"); buff(u, "Divine Spirit") end
   buff("party2", "Power Word: Fortitude", 1)
   rows()
   local tip = hoverIcon("Bob", "Power Word: Fortitude")
-  ok(tip == "Power Word: Fortitude | Bob (out of range) | 2 people are missing it | Click: cast on Bob | Right-click: Prayer of Fortitude", tip)
+  ok(tip == "Power Word: Fortitude | Bob (out of range) | 2 people are missing it | Come closer to cast it", tip)
   tip = hoverIcon("Alice", "Power Word: Fortitude")
   ok(tip == "Power Word: Fortitude | Alice (1 min left) | 2 people are missing it | Click: cast on Alice | Right-click: Prayer of Fortitude", tip)
   unhover(1)
@@ -1597,6 +1660,7 @@ SCENARIOS = {
 ''',
 "the tooltip for your own buff": r'''
   priest()
+  ShipshapeDB.trainTip = false  -- the trainer's line has its own scenarios
   allBuffed()
   unbuff("player", "Inner Fire")
   rows()
@@ -2486,6 +2550,7 @@ SCENARIOS = {
 ''',
 "more people than the window holds are counted": r'''
   priest()
+  ShipshapeDB.trainTip = false  -- the trainer's line has its own scenarios
   allBuffed()
   raidUp()
   for i = 2, 12 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward"); buff("raid" .. i, "Divine Spirit") end
@@ -2910,6 +2975,7 @@ SCENARIOS = {
 ''',
 "the tooltip of a grey icon says whose buff it is": r'''
   priest()
+  ShipshapeDB.trainTip = false  -- the trainer's line has its own scenarios
   join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST"); join("party3", "Carl", "ROGUE"); join("party4", "Dana", "MAGE")
   allBuffed()
   buffBy("party1", "Power Word: Fortitude", "party2", 20)
@@ -2975,12 +3041,329 @@ SCENARIOS = {
   login({ theirs = "maybe" })
   ok(ShipshapeDB.theirs == true, "nonsense is put right")
 ''',
+
+# ---- out of range: the button is switched off -------------------------------------------------
+"an icon for someone out of range can't be clicked until they come close": r'''
+  priest()
+  allBuffed()
+  join("party1", "Bob", "WARRIOR", { far = true })
+  for _, n in ipairs({ "Shadow Protection", "Fear Ward", "Divine Spirit" }) do buff("party1", n) end
+  ok(blocks() == "Bob: Power Word: Fortitude (far)", blocks())
+  ok(iconFor("Bob", "Power Word: Fortitude").enabled == false, "switched off")
+  clickIcon("Bob", "Power Word: Fortitude")
+  ok(lastCast() == "nothing: the button is switched off", tostring(lastCast()))
+  clickIcon("Bob", "Power Word: Fortitude", "RightButton")
+  ok(lastCast() == "nothing: the button is switched off", "the group version neither: " .. tostring(lastCast()))
+  units.party1.far = false
+  advance(4)
+  ok(iconFor("Bob", "Power Word: Fortitude").enabled == true, "he came close: on again")
+  clickIcon("Bob", "Power Word: Fortitude")
+  ok(lastCast() == "Power Word: Fortitude on party1", lastCast())
+''',
+"a button that was off is on again when it is used for someone else": r'''
+  priest()
+  allBuffed()
+  join("party1", "Bob", "WARRIOR", { far = true })
+  for _, n in ipairs({ "Shadow Protection", "Fear Ward", "Divine Spirit" }) do buff("party1", n) end
+  ok(blocks() == "Bob: Power Word: Fortitude (far)" and ShipshapeIcon1.enabled == false, "Bob's, off")
+  leave("party1")
+  unbuff("player", "Fear Ward")
+  ok(blocks() == "you: Fear Ward", blocks())
+  ok(ShipshapeIcon1.enabled == true, "the same button, now yours")
+  clickIcon("you", "Fear Ward")
+  ok(lastCast() == "Fear Ward on player", lastCast())
+''',
+"the tooltip of a switched-off icon says to come closer": r'''
+  priest()
+  ShipshapeDB.trainTip = false  -- the trainer's line has its own scenarios
+  allBuffed()
+  join("party1", "Bob", "WARRIOR", { far = true })
+  for _, n in ipairs({ "Shadow Protection", "Fear Ward", "Divine Spirit" }) do buff("party1", n) end
+  ok(blocks() == "Bob: Power Word: Fortitude (far)", blocks())
+  local tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob (out of range) | Come closer to cast it", "a switched-off button still shows its tooltip: " .. tip)
+  units.party1.far = false
+  advance(4)
+  tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob | Click: cast on Bob | Right-click: Prayer of Fortitude", tip)
+''',
+"as a fight starts every button is switched on, since none can be changed in one": r'''
+  priest({ hideInFight = false })
+  ShipshapeDB.trainTip = false
+  allBuffed()
+  join("party1", "Bob", "WARRIOR", { far = true })
+  for _, n in ipairs({ "Shadow Protection", "Fear Ward", "Divine Spirit" }) do buff("party1", n) end
+  ok(blocks() == "Bob: Power Word: Fortitude (far)", blocks())
+  ok(iconFor("Bob", "Power Word: Fortitude").enabled == false, "off before the fight")
+  fight()
+  local b = iconFor("Bob", "Power Word: Fortitude")
+  ok(b.enabled == true and b.icon.alpha == 0.35, "on for the fight, and still faint")
+  local tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob (out of range) | Click: cast on Bob | Right-click: Prayer of Fortitude", tip)
+  units.party1.far = false
+  clickIcon("Bob", "Power Word: Fortitude")
+  ok(lastCast() == "Power Word: Fortitude on party1", "he came close in the fight and the click lands: " .. lastCast())
+  unbuff("party1", "Power Word: Fortitude")
+  units.party1.far = true
+  peace()
+  ok(blocks() == "Bob: Power Word: Fortitude (far)" and iconFor("Bob", "Power Word: Fortitude").enabled == false, "after the fight it is off again: " .. blocks())
+''',
+
+# ---- what the trainer sells: spell tooltips and the level-up line ---------------------------
+"a spell's tooltip says at which level the next rank comes": r'''
+  me("PRIEST"); level = 18
+  learn(139, 6074)
+  login()
+  ok(spellTip(6074) == "Renew | Rank 3 at level 20 (30s)", spellTip(6074))
+  ok(tipColour() == "grey", "still to come is grey: " .. tipColour())
+  ok(spellTip(139) == "Renew | Rank 3 at level 20 (30s)", "the same on a lower rank's tooltip: " .. spellTip(139))
+  ok(spellTip(10929) == "Renew | Rank 3 at level 20 (30s)", "and on a rank you don't have: " .. spellTip(10929))
+''',
+"when you are high enough the line says the trainer has it now": r'''
+  me("PRIEST"); level = 20
+  learn(139, 6074)
+  login()
+  ok(spellTip(6074) == "Renew | Rank 3 at your trainer now (30s)", spellTip(6074))
+  ok(tipColour() == "green", tipColour())
+  level = 31
+  ok(spellTip(6074) == "Renew | Rank 3 at your trainer now (30s)", "one rank at a time: " .. spellTip(6074))
+  learn(6075)
+  ok(spellTip(6074) == "Renew | Rank 4 at your trainer now (60s)", spellTip(6074))
+  level = 19
+  ok(spellTip(6074) == "Renew | Rank 4 at level 26 (60s)" and tipColour() == "grey", spellTip(6074) .. " " .. tipColour())
+''',
+"the highest rank, and a rank that only drops as a book, add no line": r'''
+  me("PRIEST"); level = 60
+  learn(139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929)
+  login()
+  ok(spellTip(10929) == "Renew", "rank 10 is a book, not the trainer's: " .. spellTip(10929))
+  learn(25315)
+  ok(spellTip(25315) == "Renew", spellTip(25315))
+  learn(1243, 1244, 1245, 2791, 10937, 10938)
+  ok(spellTip(10938) == "Power Word: Fortitude", spellTip(10938))
+''',
+"a later rank counts for the ones before it": r'''
+  -- The game doesn't always list a lower rank as known once you have a higher one.
+  me("PRIEST"); level = 26
+  learn(6075)
+  login()
+  ok(spellTip(6075) == "Renew | Rank 4 at your trainer now (60s)", spellTip(6075))
+  forget(6075); learn(25315)
+  ok(spellTip(25315) == "Renew", "the book rank is above them all: " .. spellTip(25315))
+''',
+"a spell you haven't learned says when you can": r'''
+  me("PRIEST"); level = 10
+  login()
+  ok(spellTip(976) == "Shadow Protection | Rank 1 at level 30 (1g)", spellTip(976))
+  ok(spellTip(1706) == "Levitate | Learn at level 34 (1g 20s)", "one without ranks: " .. spellTip(1706))
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 at your trainer now (10c)", spellTip(1243))
+  level = 34
+  ok(spellTip(1706) == "Levitate | At your trainer now (1g 20s)" and tipColour() == "green", spellTip(1706))
+  learn(1706)
+  ok(spellTip(1706) == "Levitate", spellTip(1706))
+''',
+"a talent's later ranks are only offered once you have the talent": r'''
+  me("PRIEST"); level = 40
+  login()
+  ok(spellTip(17311) == "Mind Flay", "no talent, nothing to buy: " .. spellTip(17311))
+  ok(spellTip(14752) == "Divine Spirit" and spellTip(14818) == "Divine Spirit", "on Classic Era Divine Spirit is one: " .. spellTip(14818))
+  learn(15407, 14752)
+  ok(spellTip(15407) == "Mind Flay | Rank 2 at your trainer now (4s)", spellTip(15407))
+  ok(spellTip(14752) == "Divine Spirit | Rank 2 at your trainer now (9s)", spellTip(14752))
+''',
+"spells of other classes and spells no trainer sells get no line": r'''
+  me("PRIEST"); level = 10
+  login()
+  ok(spellTip(1459) == "Arcane Intellect", "a mage's: " .. spellTip(1459))
+  ok(spellTip(21562) == "Prayer of Fortitude", "a book: " .. spellTip(21562))
+  ok(spellTip(433) == "Food", spellTip(433))
+  me("MAGE"); learn(1459)
+  login()
+  ok(spellTip(1459) == "Arcane Intellect | Rank 2 at level 14 (9s)", "for a mage it is the trainer's: " .. spellTip(1459))
+  ok(spellTip(139) == "Renew", "and a priest's is not: " .. spellTip(139))
+''',
+"on Forever the list is Forever's own": r'''
+  forever(); me("PRIEST"); level = 20
+  login()
+  ok(spellTip(14752) == "Divine Spirit | Rank 1 at level 30 (58s 94c)", "sold there, a talent on Classic Era: " .. spellTip(14752))
+  ok(spellTip(6346) == "Fear Ward | At your trainer now (22s 10c)", spellTip(6346))
+''',
+"prices are written in gold, silver and copper": r'''
+  forever(); me("ROGUE"); level = 60
+  login()
+  ok(spellTip(1241582) == "spell 1241582", "Mutilate's first rank isn't the trainer's: " .. spellTip(1241582))
+  known[399961] = true  -- not one of the mock's spells, so not through learn()
+  ok(spellTip(1241582) == "spell 1241582 | Rank 2 at your trainer now (4g 63s 15c)", "either number of the first rank will do: " .. spellTip(1241582))
+  SPELLS_SRC = 'ShipshapeSpells = { classic = { PRIEST = "1243:1:1:0,1244:2:12:10000" } }'
+  tocVersion = 11509
+  me("PRIEST"); level = 12
+  login()
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 at your trainer now (0c)", "one that costs nothing: " .. spellTip(1243))
+  learn(1243)
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 2 at your trainer now (1g)", "no zeros after a round sum: " .. spellTip(1243))
+''',
+"the new tooltip call is used when the game has it, and only that": r'''
+  me("PRIEST"); level = 18; learn(139, 6074)
+  login()
+  ok(#tipCalls[Enum.TooltipDataType.Spell] == 1 and tipCalls[Enum.TooltipDataType.Item] == nil, "one call, for spells")
+  ok(GameTooltip.hooks.OnTooltipSetSpell == nil, "and no second way")
+''',
+"a client without the new tooltip calls is hooked the old way": r'''
+  TooltipDataProcessor = nil
+  me("PRIEST"); level = 18; learn(139, 6074)
+  login()
+  ok(#(GameTooltip.hooks.OnTooltipSetSpell or {}) == 1, "hooked once")
+  ok(spellTip(6074) == "Renew | Rank 3 at level 20 (30s)", spellTip(6074))
+''',
+"a spell number the game hides adds nothing and breaks nothing": r'''
+  forever(); me("PRIEST"); level = 20
+  login()
+  local call = tipCalls[Enum.TooltipDataType.Spell][1]
+  GameTooltip.lines = { "Something" }
+  call(GameTooltip, { id = SECRET })
+  call(GameTooltip, nil)
+  call(GameTooltip, {})
+  call(GameTooltip, { id = "139" })
+  ok(#GameTooltip.lines == 1, list(GameTooltip.lines))
+  local shut = { IsForbidden = function() return true end, AddLine = function() error("touched a tooltip addons may not touch") end }
+  call(shut, { id = 1243 })
+  call(nil, { id = 1243 })
+''',
+"at a level-up one line says what the trainer has now": r'''
+  me("PRIEST"); level = 11
+  learn(1243, 17, 594, 586, 139, 8092, 2006, 2053, 591)
+  login()
+  out = {}
+  levelUp(12)
+  ok(printed() == "Shipshape: at level 12 your trainer has Inner Fire (Rank 1), Power Word: Fortitude (Rank 2) and Power Word: Shield (Rank 2): 24s in all.", printed())
+''',
+"the level-up line counts what you left unbought before": r'''
+  me("PRIEST"); level = 11
+  learn(1243, 17, 594, 8092, 2006, 2053, 591)  -- no Fade and no Renew, both sold from level 8
+  login()
+  out = {}
+  levelUp(12)
+  ok(printed() == "Shipshape: at level 12 your trainer has Inner Fire (Rank 1), Power Word: Fortitude (Rank 2) and Power Word: Shield (Rank 2): 24s in all. 2 more from earlier levels.", printed())
+''',
+"a level with nothing new at the trainer says nothing": r'''
+  me("PRIEST"); level = 12
+  learn(1243, 17, 594, 8092, 2006, 2053, 591)
+  login()
+  out = {}
+  levelUp(13)
+  ok(printed() == "", "nothing is sold from level 13: " .. printed())
+''',
+"one new spell is named alone, two with and": r'''
+  me("PRIEST"); level = 5
+  learn(1243, 589, 2052)
+  login()
+  out = {}
+  levelUp(6)
+  ok(printed() == "Shipshape: at level 6 your trainer has Power Word: Shield (Rank 1): 1s in all.", "Smite's second rank waits for the first: " .. printed())
+  me("PRIEST"); level = 5
+  learn(1243, 589, 2052, 585)
+  login()
+  out = {}
+  levelUp(6)
+  ok(printed() == "Shipshape: at level 6 your trainer has Power Word: Shield (Rank 1) and Smite (Rank 2): 2s in all.", printed())
+''',
+"a spell this game has no name for is left out of the line": r'''
+  me("PRIEST"); level = 11
+  learn(1243, 17, 594, 586, 139, 8092, 2006, 2053, 591)
+  login()
+  SPELLS[588] = nil
+  out = {}
+  levelUp(12)
+  ok(printed() == "Shipshape: at level 12 your trainer has Power Word: Fortitude (Rank 2) and Power Word: Shield (Rank 2): 16s in all.", printed())
+''',
+"the tooltip knows your new level before the game's own number moves": r'''
+  me("PRIEST"); level = 19; learn(139, 6074)
+  login()
+  ok(spellTip(6074) == "Renew | Rank 3 at level 20 (30s)", spellTip(6074))
+  fire("PLAYER_LEVEL_UP", 20)  -- UnitLevel still says 19
+  ok(spellTip(6074) == "Renew | Rank 3 at your trainer now (30s)", spellTip(6074))
+''',
+"the tooltip line and the level-up line each have a box on the settings page": r'''
+  me("PRIEST"); level = 11; learn(1243, 17)
+  login()
+  panel():Show()
+  ok(ShipshapeDB.trainTip == true and ShipshapeDB.trainSay == true, "both on to start with")
+  ok(panel().trainTip:GetChecked() == true and panel().trainSay:GetChecked() == true, "and ticked")
+  panel().trainTip:Click()
+  ok(ShipshapeDB.trainTip == false and spellTip(1243) == "Power Word: Fortitude", "no line: " .. spellTip(1243))
+  out = {}
+  levelUp(12)
+  ok(printed():find("your trainer has", 1, true), "the level-up line has its own box: " .. printed())
+  panel().trainSay:Click()
+  out = {}
+  levelUp(12)  -- the same level again would say the same again
+  ok(ShipshapeDB.trainSay == false and printed() == "", printed())
+  panel().trainTip:Click()
+  ok(ShipshapeDB.trainTip == true and spellTip(1243) == "Power Word: Fortitude | Rank 2 at your trainer now (8s)", spellTip(1243))
+  login({ trainTip = false, trainSay = false })
+  panel():Show()
+  ok(ShipshapeDB.trainTip == false and ShipshapeDB.trainSay == false, "kept")
+  ok(panel().trainTip:GetChecked() == false and panel().trainSay:GetChecked() == false, "and the boxes show it")
+  login({ trainTip = "no", trainSay = 0 })
+  ok(ShipshapeDB.trainTip == true and ShipshapeDB.trainSay == true, "nonsense is put right")
+''',
+"Shipshape's own icons say it too": r'''
+  me("PRIEST"); level = 24; learn(1244)
+  login()
+  join("party1", "Bob", "WARRIOR")
+  ok(rows() == "Power Word: Fortitude 2: you, Bob", rows())
+  ok(hover(1):find(" | Rank 3 at your trainer now (50s)", 1, true), hover(1))
+  level = 23
+  ok(hover(1):find(" | Rank 3 at level 24 (50s)", 1, true), hover(1))
+  panel().trainTip:Click()
+  ok(not hover(1):find("Rank 3", 1, true), "and not with the box unticked: " .. hover(1))
+''',
+"without the list of trainer spells nothing is added and nothing breaks": r'''
+  SPELLS_SRC = nil
+  me("PRIEST"); level = 11; learn(1243)
+  login()
+  ok(ShipshapeSpells == nil, "no list")
+  ok(spellTip(1243) == "Power Word: Fortitude", spellTip(1243))
+  out = {}
+  levelUp(12)
+  ok(printed() == "", printed())
+  for _, bad in ipairs({ 'ShipshapeSpells = "x"', 'ShipshapeSpells = { classic = 7 }', 'ShipshapeSpells = { classic = { PRIEST = 42 } }',
+                         'ShipshapeSpells = { classic = { PRIEST = "1243:2:12,x;;:::" } }' }) do
+    SPELLS_SRC = bad
+    me("PRIEST"); level = 11; learn(1243)
+    login()
+    ok(spellTip(1243) == "Power Word: Fortitude", bad .. " -> " .. spellTip(1243))
+    out = {}
+    levelUp(12)
+    ok(printed() == "", bad .. " -> " .. printed())
+  end
+''',
+"debug says what it found for a spell, once": r'''
+  me("PRIEST"); level = 18; learn(139, 6074)
+  login()
+  local text = cmd("debug")
+  ok(text:find("Trainer's list: %d+ spells for your class %(Classic Era%). Spell tooltips: hooked."), text)
+  out = {}
+  spellTip(6074); spellTip(6074)
+  ok(printed() == "Shipshape: spell 6074: Rank 3 at level 20 (30s)", printed())
+  out = {}
+  spellTip(1459)
+  ok(printed() == "Shipshape: spell 1459: not on your trainer's list", printed())
+  out = {}
+  spellTip(6074)
+  ok(printed() == "Shipshape: spell 6074: Rank 3 at level 20 (30s)", "again after another spell: " .. printed())
+  learn(6075, 6076, 6077, 6078, 10927, 10928, 10929)
+  out = {}
+  spellTip(10929)
+  ok(printed() == "Shipshape: spell 10929: nothing more to buy", printed())
+''',
 }
 
 failed = 0
 for name, body in SCENARIOS.items():
     L = lua51.LuaRuntime()
     L.globals().ADDON_SRC = ADDON
+    L.globals().SPELLS_SRC = SPELLS_LUA
     try:
         L.execute(MOCK)
         L.execute(GUARD)
@@ -2990,5 +3373,12 @@ for name, body in SCENARIOS.items():
     except Exception as e:
         failed += 1
         print("FAIL", name, "->", str(e).splitlines()[0])
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent / "tools"))
+import shipshape_spells
+if shipshape_spells.lua(shipshape_spells.load()) == SPELLS_LUA:
+    print("PASS ShipshapeSpells.lua is what the tool makes of data/shipshape_spells.json")
+else:
+    failed += 1
+    print("FAIL ShipshapeSpells.lua is what the tool makes of data/shipshape_spells.json -> run tools/shipshape_spells.py")
 print("failed:", failed)
 sys.exit(1 if failed else 0)

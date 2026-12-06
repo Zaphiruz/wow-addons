@@ -285,6 +285,8 @@ local function loadSettings()
   if db.hideInFight ~= false then db.hideInFight = true end
   db.pets = db.pets == true
   if db.theirs ~= false then db.theirs = true end  -- show buffs other players cast, greyed
+  if db.trainTip ~= false then db.trainTip = true end  -- spell tooltips say what the trainer has next
+  if db.trainSay ~= false then db.trainSay = true end  -- and a level-up says what is new there
   local at = db.at
   if type(at) ~= "table" or type(at[1]) ~= "string" or type(at[2]) ~= "number" or type(at[3]) ~= "number" then
     db.at = { DEFAULT_AT[1], DEFAULT_AT[2], DEFAULT_AT[3] }
@@ -600,6 +602,179 @@ local function inDungeon()
 end
 
 ---------------------------------------------------------------------------
+-- What the trainer sells
+---------------------------------------------------------------------------
+-- ShipshapeSpells.lua (made by tools/shipshape_spells.py from Wowhead's
+-- lists, one for each game) has every spell a class's trainer sells as a
+-- ladder of steps, lowest rank first. A step is { ids, rank, level, cost }:
+-- cost is in copper and nil for a rank no trainer sells (the first rank of
+-- a talent, a last rank that drops as a book), rank is 0 for a spell
+-- without ranks. The next thing to buy is the step after the highest one
+-- you have, so a talent's later ranks are only offered once you have it.
+-- A spell's tooltip gets a line for that step, and a level-up says in chat
+-- what became available. Without the file both stay silent.
+do
+  local ladders               -- this class's ladders, read once your class is known
+  local ladderOf = {}         -- spell number -> its ladder
+  local leveledTo = 0         -- PLAYER_LEVEL_UP comes before UnitLevel moves
+  local lastSaid              -- the spell debug last wrote about
+
+  local function read()
+    if ladders then return ladders end
+    local _, class = UnitClass("player")
+    if type(class) ~= "string" then return {} end
+    ladders = {}
+    local all = type(ShipshapeSpells) == "table" and ShipshapeSpells[onForever and "forever" or "classic"]
+    local text = type(all) == "table" and all[class]
+    if type(text) ~= "string" then return ladders end
+    for spell in text:gmatch("[^;]+") do
+      local steps = {}
+      for step in spell:gmatch("[^,]+") do
+        local ids, rank, lvl, cost = step:match("^([%d/]+):(%d+):(%d+):(%d*)$")
+        if ids then
+          local st = { ids = {}, rank = tonumber(rank), level = tonumber(lvl), cost = tonumber(cost) }
+          for id in ids:gmatch("%d+") do
+            st.ids[#st.ids + 1] = tonumber(id)
+            ladderOf[tonumber(id)] = steps
+          end
+          steps[#steps + 1] = st
+        end
+      end
+      if #steps > 0 then ladders[#ladders + 1] = steps end
+    end
+    return ladders
+  end
+
+  local function myLevel()
+    local l = UnitLevel and UnitLevel("player")
+    if isSecret(l) or type(l) ~= "number" then l = 0 end
+    return math.max(l, leveledTo)
+  end
+
+  -- The step the trainer sells you next, or nil. Having a later rank counts
+  -- for the earlier ones: the game doesn't always list those as known.
+  local function nextStep(steps)
+    local have = 0
+    for i = #steps, 1, -1 do
+      for _, id in ipairs(steps[i].ids) do
+        if knows(id) then have = i end
+      end
+      if have > 0 then break end
+    end
+    local st = steps[have + 1]
+    if st and st.cost then return st end
+  end
+
+  local function money(copper)
+    local g, sv, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
+    local t = {}
+    if g > 0 then t[#t + 1] = g .. "g" end
+    if sv > 0 then t[#t + 1] = sv .. "s" end
+    if c > 0 or #t == 0 then t[#t + 1] = c .. "c" end
+    return table.concat(t, " ")
+  end
+
+  -- "A", "A and B", "A, B and C".
+  local function inWords(t)
+    if #t < 2 then return t[1] or "" end
+    return table.concat(t, ", ", 1, #t - 1) .. " and " .. t[#t]
+  end
+
+  -- The ladder a spell number is on, for one number or a list of them.
+  local function ladderFor(id)
+    read()
+    if type(id) ~= "table" then return ladderOf[id] end
+    for _, i in ipairs(id) do
+      if ladderOf[i] then return ladderOf[i] end
+    end
+  end
+
+  -- The line for a spell's tooltip, and whether the trainer has it now. Nil
+  -- when there is nothing more to buy, or the box is unticked.
+  function W.trainLine(id)
+    if not db or not db.trainTip then return end
+    local steps = ladderFor(id)
+    local st = steps and nextStep(steps)
+    if not st then return end
+    local ready = st.level <= myLevel()
+    local what
+    if st.rank > 0 then
+      what = ready and format("Rank %d at your trainer now", st.rank) or format("Rank %d at level %d", st.rank, st.level)
+    else
+      what = ready and "At your trainer now" or format("Learn at level %d", st.level)
+    end
+    return what .. " (" .. money(st.cost) .. ")", ready
+  end
+
+  -- Adds the line to a tooltip: green when you can buy it now, grey before.
+  function W.trainTip(tip, id)
+    local line, ready = W.trainLine(id)
+    if not line then return end
+    if ready then tip:AddLine(line, 0.5, 0.9, 0.5) else tip:AddLine(line, 0.6, 0.6, 0.6) end
+    return line
+  end
+
+  -- The game's tooltip of a spell, in the spellbook or on a bar.
+  local function onSpellTip(tip, id)
+    if isSecret(id) or type(id) ~= "number" or type(tip) ~= "table" then return end
+    if tip.IsForbidden and tip:IsForbidden() then return end
+    if not db or not tip.AddLine then return end
+    local line = W.trainTip(tip, id)
+    if debugging and id ~= lastSaid then
+      lastSaid = id
+      dbg("spell %d: %s", id, line or (not db.trainTip and "the tooltip line is switched off")
+        or (ladderFor(id) and "nothing more to buy") or "not on your trainer's list")
+    end
+  end
+
+  -- Both games fill tooltips through TooltipDataProcessor (Blizzard's
+  -- TooltipDataHandler.lua is the same file in each); the script hook is
+  -- for a client that doesn't have it.
+  local hooked = false
+  if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType
+    and Enum.TooltipDataType.Spell then
+    hooked = pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Spell, function(tip, data)
+      if type(data) == "table" then onSpellTip(tip, data.id) end
+    end)
+  end
+  if not hooked and GameTooltip and GameTooltip.HookScript and GameTooltip.GetSpell then
+    hooked = pcall(GameTooltip.HookScript, GameTooltip, "OnTooltipSetSpell", function(tip)
+      local _, id = tip:GetSpell()
+      onSpellTip(tip, id)
+    end)
+  end
+
+  -- For /shipshape debug.
+  function W.trainState()
+    return format("Trainer's list: %d spells for your class (%s). Spell tooltips: %s.", #read(),
+      onForever and "Forever" or "Classic Era", hooked and "hooked" or "this game gave no way to add to them")
+  end
+
+  on("PLAYER_LEVEL_UP", function(newLevel)
+    if not isSecret(newLevel) and type(newLevel) == "number" then leveledTo = newLevel end
+    if not db.trainSay then return end
+    local lvl = myLevel()
+    local new, older, cost = {}, 0, 0
+    for _, steps in ipairs(read()) do
+      local st = nextStep(steps)
+      if st and st.level == lvl then
+        local name = spellName(st.ids[1])
+        if name then
+          new[#new + 1] = st.rank > 0 and format("%s (Rank %d)", name, st.rank) or name
+          cost = cost + st.cost
+        end
+      elseif st and st.level < lvl then
+        older = older + 1
+      end
+    end
+    if #new == 0 then return end
+    table.sort(new)
+    say("at level %d your trainer has %s: %s in all.%s", lvl, inWords(new), money(cost),
+      older > 0 and format(" %d more from earlier levels.", older) or "")
+  end)
+end
+
+---------------------------------------------------------------------------
 -- The window
 ---------------------------------------------------------------------------
 -- Three frames: the mover (a bar you drag, only there while moving), the
@@ -808,7 +983,7 @@ do
             if #lent > 0 then text = (text ~= "" and text .. "; " or "") .. "from others: " .. named(lent) end
             want[#want + 1] = { title = found.name, icon = found.icon, names = text, who = who, missing = #lacking,
                                 count = (not buff.self and #units > 1 and #lacking > 0) and tostring(#lacking) or "",
-                                spell = found.name, group = found.group, cat = target }
+                                spell = found.name, group = found.group, cat = target, ids = buff.ids }
           end
         end
       end
@@ -939,6 +1114,9 @@ do
   end
 
   -- Put the cards on screen. Only ever called outside a fight.
+  -- True while the last look before a fight is taken (see the icons' buttons).
+  local fightComing = false
+
   local function show(want)
     local blocks = blocksOf(want)
     local y, used, reach, people, width = 0, 0, 0, 0, MIN_WIDTH
@@ -972,6 +1150,13 @@ do
             -- another player gave: grey, and less faint.
             b.icon:SetAlpha(p.far and 0.35 or (p.theirs and 0.7 or 1))
             b.icon:SetDesaturated((p.far or p.theirs) and true or false)
+            -- Someone out of range can't be buffed, so their button takes
+            -- no click. In a fight a button can't be switched on or off, so
+            -- as one starts they are all switched on: whoever comes close
+            -- during the fight can be buffed, and for the others the game
+            -- itself says they are too far.
+            b.off = p.far == true and not fightComing
+            b:SetEnabled(not b.off)
             b.tip = it
             if w.item then
               attr(b, "*type1", "item")
@@ -1114,8 +1299,13 @@ do
     else
       local missing = w.missing or #w.who
       if missing > 1 and not p.theirs then GameTooltip:AddLine(format("%d people are missing it", missing), 0.7, 0.7, 0.7) end
-      GameTooltip:AddLine((p.theirs and "Click: cast your own on " or "Click: cast on ") .. p.name, 0.5, 0.9, 0.5)
-      if w.group then GameTooltip:AddLine("Right-click: " .. w.group, 0.5, 0.9, 0.5) end
+      if b.off then
+        GameTooltip:AddLine("Come closer to cast it", 0.7, 0.7, 0.7)
+      else
+        GameTooltip:AddLine((p.theirs and "Click: cast your own on " or "Click: cast on ") .. p.name, 0.5, 0.9, 0.5)
+        if w.group then GameTooltip:AddLine("Right-click: " .. w.group, 0.5, 0.9, 0.5) end
+      end
+      if w.ids then W.trainTip(GameTooltip, w.ids) end
     end
     GameTooltip:Show()
   end
@@ -1169,7 +1359,10 @@ do
   -- frames: the last chance to end a move and bring the window up to date.
   on("PLAYER_REGEN_DISABLED", function()
     stopMoving()
-    W.refresh()
+    fightComing = true
+    local ok, err = pcall(W.refresh)
+    fightComing = false
+    if not ok then error(err, 0) end
   end)
 
   function W.build()
@@ -1238,6 +1431,8 @@ do
       -- Whether the press or the release casts is the player's own setting,
       -- so the button takes both and the game acts on one of them.
       b:RegisterForClicks("AnyUp", "AnyDown")
+      -- A button that is switched off (its person is out of range) still shows its tooltip.
+      if b.SetMotionScriptsWhileDisabled then b:SetMotionScriptsWhileDisabled(true) end
       b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
       -- A black square with the picture a pixel inside it, and the picture's
       -- own rounded border cut off.
@@ -1689,6 +1884,8 @@ do
     panel.fight:SetChecked(db.hideInFight)
     panel.pets:SetChecked(db.pets)
     panel.theirs:SetChecked(db.theirs)
+    panel.trainTip:SetChecked(db.trainTip)
+    panel.trainSay:SetChecked(db.trainSay)
     panel.move:SetText(moving and "Done moving" or "Move the window")
     panel.minimap:SetChecked(not db.minimap.hide)
     panel.debug:SetChecked(debugging)
@@ -1958,14 +2155,22 @@ do
     panel.move = button(panel, "Move the window", 160, function() W.move() end)
     panel.move:SetPoint("TOPLEFT", 18, -258)
 
-    heading(panel, "The minimap button", -302)
-    panel.minimap = tick(panel, "Show the minimap button", 14, -318, function(v) W.showMinimap(v) end)
+    heading(panel, "Your trainer", -302)
+    panel.trainTip = tick(panel, "Spell tooltips say when the next rank can be bought, and for how much", 14, -318, function(v)
+      db.trainTip = v
+    end)
+    panel.trainSay = tick(panel, "At a level-up, say in chat what the trainer has now", 14, -344, function(v)
+      db.trainSay = v
+    end)
+
+    heading(panel, "The minimap button", -388)
+    panel.minimap = tick(panel, "Show the minimap button", 14, -404, function(v) W.showMinimap(v) end)
     local hint = words(panel, "Left-click it for a list that switches each kind on and off. /shipshape minimap hides and shows it too.",
-      44, -346, "GameFontDisableSmall")
+      44, -432, "GameFontDisableSmall")
     hint:SetWidth(WIDTH - 60)
     hint:SetJustifyH("LEFT")
 
-    panel.debug = tick(panel, "Debug messages", 14, -378, function(v) switchDebug(v) end)
+    panel.debug = tick(panel, "Debug messages", 14, -464, function(v) switchDebug(v) end)
 
     buildMenu()
     panel.menu, panel.catcher = menu, catcher
@@ -2288,6 +2493,7 @@ function switchDebug(on)
     table.sort(known)
     say("In your bags, from Shipshape's lists: %s.", #known > 0 and table.concat(known, ", ") or "nothing")
   end
+  say("%s", W.trainState())
   W.refresh()
   say("Now: %s.", shownAs ~= "" and shownAs or "not looked yet")
 end
