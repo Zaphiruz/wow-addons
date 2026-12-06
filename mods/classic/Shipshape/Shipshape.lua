@@ -606,10 +606,11 @@ end
 ---------------------------------------------------------------------------
 -- ShipshapeSpells.lua (made by tools/shipshape_spells.py from Wowhead's
 -- lists, one for each game) has every spell a class's trainer sells as a
--- ladder of steps, lowest rank first. A step is { ids, rank, level, cost }:
--- cost is in copper and nil for a rank no trainer sells (the first rank of
--- a talent, a last rank that drops as a book), rank is 0 for a spell
--- without ranks. The next thing to buy is the step after the highest one
+-- ladder of steps, lowest rank first. A step is { ids, rank, level, sold }:
+-- sold is false for a rank no trainer sells (the first rank of a talent, a
+-- last rank that drops as a book), rank is 0 for a spell without ranks.
+-- The file has each sold step's price too, which nothing shows: the player
+-- asked for the levels only. The next thing to buy is the step after the highest one
 -- you have, so a talent's later ranks are only offered once you have it.
 -- A spell's tooltip gets a line for that step, and a level-up says in chat
 -- what became available. Without the file both stay silent.
@@ -632,7 +633,7 @@ do
       for step in spell:gmatch("[^,]+") do
         local ids, rank, lvl, cost = step:match("^([%d/]+):(%d+):(%d+):(%d*)$")
         if ids then
-          local st = { ids = {}, rank = tonumber(rank), level = tonumber(lvl), cost = tonumber(cost) }
+          local st = { ids = {}, rank = tonumber(rank), level = tonumber(lvl), sold = cost ~= "" }
           for id in ids:gmatch("%d+") do
             st.ids[#st.ids + 1] = tonumber(id)
             ladderOf[tonumber(id)] = steps
@@ -662,16 +663,7 @@ do
       if have > 0 then break end
     end
     local st = steps[have + 1]
-    if st and st.cost then return st end
-  end
-
-  local function money(copper)
-    local g, sv, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
-    local t = {}
-    if g > 0 then t[#t + 1] = g .. "g" end
-    if sv > 0 then t[#t + 1] = sv .. "s" end
-    if c > 0 or #t == 0 then t[#t + 1] = c .. "c" end
-    return table.concat(t, " ")
+    if st and st.sold then return st end
   end
 
   -- "A", "A and B", "A, B and C".
@@ -697,13 +689,10 @@ do
     local st = steps and nextStep(steps)
     if not st then return end
     local ready = st.level <= myLevel()
-    local what
     if st.rank > 0 then
-      what = ready and format("Rank %d at your trainer now", st.rank) or format("Rank %d at level %d", st.rank, st.level)
-    else
-      what = ready and "At your trainer now" or format("Learn at level %d", st.level)
+      return ready and format("Rank %d at your trainer now", st.rank) or format("Rank %d at level %d", st.rank, st.level), ready
     end
-    return what .. " (" .. money(st.cost) .. ")", ready
+    return ready and "At your trainer now" or format("Learn at level %d", st.level), ready
   end
 
   -- Adds the line to a tooltip: green when you can buy it now, grey before.
@@ -754,14 +743,13 @@ do
     if not isSecret(newLevel) and type(newLevel) == "number" then leveledTo = newLevel end
     if not db.trainSay then return end
     local lvl = myLevel()
-    local new, older, cost = {}, 0, 0
+    local new, older = {}, 0
     for _, steps in ipairs(read()) do
       local st = nextStep(steps)
       if st and st.level == lvl then
         local name = spellName(st.ids[1])
         if name then
           new[#new + 1] = st.rank > 0 and format("%s (Rank %d)", name, st.rank) or name
-          cost = cost + st.cost
         end
       elseif st and st.level < lvl then
         older = older + 1
@@ -769,7 +757,7 @@ do
     end
     if #new == 0 then return end
     table.sort(new)
-    say("at level %d your trainer has %s: %s in all.%s", lvl, inWords(new), money(cost),
+    say("at level %d your trainer has %s.%s", lvl, inWords(new),
       older > 0 and format(" %d more from earlier levels.", older) or "")
   end)
 end
@@ -2156,7 +2144,7 @@ do
     panel.move:SetPoint("TOPLEFT", 18, -258)
 
     heading(panel, "Your trainer", -302)
-    panel.trainTip = tick(panel, "Spell tooltips say when the next rank can be bought, and for how much", 14, -318, function(v)
+    panel.trainTip = tick(panel, "Spell tooltips say at which level the next rank can be bought", 14, -318, function(v)
       db.trainTip = v
     end)
     panel.trainSay = tick(panel, "At a level-up, say in chat what the trainer has now", 14, -344, function(v)

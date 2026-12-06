@@ -1,5 +1,10 @@
 # Shipshape changelog
 
+## 0.9.1 (2026-12-06)
+
+- The trainer's line on a spell's tooltip no longer has a price: it says the level only, such as "Rank 5 at level 32", or "Rank 5 at your trainer now" once you are high enough.
+- The level-up line in chat names what your trainer has new for you without adding up what it costs.
+
 ## 0.9.0 (2026-12-06)
 
 - The tooltip of every spell of your class, in the spellbook and on your bars, has a new last line that says when your trainer sells the next rank and for how much. It is grey before you are high enough ("Rank 5 at level 32 (1g 10s)") and green once you are ("Rank 5 at your trainer now (1g 10s)"). For every class, on Classic Era and Forever.
