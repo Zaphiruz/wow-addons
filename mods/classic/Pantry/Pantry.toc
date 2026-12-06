@@ -1,8 +1,9 @@
 ## Interface: 11509, 16001
 ## Title: Pantry
-## Notes: Keeps you stocked. List what you want in your bags and how many: Pantry buys what is short when a merchant opens, fetches it from your bank, and tells you in town what is running low.
-## Version: 0.4.0
+## Notes: Keeps you stocked. List what you want in your bags and how many: Pantry buys what is short when a merchant opens, fetches it from your bank, and tells you in town what is running low. Also keeps macros for your best food, water, potions, healthstone and bandage.
+## Version: 0.5.0
 ## X-Curse-Project-ID: 1856272
 ## SavedVariables: PantryDB
 ## SavedVariablesPerCharacter: PantryCharDB
+PantryItems.lua
 Pantry.lua

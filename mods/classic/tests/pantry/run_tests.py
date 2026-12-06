@@ -4,6 +4,7 @@ import sys
 from lupa import lua51
 
 ADDON = open(sys.argv[1], encoding="utf-8").read()
+ITEMS_LUA = (pathlib.Path(sys.argv[1]).parent / "PantryItems.lua").read_text(encoding="utf-8")
 GUARD = (pathlib.Path(__file__).parent.parent / "guard_globals.lua").read_text(encoding="utf-8")
 
 MOCK = r'''
@@ -66,6 +67,23 @@ ITEMS = {
   [11285] = { name = "Jagged Arrow", stack = 200, level = 40, family = 1 },
   [5565] = { name = "Infernal Stone", stack = 5 },
   [4500] = { name = "Traveler's Backpack", stack = 1 },
+  [5349] = { name = "Conjured Muffin", stack = 20 },
+  [1113] = { name = "Conjured Bread", stack = 20, level = 5 },
+  [3770] = { name = "Mutton Chop", stack = 20, level = 15 },
+  [2680] = { name = "Spiced Wolf Meat", stack = 20 },
+  [5350] = { name = "Conjured Water", stack = 20 },
+  [252031] = { name = "Crisp Spring Water", stack = 20 },
+  [118] = { name = "Minor Healing Potion", stack = 5 },
+  [858] = { name = "Lesser Healing Potion", stack = 5, level = 3 },
+  [929] = { name = "Healing Potion", stack = 5, level = 12 },
+  [2455] = { name = "Minor Mana Potion", stack = 5, level = 5 },
+  [3385] = { name = "Lesser Mana Potion", stack = 5, level = 14 },
+  [5512] = { name = "Minor Healthstone", stack = 1 },
+  [19004] = { name = "Minor Healthstone", stack = 1 },
+  [5511] = { name = "Lesser Healthstone", stack = 1, level = 12 },
+  [1251] = { name = "Linen Bandage", stack = 20 },
+  [2581] = { name = "Heavy Linen Bandage", stack = 20 },
+  [3530] = { name = "Wool Bandage", stack = 20 },
 }
 for i = 1, 60 do ITEMS[9000 + i] = { name = format("Thing %02d", i), stack = 20 } end
 bag, unloaded, asked = {}, {}, {}
@@ -92,7 +110,14 @@ local function count(x, bank)
 end
 local function instant(x) local id = itemID(x); local it = ITEMS[id]; if it then return id, "Reagent", "Reagent", "", "icon:" .. it.name, 5, 0 end end
 GetItemInfo, GetItemCount, GetItemInfoInstant = info, count, instant
+-- Whether the game lets you use an item: a bandage asks for First Aid.
+unusable, usableAsked = {}, {}
 C_Item = {
+  IsUsableItem = function(x)
+    local id = itemID(x)
+    table.insert(usableAsked, id)
+    return not unusable[id], false
+  end,
   DoesItemExistByID = function(x) return ITEMS[itemID(x)] ~= nil end,
   GetItemNameByID = function(x) return (info(x)) end,
   GetItemIconByID = function(x) local it = ITEMS[itemID(x)]; return it and ("icon:" .. it.name) end,
@@ -197,10 +222,11 @@ function forever()
   C_Item.GetItemFamily, GetItemFamily = GetItemFamily, nil
   -- The bank is tabs there, each a bag of its own, and there is an account bank beside the character's.
   local game = getmetatable(_G) and getmetatable(_G).__index
-  for _, k in ipairs({ "BANK_CONTAINER", "NUM_BANKBAGSLOTS" }) do
+  for _, k in ipairs({ "BANK_CONTAINER", "NUM_BANKBAGSLOTS", "MAX_ACCOUNT_MACROS" }) do
     if game then game[k] = nil end
     rawset(_G, k, nil)
   end
+  Constants = { MacroConsts = { MAX_ACCOUNT_MACROS = 120, MAX_CHARACTER_MACROS = 30 } }
   Enum = { BankType = { Character = 0, Account = 2 } }
   C_Bank = { FetchPurchasedBankTabIDs = function(kind)
     must(kind == Enum.BankType.Character, "looked in a bank that isn't this character's")
@@ -369,7 +395,13 @@ function widget(kind, name, parent, template)
   function w:SetHeight(y) self.height = y end
   function w:EnableMouse(v) self.mouse = not not v end
   function w:SetMovable(v) self.movable = not not v end
-  function w:CreateFontString(n) return widget("FontString", n, self) end
+  function w:CreateFontString(n)
+    local s = widget("FontString", n, self)
+    local all = rawget(self, "strings") or {}
+    all[#all + 1] = s
+    self.strings = all
+    return s
+  end
   function w:CreateTexture(n) return widget("Texture", n, self) end
   function w:SetEnabled(v) self.enabled = not not v end
   function w:IsEnabled() return self.enabled end
@@ -432,8 +464,89 @@ function GameTooltip:AddLine(t) table.insert(self.lines, t) end
 function GameTooltip:Show() self.shown = true end
 function GameTooltip:Hide() self.shown = false; self.owner = nil end
 
+-- The macro window's General tab: { name, icon, body } each. The game tells
+-- of a change a moment later. loaded = false is the game before it has the
+-- macros: it says there are none.
+MAX_ACCOUNT_MACROS = 120
+macros, macrosLoaded, macroCalls = {}, true, 0
+local function changed()
+  macroCalls = macroCalls + 1
+  table.insert(timers, { at = now, fn = function() fire("UPDATE_MACROS") end })
+end
+function GetNumMacros() return macrosLoaded and #macros or 0, 0 end
+function GetMacroInfo(i)
+  local m = macrosLoaded and macros[i]
+  if m then return m.name, m.icon, m.body end
+end
+function CreateMacro(name, icon, body, perCharacter)
+  must(not fighting, "made a macro in a fight")
+  must(macrosLoaded, "made a macro before the game had loaded them: it could be there twice")
+  must(type(name) == "string" and #name >= 1 and #name <= 16, "a macro's name is 1 to 16 letters: " .. tostring(name))
+  must(icon == "INV_MISC_QUESTIONMARK", "a macro whose picture doesn't follow what it uses: " .. tostring(icon))
+  must(type(body) == "string" and #body <= 255, "a macro's text is at most 255 letters")
+  must(not perCharacter, "made a macro for one character only")
+  must(#macros < 120, "made a macro with no room for one")
+  table.insert(macros, { name = name, icon = icon, body = body })
+  changed()
+  return #macros
+end
+function EditMacro(i, name, icon, body)
+  must(not fighting, "changed a macro in a fight")
+  must(macros[i], "changed a macro that isn't there")
+  must(name == nil and icon == nil, "changed a macro's name or picture")
+  must(type(body) == "string" and #body <= 255, "a macro's text is at most 255 letters")
+  macros[i].body = body
+  changed()
+  return i
+end
+function DeleteMacro(i)
+  must(not fighting, "removed a macro in a fight")
+  must(macros[i], "removed a macro that isn't there")
+  table.remove(macros, i)
+  changed()
+end
+function PickupMacro(i)
+  must(not fighting, "picked a macro up in a fight")
+  must(macros[i], "picked up a macro that isn't there")
+  cursor = { "macro", i }
+end
+-- The macro of that name: what it says, or nil when there is none.
+function macro(name)
+  for _, m in ipairs(macros) do if m.name == name then return m.body end end
+end
+function macroNames() local t = {} for _, m in ipairs(macros) do t[#t + 1] = m.name end return list(t) end
+USE = "#showtooltip" .. string.char(10) .. "/use item:"
+
+-- What the macros choose from. Scenarios use this short list unless they set another.
+ITEMS_SRC = [[PantryItems = {
+  classic = {
+    food = "117:1:61;4540:1:61;5349:1:61:c;2287:5:244;1113:5:244:c;3770:15:552",
+    water = "159:1:151;5350:1:151:c;1179:5:437;1205:15:835",
+    potion = "118:1:80;858:3:160;929:12:320",
+    mana = "2455:5:160;3385:14:320",
+    stone = "5512:1:100;19004:1:110;5511:12:250",
+    bandage = "1251:1:66;2581:1:114;3530:1:161",
+  },
+  forever = {
+    food = "117:1:73;2287:5:295",
+    water = "159:1:191;252031:1:192",
+    potion = "118:1:101",
+    mana = "2455:5:160",
+    stone = "5512:1:120",
+    bandage = "1251:1:84",
+  },
+}]]
+
 categories, opened = {}, nil
+subpages = {}   -- the pages under Pantry's: title -> frame
 Settings = {
+  RegisterCanvasLayoutSubcategory = function(parent, frame, name)
+    must(parent == categories[1], "a page under a category that isn't Pantry's")
+    must(not parent.registered, "a page added after its category was handed to the game")
+    must(not frame.shown, "a page is shown by the settings window, not before")
+    subpages[name] = frame
+    return { frame = frame, name = name }
+  end,
   RegisterCanvasLayoutCategory = function(frame, name)
     local c = { frame = frame, name = name, id = 77 }
     function c:GetID() return self.id end
@@ -451,7 +564,9 @@ function fire(e, ...) local f = events[e]; if f then f.scripts.OnEvent(f, e, ...
 -- Load the addon's file, as the game does before anything else.
 function loadFile(saved, char)
   PantryDB, PantryCharDB = saved, char
-  events, timers, categories, opened = {}, {}, {}, nil
+  events, timers, categories, opened, subpages = {}, {}, {}, nil, {}
+  PantryItems = nil
+  if ITEMS_SRC then assert(loadstring(ITEMS_SRC, "PantryItems.lua"))() end
   assert(loadstring(ADDON_SRC, "Pantry.lua"))("Pantry")
 end
 function login(saved, char)
@@ -501,12 +616,36 @@ function card()
   if c.more.shown then t[#t + 1] = plain(c.more:GetText()) end
   return list(t)
 end
--- The settings page, opened.
+-- The settings page, opened. texts is every line of words on it.
 function page()
   local p = categories[1].frame
   p:Hide()
   p:Show()
+  p.texts = {}
+  for _, s in ipairs(rawget(p, "strings") or {}) do p.texts[#p.texts + 1] = s:GetText() end
   return p
+end
+-- The Macros page, opened.
+function macroPage()
+  local p = subpages.Macros
+  ok(p, "there is no Macros page")
+  p:Hide()
+  p:Show()
+  return p
+end
+-- Tick or untick a macro's box on it.
+function tick(key) macroPage().rows[key].tick:Click(); advance(0) end
+-- The page in words: "Food [x] now: Tough Jerky, 5 | Water [ ]", with
+-- "(icon)" where the macro's picture is there to drag.
+function macroRows()
+  local p, t = macroPage(), {}
+  for _, key in ipairs({ "food", "water", "potion", "mana", "stone", "bandage" }) do
+    local r = p.rows[key]
+    local now = plain(r.now:GetText())
+    t[#t + 1] = r.tick.label:GetText() .. (r.tick:GetChecked() == true and " [x]" or " [ ]") .. (r.icon.shown and " (icon)" or "")
+      .. (now ~= "" and (" " .. now) or "")
+  end
+  return list(t)
 end
 -- Pantry's own window, opened.
 function win()
@@ -1497,6 +1636,434 @@ SCENARIOS = {
   ok(said:find("Ice Cold Milk: at level 35 the best is Moonberry Juice; the best sold here is Melon Juice", 1, true), said)
 ''',
 
+# ---- macros ------------------------------------------------------------------------------
+"no macro is made until its box is ticked": r'''
+  bag[117] = 5
+  login()
+  advance(10)
+  have(4540, 3)
+  ok(macroNames() == "", "made unasked: " .. macroNames())
+  for _, key in ipairs({ "food", "water", "potion", "mana", "stone", "bandage" }) do
+    ok(PantryDB.macros[key] == false, key .. " starts off")
+  end
+  ok(macroRows() == "Food [ ] | Water [ ] | Health potion [ ] | Mana potion [ ] | Healthstone [ ] | Bandage [ ]", macroRows())
+  ok(printed() == "", printed())
+''',
+"ticking Food makes the macro, pointed at the best food you carry": r'''
+  bag[117] = 5
+  login()
+  tick("food")
+  ok(macroNames() == "Food (Pantry)", macroNames())
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+  ok(printed() == 'Pantry: made the macro "Food (Pantry)" in the General tab of the macro window. Drag its picture from this page to an action bar.', printed())
+  ok(PantryDB.macros.food == true and PantryDB.macros.water == false, "saved for the account")
+  ok(macroRows() == "Food [x] (icon) now: Tough Jerky, 5 | Water [ ] | Health potion [ ] | Mana potion [ ] | Healthstone [ ] | Bandage [ ]", macroRows())
+  ok(macroPage().rows.food.icon.art.texture == "icon:Tough Jerky", "the picture is the food's")
+''',
+"a macro made with nothing to use waits for something": r'''
+  login()
+  tick("food")
+  ok(macro("Food (Pantry)") == "#showtooltip", macro("Food (Pantry)"))
+  ok(macroRows():find("Food [x] (icon) nothing in your bags for it", 1, true), macroRows())
+  ok(macroPage().rows.food.icon.art.texture == "Interface\\Icons\\INV_Misc_QuestionMark", "a question mark until then")
+  have(4540, 2)
+  ok(macro("Food (Pantry)") == USE .. "4540", macro("Food (Pantry)"))
+  ok(macroRows():find("Food [x] (icon) now: Tough Hunk of Bread, 2", 1, true), macroRows())
+''',
+"the macro follows your bags and your level": r'''
+  bag[117] = 5
+  login()
+  tick("food")
+  have(2287, 4)
+  ok(macro("Food (Pantry)") == USE .. "117", "Haunch of Meat asks for level 5: " .. macro("Food (Pantry)"))
+  levelUp(5)
+  ok(macro("Food (Pantry)") == USE .. "2287", "at level 5: " .. macro("Food (Pantry)"))
+  have(3770, 1)
+  ok(macro("Food (Pantry)") == USE .. "2287", macro("Food (Pantry)"))
+  have(2287, 0)
+  ok(macro("Food (Pantry)") == USE .. "117", "back to the jerky: " .. macro("Food (Pantry)"))
+  printed()
+  ok(macroCalls == 3, "the macro is only written when it changes: " .. macroCalls)
+  have(17029, 3)
+  advance(1)
+  ok(macroCalls == 3, "and not for other things in the bags: " .. macroCalls)
+''',
+"conjured food comes first when it is as good, and not when it is worse": r'''
+  bag[117], bag[5349] = 5, 3
+  login()
+  tick("food")
+  ok(macro("Food (Pantry)") == USE .. "5349", "the muffin restores as much: " .. macro("Food (Pantry)"))
+  levelUp(5)
+  have(2287, 2)
+  ok(macro("Food (Pantry)") == USE .. "2287", "the meat restores more: " .. macro("Food (Pantry)"))
+  have(1113, 1)
+  ok(macro("Food (Pantry)") == USE .. "1113", "conjured bread is as good as the meat: " .. macro("Food (Pantry)"))
+''',
+"of two as good, the one with the lower number, whatever the order of the list": r'''
+  ITEMS_SRC = 'PantryItems = { classic = { food = "4540:1:61;117:1:61;3770:15:552;2287:5:244" } }'
+  level = 20
+  bag[4540], bag[117] = 5, 5
+  login()
+  tick("food")
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+  have(2287, 1); have(3770, 1)
+  ok(macro("Food (Pantry)") == USE .. "3770", "the most health first: " .. macro("Food (Pantry)"))
+''',
+"food that isn't on the list, such as food with a buff, is never used": r'''
+  bag[2680] = 10
+  login()
+  tick("food")
+  ok(macro("Food (Pantry)") == "#showtooltip", macro("Food (Pantry)"))
+''',
+"with none left the macro keeps pointing at the last one": r'''
+  bag[117] = 1
+  login()
+  tick("food")
+  have(117, 0)
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+  ok(macroRows():find("Food [x] (icon) nothing in your bags for it", 1, true), macroRows())
+''',
+"in a fight no macro is changed, and it catches up when the fight ends": r'''
+  bag[117] = 5
+  login({ debug = true })
+  tick("food")
+  levelUp(5)
+  printed()
+  fighting = true
+  have(2287, 4)
+  have(2287, 5)
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+  ok(printed() == "Pantry (debug): in a fight: the macros wait for it to end", "said once: " .. printed())
+  fighting = false
+  fire("PLAYER_REGEN_ENABLED")
+  ok(macro("Food (Pantry)") == USE .. "2287", macro("Food (Pantry)"))
+  ok(printed() == 'Pantry (debug): macro "Food (Pantry)": now Haunch of Meat (item 2287)', printed())
+  fighting = true
+  have(2287, 0)
+  ok(printed() == "Pantry (debug): in a fight: the macros wait for it to end", "and once in the next fight: " .. printed())
+''',
+"a box can't be ticked or unticked in a fight": r'''
+  bag[117] = 5
+  login()
+  fighting = true
+  local box = macroPage().rows.food.tick
+  box:Click()
+  ok(printed() == "Pantry: macros can't be made in a fight. Try again after it.", printed())
+  ok(macroNames() == "" and PantryDB.macros.food == false, "nothing made")
+  ok(box:GetChecked() == false, "the box is as it was, at once")
+  fighting = false
+  tick("food")
+  printed()
+  fighting = true
+  tick("food")
+  ok(printed() == "Pantry: macros can't be removed in a fight. Try again after it.", printed())
+  ok(macroNames() == "Food (Pantry)" and PantryDB.macros.food == true, "still there")
+  ok(macroPage().rows.food.tick:GetChecked() == true, "the box is as it was")
+''',
+"unticking removes the macro, and only Pantry's": r'''
+  macros = { { name = "Mine", icon = 1, body = "/dance" } }
+  bag[117] = 5
+  login()
+  tick("food"); tick("water")
+  ok(macroNames() == "Mine | Food (Pantry) | Water (Pantry)", macroNames())
+  printed()
+  tick("food")
+  ok(macroNames() == "Mine | Water (Pantry)", macroNames())
+  ok(printed() == 'Pantry: removed the macro "Food (Pantry)".', printed())
+  ok(PantryDB.macros.food == false and PantryDB.macros.water == true, "saved")
+  ok(macroRows():find("Food [ ] | Water [x] (icon)", 1, true), macroRows())
+  ok(macros[1].body == "/dance", "yours is as it was")
+''',
+"a macro of that name already there is taken over, not made twice": r'''
+  macros = { { name = "Food (Pantry)", icon = "INV_MISC_QUESTIONMARK", body = "#showtooltip" } }
+  bag[117] = 5
+  login()
+  tick("food")
+  ok(macroNames() == "Food (Pantry)", macroNames())
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+  ok(printed() == 'Pantry: the macro "Food (Pantry)" was already there. Pantry keeps it up to date from now on.', printed())
+''',
+"with the General tab full no macro is made": r'''
+  for i = 1, 120 do macros[i] = { name = "M" .. i, icon = 1, body = "" } end
+  bag[117] = 5
+  login()
+  tick("food")
+  ok(#macros == 120 and not macro("Food (Pantry)"), "nothing made")
+  ok(printed() == "Pantry: there is no room for another macro: the General tab holds 120. Delete one there and tick the box again.", printed())
+  ok(PantryDB.macros.food == false and macroPage().rows.food.tick:GetChecked() == false, "the box is unticked again")
+''',
+"when the game refuses to make the macro, Pantry says so": r'''
+  bag[117] = 5
+  login()
+  CreateMacro = function() error("no") end
+  tick("food")
+  ok(printed() == "Pantry: the game didn't make the macro.", printed())
+  ok(PantryDB.macros.food == false and macroPage().rows.food.tick:GetChecked() == false, "the box is unticked again")
+  CreateMacro = function() return nil end
+  tick("food")
+  ok(printed() == "Pantry: the game didn't make the macro.", printed())
+  ok(PantryDB.macros.food == false, "still off")
+''',
+"a macro deleted by hand isn't made again, and the page says so": r'''
+  bag[117] = 5
+  login()
+  tick("food")
+  printed()
+  table.remove(macros, 1)
+  have(4540, 5)
+  advance(1)
+  ok(macroNames() == "", "made again: " .. macroNames())
+  ok(macroRows():find("Food [x] its macro is gone: untick the box and tick it again", 1, true), macroRows())
+  tick("food")
+  ok(macroNames() == "" and PantryDB.macros.food == false, "unticking with no macro only unticks")
+  ok(printed() == "", printed())
+  tick("food")
+  ok(macro("Food (Pantry)") == USE .. "117", "and ticking makes it again")
+''',
+"at login nothing is made, and a macro is brought up to date once the game has it": r'''
+  macros = { { name = "Food (Pantry)", icon = "INV_MISC_QUESTIONMARK", body = USE .. "117" } }
+  macrosLoaded = false
+  bag[4540] = 5
+  login({ macros = { food = true, water = true } })
+  ok(#macros == 1 and macros[1].body == USE .. "117", "untouched while the game hasn't loaded the macros")
+  macrosLoaded = true
+  fire("UPDATE_MACROS")
+  ok(macros[1].body == USE .. "4540", "then pointed at what you carry: " .. macros[1].body)
+  ok(macroNames() == "Food (Pantry)", "and the water macro that isn't there isn't made: " .. macroNames())
+  advance(5)
+  ok(macroCalls == 1, "its own change doesn't set it off again: " .. macroCalls)
+  reload()
+  advance(5)
+  ok(macroCalls == 1 and PantryDB.macros.food == true, "a reload changes nothing")
+''',
+"a macro is brought up to date when you log in": r'''
+  macros = { { name = "Food (Pantry)", icon = "INV_MISC_QUESTIONMARK", body = USE .. "117" } }
+  bag[4540] = 5
+  login({ macros = { food = true } })
+  ok(macros[1].body == USE .. "4540", macros[1].body)
+''',
+"a macro with Pantry's name is left alone while its box is unticked": r'''
+  macros = { { name = "Water (Pantry)", icon = 1, body = "/dance" } }
+  bag[117], bag[159] = 5, 5
+  login({ debug = true })
+  printed()
+  have(4540, 5)
+  fire("UPDATE_MACROS")
+  ok(macros[1].body == "/dance" and macroCalls == 0, "changed: " .. macros[1].body)
+  fighting = true
+  have(4540, 6)
+  ok(printed() == "", "and a fight holds nothing back, so nothing is said: " .. printed())
+  fighting = false
+  tick("food")
+  have(159, 4)
+  ok(macros[1].body == "/dance", "also with another macro switched on: " .. macros[1].body)
+''',
+"the Macros page keeps up while it is open, and is left alone while it is closed": r'''
+  bag[117] = 5
+  login()
+  tick("food")
+  local p = macroPage()
+  local row = p.rows.food
+  have(117, 4)
+  ok(row.now:GetText() == "now: Tough Jerky, 4", "the bags changed: " .. row.now:GetText())
+  table.remove(macros, 1)
+  fire("UPDATE_MACROS")
+  ok(row.now:GetText() == "its macro is gone: untick the box and tick it again" and not row.icon.shown, "the macro went: " .. row.now:GetText())
+  p:Hide()
+  row.now:SetText("as it was")
+  have(117, 3)
+  fire("UPDATE_MACROS")
+  ok(row.now:GetText() == "as it was", "written while closed: " .. row.now:GetText())
+''',
+"each kind has its macro": r'''
+  level = 20
+  bag[2287], bag[1205], bag[929], bag[3385], bag[5511], bag[2581] = 1, 2, 3, 4, 1, 6
+  login()
+  for _, key in ipairs({ "food", "water", "potion", "mana", "stone", "bandage" }) do tick(key) end
+  ok(macroNames() == "Food (Pantry) | Water (Pantry) | Potion (Pantry) | Mana (Pantry) | Stone (Pantry) | Bandage (Pantry)", macroNames())
+  ok(macro("Food (Pantry)") == USE .. "2287" and macro("Water (Pantry)") == USE .. "1205", "food and water")
+  ok(macro("Potion (Pantry)") == USE .. "929" and macro("Mana (Pantry)") == USE .. "3385", "potions")
+  ok(macro("Stone (Pantry)") == USE .. "5511" and macro("Bandage (Pantry)") == USE .. "2581", "stone and bandage")
+  ok(macroRows() == "Food [x] (icon) now: Haunch of Meat, 1 | Water [x] (icon) now: Melon Juice, 2 | Health potion [x] (icon) now: Healing Potion, 3"
+     .. " | Mana potion [x] (icon) now: Lesser Mana Potion, 4 | Healthstone [x] (icon) now: Lesser Healthstone, 1 | Bandage [x] (icon) now: Heavy Linen Bandage, 6", macroRows())
+''',
+"water, potions and stones: the strongest your level can use": r'''
+  level = 5
+  bag[159], bag[1179], bag[1205], bag[5350] = 5, 5, 5, 5
+  bag[118], bag[858], bag[929] = 1, 1, 1
+  bag[2455], bag[3385] = 2, 2
+  bag[5512], bag[19004], bag[5511] = 1, 1, 1
+  login()
+  for _, key in ipairs({ "water", "potion", "mana", "stone" }) do tick(key) end
+  ok(macro("Water (Pantry)") == USE .. "1179", macro("Water (Pantry)"))
+  ok(macro("Potion (Pantry)") == USE .. "858", macro("Potion (Pantry)"))
+  ok(macro("Mana (Pantry)") == USE .. "2455", macro("Mana (Pantry)"))
+  ok(macro("Stone (Pantry)") == USE .. "19004", "the stone from a warlock with the talent: " .. macro("Stone (Pantry)"))
+  levelUp(15)
+  ok(macro("Water (Pantry)") == USE .. "1205" and macro("Potion (Pantry)") == USE .. "929", "at 15")
+  ok(macro("Mana (Pantry)") == USE .. "3385" and macro("Stone (Pantry)") == USE .. "5511", "at 15")
+''',
+"a bandage the game says you can't use is passed over": r'''
+  bag[1251], bag[2581], bag[3530] = 5, 5, 5
+  unusable[3530] = true
+  login()
+  tick("bandage")
+  ok(macro("Bandage (Pantry)") == USE .. "2581", macro("Bandage (Pantry)"))
+  local real = C_Item.IsUsableItem
+  C_Item.IsUsableItem = function() error("no") end
+  have(3530, 4)
+  ok(macro("Bandage (Pantry)") == USE .. "3530", "a question that fails counts as yes: " .. macro("Bandage (Pantry)"))
+  C_Item.IsUsableItem = real
+  have(3530, 3)
+  ok(macro("Bandage (Pantry)") == USE .. "2581", "asked again: " .. macro("Bandage (Pantry)"))
+  C_Item.IsUsableItem = nil
+  have(3530, 2)
+  ok(macro("Bandage (Pantry)") == USE .. "3530", "a game without the question counts as yes: " .. macro("Bandage (Pantry)"))
+  IsUsableItem = function(id) return not unusable[id] end
+  have(3530, 1)
+  ok(macro("Bandage (Pantry)") == USE .. "2581", "the old name of the question is used too: " .. macro("Bandage (Pantry)"))
+  unusable[3530] = nil
+  have(3530, 5)
+  ok(macro("Bandage (Pantry)") == USE .. "3530", "after First Aid went up: " .. macro("Bandage (Pantry)"))
+''',
+"only bandages are asked about": r'''
+  bag[117], bag[159], bag[118], bag[5512] = 5, 5, 5, 1
+  unusable[117], unusable[159], unusable[118], unusable[5512] = true, true, true, true
+  login()
+  for _, key in ipairs({ "food", "water", "potion", "stone" }) do tick(key) end
+  ok(macro("Food (Pantry)") == USE .. "117" and macro("Stone (Pantry)") == USE .. "5512", "used all the same")
+  ok(#usableAsked == 0, "asked about " .. list(usableAsked))
+''',
+"the picture on the page picks the macro up, but not in a fight": r'''
+  macros = { { name = "Mine", icon = 1, body = "/dance" } }
+  bag[117] = 5
+  login()
+  tick("food")
+  printed()
+  local icon = macroPage().rows.food.icon
+  ok(tip(icon) == "Food | Drag this to an action bar.", tip(icon))
+  icon:Drag("CENTER", 0, 0)
+  ok(cursor and cursor[1] == "macro" and cursor[2] == 2, "picked up macro " .. tostring(cursor and cursor[2]))
+  cursor = nil
+  fighting = true
+  icon:Drag("CENTER", 0, 0)
+  ok(cursor == nil and printed() == "Pantry: a macro can't be picked up in a fight.", printed())
+  fighting = false
+  ok(not macroPage().rows.water.icon.shown, "no picture for a macro that isn't made")
+''',
+"on Forever the list is Forever's, and so is where the game says how many macros fit": r'''
+  forever()
+  bag[117], bag[252031], bag[159] = 5, 5, 5
+  login()
+  tick("food"); tick("water")
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+  ok(macro("Water (Pantry)") == USE .. "252031", "Forever's own water: " .. macro("Water (Pantry)"))
+  Constants.MacroConsts.MAX_ACCOUNT_MACROS = 2
+  printed()
+  tick("potion")
+  ok(printed() == "Pantry: there is no room for another macro: the General tab holds 2. Delete one there and tick the box again.", printed())
+''',
+"a game that doesn't say how many macros fit is taken to hold 120": r'''
+  forever()
+  Constants = nil
+  for i = 1, 119 do macros[i] = { name = "M" .. i, icon = 1, body = "" } end
+  bag[117] = 5
+  login()
+  tick("food")
+  ok(#macros == 120, "the 120th is made")
+  printed()
+  tick("water")
+  ok(printed() == "Pantry: there is no room for another macro: the General tab holds 120. Delete one there and tick the box again.", printed())
+''',
+"with no list for a kind its macro isn't made": r'''
+  ITEMS_SRC = 'PantryItems = { classic = { food = "117:1:61" } }'
+  bag[117], bag[159] = 5, 5
+  login()
+  tick("water")
+  ok(printed() == "Pantry: there is no list of drinks for this game, so there is nothing to point a macro at.", printed())
+  ok(macroNames() == "" and PantryDB.macros.water == false, "nothing made")
+  tick("food")
+  ok(macro("Food (Pantry)") == USE .. "117", "the kind with a list works")
+''',
+"a missing or broken list breaks nothing": r'''
+  for _, src in ipairs({ false, 'PantryItems = "x"', 'PantryItems = { classic = 7 }', 'PantryItems = { classic = { food = 42 } }',
+                         'PantryItems = { classic = { food = "x;;:::" } }', 'PantryItems = { forever = { food = "117:1:61" } }',
+                         'PantryItems = { classic = { food = "117:1:61:x;117:1:61:cc;117:1;117:1:61:" } }' }) do
+    ITEMS_SRC = src or nil
+    macros = {}
+    bag[117] = 5
+    login()
+    tick("food")
+    ok(printed() == "Pantry: there is no list of food for this game, so there is nothing to point a macro at.", tostring(src) .. ": " .. printed())
+    ok(macroNames() == "", "nothing made")
+    ok(cmd("list") == "Pantry: nothing on the list. Type /pantry and drop an item on the window, or use /pantry add.", "the rest still works")
+  end
+''',
+"saved macro switches that make no sense are put right": r'''
+  login({ macros = "yes" })
+  ok(type(PantryDB.macros) == "table" and PantryDB.macros.food == false, "a table of switches")
+  login({ macros = { food = "on", water = true, cheese = true } })
+  ok(PantryDB.macros.food == false and PantryDB.macros.water == true, "only true counts")
+  ok(PantryDB.macros.cheese == nil, "and only the six kinds are kept")
+''',
+"debug says what each macro that is switched on points at": r'''
+  macros = { { name = "Mine", icon = 1, body = "/dance" } }
+  bag[117], bag[1251], bag[2581] = 5, 5, 5
+  unusable[2581] = true
+  login()
+  ok(cmd("debug") == "Pantry: debug is on.", "nothing about macros with none switched on")
+  cmd("debug")
+  tick("food"); tick("bandage"); tick("water"); tick("potion")
+  table.remove(macros, 5)
+  local said = cmd("debug")
+  local nl = string.char(10)
+  ok(said == "Pantry: debug is on." .. nl
+    .. 'Pantry: macro "Food (Pantry)" (number 2): Tough Jerky (item 117), 5 in your bags' .. nl
+    .. 'Pantry: macro "Water (Pantry)" (number 4): nothing in your bags for it' .. nl
+    .. 'Pantry: macro "Potion (Pantry)": there is no macro of that name in the General tab' .. nl
+    .. 'Pantry: macro "Bandage (Pantry)" (number 3): Linen Bandage (item 1251), 5 in your bags; passed over, the game says you can\'t use it: Heavy Linen Bandage', said)
+''',
+"the settings page says where the macros are, and the Macros page is under it": r'''
+  login()
+  ok(subpages.Macros and not subpages.Macros.shown, "a page called Macros, hidden until it is picked")
+  ok(categories[1].registered, "Pantry's own page is still handed to the game")
+  local found
+  for _, t in ipairs(page().texts or {}) do if t:find("Macros page", 1, true) then found = t end end
+  ok(found, "the settings page doesn't say where the macros are")
+''',
+"without pages under a settings page there is no Macros page, and debug says why": r'''
+  Settings.RegisterCanvasLayoutSubcategory = nil
+  login()
+  ok(categories[1] and categories[1].registered, "Pantry's own page is there all the same")
+  local said = cmd("debug")
+  ok(said == "Pantry: debug is on." .. string.char(10) .. "Pantry: no Macros page: this game has no pages under a settings page", said)
+  out = {}
+  reload()
+  ok(printed() == "Pantry: debug is on. /pantry debug or the settings page switches it off." .. string.char(10)
+     .. "Pantry: no Macros page: this game has no pages under a settings page", "and at login: " .. printed())
+''',
+"macro names fit the game's 16 letters, and the real list has every kind for both games": r'''
+  ITEMS_SRC = REAL_ITEMS_SRC
+  level = 60
+  bag[8952], bag[8766], bag[13446], bag[13444], bag[9421], bag[14530] = 1, 1, 1, 1, 1, 1
+  login()
+  for _, key in ipairs({ "food", "water", "potion", "mana", "stone", "bandage" }) do tick(key) end
+  ok(printed():find("no list", 1, true) == nil, printed())
+  ok(macro("Potion (Pantry)") == USE .. "13446" and macro("Mana (Pantry)") == USE .. "13444", "major potions")
+  ok(macro("Stone (Pantry)") == USE .. "9421" and macro("Bandage (Pantry)") == USE .. "14530", "stone and bandage")
+  ok(macro("Water (Pantry)") == USE .. "8766", macro("Water (Pantry)"))
+  ok(macro("Food (Pantry)") ~= "#showtooltip", "some food")
+  for _, game in ipairs({ "classic", "forever" }) do
+    for _, key in ipairs({ "food", "water", "potion", "mana", "stone", "bandage" }) do
+      local text = PantryItems[game][key]
+      ok(type(text) == "string" and text:find("^%d+:%d+:%d+"), game .. " " .. key)
+      for entry in text:gmatch("[^;]+") do
+        ok(entry:match("^%d+:%d+:%d+$") or entry:match("^%d+:%d+:%d+:c$"), game .. " " .. key .. ": " .. entry)
+      end
+    end
+  end
+''',
+
 # ---- the minimap button ------------------------------------------------------------------
 "the minimap button opens and closes the window, and a right-click opens the settings": r'''
   login()
@@ -1920,6 +2487,7 @@ failed = 0
 for name, body in SCENARIOS.items():
     L = lua51.LuaRuntime()
     L.globals().ADDON_SRC = ADDON
+    L.globals().REAL_ITEMS_SRC = ITEMS_LUA
     try:
         L.execute(MOCK)
         L.execute(GUARD)
@@ -1930,5 +2498,112 @@ for name, body in SCENARIOS.items():
     except Exception as e:
         failed += 1
         print("FAIL", name, "->", str(e).splitlines()[0])
+
+# ---- the tool that makes PantryItems.lua -------------------------------------------------
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent / "tools"))
+import json
+import pantry_items
+
+
+def tool(name, check):
+    global failed
+    try:
+        check()
+        print("PASS", name)
+    except Exception as e:
+        failed += 1
+        print("FAIL", name, "->", (str(e) or type(e).__name__).splitlines()[0])
+
+
+def row(item, page, *lines):
+    return "%d\t%s\t%s" % (item, page, " | ".join(lines) + " |")
+
+
+EAT = "Use: Restores 61.2 health over 18 sec. Must remain seated while eating."
+FULL = "\n".join([
+    row(117, "food-and-drinks", "Tough Jerky", "Item Level 5", EAT, "Max Stack: 20"),
+    row(159, "food-and-drinks", "Refreshing Spring Water", "Use: Restores 151.2 mana over 18 sec. Must remain seated while drinking."),
+    row(118, "potions", "Minor Healing Potion", "Use: Restores 70 to 90 health. (2 Min Cooldown)"),
+    row(2455, "potions", "Minor Mana Potion", "Requires Level 5", "Use: Restores 140 to 180 mana. (2 Min Cooldown)"),
+    row(5512, "name:Healthstone", "Minor Healthstone", "Conjured Item", "Use: Instantly restores 100 life. (2 Min Cooldown)"),
+    row(1251, "bandages", "Linen Bandage", "Requires First Aid (1)", "Use: Heals 66 damage over 6 sec."),
+])
+
+
+def kept(extra, kind):
+    return [(i["id"], i["level"], i["amount"], i["conjured"]) for i in pantry_items.parse(FULL + "\n" + extra)[kind]]
+
+
+def check_file():
+    data = json.loads(pantry_items.DATA.read_text(encoding="utf-8"))
+    assert pantry_items.lua(data) == ITEMS_LUA, "run tools/pantry_items.py"
+    for game in pantry_items.GAMES:
+        for kind in pantry_items.KINDS:
+            assert data[game][kind], "%s has no %s" % (game, kind)
+
+
+def check_plain():
+    got = pantry_items.parse(FULL)
+    assert [(i["id"], i["level"], i["amount"], i["conjured"]) for i in got["food"]] == [(117, 1, 61, False)], got["food"]
+    assert got["food"][0]["name"] == "Tough Jerky"
+    assert [(i["id"], i["amount"]) for i in got["water"]] == [(159, 151)], got["water"]
+    assert [(i["id"], i["amount"]) for i in got["potion"]] == [(118, 80)], "the middle of the range: %r" % got["potion"]
+    assert [(i["id"], i["level"], i["amount"]) for i in got["mana"]] == [(2455, 5, 160)], got["mana"]
+    assert [(i["id"], i["amount"], i["conjured"]) for i in got["stone"]] == [(5512, 100, True)], got["stone"]
+    assert [(i["id"], i["amount"]) for i in got["bandage"]] == [(1251, 66)], got["bandage"]
+
+
+def check_left_out():
+    buff = "Use: Restores 552 health over 24 sec. Must remain seated while eating. If you spend at least 10 seconds eating you will become well fed and gain 6 Stamina and Spirit for 15 min."
+    for extra, kind in [
+        (row(2680, "food-and-drinks", "Spiced Wolf Meat", buff), "food"),
+        (row(13931, "food-and-drinks", "Nightfin Soup", "Use: Restores 874.8 health over 27 sec. Must remain seated while eating. Also restores 8 Mana every 5 seconds for 10 min."), "food"),
+        (row(19994, "food-and-drinks", "Harvest Fruit", "Use: Restores 2% of your health per second for 25 sec. Must remain seated while eating."), "food"),
+        (row(11951, "food-and-drinks", "Whipper Root Tuber", "Use: Restores 700 to 900 health. (2 Min Cooldown)"), "potion"),
+        (row(17348, "potions", "Major Healing Draught", "Use: Restores 980 to 1260 health. This item may only be used in PvP Battlegrounds. (2 Min Cooldown)"), "potion"),
+        (row(18253, "potions", "Major Rejuvenation Potion", "Use: Restores 1440 to 1760 mana and health. (2 Min Cooldown)"), "potion"),
+        (row(18253, "potions", "Major Rejuvenation Potion", "Use: Restores 1440 to 1760 mana and health. (2 Min Cooldown)"), "mana"),
+        (row(4596, "potions", "Discolored Healing Potion", "Use: Restores 140 to 180 health instantly; however you also suffer 25% of that amount over time."), "potion"),
+        (row(20066, "bandages", "Arathi Basin Runecloth Bandage", "Use: Heals 1360 damage over 8 sec. Usable only inside Arathi Basin."), "bandage"),
+        (row(900, "food-and-drinks", "[PH] Test Bread", EAT), "food"),
+        (row(901, "food-and-drinks", "Two Uses", EAT, "Use: Restores 151.2 mana over 18 sec. Must remain seated while drinking."), "food"),
+        (row(902, "potions", "Jerky Potion", EAT), "food"),
+    ]:
+        assert len(kept(extra, kind)) == 1, "kept as %s: %s" % (kind, extra)
+
+
+def check_both():
+    extra = row(13724, "food-and-drinks", "Enriched Manna Biscuit", "Requires Level 45",
+                "Use: Restores 2,148 health and 4,410 mana over 30 sec. Must remain seated while eating.")
+    assert (13724, 45, 2148, False) in kept(extra, "food"), kept(extra, "food")
+    assert (13724, 45, 4410, False) in kept(extra, "water"), kept(extra, "water")
+    extra = row(5349, "food-and-drinks", "Conjured Muffin", "Conjured Item", EAT)
+    assert (5349, 1, 61, True) in kept(extra, "food"), kept(extra, "food")
+
+
+def check_packed():
+    got = pantry_items.parse(FULL + "\n" + row(5349, "food-and-drinks", "Conjured Muffin", "Conjured Item", EAT))
+    assert pantry_items.packed(got["food"]) == "117:1:61;5349:1:61:c", pantry_items.packed(got["food"])
+    text = pantry_items.lua({"classic": got, "forever": got})
+    assert text.startswith("-- ") and "PantryItems = {" in text and '    food = "117:1:61;5349:1:61:c",' in text, text
+    assert text.count("  classic = {") == 1 and text.count("  forever = {") == 1, text
+
+
+def check_refuses():
+    for bad in ["", "117\tfood-and-drinks", "x\tfood-and-drinks\tTough Jerky | " + EAT, "117\tshoes\tTough Jerky | " + EAT,
+                FULL.split("\n")[0]]:
+        try:
+            pantry_items.parse(bad)
+        except pantry_items.ItemsError:
+            continue
+        raise AssertionError("took %r" % bad[:40])
+
+
+tool("PantryItems.lua is what the tool makes of data/pantry_items.json", check_file)
+tool("the tool keeps plain food, water, potions, stones and bandages", check_plain)
+tool("the tool leaves out food with a buff and anything with a catch", check_left_out)
+tool("the tool puts what restores both in both lists, and marks conjured items", check_both)
+tool("the tool writes each item as id:level:amount", check_packed)
+tool("the tool refuses text that isn't a list of items, or that lacks a kind", check_refuses)
 print("failed:", failed)
 sys.exit(1 if failed else 0)

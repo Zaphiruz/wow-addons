@@ -3,7 +3,8 @@
 -- and when you walk into town it tells you what is running low. At the bank
 -- it fetches what is short and puts away what is over, for the things you
 -- tick. The list is in Pantry's own window, which the minimap button and
--- /pantry open.
+-- /pantry open. It also keeps a macro each for your best food, water,
+-- potions, healthstone and bandage, for the ones you tick on its Macros page.
 local ADDON = ...
 
 local MAX_ITEMS = 50        -- things the list holds
@@ -13,12 +14,14 @@ local SHOWN = 10            -- seconds the notice stays on screen
 local LOGIN_WAIT = 5        -- seconds after logging in before looking at the bags
 local DEFAULT_AT = { "TOP", 0, -180 }    -- where the notice starts
 local DEFAULT_WIN = { "CENTER", 0, 0 }   -- where the window starts
+local MACRO_KEYS = { "food", "water", "potion", "mana", "stone", "bandage" }
 
 local db, cdb               -- PantryDB (the account's), PantryCharDB (this character's)
 local debugging = false
 local ready = false         -- set once logging in has gone through
 local level = 1             -- your character's level
 local panel, panelCategory, panelError
+local macrosError           -- why there is no Macros page, when there isn't
 local windowError
 local W = {}                -- what one part of the file needs from a later one
 
@@ -212,6 +215,11 @@ local function loadSettings()
   if type(db.minimap) ~= "table" then db.minimap = {} end
   if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
   if type(db.minimap.angle) ~= "number" then db.minimap.angle = 200 end  -- left, a little below the middle
+  -- Which macros Pantry keeps. They are in the macro window's General tab,
+  -- which every character shares, so the switches are the account's too.
+  local macros = type(db.macros) == "table" and db.macros or {}
+  db.macros = {}
+  for _, key in ipairs(MACRO_KEYS) do db.macros[key] = macros[key] == true end
   -- The list: { id, keep, buy, up, pull, push } for each thing, in the
   -- order they were added. buy is "always", "low" (only once it is low),
   -- "stock" (all a merchant has of a thing in short supply) or "never"; up
@@ -246,6 +254,7 @@ end
 -- Bring the settings page and the window up to date.
 local function refresh()
   W.refreshPage()
+  W.refreshMacros()
   W.refreshWindow()
 end
 
@@ -593,6 +602,8 @@ local function switchDebug(on)
   say("debug is %s.", debugging and "on" or "off")
   if debugging and panelError then say("no settings page: %s", panelError) end
   if debugging and windowError then say("no window: %s", windowError) end
+  if debugging and macrosError then say("no Macros page: %s", macrosError) end
+  if debugging then W.macrosSay() end
   if panel then panel.debug:SetChecked(debugging) end
 end
 
@@ -930,12 +941,17 @@ do
     words(p, "Your list is in Pantry's own window, so your bags can stay open while you fill it. What is bought,", 20, -248)
     words(p, "what moves up with your level and what goes to the bank is set there, item by item.", 20, -266)
     words(p, "Left-click the minimap button or type /pantry to open it.", 20, -284)
+    words(p, "Buttons for your best food, water, potions, healthstone and bandage are on the Macros page,", 20, -316)
+    words(p, "under Pantry in the list on the left.", 20, -334)
 
     p:SetScript("OnShow", function() W.refreshPage() end)
     -- Closing the settings ends a move that was started from them.
     p:SetScript("OnHide", function() W.endMove() end)
 
     local category = Settings.RegisterCanvasLayoutCategory(p, "Pantry")
+    -- The Macros page goes under it before the game is given the category.
+    local made, err = pcall(W.buildMacrosPage, category)
+    if not made then macrosError = tostring(err) end
     Settings.RegisterAddOnCategory(category)
     panel, panelCategory = p, category
   end
@@ -949,6 +965,284 @@ function W.openSettings()
     say("the settings can't be opened in a fight. Try again after it.")
   else
     pcall(Settings.OpenToCategory, panelCategory:GetID())
+  end
+end
+
+---------------------------------------------------------------------------
+-- Macros: a button each for your best food, water, potions, healthstone
+-- and bandage
+---------------------------------------------------------------------------
+-- Each is an ordinary macro in the General tab of the macro window, made
+-- when its box on the Macros page is ticked and removed when it is
+-- unticked. You drag it to an action bar once; Pantry rewrites what it uses
+-- when your bags or your level change, so the button shows that item's
+-- picture and how many you have. The game refuses changes to macros in a
+-- fight, so those wait for it to end.
+--
+-- What each chooses from is PantryItems.lua, made by tools/pantry_items.py:
+-- plain food and drink, potions that only heal or only restore mana,
+-- healthstones and bandages. The best is what restores the most among what
+-- you carry and your level can use, a conjured one first when it is as good.
+--
+-- A macro is only ever made by ticking its box. While the game is still
+-- loading the macros it says there are none, and one made then would be
+-- there twice.
+do
+  local KINDS = {
+    { key = "food", macro = "Food (Pantry)", title = "Food", what = "food" },
+    { key = "water", macro = "Water (Pantry)", title = "Water", what = "drinks" },
+    { key = "potion", macro = "Potion (Pantry)", title = "Health potion", what = "healing potions" },
+    { key = "mana", macro = "Mana (Pantry)", title = "Mana potion", what = "mana potions" },
+    { key = "stone", macro = "Stone (Pantry)", title = "Healthstone", what = "healthstones" },
+    -- A bandage asks for First Aid, which the list doesn't have: the game is asked.
+    { key = "bandage", macro = "Bandage (Pantry)", title = "Bandage", what = "bandages", ask = true },
+  }
+  local ICON = "INV_MISC_QUESTIONMARK"  -- the picture that follows what the macro uses
+  local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
+  local lists            -- kind -> { { id, level, amount, conjured }, ... }, the best first
+  local waiting = false  -- a fight is holding a change back
+  local page
+
+  local function readLists()
+    lists = {}
+    local toc = GetBuildInfo and select(4, GetBuildInfo())
+    local game = (type(toc) == "number" and toc >= 16000) and "forever" or "classic"
+    local all = type(PantryItems) == "table" and PantryItems[game]
+    for _, k in ipairs(KINDS) do
+      local t = {}
+      local text = type(all) == "table" and all[k.key]
+      if type(text) == "string" then
+        for entry in text:gmatch("[^;]+") do
+          local id, lvl, amount, c = entry:match("^(%d+):(%d+):(%d+)(.*)$")
+          if id and (c == "" or c == ":c") then
+            t[#t + 1] = { id = tonumber(id), level = tonumber(lvl), amount = tonumber(amount), conjured = c == ":c" }
+          end
+        end
+      end
+      table.sort(t, function(a, b)
+        if a.amount ~= b.amount then return a.amount > b.amount end
+        if a.conjured ~= b.conjured then return a.conjured end
+        return a.id < b.id
+      end)
+      lists[k.key] = t
+    end
+  end
+
+  -- Whether the game lets you use an item. No answer counts as yes.
+  local function canUse(id)
+    local ask = (C_Item and C_Item.IsUsableItem) or IsUsableItem
+    if not ask then return true end
+    local ok, yes = pcall(ask, id)
+    return not (ok and yes == false)
+  end
+
+  -- The best of a kind that you carry and can use: its number and how many
+  -- you have, and after them the ones passed over because the game says you
+  -- can't use them.
+  local function best(k)
+    local passed
+    for _, it in ipairs(lists[k.key]) do
+      if it.level <= level then
+        local n = itemCount(it.id)
+        if n > 0 then
+          if not k.ask or canUse(it.id) then return it.id, n, passed end
+          passed = passed or {}
+          passed[#passed + 1] = it.id
+        end
+      end
+    end
+    return nil, nil, passed
+  end
+
+  -- How many macros the General tab holds.
+  local function most()
+    local n = Constants and Constants.MacroConsts and Constants.MacroConsts.MAX_ACCOUNT_MACROS
+    if type(n) ~= "number" then n = MAX_ACCOUNT_MACROS end
+    return type(n) == "number" and n or 120
+  end
+  local function count()
+    local n = GetNumMacros and GetNumMacros()
+    return type(n) == "number" and n or 0
+  end
+  -- Where a macro is in the General tab, or nil when it isn't there.
+  local function indexOf(name)
+    if not GetMacroInfo then return nil end
+    for i = 1, count() do
+      if GetMacroInfo(i) == name then return i end
+    end
+  end
+  local function text(id) return id and ("#showtooltip\n/use item:" .. id) or "#showtooltip" end
+
+  -- Point one macro at the best you carry. With none it is left as it is,
+  -- so the button keeps the last one's picture.
+  local function point(k)
+    local at = indexOf(k.macro)
+    if not at then return end
+    local id = best(k)
+    if not id then return end
+    local want = text(id)
+    local _, _, was = GetMacroInfo(at)
+    if was == want then return end
+    local ok, err = pcall(EditMacro, at, nil, nil, want)
+    if ok then
+      dbg('macro "%s": now %s (item %d)', k.macro, nameOf(id), id)
+    else
+      dbg('macro "%s": the game refused the change: %s', k.macro, tostring(err))
+    end
+  end
+
+  -- Bring every macro that is switched on up to date, or wait for the fight to end.
+  function W.macrosLook()
+    local any = false
+    for _, k in ipairs(KINDS) do any = any or db.macros[k.key] end
+    if not any then return end
+    if not lists then readLists() end
+    if InCombatLockdown() then
+      if not waiting then dbg("in a fight: the macros wait for it to end") end
+      waiting = true
+      return
+    end
+    waiting = false
+    for _, k in ipairs(KINDS) do
+      if db.macros[k.key] then point(k) end
+    end
+  end
+
+  -- A box on the Macros page was ticked or unticked.
+  local function setMacro(k, on)
+    if not lists then readLists() end
+    if InCombatLockdown() then
+      say("macros can't be %s in a fight. Try again after it.", on and "made" or "removed")
+    elseif not on then
+      local at = indexOf(k.macro)
+      if at and pcall(DeleteMacro, at) then say('removed the macro "%s".', k.macro) end
+      db.macros[k.key] = false
+    elseif #lists[k.key] == 0 then
+      say("there is no list of %s for this game, so there is nothing to point a macro at.", k.what)
+    else
+      local there = indexOf(k.macro) ~= nil
+      if there then
+        say('the macro "%s" was already there. Pantry keeps it up to date from now on.', k.macro)
+      elseif count() >= most() then
+        say("there is no room for another macro: the General tab holds %d. Delete one there and tick the box again.", most())
+      else
+        local ok, made = pcall(CreateMacro, k.macro, ICON, text((best(k))), nil)
+        if ok and made then
+          there = true
+          say('made the macro "%s" in the General tab of the macro window. Drag its picture from this page to an action bar.', k.macro)
+        else
+          say("the game didn't make the macro.")
+          dbg("CreateMacro: %s", tostring(made))
+        end
+      end
+      if there then
+        db.macros[k.key] = true
+        point(k)
+      end
+    end
+    refresh()
+  end
+
+  -- Put a macro on the mouse, to be dropped on an action bar.
+  local function pick(k)
+    if InCombatLockdown() then
+      say("a macro can't be picked up in a fight.")
+      return
+    end
+    local at = indexOf(k.macro)
+    if at and PickupMacro then pcall(PickupMacro, at) end
+  end
+
+  -- For debug: what each macro that is switched on points at.
+  function W.macrosSay()
+    if not lists then readLists() end
+    for _, k in ipairs(KINDS) do
+      if db.macros[k.key] then
+        local at = indexOf(k.macro)
+        if not at then
+          say('macro "%s": there is no macro of that name in the General tab', k.macro)
+        else
+          local id, n, passed = best(k)
+          local now = id and format("%s (item %d), %d in your bags", nameOf(id), id, n) or "nothing in your bags for it"
+          if passed then
+            local names = {}
+            for i, item in ipairs(passed) do names[i] = nameOf(item) end
+            now = now .. "; passed over, the game says you can't use it: " .. listed(names)
+          end
+          say('macro "%s" (number %d): %s', k.macro, at, now)
+        end
+      end
+    end
+  end
+
+  -- Bring the Macros page up to date. Only while it is open.
+  function W.refreshMacros()
+    local p = page
+    if not (p and p:IsVisible()) then return end
+    if not lists then readLists() end
+    for _, k in ipairs(KINDS) do
+      local r = p.rows[k.key]
+      local on = db.macros[k.key]
+      local there = on and indexOf(k.macro) ~= nil
+      local id, n
+      if on then id, n = best(k) end
+      r.tick:SetChecked(on)
+      r.icon:SetShown(there)
+      r.icon.art:SetTexture((id and itemIcon(id)) or QUESTION)
+      if not on then
+        r.now:SetText("")
+      elseif not there then
+        r.now:SetText("its macro is gone: untick the box and tick it again")
+      elseif id then
+        r.now:SetText(format("now: %s, %d", nameOf(id), n))
+      else
+        r.now:SetText("nothing in your bags for it")
+      end
+    end
+  end
+
+  -- The page under Pantry's in Options > AddOns. The settings window shows
+  -- it when it is picked.
+  function W.buildMacrosPage(category)
+    if not Settings.RegisterCanvasLayoutSubcategory then
+      error("this game has no pages under a settings page", 0)
+    end
+    local p = CreateFrame("Frame")
+    p.name = "Macros"
+    p:Hide()
+    local title = p:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", p, "TOPLEFT", 16, -16)
+    title:SetText("Pantry macros")
+    words(p, "A button each for the best you carry. Tick one and Pantry makes a macro in the General tab of the macro", 16, -42)
+    words(p, "window. Drag its picture from here to an action bar: the button then uses the best food, drink, potion,", 16, -60)
+    words(p, "healthstone or bandage in your bags that your level allows, and shows how many you have.", 16, -78)
+
+    p.rows = {}
+    for i, k in ipairs(KINDS) do
+      local y = -72 - i * 40
+      local r = {}
+      r.tick = check(p, k.title, 16, y - 4, function(v) setMacro(k, v) end)
+      r.icon = CreateFrame("Button", nil, p)
+      r.icon:SetSize(32, 32)
+      r.icon:SetPoint("TOPLEFT", p, "TOPLEFT", 170, y)
+      r.icon.art = r.icon:CreateTexture(nil, "ARTWORK")
+      r.icon.art:SetAllPoints(r.icon)
+      r.icon:EnableMouse(true)
+      r.icon:RegisterForDrag("LeftButton")
+      r.icon:SetScript("OnDragStart", function() pick(k) end)
+      hint(r.icon, k.title, "Drag this to an action bar.")
+      r.now = words(p, "", 214, y - 10)
+      p.rows[k.key] = r
+    end
+
+    words(p, "The game lets no macro change in a fight: the button catches up when the fight ends.", 20, -370)
+    words(p, "Food and drink with a buff are never used, nor potions that restore both health and mana.", 20, -388)
+    words(p, "The General tab is shared by all your characters: each one's buttons use what that character carries.", 20, -406)
+    words(p, "Unticking a box removes its macro. Pantry leaves every other macro alone.", 20, -424)
+
+    p:SetScript("OnShow", function() W.refreshMacros() end)
+    Settings.RegisterCanvasLayoutSubcategory(category, p, "Macros")
+    page = p
   end
 end
 
@@ -1475,6 +1769,7 @@ local HANDLERS = {
   -- Logging in, a /reload, or a loading screen (a hearthstone, a boat).
   PLAYER_ENTERING_WORLD = function(login, reload)
     readLevel()
+    W.macrosLook()
     local was = resting
     resting = IsResting and IsResting() and true or false
     if login then
@@ -1495,6 +1790,7 @@ local HANDLERS = {
     for i, it in ipairs(cdb.items) do before[i] = current(it) end
     if type(new) == "number" and new >= 1 then level = new else readLevel() end
     dbg("level %d", level)
+    W.macrosLook()
     for i, it in ipairs(cdb.items) do
       local now = current(it)
       if now ~= before[i] then say("you can use %s now. Pantry buys it instead of %s.", nameOf(now), nameOf(before[i])) end
@@ -1507,7 +1803,15 @@ local HANDLERS = {
   ITEM_LOCK_CHANGED = function() W.bankLook() end,
   BAG_UPDATE_DELAYED = function()
     W.bankLook()
+    W.macrosLook()
     refresh()
+  end,
+  -- A fight ended: the macros that had to wait are brought up to date.
+  PLAYER_REGEN_ENABLED = function() W.macrosLook() end,
+  -- The macros changed, or the game has now loaded them.
+  UPDATE_MACROS = function()
+    W.macrosLook()
+    W.refreshMacros()
   end,
   GET_ITEM_INFO_RECEIVED = function() refresh() end,
 }
@@ -1540,6 +1844,7 @@ events:SetScript("OnEvent", function(_, event, ...)
       say("debug is on. /pantry debug or the settings page switches it off.")
       if panelError then say("no settings page: %s", panelError) end
       if windowError then say("no window: %s", windowError) end
+      if macrosError then say("no Macros page: %s", macrosError) end
     end
   elseif db and ready then
     local ok, err = pcall(HANDLERS[event], ...)

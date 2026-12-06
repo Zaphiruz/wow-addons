@@ -1,5 +1,14 @@
 # Pantry changelog
 
+## 0.5.0 (2026-12-06)
+
+- Macros for your best consumables: Food, Water, Health potion, Mana potion, Healthstone and Bandage. Tick the ones you want on the new Macros page, under Pantry in Options > AddOns, and Pantry makes each as an ordinary macro in the General tab of the macro window. Drag its picture from that page to an action bar once.
+- Each button always uses the best you carry that your level allows: the food or drink that restores the most, the strongest potion, your best healthstone, the best bandage your First Aid can use. Conjured food and water come first when they are as good. The button shows that item's picture and how many you have.
+- Food and drink with a buff are never used, and neither are potions that restore both health and mana, or anything for battlegrounds only.
+- The game lets no macro change in a fight, so a button catches up when the fight ends. When you run out, the button keeps showing the last one.
+- Unticking a box removes its macro. Pantry leaves every other macro alone. The General tab is shared by all your characters, and each one's buttons use what that character carries.
+- /pantry debug says what each macro points at.
+
 ## 0.4.0 (2026-12-06)
 
 - Moving up with your level is set on each item: things that come in better versions (water, food, arrows, bullets) have a "Move up" box on their row in Pantry's window. Untick it and Pantry keeps buying exactly the one you listed.

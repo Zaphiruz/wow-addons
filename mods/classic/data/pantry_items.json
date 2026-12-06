@@ -1,0 +1,2662 @@
+{
+ "classic": {
+  "bandage": [
+   {
+    "amount": 66,
+    "conjured": false,
+    "id": 1251,
+    "level": 1,
+    "name": "Linen Bandage"
+   },
+   {
+    "amount": 114,
+    "conjured": false,
+    "id": 2581,
+    "level": 1,
+    "name": "Heavy Linen Bandage"
+   },
+   {
+    "amount": 161,
+    "conjured": false,
+    "id": 3530,
+    "level": 1,
+    "name": "Wool Bandage"
+   },
+   {
+    "amount": 301,
+    "conjured": false,
+    "id": 3531,
+    "level": 1,
+    "name": "Heavy Wool Bandage"
+   },
+   {
+    "amount": 400,
+    "conjured": false,
+    "id": 6450,
+    "level": 1,
+    "name": "Silk Bandage"
+   },
+   {
+    "amount": 640,
+    "conjured": false,
+    "id": 6451,
+    "level": 1,
+    "name": "Heavy Silk Bandage"
+   },
+   {
+    "amount": 800,
+    "conjured": false,
+    "id": 8544,
+    "level": 1,
+    "name": "Mageweave Bandage"
+   },
+   {
+    "amount": 1104,
+    "conjured": false,
+    "id": 8545,
+    "level": 1,
+    "name": "Heavy Mageweave Bandage"
+   },
+   {
+    "amount": 1360,
+    "conjured": false,
+    "id": 14529,
+    "level": 1,
+    "name": "Runecloth Bandage"
+   },
+   {
+    "amount": 2000,
+    "conjured": false,
+    "id": 14530,
+    "level": 1,
+    "name": "Heavy Runecloth Bandage"
+   },
+   {
+    "amount": 2000,
+    "conjured": false,
+    "id": 19307,
+    "level": 1,
+    "name": "Alterac Heavy Runecloth Bandage"
+   },
+   {
+    "amount": 2500,
+    "conjured": false,
+    "id": 23684,
+    "level": 1,
+    "name": "Crystal Infused Bandage"
+   }
+  ],
+  "food": [
+   {
+    "amount": 30,
+    "conjured": false,
+    "id": 6299,
+    "level": 1,
+    "name": "Sickly Looking Fish"
+   },
+   {
+    "amount": 30,
+    "conjured": false,
+    "id": 11109,
+    "level": 1,
+    "name": "Special Chicken Feed"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 117,
+    "level": 1,
+    "name": "Tough Jerky"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 787,
+    "level": 1,
+    "name": "Slitherskin Mackerel"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 961,
+    "level": 1,
+    "name": "Healing Herb"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 2070,
+    "level": 1,
+    "name": "Darnassian Bleu"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 2679,
+    "level": 1,
+    "name": "Charred Wolf Meat"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 2681,
+    "level": 1,
+    "name": "Roasted Boar Meat"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 4536,
+    "level": 1,
+    "name": "Shiny Red Apple"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 4540,
+    "level": 1,
+    "name": "Tough Hunk of Bread"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 4604,
+    "level": 1,
+    "name": "Forest Mushroom Cap"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 4656,
+    "level": 1,
+    "name": "Small Pumpkin"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 5057,
+    "level": 1,
+    "name": "Ripe Watermelon"
+   },
+   {
+    "amount": 61,
+    "conjured": true,
+    "id": 5349,
+    "level": 1,
+    "name": "Conjured Muffin"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 6290,
+    "level": 1,
+    "name": "Brilliant Smallfish"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 7097,
+    "level": 1,
+    "name": "Leg Meat"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 16166,
+    "level": 1,
+    "name": "Bean Soup"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 17344,
+    "level": 1,
+    "name": "Candy Cane"
+   },
+   {
+    "amount": 61,
+    "conjured": false,
+    "id": 19223,
+    "level": 1,
+    "name": "Darkmoon Dog"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 1326,
+    "level": 1,
+    "name": "Sauteed Sunfish"
+   },
+   {
+    "amount": 294,
+    "conjured": false,
+    "id": 3448,
+    "level": 1,
+    "name": "Senggin Root"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 1119,
+    "level": 1,
+    "name": "Bottled Spirits"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 6807,
+    "level": 1,
+    "name": "Frog Leg Stew"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 414,
+    "level": 5,
+    "name": "Dalaran Sharp"
+   },
+   {
+    "amount": 244,
+    "conjured": true,
+    "id": 1113,
+    "level": 5,
+    "name": "Conjured Bread"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 2287,
+    "level": 5,
+    "name": "Haunch of Meat"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 4537,
+    "level": 5,
+    "name": "Tel'Abim Banana"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 4541,
+    "level": 5,
+    "name": "Freshly Baked Bread"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 4592,
+    "level": 5,
+    "name": "Longjaw Mud Snapper"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 4605,
+    "level": 5,
+    "name": "Red-speckled Mushroom"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 5066,
+    "level": 5,
+    "name": "Fissure Plant"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 5095,
+    "level": 5,
+    "name": "Rainbow Fin Albacore"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 6316,
+    "level": 5,
+    "name": "Loch Frenzy Delight"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 6890,
+    "level": 5,
+    "name": "Smoked Bear Meat"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 12238,
+    "level": 5,
+    "name": "Darkshore Grouper"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 16167,
+    "level": 5,
+    "name": "Versicolor Treat"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 17119,
+    "level": 5,
+    "name": "Deeprun Rat Kabob"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 17406,
+    "level": 5,
+    "name": "Holiday Cheesewheel"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 18633,
+    "level": 5,
+    "name": "Styleen's Sour Suckerpop"
+   },
+   {
+    "amount": 244,
+    "conjured": false,
+    "id": 19304,
+    "level": 5,
+    "name": "Spiced Beef Jerky"
+   },
+   {
+    "amount": 294,
+    "conjured": false,
+    "id": 2682,
+    "level": 5,
+    "name": "Cooked Crab Claw"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 733,
+    "level": 5,
+    "name": "Westfall Stew"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 2685,
+    "level": 10,
+    "name": "Succulent Pork Ribs"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 5478,
+    "level": 10,
+    "name": "Dig Rat Stew"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 5526,
+    "level": 10,
+    "name": "Clam Chowder"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 422,
+    "level": 15,
+    "name": "Dwarven Mild"
+   },
+   {
+    "amount": 552,
+    "conjured": true,
+    "id": 1114,
+    "level": 15,
+    "name": "Conjured Rye"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 3770,
+    "level": 15,
+    "name": "Mutton Chop"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 4538,
+    "level": 15,
+    "name": "Snapvine Watermelon"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 4542,
+    "level": 15,
+    "name": "Moist Cornbread"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 4593,
+    "level": 15,
+    "name": "Bristle Whisker Catfish"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 4606,
+    "level": 15,
+    "name": "Spongy Morel"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 7228,
+    "level": 15,
+    "name": "Tigule's Strawberry Ice Cream"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 16170,
+    "level": 15,
+    "name": "Steamed Mandu"
+   },
+   {
+    "amount": 552,
+    "conjured": false,
+    "id": 19305,
+    "level": 15,
+    "name": "Pickled Kodo Foot"
+   },
+   {
+    "amount": 875,
+    "conjured": true,
+    "id": 1487,
+    "level": 25,
+    "name": "Conjured Pumpernickel"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 1707,
+    "level": 25,
+    "name": "Stormwind Brie"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 3771,
+    "level": 25,
+    "name": "Wild Hog Shank"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 4539,
+    "level": 25,
+    "name": "Goldenbark Apple"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 4544,
+    "level": 25,
+    "name": "Mulgore Spice Bread"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 4594,
+    "level": 25,
+    "name": "Rockscale Cod"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 4607,
+    "level": 25,
+    "name": "Delicious Cave Mold"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 8364,
+    "level": 25,
+    "name": "Mithril Head Trout"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 8543,
+    "level": 25,
+    "name": "Underwater Mushroom Cap"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 16169,
+    "level": 25,
+    "name": "Wild Ricecake"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 17407,
+    "level": 25,
+    "name": "Graccu's Homemade Meat Pie"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 18632,
+    "level": 25,
+    "name": "Moonbrook Riot Taffy"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 19224,
+    "level": 25,
+    "name": "Red Hot Wings"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 13546,
+    "level": 25,
+    "name": "Bloodbelly Fish"
+   },
+   {
+    "amount": 875,
+    "conjured": false,
+    "id": 13755,
+    "level": 35,
+    "name": "Winter Squid"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 3927,
+    "level": 35,
+    "name": "Fine Aged Cheddar"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 4599,
+    "level": 35,
+    "name": "Cured Ham Steak"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 4601,
+    "level": 35,
+    "name": "Soft Banana Bread"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 4602,
+    "level": 35,
+    "name": "Moon Harvest Pumpkin"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 4608,
+    "level": 35,
+    "name": "Raw Black Truffle"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 6887,
+    "level": 35,
+    "name": "Spotted Yellowtail"
+   },
+   {
+    "amount": 1392,
+    "conjured": true,
+    "id": 8075,
+    "level": 35,
+    "name": "Conjured Sourdough"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 9681,
+    "level": 35,
+    "name": "Grilled King Crawler Legs"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 13930,
+    "level": 35,
+    "name": "Filet of Redgill"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 16168,
+    "level": 35,
+    "name": "Heaven Peach"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 16766,
+    "level": 35,
+    "name": "Undermine Clam Chowder"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 17408,
+    "level": 35,
+    "name": "Spicy Beefstick"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 18635,
+    "level": 35,
+    "name": "Bellara's Nutterbar"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 19306,
+    "level": 35,
+    "name": "Crunchy Frog"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 21030,
+    "level": 35,
+    "name": "Darnassus Kimchi Pie"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 21552,
+    "level": 35,
+    "name": "Striped Yellowtail"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 13893,
+    "level": 45,
+    "name": "Large Raw Mightfish"
+   },
+   {
+    "amount": 1392,
+    "conjured": false,
+    "id": 18255,
+    "level": 45,
+    "name": "Runn Tum Tuber"
+   },
+   {
+    "amount": 2148,
+    "conjured": true,
+    "id": 8076,
+    "level": 45,
+    "name": "Conjured Sweet Roll"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 8932,
+    "level": 45,
+    "name": "Alterac Swiss"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 8948,
+    "level": 45,
+    "name": "Dried King Bolete"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 8950,
+    "level": 45,
+    "name": "Homemade Cherry Pie"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 8952,
+    "level": 45,
+    "name": "Roasted Quail"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 8953,
+    "level": 45,
+    "name": "Deep Fried Plantains"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 8957,
+    "level": 45,
+    "name": "Spinefin Halibut"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 11415,
+    "level": 45,
+    "name": "Mixed Berries"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 11444,
+    "level": 45,
+    "name": "Grim Guzzler Boar"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 12763,
+    "level": 45,
+    "name": "Un'Goro Etherfruit"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 13724,
+    "level": 45,
+    "name": "Enriched Manna Biscuit"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 13933,
+    "level": 45,
+    "name": "Lobster Stew"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 13935,
+    "level": 45,
+    "name": "Baked Salmon"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 16171,
+    "level": 45,
+    "name": "Shinsollo"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 19225,
+    "level": 45,
+    "name": "Deep Fried Candybar"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 21031,
+    "level": 45,
+    "name": "Cabbage Kimchi"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 21033,
+    "level": 45,
+    "name": "Radish Kimchi"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 22324,
+    "level": 45,
+    "name": "Winter Kimchi"
+   },
+   {
+    "amount": 2148,
+    "conjured": false,
+    "id": 23160,
+    "level": 45,
+    "name": "Friendship Bread"
+   },
+   {
+    "amount": 4410,
+    "conjured": false,
+    "id": 19301,
+    "level": 51,
+    "name": "Alterac Manna Biscuit"
+   },
+   {
+    "amount": 2550,
+    "conjured": false,
+    "id": 20031,
+    "level": 55,
+    "name": "Essence Mango"
+   },
+   {
+    "amount": 3180,
+    "conjured": true,
+    "id": 22895,
+    "level": 55,
+    "name": "Conjured Cinnamon Roll"
+   }
+  ],
+  "mana": [
+   {
+    "amount": 160,
+    "conjured": false,
+    "id": 3087,
+    "level": 1,
+    "name": "Mug of Shimmer Stout"
+   },
+   {
+    "amount": 160,
+    "conjured": false,
+    "id": 2455,
+    "level": 5,
+    "name": "Minor Mana Potion"
+   },
+   {
+    "amount": 320,
+    "conjured": false,
+    "id": 3385,
+    "level": 14,
+    "name": "Lesser Mana Potion"
+   },
+   {
+    "amount": 520,
+    "conjured": false,
+    "id": 3827,
+    "level": 22,
+    "name": "Mana Potion"
+   },
+   {
+    "amount": 800,
+    "conjured": false,
+    "id": 6149,
+    "level": 31,
+    "name": "Greater Mana Potion"
+   },
+   {
+    "amount": 1200,
+    "conjured": false,
+    "id": 13443,
+    "level": 41,
+    "name": "Superior Mana Potion"
+   },
+   {
+    "amount": 1200,
+    "conjured": false,
+    "id": 18841,
+    "level": 41,
+    "name": "Combat Mana Potion"
+   },
+   {
+    "amount": 1800,
+    "conjured": false,
+    "id": 13444,
+    "level": 49,
+    "name": "Major Mana Potion"
+   },
+   {
+    "amount": 1800,
+    "conjured": false,
+    "id": 23578,
+    "level": 49,
+    "name": "Diet McWeaksauce"
+   }
+  ],
+  "potion": [
+   {
+    "amount": 80,
+    "conjured": false,
+    "id": 118,
+    "level": 1,
+    "name": "Minor Healing Potion"
+   },
+   {
+    "amount": 160,
+    "conjured": false,
+    "id": 858,
+    "level": 3,
+    "name": "Lesser Healing Potion"
+   },
+   {
+    "amount": 160,
+    "conjured": false,
+    "id": 4596,
+    "level": 5,
+    "name": "Discolored Healing Potion"
+   },
+   {
+    "amount": 320,
+    "conjured": false,
+    "id": 929,
+    "level": 12,
+    "name": "Healing Potion"
+   },
+   {
+    "amount": 520,
+    "conjured": false,
+    "id": 1710,
+    "level": 21,
+    "name": "Greater Healing Potion"
+   },
+   {
+    "amount": 800,
+    "conjured": false,
+    "id": 3928,
+    "level": 35,
+    "name": "Superior Healing Potion"
+   },
+   {
+    "amount": 800,
+    "conjured": false,
+    "id": 18839,
+    "level": 35,
+    "name": "Combat Healing Potion"
+   },
+   {
+    "amount": 1400,
+    "conjured": false,
+    "id": 13446,
+    "level": 45,
+    "name": "Major Healing Potion"
+   },
+   {
+    "amount": 1400,
+    "conjured": false,
+    "id": 23579,
+    "level": 45,
+    "name": "The McWeaksauce Classic"
+   }
+  ],
+  "stone": [
+   {
+    "amount": 100,
+    "conjured": true,
+    "id": 5512,
+    "level": 1,
+    "name": "Minor Healthstone"
+   },
+   {
+    "amount": 110,
+    "conjured": true,
+    "id": 19004,
+    "level": 1,
+    "name": "Minor Healthstone"
+   },
+   {
+    "amount": 120,
+    "conjured": true,
+    "id": 19005,
+    "level": 1,
+    "name": "Minor Healthstone"
+   },
+   {
+    "amount": 250,
+    "conjured": true,
+    "id": 5511,
+    "level": 12,
+    "name": "Lesser Healthstone"
+   },
+   {
+    "amount": 275,
+    "conjured": true,
+    "id": 19006,
+    "level": 12,
+    "name": "Lesser Healthstone"
+   },
+   {
+    "amount": 300,
+    "conjured": true,
+    "id": 19007,
+    "level": 12,
+    "name": "Lesser Healthstone"
+   },
+   {
+    "amount": 500,
+    "conjured": true,
+    "id": 5509,
+    "level": 24,
+    "name": "Healthstone"
+   },
+   {
+    "amount": 550,
+    "conjured": true,
+    "id": 19008,
+    "level": 24,
+    "name": "Healthstone"
+   },
+   {
+    "amount": 600,
+    "conjured": true,
+    "id": 19009,
+    "level": 24,
+    "name": "Healthstone"
+   },
+   {
+    "amount": 800,
+    "conjured": true,
+    "id": 5510,
+    "level": 36,
+    "name": "Greater Healthstone"
+   },
+   {
+    "amount": 880,
+    "conjured": true,
+    "id": 19010,
+    "level": 36,
+    "name": "Greater Healthstone"
+   },
+   {
+    "amount": 960,
+    "conjured": true,
+    "id": 19011,
+    "level": 36,
+    "name": "Greater Healthstone"
+   },
+   {
+    "amount": 1200,
+    "conjured": true,
+    "id": 9421,
+    "level": 48,
+    "name": "Major Healthstone"
+   },
+   {
+    "amount": 1320,
+    "conjured": true,
+    "id": 19012,
+    "level": 48,
+    "name": "Major Healthstone"
+   },
+   {
+    "amount": 1440,
+    "conjured": true,
+    "id": 19013,
+    "level": 48,
+    "name": "Major Healthstone"
+   }
+  ],
+  "water": [
+   {
+    "amount": 151,
+    "conjured": false,
+    "id": 159,
+    "level": 1,
+    "name": "Refreshing Spring Water"
+   },
+   {
+    "amount": 151,
+    "conjured": true,
+    "id": 5350,
+    "level": 1,
+    "name": "Conjured Water"
+   },
+   {
+    "amount": 294,
+    "conjured": false,
+    "id": 3448,
+    "level": 1,
+    "name": "Senggin Root"
+   },
+   {
+    "amount": 294,
+    "conjured": false,
+    "id": 2682,
+    "level": 5,
+    "name": "Cooked Crab Claw"
+   },
+   {
+    "amount": 437,
+    "conjured": false,
+    "id": 1179,
+    "level": 5,
+    "name": "Ice Cold Milk"
+   },
+   {
+    "amount": 437,
+    "conjured": true,
+    "id": 2288,
+    "level": 5,
+    "name": "Conjured Fresh Water"
+   },
+   {
+    "amount": 437,
+    "conjured": false,
+    "id": 17404,
+    "level": 5,
+    "name": "Blended Bean Brew"
+   },
+   {
+    "amount": 835,
+    "conjured": false,
+    "id": 1205,
+    "level": 15,
+    "name": "Melon Juice"
+   },
+   {
+    "amount": 835,
+    "conjured": true,
+    "id": 2136,
+    "level": 15,
+    "name": "Conjured Purified Water"
+   },
+   {
+    "amount": 835,
+    "conjured": false,
+    "id": 9451,
+    "level": 15,
+    "name": "Bubbling Water"
+   },
+   {
+    "amount": 835,
+    "conjured": false,
+    "id": 19299,
+    "level": 15,
+    "name": "Fizzy Faire Drink"
+   },
+   {
+    "amount": 1345,
+    "conjured": false,
+    "id": 1708,
+    "level": 25,
+    "name": "Sweet Nectar"
+   },
+   {
+    "amount": 1345,
+    "conjured": true,
+    "id": 3772,
+    "level": 25,
+    "name": "Conjured Spring Water"
+   },
+   {
+    "amount": 1345,
+    "conjured": false,
+    "id": 4791,
+    "level": 25,
+    "name": "Enchanted Water"
+   },
+   {
+    "amount": 1345,
+    "conjured": false,
+    "id": 10841,
+    "level": 25,
+    "name": "Goldthorn Tea"
+   },
+   {
+    "amount": 1992,
+    "conjured": false,
+    "id": 1645,
+    "level": 35,
+    "name": "Moonberry Juice"
+   },
+   {
+    "amount": 1992,
+    "conjured": true,
+    "id": 8077,
+    "level": 35,
+    "name": "Conjured Mineral Water"
+   },
+   {
+    "amount": 1992,
+    "conjured": false,
+    "id": 19300,
+    "level": 35,
+    "name": "Bottled Winterspring Water"
+   },
+   {
+    "amount": 2934,
+    "conjured": true,
+    "id": 8078,
+    "level": 45,
+    "name": "Conjured Sparkling Water"
+   },
+   {
+    "amount": 2934,
+    "conjured": false,
+    "id": 8766,
+    "level": 45,
+    "name": "Morning Glory Dew"
+   },
+   {
+    "amount": 4410,
+    "conjured": false,
+    "id": 13724,
+    "level": 45,
+    "name": "Enriched Manna Biscuit"
+   },
+   {
+    "amount": 4410,
+    "conjured": false,
+    "id": 19301,
+    "level": 51,
+    "name": "Alterac Manna Biscuit"
+   },
+   {
+    "amount": 4200,
+    "conjured": true,
+    "id": 8079,
+    "level": 55,
+    "name": "Conjured Crystal Water"
+   },
+   {
+    "amount": 4200,
+    "conjured": false,
+    "id": 18300,
+    "level": 55,
+    "name": "Hyjal Nectar"
+   },
+   {
+    "amount": 4410,
+    "conjured": false,
+    "id": 20031,
+    "level": 55,
+    "name": "Essence Mango"
+   }
+  ]
+ },
+ "forever": {
+  "bandage": [
+   {
+    "amount": 84,
+    "conjured": false,
+    "id": 1251,
+    "level": 1,
+    "name": "Linen Bandage"
+   },
+   {
+    "amount": 144,
+    "conjured": false,
+    "id": 2581,
+    "level": 1,
+    "name": "Heavy Linen Bandage"
+   },
+   {
+    "amount": 203,
+    "conjured": false,
+    "id": 3530,
+    "level": 1,
+    "name": "Wool Bandage"
+   },
+   {
+    "amount": 378,
+    "conjured": false,
+    "id": 3531,
+    "level": 1,
+    "name": "Heavy Wool Bandage"
+   },
+   {
+    "amount": 504,
+    "conjured": false,
+    "id": 6450,
+    "level": 1,
+    "name": "Silk Bandage"
+   },
+   {
+    "amount": 800,
+    "conjured": false,
+    "id": 6451,
+    "level": 1,
+    "name": "Heavy Silk Bandage"
+   },
+   {
+    "amount": 1000,
+    "conjured": false,
+    "id": 8544,
+    "level": 1,
+    "name": "Mageweave Bandage"
+   },
+   {
+    "amount": 1384,
+    "conjured": false,
+    "id": 8545,
+    "level": 1,
+    "name": "Heavy Mageweave Bandage"
+   },
+   {
+    "amount": 1704,
+    "conjured": false,
+    "id": 14529,
+    "level": 1,
+    "name": "Runecloth Bandage"
+   },
+   {
+    "amount": 2504,
+    "conjured": false,
+    "id": 14530,
+    "level": 1,
+    "name": "Heavy Runecloth Bandage"
+   },
+   {
+    "amount": 2504,
+    "conjured": false,
+    "id": 19307,
+    "level": 1,
+    "name": "Alterac Heavy Runecloth Bandage"
+   },
+   {
+    "amount": 3130,
+    "conjured": false,
+    "id": 23684,
+    "level": 1,
+    "name": "Crystal Infused Bandage"
+   }
+  ],
+  "food": [
+   {
+    "amount": 38,
+    "conjured": false,
+    "id": 6299,
+    "level": 1,
+    "name": "Sickly Looking Fish"
+   },
+   {
+    "amount": 38,
+    "conjured": false,
+    "id": 11109,
+    "level": 1,
+    "name": "Special Chicken Feed"
+   },
+   {
+    "amount": 38,
+    "conjured": false,
+    "id": 278265,
+    "level": 1,
+    "name": "Nutritious Slime Sludge"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 117,
+    "level": 1,
+    "name": "Tough Jerky"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 961,
+    "level": 1,
+    "name": "Healing Herb"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 2070,
+    "level": 1,
+    "name": "Darnassian Bleu"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 2679,
+    "level": 1,
+    "name": "Charred Wolf Meat"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 4536,
+    "level": 1,
+    "name": "Shiny Red Apple"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 4540,
+    "level": 1,
+    "name": "Tough Hunk of Bread"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 4604,
+    "level": 1,
+    "name": "Forest Mushroom Cap"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 4656,
+    "level": 1,
+    "name": "Small Pumpkin"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 5057,
+    "level": 1,
+    "name": "Ripe Watermelon"
+   },
+   {
+    "amount": 73,
+    "conjured": true,
+    "id": 5349,
+    "level": 1,
+    "name": "Conjured Muffin"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 7097,
+    "level": 1,
+    "name": "Leg Meat"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 16166,
+    "level": 1,
+    "name": "Bean Soup"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 17344,
+    "level": 1,
+    "name": "Candy Cane"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 19223,
+    "level": 1,
+    "name": "Darkmoon Dog"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 252022,
+    "level": 1,
+    "name": "Galestrider Jerky"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 252023,
+    "level": 1,
+    "name": "Zaalanarr Sharp"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 252028,
+    "level": 1,
+    "name": "Fresh Gustberry Bread"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 267474,
+    "level": 1,
+    "name": "Galeswept Forestshroom"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 278119,
+    "level": 1,
+    "name": "Bread with Butter"
+   },
+   {
+    "amount": 73,
+    "conjured": false,
+    "id": 278569,
+    "level": 1,
+    "name": "Yesterday's Leftovers"
+   },
+   {
+    "amount": 283,
+    "conjured": false,
+    "id": 3448,
+    "level": 1,
+    "name": "Senggin Root"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 1326,
+    "level": 1,
+    "name": "Sauteed Sunfish"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 1119,
+    "level": 1,
+    "name": "Bottled Spirits"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 6807,
+    "level": 1,
+    "name": "Frog Leg Stew"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 287963,
+    "level": 1,
+    "name": "Roasted Quail"
+   },
+   {
+    "amount": 5302,
+    "conjured": false,
+    "id": 262433,
+    "level": 1,
+    "name": "Ketharas' Hyjal Stew"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 414,
+    "level": 5,
+    "name": "Dalaran Sharp"
+   },
+   {
+    "amount": 295,
+    "conjured": true,
+    "id": 1113,
+    "level": 5,
+    "name": "Conjured Bread"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 2287,
+    "level": 5,
+    "name": "Haunch of Meat"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 4537,
+    "level": 5,
+    "name": "Tel'Abim Banana"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 4541,
+    "level": 5,
+    "name": "Freshly Baked Bread"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 4605,
+    "level": 5,
+    "name": "Red-speckled Mushroom"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 5066,
+    "level": 5,
+    "name": "Fissure Plant"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 12238,
+    "level": 5,
+    "name": "Darkshore Grouper"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 16167,
+    "level": 5,
+    "name": "Versicolor Treat"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 17119,
+    "level": 5,
+    "name": "Deeprun Rat Kabob"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 17406,
+    "level": 5,
+    "name": "Holiday Cheesewheel"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 18633,
+    "level": 5,
+    "name": "Styleen's Sour Suckerpop"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 19304,
+    "level": 5,
+    "name": "Spiced Beef Jerky"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 252026,
+    "level": 5,
+    "name": "Gustberry Pie"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 252029,
+    "level": 5,
+    "name": "Hippogryph Flank"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 252030,
+    "level": 5,
+    "name": "Pungent Skycheddar"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 252032,
+    "level": 5,
+    "name": "Red Delicious Stormapple"
+   },
+   {
+    "amount": 295,
+    "conjured": false,
+    "id": 278117,
+    "level": 5,
+    "name": "Hard Boiled Eggs"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 422,
+    "level": 15,
+    "name": "Dwarven Mild"
+   },
+   {
+    "amount": 665,
+    "conjured": true,
+    "id": 1114,
+    "level": 15,
+    "name": "Conjured Rye"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 3770,
+    "level": 15,
+    "name": "Mutton Chop"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 4538,
+    "level": 15,
+    "name": "Snapvine Watermelon"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 4542,
+    "level": 15,
+    "name": "Moist Cornbread"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 4606,
+    "level": 15,
+    "name": "Spongy Morel"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 5478,
+    "level": 15,
+    "name": "Dig Rat Stew"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 7228,
+    "level": 15,
+    "name": "Tigule's Strawberry Ice Cream"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 16170,
+    "level": 15,
+    "name": "Steamed Mandu"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 19305,
+    "level": 15,
+    "name": "Pickled Kodo Foot"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 248613,
+    "level": 15,
+    "name": "Lightning in a Bottle"
+   },
+   {
+    "amount": 665,
+    "conjured": false,
+    "id": 278121,
+    "level": 15,
+    "name": "Smoked Sausage"
+   },
+   {
+    "amount": 1054,
+    "conjured": true,
+    "id": 1487,
+    "level": 25,
+    "name": "Conjured Pumpernickel"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 1707,
+    "level": 25,
+    "name": "Stormwind Brie"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 3771,
+    "level": 25,
+    "name": "Wild Hog Shank"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 4539,
+    "level": 25,
+    "name": "Goldenbark Apple"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 4544,
+    "level": 25,
+    "name": "Mulgore Spice Bread"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 4607,
+    "level": 25,
+    "name": "Delicious Cave Mold"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 8543,
+    "level": 25,
+    "name": "Underwater Mushroom Cap"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 16169,
+    "level": 25,
+    "name": "Wild Ricecake"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 17407,
+    "level": 25,
+    "name": "Graccu's Homemade Meat Pie"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 18632,
+    "level": 25,
+    "name": "Moonbrook Riot Taffy"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 19224,
+    "level": 25,
+    "name": "Red Hot Wings"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 260623,
+    "level": 25,
+    "name": "Candied Fruit Sampler"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 278118,
+    "level": 25,
+    "name": "Rich Broth"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 278120,
+    "level": 25,
+    "name": "Fruit Platter"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 13546,
+    "level": 25,
+    "name": "Bloodbelly Fish"
+   },
+   {
+    "amount": 1054,
+    "conjured": false,
+    "id": 13755,
+    "level": 35,
+    "name": "Raw Winter Squid"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 3927,
+    "level": 35,
+    "name": "Fine Aged Cheddar"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 4599,
+    "level": 35,
+    "name": "Cured Ham Steak"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 4601,
+    "level": 35,
+    "name": "Soft Banana Bread"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 4602,
+    "level": 35,
+    "name": "Moon Harvest Pumpkin"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 4608,
+    "level": 35,
+    "name": "Raw Black Truffle"
+   },
+   {
+    "amount": 1673,
+    "conjured": true,
+    "id": 8075,
+    "level": 35,
+    "name": "Conjured Sourdough"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 9681,
+    "level": 35,
+    "name": "Grilled King Crawler Legs"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 16168,
+    "level": 35,
+    "name": "Heaven Peach"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 17408,
+    "level": 35,
+    "name": "Spicy Beefstick"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 18635,
+    "level": 35,
+    "name": "Bellara's Nutterbar"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 19306,
+    "level": 35,
+    "name": "Crunchy Frog"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 21030,
+    "level": 35,
+    "name": "Darnassus Kimchi Pie"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 21552,
+    "level": 35,
+    "name": "Striped Yellowtail"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 260624,
+    "level": 35,
+    "name": "Pristine Peach"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 260625,
+    "level": 35,
+    "name": "Garnished Rice Cake"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 13893,
+    "level": 45,
+    "name": "Large Raw Mightfish"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 18255,
+    "level": 45,
+    "name": "Runn Tum Tuber"
+   },
+   {
+    "amount": 1673,
+    "conjured": false,
+    "id": 249796,
+    "level": 45,
+    "name": "Hyjal Berries"
+   },
+   {
+    "amount": 2065,
+    "conjured": false,
+    "id": 13724,
+    "level": 45,
+    "name": "Enriched Manna Biscuit"
+   },
+   {
+    "amount": 2585,
+    "conjured": true,
+    "id": 8076,
+    "level": 45,
+    "name": "Conjured Sweet Roll"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 8932,
+    "level": 45,
+    "name": "Alterac Swiss"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 8948,
+    "level": 45,
+    "name": "Dried King Bolete"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 8950,
+    "level": 45,
+    "name": "Homemade Cherry Pie"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 8952,
+    "level": 45,
+    "name": "Roasted Quail"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 8953,
+    "level": 45,
+    "name": "Deep Fried Plantains"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 11415,
+    "level": 45,
+    "name": "Mixed Berries"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 11444,
+    "level": 45,
+    "name": "Grim Guzzler Boar"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 12763,
+    "level": 45,
+    "name": "Un'Goro Etherfruit"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 16171,
+    "level": 45,
+    "name": "Shinsollo"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 19225,
+    "level": 45,
+    "name": "Deep Fried Candybar"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 21031,
+    "level": 45,
+    "name": "Cabbage Kimchi"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 21033,
+    "level": 45,
+    "name": "Radish Kimchi"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 22324,
+    "level": 45,
+    "name": "Winter Kimchi"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 23160,
+    "level": 45,
+    "name": "Friendship Bread"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 260627,
+    "level": 45,
+    "name": "Savory Shen'dralar Steak"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 260628,
+    "level": 45,
+    "name": "Stuffed Pumpkin"
+   },
+   {
+    "amount": 2585,
+    "conjured": false,
+    "id": 278122,
+    "level": 45,
+    "name": "Carrot Salad"
+   },
+   {
+    "amount": 4240,
+    "conjured": false,
+    "id": 19301,
+    "level": 51,
+    "name": "Alterac Manna Biscuit"
+   },
+   {
+    "amount": 2452,
+    "conjured": false,
+    "id": 20031,
+    "level": 55,
+    "name": "Essence Mango"
+   },
+   {
+    "amount": 3825,
+    "conjured": true,
+    "id": 22895,
+    "level": 55,
+    "name": "Conjured Cinnamon Roll"
+   }
+  ],
+  "mana": [
+   {
+    "amount": 160,
+    "conjured": false,
+    "id": 3087,
+    "level": 1,
+    "name": "Mug of Shimmer Stout"
+   },
+   {
+    "amount": 160,
+    "conjured": false,
+    "id": 287968,
+    "level": 1,
+    "name": "Minor Mana Potion"
+   },
+   {
+    "amount": 320,
+    "conjured": false,
+    "id": 287969,
+    "level": 1,
+    "name": "Lesser Mana Potion"
+   },
+   {
+    "amount": 160,
+    "conjured": false,
+    "id": 2455,
+    "level": 5,
+    "name": "Minor Mana Potion"
+   },
+   {
+    "amount": 320,
+    "conjured": false,
+    "id": 3385,
+    "level": 14,
+    "name": "Lesser Mana Potion"
+   },
+   {
+    "amount": 520,
+    "conjured": false,
+    "id": 3827,
+    "level": 22,
+    "name": "Mana Potion"
+   },
+   {
+    "amount": 800,
+    "conjured": false,
+    "id": 6149,
+    "level": 31,
+    "name": "Greater Mana Potion"
+   },
+   {
+    "amount": 1200,
+    "conjured": false,
+    "id": 13443,
+    "level": 41,
+    "name": "Superior Mana Potion"
+   },
+   {
+    "amount": 1200,
+    "conjured": false,
+    "id": 18841,
+    "level": 41,
+    "name": "Combat Mana Potion"
+   },
+   {
+    "amount": 1800,
+    "conjured": false,
+    "id": 13444,
+    "level": 49,
+    "name": "Major Mana Potion"
+   },
+   {
+    "amount": 1800,
+    "conjured": false,
+    "id": 23578,
+    "level": 49,
+    "name": "Diet McWeaksauce"
+   }
+  ],
+  "potion": [
+   {
+    "amount": 101,
+    "conjured": false,
+    "id": 118,
+    "level": 1,
+    "name": "Minor Healing Potion"
+   },
+   {
+    "amount": 101,
+    "conjured": true,
+    "id": 268881,
+    "level": 1,
+    "name": "Perishable Minor Healing Potion"
+   },
+   {
+    "amount": 101,
+    "conjured": false,
+    "id": 287966,
+    "level": 1,
+    "name": "Minor Healing Potion"
+   },
+   {
+    "amount": 200,
+    "conjured": false,
+    "id": 287967,
+    "level": 1,
+    "name": "Lesser Healing Potion"
+   },
+   {
+    "amount": 650,
+    "conjured": false,
+    "id": 287977,
+    "level": 1,
+    "name": "Greater Healing Potion"
+   },
+   {
+    "amount": 200,
+    "conjured": false,
+    "id": 858,
+    "level": 3,
+    "name": "Lesser Healing Potion"
+   },
+   {
+    "amount": 200,
+    "conjured": true,
+    "id": 268882,
+    "level": 3,
+    "name": "Perishable Lesser Healing Potion"
+   },
+   {
+    "amount": 400,
+    "conjured": false,
+    "id": 929,
+    "level": 12,
+    "name": "Healing Potion"
+   },
+   {
+    "amount": 400,
+    "conjured": true,
+    "id": 268883,
+    "level": 12,
+    "name": "Perishable Healing Potion"
+   },
+   {
+    "amount": 650,
+    "conjured": false,
+    "id": 1710,
+    "level": 21,
+    "name": "Greater Healing Potion"
+   },
+   {
+    "amount": 1000,
+    "conjured": false,
+    "id": 3928,
+    "level": 35,
+    "name": "Superior Healing Potion"
+   },
+   {
+    "amount": 1000,
+    "conjured": false,
+    "id": 18839,
+    "level": 35,
+    "name": "Combat Healing Potion"
+   },
+   {
+    "amount": 1751,
+    "conjured": false,
+    "id": 13446,
+    "level": 45,
+    "name": "Major Healing Potion"
+   },
+   {
+    "amount": 1751,
+    "conjured": false,
+    "id": 23579,
+    "level": 45,
+    "name": "The McWeaksauce Classic"
+   }
+  ],
+  "stone": [
+   {
+    "amount": 110,
+    "conjured": true,
+    "id": 19004,
+    "level": 1,
+    "name": "Minor Healthstone"
+   },
+   {
+    "amount": 120,
+    "conjured": true,
+    "id": 5512,
+    "level": 1,
+    "name": "Minor Healthstone"
+   },
+   {
+    "amount": 120,
+    "conjured": true,
+    "id": 19005,
+    "level": 1,
+    "name": "Minor Healthstone"
+   },
+   {
+    "amount": 275,
+    "conjured": true,
+    "id": 19006,
+    "level": 12,
+    "name": "Lesser Healthstone"
+   },
+   {
+    "amount": 300,
+    "conjured": true,
+    "id": 5511,
+    "level": 12,
+    "name": "Lesser Healthstone"
+   },
+   {
+    "amount": 300,
+    "conjured": true,
+    "id": 19007,
+    "level": 12,
+    "name": "Lesser Healthstone"
+   },
+   {
+    "amount": 550,
+    "conjured": true,
+    "id": 19008,
+    "level": 24,
+    "name": "Healthstone"
+   },
+   {
+    "amount": 600,
+    "conjured": true,
+    "id": 5509,
+    "level": 24,
+    "name": "Healthstone"
+   },
+   {
+    "amount": 600,
+    "conjured": true,
+    "id": 19009,
+    "level": 24,
+    "name": "Healthstone"
+   },
+   {
+    "amount": 880,
+    "conjured": true,
+    "id": 19010,
+    "level": 36,
+    "name": "Greater Healthstone"
+   },
+   {
+    "amount": 960,
+    "conjured": true,
+    "id": 5510,
+    "level": 36,
+    "name": "Greater Healthstone"
+   },
+   {
+    "amount": 960,
+    "conjured": true,
+    "id": 19011,
+    "level": 36,
+    "name": "Greater Healthstone"
+   },
+   {
+    "amount": 1320,
+    "conjured": true,
+    "id": 19012,
+    "level": 48,
+    "name": "Major Healthstone"
+   },
+   {
+    "amount": 1440,
+    "conjured": true,
+    "id": 9421,
+    "level": 48,
+    "name": "Major Healthstone"
+   },
+   {
+    "amount": 1440,
+    "conjured": true,
+    "id": 19013,
+    "level": 48,
+    "name": "Major Healthstone"
+   }
+  ],
+  "water": [
+   {
+    "amount": 191,
+    "conjured": false,
+    "id": 159,
+    "level": 1,
+    "name": "Refreshing Spring Water"
+   },
+   {
+    "amount": 191,
+    "conjured": true,
+    "id": 5350,
+    "level": 1,
+    "name": "Conjured Water"
+   },
+   {
+    "amount": 191,
+    "conjured": false,
+    "id": 252031,
+    "level": 1,
+    "name": "Crisp Spring Water"
+   },
+   {
+    "amount": 283,
+    "conjured": false,
+    "id": 3448,
+    "level": 1,
+    "name": "Senggin Root"
+   },
+   {
+    "amount": 2821,
+    "conjured": false,
+    "id": 287964,
+    "level": 1,
+    "name": "Morning Glory Dew"
+   },
+   {
+    "amount": 5302,
+    "conjured": false,
+    "id": 262433,
+    "level": 1,
+    "name": "Ketharas' Hyjal Stew"
+   },
+   {
+    "amount": 546,
+    "conjured": false,
+    "id": 1179,
+    "level": 5,
+    "name": "Ice Cold Milk"
+   },
+   {
+    "amount": 546,
+    "conjured": true,
+    "id": 2288,
+    "level": 5,
+    "name": "Conjured Fresh Water"
+   },
+   {
+    "amount": 546,
+    "conjured": false,
+    "id": 17404,
+    "level": 5,
+    "name": "Blended Bean Brew"
+   },
+   {
+    "amount": 546,
+    "conjured": false,
+    "id": 252027,
+    "level": 5,
+    "name": "Gustberry Juice"
+   },
+   {
+    "amount": 1046,
+    "conjured": false,
+    "id": 1205,
+    "level": 15,
+    "name": "Melon Juice"
+   },
+   {
+    "amount": 1046,
+    "conjured": true,
+    "id": 2136,
+    "level": 15,
+    "name": "Conjured Purified Water"
+   },
+   {
+    "amount": 1046,
+    "conjured": false,
+    "id": 9451,
+    "level": 15,
+    "name": "Bubbling Water"
+   },
+   {
+    "amount": 1046,
+    "conjured": false,
+    "id": 19299,
+    "level": 15,
+    "name": "Fizzy Faire Drink"
+   },
+   {
+    "amount": 1679,
+    "conjured": false,
+    "id": 1708,
+    "level": 25,
+    "name": "Sweet Nectar"
+   },
+   {
+    "amount": 1679,
+    "conjured": true,
+    "id": 3772,
+    "level": 25,
+    "name": "Conjured Spring Water"
+   },
+   {
+    "amount": 1679,
+    "conjured": false,
+    "id": 4791,
+    "level": 25,
+    "name": "Enchanted Water"
+   },
+   {
+    "amount": 2394,
+    "conjured": false,
+    "id": 1645,
+    "level": 35,
+    "name": "Moonberry Juice"
+   },
+   {
+    "amount": 2394,
+    "conjured": true,
+    "id": 8077,
+    "level": 35,
+    "name": "Conjured Mineral Water"
+   },
+   {
+    "amount": 2394,
+    "conjured": false,
+    "id": 19300,
+    "level": 35,
+    "name": "Bottled Winterspring Water"
+   },
+   {
+    "amount": 3525,
+    "conjured": true,
+    "id": 8078,
+    "level": 45,
+    "name": "Conjured Sparkling Water"
+   },
+   {
+    "amount": 3525,
+    "conjured": false,
+    "id": 8766,
+    "level": 45,
+    "name": "Morning Glory Dew"
+   },
+   {
+    "amount": 3525,
+    "conjured": false,
+    "id": 285359,
+    "level": 45,
+    "name": "Warm Apple Juice"
+   },
+   {
+    "amount": 4240,
+    "conjured": false,
+    "id": 13724,
+    "level": 45,
+    "name": "Enriched Manna Biscuit"
+   },
+   {
+    "amount": 4240,
+    "conjured": false,
+    "id": 19301,
+    "level": 51,
+    "name": "Alterac Manna Biscuit"
+   },
+   {
+    "amount": 4240,
+    "conjured": false,
+    "id": 20031,
+    "level": 55,
+    "name": "Essence Mango"
+   },
+   {
+    "amount": 5048,
+    "conjured": true,
+    "id": 8079,
+    "level": 55,
+    "name": "Conjured Crystal Water"
+   },
+   {
+    "amount": 5048,
+    "conjured": false,
+    "id": 18300,
+    "level": 55,
+    "name": "Hyjal Nectar"
+   },
+   {
+    "amount": 6133,
+    "conjured": true,
+    "id": 231778,
+    "level": 55,
+    "name": "Mountain Spring Water"
+   }
+  ]
+ }
+}
