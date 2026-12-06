@@ -1,5 +1,12 @@
 # Pantry changelog
 
+## 0.4.0 (2026-12-06)
+
+- Moving up with your level is set on each item: things that come in better versions (water, food, arrows, bullets) have a "Move up" box on their row in Pantry's window. Untick it and Pantry keeps buying exactly the one you listed.
+- Buying is set on each item too, by the row's Buy button. The two boxes for the whole list, "Buy at merchants" and "Move up with my level", are gone from the window and the settings page. Your list takes over what they were set to: if buying was off, every item is now on Never.
+- A new Buy setting, Stock up, for things a merchant only has a few of: Pantry buys all the merchant has, even when you already carry your number. When the merchant never runs out it tops up to your number, as Always does. Your spending limit, the gold you keep and the room in your bags still count.
+- The minimap button's tooltip says how many things are on your list and how many are running low.
+
 ## 0.3.0 (2026-12-06)
 
 - The bank: each item in Pantry's window has two new boxes. With "From bank" ticked, Pantry takes what you are short of out of your bank when you open it. With "To bank" ticked, it puts away what you carry over your number. Both are off until you tick them.

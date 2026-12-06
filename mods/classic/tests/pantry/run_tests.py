@@ -515,15 +515,17 @@ function win()
   ok(PantryWindow.shown, "/pantry didn't open the window")
   return PantryWindow
 end
--- Its list, in words: "Sacred Candle have 3 keep 20", with "[When low]" or
--- "[Never]" after an item that isn't always bought, and "from bank" and
--- "to bank" for the boxes that are ticked.
+-- Its list, in words: "Sacred Candle have 3 keep 20", with "[When low]",
+-- "[Stock up]" or "[Never]" after an item that isn't always bought, "(not
+-- moving up)" for one whose Move up box is there and unticked, and "from
+-- bank" and "to bank" for the boxes that are ticked.
 function rows()
   local w, t = PantryWindow, {}
   for _, r in ipairs(w.rows) do
     if r.frame.shown then
       local buy = r.buy:GetText()
       t[#t + 1] = plain(r.name:GetText()) .. " have " .. r.have:GetText() .. " keep " .. r.keep:GetText() .. (buy == "Always" and "" or " [" .. buy .. "]")
+        .. ((r.up.shown and r.up:GetChecked() ~= true) and " (not moving up)" or "")
         .. (r.pull:GetChecked() == true and " from bank" or "") .. (r.push:GetChecked() == true and " to bank" or "")
     end
   end
@@ -545,7 +547,8 @@ SCENARIOS = {
 # ---- loading and commands ----------------------------------------------------------------
 "a fresh start has its settings and an empty list": r'''
   login()
-  ok(PantryDB.debug == false and PantryDB.buy == true and PantryDB.tell == true and PantryDB.pct == 100, "the switches")
+  ok(PantryDB.debug == false and PantryDB.tell == true and PantryDB.pct == 100, "the switches")
+  ok(PantryDB.buy == nil and PantryDB.up == nil, "the two switches for the whole list aren't made any more")
   ok(PantryDB.limit == 0 and PantryDB.floor == 0, "no spending guards to start with")
   ok(type(PantryDB.at) == "table" and #PantryDB.at == 3, "where the notice goes")
   ok(type(PantryCharDB.items) == "table" and #PantryCharDB.items == 0, "an empty list")
@@ -554,13 +557,13 @@ SCENARIOS = {
 "saved settings that make no sense are put right, and good ones kept": r'''
   login({ debug = "yes", buy = 0, tell = false, pct = 250, limit = -3, floor = "lots", at = { "TOP" } },
         { items = { { id = 17029, keep = 20 }, { id = "x", keep = 5 }, { id = 17032 }, { id = 17029, keep = 99 }, 7, { id = 17031, keep = 99999 }, { id = 17026, keep = 2.5 } } })
-  ok(PantryDB.debug == false and PantryDB.buy == true and PantryDB.tell == false, "switches")
+  ok(PantryDB.debug == false and PantryDB.tell == false, "switches")
   ok(PantryDB.pct == 100 and PantryDB.limit == 0 and PantryDB.floor == 0 and #PantryDB.at == 3, PantryDB.pct .. " " .. PantryDB.limit)
   local t = {}
   for _, it in ipairs(PantryCharDB.items) do t[#t + 1] = it.id .. "=" .. it.keep end
   ok(list(t) == "17029=20 | 17031=9999 | 17026=2", list(t))
   login({ debug = true, buy = false, tell = true, pct = 40, limit = 3, floor = 12, at = { "LEFT", 30, -20 } })
-  ok(PantryDB.debug == true and PantryDB.buy == false and PantryDB.pct == 40 and PantryDB.limit == 3 and PantryDB.floor == 12, "kept")
+  ok(PantryDB.debug == true and PantryDB.pct == 40 and PantryDB.limit == 3 and PantryDB.floor == 12, "kept")
   ok(PantryDB.at[1] == "LEFT" and PantryDB.at[2] == 30 and PantryDB.at[3] == -20, "kept")
 ''',
 "/pantry help lists every command, and an unknown word says so": r'''
@@ -708,16 +711,23 @@ SCENARIOS = {
   visit(wares(CANDLE))
   ok(bought() == "20 Sacred Candle", "and without Shift it does: " .. bought())
 ''',
-"buying can be switched off": r'''
-  keeping(17029, 20)
-  page().buy:Click()
-  ok(PantryDB.buy == false, "saved")
+"buying switched off before 0.4.0 becomes Never on each item": r'''
+  login({ buy = false }, { items = { { id = 17029, keep = 20 }, { id = 17032, keep = 5, buy = "low" } } })
+  ok(PantryCharDB.items[1].buy == "never" and PantryCharDB.items[2].buy == "never", "so nothing starts buying by surprise")
   visit(wares(CANDLE))
   ok(bought() == "" and printed() == "", bought() .. printed())
   leave()
-  win().buy:Click()
+  win().rows[1].buy:Click()
+  ok(PantryCharDB.items[1].buy == "always", "one click and that item is bought again")
   visit(wares(CANDLE))
   ok(bought() == "20 Sacred Candle", bought())
+  leave()
+  reload()
+  ok(PantryCharDB.items[1].buy == "always" and PantryCharDB.items[2].buy == "never", "the old switch is only taken over once")
+  login(PantryDB, { items = { { id = 17031, keep = 5 } } })
+  ok(PantryCharDB.items[1].buy == "never", "another character's list takes it over when that character comes in")
+  login(nil, { items = { { id = 17031, keep = 5 }, { id = 17032, keep = 5, buy = "low" } } })
+  ok(PantryCharDB.items[1].buy == "always" and PantryCharDB.items[2].buy == "low", "and with buying on, every item keeps its own setting")
 ''',
 "an item kept at none is never bought": r'''
   keeping(17029, 0)
@@ -1007,10 +1017,11 @@ SCENARIOS = {
 
 # ---- the settings page -------------------------------------------------------------------
 "the settings page shows the switches and numbers, and changes them": r'''
-  login({ buy = false, pct = 40, limit = 3, floor = 12 })
+  login({ pct = 40, limit = 3, floor = 12 })
   ok(categories[1].name == "Pantry" and categories[1].registered, "under Options > AddOns")
   local p = page()
-  ok(p.buy:GetChecked() == false and p.tell:GetChecked() == true and p.debug:GetChecked() == false, "the boxes")
+  ok(p.tell:GetChecked() == true and p.debug:GetChecked() == false, "the boxes")
+  ok(rawget(p, "buy") == nil and rawget(p, "up") == nil, "buying and moving up are set on each item now, not here")
   ok(p.pct:GetText() == "40" and p.limit:GetText() == "3" and p.floor:GetText() == "12", "the numbers")
   p.pct:Type("75"); p.pct:Enter()
   p.limit:Type("10"); p.limit:Enter()
@@ -1130,19 +1141,18 @@ SCENARIOS = {
 ''',
 
 # ---- the window ------------------------------------------------------------------------
-"the window's switches and the settings page's are the same switches": r'''
+"the window's switch and the settings page's are the same switch": r'''
   login()
   local w, p = win(), page()
-  ok(w.buy:GetChecked() and w.tell:GetChecked() and w.up:GetChecked(), "all on to start with")
+  ok(w.tell:GetChecked() and p.tell:GetChecked(), "on to start with")
   w.tell:Click()
   ok(PantryDB.tell == false and p.tell:GetChecked() == false, "the page follows the window")
-  ok(w.tell:GetChecked() == false and w.buy:GetChecked() == true, "and the window's own boxes stay as they were set")
-  p.up:Click()
-  ok(PantryDB.up == false and w.up:GetChecked() == false, "and the window follows the page")
-  p.buy:Click()
-  ok(PantryDB.buy == false and w.buy:GetChecked() == false, "buying too")
+  p.tell:Click()
+  ok(PantryDB.tell == true and w.tell:GetChecked() == true, "and the window follows the page")
+  w.tell:Click()
   reload()
-  ok(win().up:GetChecked() == false and win().tell:GetChecked() == false and win().buy:GetChecked() == false, "kept over a reload")
+  ok(win().tell:GetChecked() == false, "kept over a reload")
+  ok(rawget(win(), "buy") == nil and rawget(win(), "up") == nil, "buying and moving up are on each row now")
 ''',
 "the window is dragged and stays where it was left": r'''
   login()
@@ -1157,12 +1167,12 @@ SCENARIOS = {
 ''',
 "the newer settings start sensibly, and nonsense is put right": r'''
   login()
-  ok(PantryDB.up == true and PantryDB.minimap.hide == false and type(PantryDB.minimap.angle) == "number", "fresh")
+  ok(PantryDB.minimap.hide == false and type(PantryDB.minimap.angle) == "number", "fresh")
   ok(type(PantryDB.win) == "table" and PantryDB.win[1] == "CENTER", "the window starts in the middle")
-  login({ up = "yes", minimap = 5, win = { 1, 2 } })
-  ok(PantryDB.up == true and PantryDB.minimap.hide == false and PantryDB.win[1] == "CENTER", "put right")
-  login({ up = false, minimap = { hide = true, angle = 10 }, win = { "LEFT", 5, 6 } })
-  ok(PantryDB.up == false and PantryDB.minimap.hide == true and PantryDB.minimap.angle == 10 and PantryDB.win[2] == 5, "kept")
+  login({ minimap = 5, win = { 1, 2 } })
+  ok(PantryDB.minimap.hide == false and PantryDB.win[1] == "CENTER", "put right")
+  login({ minimap = { hide = true, angle = 10 }, win = { "LEFT", 5, 6 } })
+  ok(PantryDB.minimap.hide == true and PantryDB.minimap.angle == 10 and PantryDB.win[2] == 5, "kept")
 ''',
 
 "a frame left hanging from another corner of the screen comes back there": r'''
@@ -1183,22 +1193,75 @@ SCENARIOS = {
 ''',
 
 # ---- each item's Buy setting -------------------------------------------------------------
-"the Buy button steps through always, when low and never": r'''
+"the Buy button steps through always, when low, stock up and never": r'''
   keeping(17029, 20, 17032, 5)
   local w = win()
   ok(PantryCharDB.items[1].buy == "always" and w.rows[1].buy:GetText() == "Always", "always to start with")
   w.rows[1].buy:Click()
   ok(PantryCharDB.items[1].buy == "low" and rows() == "Sacred Candle have 0 keep 20 [When low] | Rune of Portals have 0 keep 5", rows())
   w.rows[1].buy:Click()
+  ok(PantryCharDB.items[1].buy == "stock" and rows():find("Sacred Candle have 0 keep 20 [Stock up]", 1, true), rows())
+  w.rows[1].buy:Click()
   ok(PantryCharDB.items[1].buy == "never" and rows():find("Sacred Candle have 0 keep 20 [Never]", 1, true), rows())
   w.rows[1].buy:Click()
   ok(PantryCharDB.items[1].buy == "always" and PantryCharDB.items[2].buy == "always", "and round again")
   local words = tip(w.rows[1].buy)
-  ok(words:find("Always", 1, true) and words:find("When low", 1, true) and words:find("Never", 1, true), "the tooltip explains the three: " .. words)
-  w.rows[2].buy:Click()
+  ok(words:find("Always", 1, true) and words:find("When low", 1, true) and words:find("Stock up", 1, true) and words:find("Never", 1, true), "the tooltip explains the four: " .. words)
+  w.rows[2].buy:Click(); w.rows[2].buy:Click()
   reload()
   win()
-  ok(rows() == "Sacred Candle have 0 keep 20 | Rune of Portals have 0 keep 5 [When low]", "kept over a reload: " .. rows())
+  ok(rows() == "Sacred Candle have 0 keep 20 | Rune of Portals have 0 keep 5 [Stock up]", "kept over a reload: " .. rows())
+''',
+"Stock up buys all a merchant has of a thing in short supply, past your number": r'''
+  login(nil, { v = 2, items = { { id = 17029, keep = 5, buy = "stock" }, { id = 17032, keep = 5 } } })
+  have(17029, 8); have(17032, 5)
+  visit(wares({ id = 17029, price = 150, available = 3 }, { id = 17032, price = 60, available = 3 }))
+  ok(bought() == "3 Sacred Candle", "the candles though you have your number, and not the runes, which are on Always: " .. bought())
+  ok(printed() == "Pantry: bought 3 Sacred Candle for 4s 50c.", printed())
+  leave()
+  visit(wares({ id = 17029, price = 150, available = 0 }))
+  ok(bought() == "" and printed() == "", "none left, nothing bought or said: " .. printed())
+  leave()
+  visit(wares(CANDLE))
+  ok(bought() == "" and printed() == "", "with no end to them it only tops up, and you have your number")
+  leave()
+  have(17029, 2)
+  visit(wares(CANDLE))
+  ok(bought() == "3 Sacred Candle", "and tops up as Always does: " .. bought())
+  leave(); printed()
+  have(17029, 1)
+  visit(wares({ id = 17029, price = 150, available = 2 }))
+  ok(bought() == "2 Sacred Candle" and printed() == "Pantry: bought 2 Sacred Candle for 3s.", "short of your number it takes what there is, and doesn't say the merchant has no more: " .. printed())
+''',
+"Stock up buys bundles too, and minds your gold and your bags": r'''
+  login({ limit = 1, pct = 10 }, { v = 2, items = { { id = 17029, keep = 5, buy = "stock" } } })
+  have(17029, 5)
+  visit(wares({ id = 17029, price = 100, bundle = 5, available = 2 }))
+  ok(bought() == "5 Sacred Candle | 5 Sacred Candle", "every bundle there is: " .. bought())
+  ok(printed() == "Pantry: bought 10 Sacred Candle for 2s.", printed())
+  leave()
+  visit(wares({ id = 17029, price = 3000, available = 10 }))
+  ok(bought() == "3 Sacred Candle", bought())
+  ok(printed() == "Pantry: bought 3 Sacred Candle for 90s.\nPantry: left out 7 Sacred Candle (over your spending limit of 1g).", printed())
+  leave()
+  visit(wares({ id = 17029, price = 3000, bundle = 5, available = 4 }))
+  ok(printed() == "Pantry: bought 15 Sacred Candle for 90s.\nPantry: left out 5 Sacred Candle (over your spending limit of 1g).", "what is left out is counted in candles, not bundles: " .. printed())
+  bought()
+  leave()
+  free = 0
+  visit(wares({ id = 17029, price = 10, available = 10 }))
+  ok(bought() == "" and printed() == "Pantry: left out 10 Sacred Candle (your bags are full).", printed())
+  leave()
+  free = 16
+  visit(wares({ id = 17029, price = 10, available = 4 }), true)
+  ok(bought() == "" and printed() == "", "Shift still skips it")
+''',
+"debug says when it is stocking up": r'''
+  login({ debug = true }, { v = 2, items = { { id = 17029, keep = 5, buy = "stock" } } })
+  have(17029, 8); printed()
+  visit(wares({ id = 17029, price = 150, available = 3 }))
+  local said = printed()
+  ok(said:find("Sacred Candle: place 1, 1s 50c for 1, up to 20 at once, 3 left; you have 8 of 5, stocking up, buying 3", 1, true), said)
 ''',
 "the Buy button changes the item its row shows": r'''
   local a = {}
@@ -1228,10 +1291,10 @@ SCENARIOS = {
   ok(printed() == "Pantry: running low: Sacred Candle 0 of 20.", printed())
 ''',
 "a list saved before the Buy setting buys as it always did": r'''
-  login(nil, { items = { { id = 17029, keep = 20 }, { id = 17032, keep = 5, buy = "sometimes" }, { id = 17031, keep = 5, buy = "never" } } })
+  login(nil, { items = { { id = 17029, keep = 20 }, { id = 17032, keep = 5, buy = "sometimes" }, { id = 17031, keep = 5, buy = "never" }, { id = 17026, keep = 5, buy = "stock" } } })
   local t = {}
   for _, it in ipairs(PantryCharDB.items) do t[#t + 1] = it.buy end
-  ok(list(t) == "always | always | never", list(t))
+  ok(list(t) == "always | always | never | stock", list(t))
 ''',
 "debug says why an item wasn't bought": r'''
   login({ debug = true, pct = 50 }, { items = { { id = 17029, keep = 20, buy = "low" }, { id = 17032, keep = 5, buy = "never" } } })
@@ -1290,18 +1353,52 @@ SCENARIOS = {
   visit(wares({ id = 1205, price = 100 }, { id = 1708, price = 200 }))
   ok(bought() == "20 Melon Juice", "Sweet Nectar needs level 25: it isn't bought, and what you carry of it doesn't count: " .. bought())
 ''',
-"moving up can be switched off": r'''
+"moving up is set on each item": r'''
   level = 60
-  login({ up = false }, { items = { { id = 1179, keep = 20 } } })
-  visit(wares({ id = 1179, price = 25 }, { id = 8766, price = 800 }))
-  ok(bought() == "20 Ice Cold Milk", bought())
+  login(nil, { v = 2, items = { { id = 1179, keep = 20, up = false }, { id = 2512, keep = 200, up = true }, { id = 17029, keep = 5 } } })
+  visit(wares({ id = 1179, price = 25 }, { id = 8766, price = 800 }, { id = 2512, price = 10, bundle = 200 }, { id = 11285, price = 100, bundle = 200 }))
+  ok(bought() == "20 Ice Cold Milk | 200 Jagged Arrow", "the milk stays milk, the arrows move up: " .. bought())
   leave(); printed()
-  have(1179, 0)
-  win().up:Click()
-  ok(PantryDB.up == true, "and on again from the window")
-  ok(rows() == "Morning Glory Dew (moved up) have 0 keep 20", "which shows it at once: " .. rows())
+  have(1179, 0); have(11285, 0)
+  local w = win()
+  ok(rows() == "Ice Cold Milk have 0 keep 20 (not moving up) | Jagged Arrow (moved up) have 0 keep 200 | Sacred Candle have 0 keep 5", rows())
+  ok(w.rows[1].up.shown and w.rows[2].up.shown and not w.rows[3].up.shown, "the box is only on things that come in better versions")
+  ok(tip(w.rows[1].up):find("better versions", 1, true), "and says what it does")
+  w.rows[1].up:Click()
+  ok(PantryCharDB.items[1].up == true and PantryCharDB.items[2].up == true, "saved for that item")
+  ok(rows():find("Morning Glory Dew (moved up) have 0 keep 20 | ", 1, true) == 1, "which shows it at once: " .. rows())
   visit(wares({ id = 1179, price = 25 }, { id = 8766, price = 800 }))
   ok(bought() == "20 Morning Glory Dew", bought())
+  leave(); printed()
+  w.rows[2].up:Click()
+  ok(PantryCharDB.items[2].up == false and PantryCharDB.items[1].up == true, "and off for another")
+  reload()
+  win()
+  ok(rows():find(" | Rough Arrow have 0 keep 200 (not moving up) | Sacred Candle have 0 keep 5", 1, true), "kept over a reload: " .. rows())
+''',
+"the Move up box changes the item its row shows": r'''
+  local a = {}
+  for i = 1, 10 do a[#a + 1] = 9000 + i; a[#a + 1] = i end
+  a[#a + 1] = 1179; a[#a + 1] = 20
+  keeping(unpack(a))
+  local w = win()
+  for _ = 1, 3 do w:Wheel(-1) end
+  w.rows[8].up:Click()
+  ok(PantryCharDB.items[11].up == false and PantryCharDB.items[8].up == true, "the last one, not the eighth")
+''',
+"a list from before 0.4.0 takes over the old switch for moving up": r'''
+  level = 15
+  login({ up = false }, { items = { { id = 1179, keep = 20 }, { id = 2512, keep = 200, up = true } } })
+  ok(PantryCharDB.items[1].up == false and PantryCharDB.items[2].up == false and PantryCharDB.v == 2, "off for every item when it was off for the list")
+  PantryCharDB.items[2].up = true
+  reload()
+  ok(PantryCharDB.items[1].up == false and PantryCharDB.items[2].up == true, "and after that each item's own box is what counts")
+  login(nil, { items = { { id = 1179, keep = 20 } } })
+  ok(PantryCharDB.items[1].up == true, "on when it was on, as it was to start with")
+  login(nil, { v = 2, items = { { id = 1179, keep = 20, up = false }, { id = 2512, keep = 200, up = "x" }, { id = 17029, keep = 5 } } })
+  ok(PantryCharDB.items[1].up == false and PantryCharDB.items[2].up == true and PantryCharDB.items[3].up == true, "nonsense is put right")
+  cmd("add 1205 20")
+  ok(#PantryCharDB.items == 4 and PantryCharDB.items[4].up == true, "a new item moves up to start with")
 ''',
 "gaining a level says what Pantry buys now": r'''
   level = 14
@@ -1314,9 +1411,9 @@ SCENARIOS = {
   ok(PantryCharDB.items[1].id == 1179, "the list itself still holds the one you put on it")
   levelUp(16)
   ok(printed() == "", "a level that changes nothing says nothing")
-  PantryDB.up = false
+  PantryCharDB.items[1].up = false
   levelUp(25)
-  ok(printed() == "", "and nothing with moving up switched off")
+  ok(printed() == "Pantry: you can use Razor Arrow now. Pantry buys it instead of Sharp Arrow.", "nothing for the milk, whose box is unticked: " .. printed())
 ''',
 "the notice and /pantry list go by the one for your level": r'''
   level = 15
@@ -1341,14 +1438,16 @@ SCENARIOS = {
   ok(cmd("remove 1205") == "Pantry: Ice Cold Milk is off the list.", "the one for your level takes its line off")
   ok(#PantryCharDB.items == 2 and PantryCharDB.items[1].id == 4541, #PantryCharDB.items)
 ''',
-"with moving up off two of a kind are two items, and switched on they are bought once": r'''
+"with Move up unticked two of a kind are two items, and ticked they are bought once": r'''
   level = 15
-  login({ up = false })
-  cmd("add 1179 20"); cmd("add 1205 20")
-  ok(#PantryCharDB.items == 2, "both on the list")
+  login()
+  cmd("add 1179 20")
+  PantryCharDB.items[1].up = false
+  cmd("add 1205 20")
+  ok(#PantryCharDB.items == 2, "milk that stays milk doesn't stand for melon juice: both are on the list")
   ok(cmd("remove 1205") == "Pantry: Melon Juice is off the list." and PantryCharDB.items[1].id == 1179, "and each comes off by itself")
   cmd("add 1205 20")
-  PantryDB.up = true
+  PantryCharDB.items[1].up = true
   lag = true
   visit(wares({ id = 1179, price = 25 }, { id = 1205, price = 100 }))
   ok(bought() == "20 Melon Juice", "not twice: " .. bought())
@@ -1412,11 +1511,14 @@ SCENARIOS = {
   b:Click("RightButton")
   ok(opened == 77 and not PantryWindow.shown, "a right-click opens the settings")
 ''',
-"the minimap button's tooltip says what is switched on": r'''
-  login({ tell = false })
+"the minimap button's tooltip says how the list stands": r'''
+  login({ tell = false }, { items = { { id = 17029, keep = 20 }, { id = 17032, keep = 5 }, { id = 17031, keep = 5 } } })
+  have(17032, 5)
   local words = tip(PantryMinimapButton)
-  ok(words:find("Pantry | Buying at merchants: on | Telling in town: off | Moving up with your level: on | ", 1, true) == 1, words)
+  ok(words:find("Pantry | 3 on your list, 2 running low | Telling in town: off | Left-click", 1, true) == 1, words)
   ok(words:find("Left-click", 1, true) and words:find("Right-click", 1, true) and words:find("Drag", 1, true), words)
+  PantryDB.tell = true
+  ok(tip(PantryMinimapButton):find(" | Telling in town: on | ", 1, true), "and with telling on")
 ''',
 "the minimap button can be hidden": r'''
   login()
@@ -1617,8 +1719,7 @@ SCENARIOS = {
   level = 15
   atBank()
   put(-1, 1, 1205, 20); put(-1, 2, 1205, 20)
-  login({ up = false }, { items = { { id = 1179, keep = 20, pull = true }, { id = 1205, keep = 20, pull = true } } })
-  PantryDB.up = true
+  login(nil, { items = { { id = 1179, keep = 20, pull = true }, { id = 1205, keep = 20, pull = true } } })
   openBank()
   ok(moves() == "20 Melon Juice out", moves())
 ''',
@@ -1686,8 +1787,7 @@ SCENARIOS = {
   level = 15
   atBank()
   put(-1, 1, 1205, 20)
-  login({ up = false }, { items = { { id = 1179, keep = 20 }, { id = 1205, keep = 10, pull = true } } })
-  PantryDB.up = true
+  login(nil, { items = { { id = 1179, keep = 20 }, { id = 1205, keep = 10, pull = true } } })
   openBank()
   ok(moves() == "10 Melon Juice out", moves())
 ''',

@@ -142,9 +142,9 @@ end
 -- The part of its line a thing on the list stands for: from the version
 -- you listed up to the best one your level allows. Returns the line, the
 -- place of the listed version and the place of the best. Nothing for a
--- thing with no line, or with moving up switched off.
+-- thing with no line, or with its Move up box unticked.
 local function span(it)
-  local at = db.up and lineOf[it.id]
+  local at = it.up and lineOf[it.id]
   if not at then return nil end
   local line, top = at.line, at.index
   for j = #line, at.index + 1, -1 do
@@ -203,9 +203,7 @@ local function loadSettings()
   if type(PantryCharDB) ~= "table" then PantryCharDB = {} end
   db, cdb = PantryDB, PantryCharDB
   db.debug = db.debug == true
-  db.buy = bool(db.buy, true)
   db.tell = bool(db.tell, true)
-  db.up = bool(db.up, true)                    -- buy the better version when your level allows
   db.pct = whole(db.pct, 0, 100, 100)          -- an item is low below this share of what you keep
   db.limit = whole(db.limit, 0, 999999, 0)     -- gold spent at one merchant at most; 0: no limit
   db.floor = whole(db.floor, 0, 999999, 0)     -- gold never spent
@@ -214,20 +212,34 @@ local function loadSettings()
   if type(db.minimap) ~= "table" then db.minimap = {} end
   if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
   if type(db.minimap.angle) ~= "number" then db.minimap.angle = 200 end  -- left, a little below the middle
-  -- The list: { id, keep, buy, pull, push } for each thing, in the order
-  -- they were added. buy is "always", "low" (only once it is low) or
-  -- "never"; pull fetches it from the bank, push puts what is over away.
+  -- The list: { id, keep, buy, up, pull, push } for each thing, in the
+  -- order they were added. buy is "always", "low" (only once it is low),
+  -- "stock" (all a merchant has of a thing in short supply) or "never"; up
+  -- buys the better version when your level allows; pull fetches it from
+  -- the bank, push puts what is over away.
+  -- Before 0.4.0 buying and moving up were switches for the whole list,
+  -- saved for the account (db.buy, db.up). A character's list takes them
+  -- over the first time it loads; the old values stay where they are for
+  -- the characters still to come.
+  local old = cdb.v ~= 2
+  local wasBuy, wasUp = db.buy ~= false, db.up ~= false
   local items, seen = {}, {}
   for _, it in ipairs(type(cdb.items) == "table" and cdb.items or {}) do
     if type(it) == "table" and type(it.id) == "number" and it.id > 0 and it.id == math.floor(it.id)
        and type(it.keep) == "number" and it.keep == it.keep and not seen[it.id] and #items < MAX_ITEMS then
       seen[it.id] = true
-      items[#items + 1] = { id = it.id, keep = clampKeep(it.keep),
-                            buy = (it.buy == "low" or it.buy == "never") and it.buy or "always",
+      local buy = (it.buy == "low" or it.buy == "stock" or it.buy == "never") and it.buy or "always"
+      local up = bool(it.up, true)
+      if old then
+        up = wasUp
+        if not wasBuy then buy = "never" end
+      end
+      items[#items + 1] = { id = it.id, keep = clampKeep(it.keep), buy = buy, up = up,
                             pull = it.pull == true, push = it.push == true }
     end
   end
   cdb.items = items
+  cdb.v = 2
   debugging = db.debug
 end
 
@@ -237,22 +249,22 @@ local function refresh()
   W.refreshWindow()
 end
 
--- One of the switches the window and the settings page share.
+-- A switch the window and the settings page share.
 local function setSwitch(key, on)
   db[key] = on and true or false
   refresh()
 end
 
--- Where an item is on the list. With moving up on, another version of the
--- same kind of thing stands for it: the third answer says it was that.
+-- Where an item is on the list. A thing on the list that moves up stands
+-- for every version of its kind: the third answer says it was that.
 local function find(id)
   for i, it in ipairs(cdb.items) do
     if it.id == id then return i, it end
   end
-  local at = db.up and lineOf[id]
+  local at = lineOf[id]
   if not at then return nil end
   for i, it in ipairs(cdb.items) do
-    local other = lineOf[it.id]
+    local other = it.up and lineOf[it.id]
     if other and other.line == at.line then return i, it, true end
   end
 end
@@ -265,7 +277,7 @@ local function addItem(id, keep)
     if keep then it.keep = keep end
   else
     if #cdb.items >= MAX_ITEMS then return format("the list is full (%d items). Take one off first.", MAX_ITEMS) end
-    it = { id = id, keep = keep or itemStack(id) or 20, buy = "always", pull = false, push = false }
+    it = { id = id, keep = keep or itemStack(id) or 20, buy = "always", up = true, pull = false, push = false }
     tinsert(cdb.items, it)
   end
   refresh()
@@ -350,13 +362,17 @@ local function shop()
       dbg("%s: bought for another line of the list already", name)
     elseif it.buy == "never" then
       dbg("%s: set never to buy", name)
-    elseif short <= 0 then
-      dbg("%s: you have %d of %d", name, have, it.keep)
-    elseif it.buy == "low" and have * 100 >= it.keep * db.pct then
-      dbg("%s: you have %d of %d, not low enough to buy", name, have, it.keep)
     else
       local price, bundle, available, purchasable, extended = merchantItem(i)
-      if type(price) ~= "number" or price <= 0 or purchasable == false or extended then
+      local limited = type(available) == "number" and available >= 0
+      -- Stock up: all the merchant has of a thing in short supply, whatever
+      -- you carry. With no end to them it tops up as Always does.
+      local all = it.buy == "stock" and limited
+      if short <= 0 and not all then
+        dbg("%s: you have %d of %d", name, have, it.keep)
+      elseif it.buy == "low" and have * 100 >= it.keep * db.pct then
+        dbg("%s: you have %d of %d, not low enough to buy", name, have, it.keep)
+      elseif type(price) ~= "number" or price <= 0 or purchasable == false or extended then
         dbg("%s: place %d, not sold for money or not for you", name, i)
       else
         done[id] = true
@@ -369,10 +385,12 @@ local function shop()
           local most = GetMerchantItemMaxStack and GetMerchantItemMaxStack(i)
           atOnce = (type(most) == "number" and most >= 1) and most or 1
         end
-        local goes = math.ceil(short / bundle)  -- enough bundles to reach the number
-        local why
-        if type(available) == "number" and available >= 0 and goes > available then
-          goes, why = available, "the merchant has no more"
+        local goes, asked, why
+        if all then
+          goes, asked = available, available * bundle
+        else
+          goes, asked = math.ceil(short / bundle), short  -- enough bundles to reach the number
+          if limited and goes > available then goes, why = available, "the merchant has no more" end
         end
         local stack = itemStack(id) or 1
         local room = math.floor(free * stack / bundle)
@@ -388,8 +406,8 @@ local function shop()
             why = "not enough money"
           end
         end
-        dbg("%s: place %d, %s for %d, up to %d at once, %s; you have %d of %d, buying %d", name, i, coins(price), bundle, atOnce,
-            (type(available) == "number" and available >= 0) and (available .. " left") or "no end to them", have, it.keep, goes * bundle)
+        dbg("%s: place %d, %s for %d, up to %d at once, %s; you have %d of %d, %sbuying %d", name, i, coins(price), bundle, atOnce,
+            limited and (available .. " left") or "no end to them", have, it.keep, all and "stocking up, " or "", goes * bundle)
         if goes > 0 then
           if bundle > 1 then
             for _ = 1, goes do BuyMerchantItem(i) end
@@ -410,7 +428,7 @@ local function shop()
             left[why] = {}
             reasons[#reasons + 1] = why
           end
-          tinsert(left[why], short - goes * bundle .. " " .. name)
+          tinsert(left[why], asked - goes * bundle .. " " .. name)
         end
       end
     end
@@ -644,13 +662,13 @@ local function hint(frame, title, ...)
 end
 
 ---------------------------------------------------------------------------
--- The window: the switches and the list, with your bags still open
+-- The window: the list and each item's own settings, with your bags still open
 ---------------------------------------------------------------------------
 do
-  local ROWS, ROW_H, WIDTH = 8, 24, 540
+  local ROWS, ROW_H, WIDTH = 8, 24, 600
   local TOP = 74            -- from the window's top edge down to the first row
-  local BUY = { always = "Always", low = "When low", never = "Never" }
-  local NEXT = { always = "low", low = "never", never = "always" }
+  local BUY = { always = "Always", low = "When low", stock = "Stock up", never = "Never" }
+  local NEXT = { always = "low", low = "stock", stock = "never", never = "always" }
   local window
   local offset = 0          -- how far down the list the window is scrolled
 
@@ -667,9 +685,7 @@ do
   function W.refreshWindow()
     local w = window
     if not (w and w:IsVisible()) then return end
-    w.buy:SetChecked(db.buy)
     w.tell:SetChecked(db.tell)
-    w.up:SetChecked(db.up)
     local n = #cdb.items
     offset = math.max(0, math.min(offset, n - ROWS))
     for i, r in ipairs(w.rows) do
@@ -681,6 +697,8 @@ do
         r.have:SetText(tostring(itemCount(id)))
         setText(r.keep, tostring(it.keep))
         r.buy:SetText(BUY[it.buy])
+        r.up:SetChecked(it.up)
+        r.up:SetShown(lineOf[it.id] ~= nil)  -- only things that come in better versions
         r.pull:SetChecked(it.pull)
         r.push:SetChecked(it.push)
         r.frame:Show()
@@ -727,18 +745,15 @@ do
     w.settings:SetText("Settings")
     w.settings:SetScript("OnClick", function() W.openSettings() end)
 
-    w.buy = check(w, "Buy at merchants", 8, -28, function(v) setSwitch("buy", v) end, "GameFontHighlightSmall")
-    w.tell = check(w, "Tell me in town", 170, -28, function(v) setSwitch("tell", v) end, "GameFontHighlightSmall")
-    w.up = check(w, "Move up with my level", 330, -28, function(v) setSwitch("up", v) end, "GameFontHighlightSmall")
-    hint(w.up, "Move up with my level",
-      "Water, food, arrows and bullets come in better versions as you level. With this on, Pantry buys the best one your level allows in place of the one you listed.")
+    w.tell = check(w, "Tell me in town when something is running low", 8, -28, function(v) setSwitch("tell", v) end, "GameFontHighlightSmall")
 
     words(w, "Item", 36, -58, "GameFontDisableSmall")
     words(w, "Have", 222, -58, "GameFontDisableSmall")
     words(w, "Keep", 268, -58, "GameFontDisableSmall")
     words(w, "Buy", 346, -58, "GameFontDisableSmall")
-    words(w, "From bank", 392, -58, "GameFontDisableSmall")
-    words(w, "To bank", 456, -58, "GameFontDisableSmall")
+    words(w, "Move up", 396, -58, "GameFontDisableSmall")
+    words(w, "From bank", 448, -58, "GameFontDisableSmall")
+    words(w, "To bank", 512, -58, "GameFontDisableSmall")
     w.empty = words(w, "Nothing yet. Pick up an item from your bags and drop it on this window.", 14, -(TOP + 6), "GameFontDisable")
 
     w.rows = {}
@@ -783,26 +798,30 @@ do
       hint(r.buy, "Buy",
         "Always: top up to your number at any merchant who sells it.",
         "When low: only once it is low enough for the notice, then fill up to your number.",
+        "Stock up: when a merchant has only a few to sell, buy all of them, even over your number. Otherwise as Always.",
         "Never: not bought. Pantry still tells you when it is low.",
         "Click to change.")
-      -- The two bank boxes: fetch what is short, put away what is over.
-      local function bankBox(key, x, title, what)
-        local box = CreateFrame("CheckButton", nil, r.frame, "UICheckButtonTemplate")
-        box:SetSize(22, 22)
-        box:SetPoint("LEFT", r.frame, "LEFT", x, 0)
-        box:SetScript("OnClick", function(self)
+      -- A tick box for one of the item's own switches.
+      local function box(key, x, title, ...)
+        local b = CreateFrame("CheckButton", nil, r.frame, "UICheckButtonTemplate")
+        b:SetSize(22, 22)
+        b:SetPoint("LEFT", r.frame, "LEFT", x, 0)
+        b:SetScript("OnClick", function(self)
           local it = shown()
           if it then it[key] = self:GetChecked() == true end
           refresh()
         end)
-        hint(box, title, what, "Hold Shift while you open the bank to skip it that once.")
-        return box
+        hint(b, title, ...)
+        return b
       end
-      r.pull = bankBox("pull", 400, "From bank", "When you open your bank, take out what you are short of.")
-      r.push = bankBox("push", 456, "To bank", "When you open your bank, put away what you carry over your number.")
+      local skip = "Hold Shift while you open the bank to skip it that once."
+      r.up = box("up", 404, "Move up",
+        "Water, food, arrows and bullets come in better versions as you level. Ticked, Pantry buys, counts and fetches the best one your level allows in place of this one.")
+      r.pull = box("pull", 456, "From bank", "When you open your bank, take out what you are short of.", skip)
+      r.push = box("push", 514, "To bank", "When you open your bank, put away what you carry over your number.", skip)
       r.remove = CreateFrame("Button", nil, r.frame, "UIPanelButtonTemplate")
       r.remove:SetSize(22, 20)
-      r.remove:SetPoint("LEFT", r.frame, "LEFT", 500, 0)
+      r.remove:SetPoint("LEFT", r.frame, "LEFT", 560, 0)
       r.remove:SetText("x")
       r.remove:SetScript("OnClick", function()
         local it = shown()
@@ -875,9 +894,7 @@ do
   function W.refreshPage()
     local p = panel
     if not (p and p:IsVisible()) then return end
-    p.buy:SetChecked(db.buy)
     p.tell:SetChecked(db.tell)
-    p.up:SetChecked(db.up)
     p.debug:SetChecked(debugging)
     p.minimap:SetChecked(not db.minimap.hide)
     setText(p.pct, tostring(db.pct))
@@ -897,23 +914,22 @@ do
     title:SetText("Pantry")
     words(p, "Keeps you stocked: buys what is short at a merchant, and tells you in town what is running low.", 16, -42)
 
-    p.buy = check(p, "Buy what is short when a merchant opens (hold Shift to skip)", 16, -66, function(v) setSwitch("buy", v) end)
-    p.tell = check(p, "Tell me when I come into town and something is running low", 16, -92, function(v) setSwitch("tell", v) end)
-    p.up = check(p, "Buy the better version when my level allows (water, food, arrows, bullets)", 16, -118, function(v) setSwitch("up", v) end)
-    p.pct = setting(p, -152, "An item is low below", "% of what I keep (100: anything short)", 0, 100, "pct")
-    p.limit = setting(p, -178, "Spend at most", "gold at one merchant (0: no limit)", 0, 999999, "limit")
-    p.floor = setting(p, -204, "Never go below", "gold", 0, 999999, "floor")
+    p.tell = check(p, "Tell me when I come into town and something is running low", 16, -66, function(v) setSwitch("tell", v) end)
+    p.pct = setting(p, -100, "An item is low below", "% of what I keep (100: anything short)", 0, 100, "pct")
+    p.limit = setting(p, -126, "Spend at most", "gold at one merchant (0: no limit)", 0, 999999, "limit")
+    p.floor = setting(p, -152, "Never go below", "gold", 0, 999999, "floor")
 
     p.move = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     p.move:SetSize(140, 22)
-    p.move:SetPoint("TOPLEFT", p, "TOPLEFT", 18, -232)
+    p.move:SetPoint("TOPLEFT", p, "TOPLEFT", 18, -180)
     p.move:SetText("Move the notice")
     p.move:SetScript("OnClick", function() W.move() end)
-    p.debug = check(p, "Debug messages", 180, -231, function(v) switchDebug(v) end)
-    p.minimap = check(p, "Show the minimap button", 16, -262, function(v) W.showMinimap(v) end)
+    p.debug = check(p, "Debug messages", 180, -179, function(v) switchDebug(v) end)
+    p.minimap = check(p, "Show the minimap button", 16, -210, function(v) W.showMinimap(v) end)
 
-    words(p, "Your list is in Pantry's own window, so your bags can stay open while you fill it.", 20, -300)
-    words(p, "Left-click the minimap button or type /pantry to open it.", 20, -318)
+    words(p, "Your list is in Pantry's own window, so your bags can stay open while you fill it. What is bought,", 20, -248)
+    words(p, "what moves up with your level and what goes to the bank is set there, item by item.", 20, -266)
+    words(p, "Left-click the minimap button or type /pantry to open it.", 20, -284)
 
     p:SetScript("OnShow", function() W.refreshPage() end)
     -- Closing the settings ends a move that was started from them.
@@ -966,14 +982,13 @@ do
   local function showTip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("Pantry")
-    for _, s in ipairs({ { "buy", "Buying at merchants" }, { "tell", "Telling in town" }, { "up", "Moving up with your level" } }) do
-      if db[s[1]] then
-        GameTooltip:AddLine(s[2] .. ": on", 1, 1, 1)
-      else
-        GameTooltip:AddLine(s[2] .. ": off", 0.6, 0.6, 0.6)
-      end
+    GameTooltip:AddLine(format("%d on your list, %d running low", #cdb.items, #lowItems()), 1, 1, 1)
+    if db.tell then
+      GameTooltip:AddLine("Telling in town: on", 1, 1, 1)
+    else
+      GameTooltip:AddLine("Telling in town: off", 0.6, 0.6, 0.6)
     end
-    GameTooltip:AddLine("Left-click: your list and the switches", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Left-click: your list", 0.5, 0.8, 1)
     GameTooltip:AddLine("Right-click: settings", 0.5, 0.8, 1)
     GameTooltip:AddLine("Drag: move around the minimap", 0.5, 0.8, 1)
     GameTooltip:Show()
@@ -1443,9 +1458,7 @@ local HANDLERS = {
   MERCHANT_SHOW = function()
     if shopped then return end
     shopped = true
-    if not db.buy then
-      dbg("buying is switched off")
-    elseif IsShiftKeyDown and IsShiftKeyDown() then
+    if IsShiftKeyDown and IsShiftKeyDown() then
       dbg("Shift is held: not buying")
     else
       shop()
