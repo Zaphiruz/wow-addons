@@ -1254,7 +1254,7 @@
     "10676": {
      "levels": {
       "35": {
-       "at": 1795909707,
+       "at": 1796591726,
        "v": {
         "class": "WARRIOR",
         "n": "Raider Jhash",
@@ -1291,7 +1291,7 @@
     "10682": {
      "levels": {
       "35": {
-       "at": 1795909704,
+       "at": 1796591726,
        "v": {
         "class": "WARRIOR",
         "n": "Raider Kerr",
@@ -2855,7 +2855,17 @@
       }
      },
      "name": "Mosh'Ogg Witch Doctor",
-     "spells": {}
+     "spells": {
+      "11980": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Stranglethorn Vale"
+     ]
     },
     "11443": {
      "levels": {
@@ -3496,7 +3506,7 @@
     "11752": {
      "levels": {
       "47": {
-       "at": 1796500438,
+       "at": 1796582931,
        "v": {
         "armor": 2853,
         "class": "WARRIOR",
@@ -5008,13 +5018,14 @@
      "spells": {}
     },
     "12876": {
+     "levels": {},
      "name": "Baron Aquanis",
      "spells": {
       "15043": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 13,
-       "spawns": 1
+       "n": 25,
+       "spawns": 2
       },
       "15531": {
        "at": "2026-11-24",
@@ -5022,18 +5033,25 @@
        "n": 6,
        "spawns": 1
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "12902": {
+     "levels": {},
      "name": "Lorgus Jett",
      "spells": {
       "12167": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 10,
+       "spawns": 2
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "12903": {
      "levels": {
@@ -5521,7 +5539,7 @@
     "13842": {
      "levels": {
       "60": {
-       "at": 1795818941,
+       "at": 1796587127,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -6387,7 +6405,7 @@
     "14743": {
      "levels": {
       "50": {
-       "at": 1795663409,
+       "at": 1796592144,
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
@@ -6427,7 +6445,7 @@
     "14843": {
      "levels": {
       "30": {
-       "at": 1796449197,
+       "at": 1796583814,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -6794,7 +6812,7 @@
     "15116": {
      "levels": {
       "50": {
-       "at": 1796497849,
+       "at": 1796581324,
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
@@ -7414,10 +7432,10 @@
      "name": "Vampiric Duskbat",
      "spells": {
       "3242": {
-       "at": "2026-12-03",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 19,
-       "spawns": 11
+       "n": 23,
+       "spawns": 13
       }
      },
      "zones": [
@@ -8466,10 +8484,10 @@
      "name": "Moonrage Whitescalp",
      "spells": {
       "12544": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 182,
-       "spawns": 136
+       "n": 192,
+       "spawns": 146
       },
       "6136": {
        "at": "2026-11-27",
@@ -8660,10 +8678,10 @@
      "name": "Moonrage Glutton",
      "spells": {
       "6958": {
-       "at": "2026-11-27",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 5
+       "n": 7,
+       "spawns": 6
       }
      },
      "zones": [
@@ -8753,10 +8771,10 @@
      "name": "Moonrage Darksoul",
      "spells": {
       "8599": {
-       "at": "2026-11-27",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 3,
+       "spawns": 2
       }
      },
      "zones": [
@@ -16617,16 +16635,16 @@
      "name": "Twilight Shadowmancer",
      "spells": {
       "14868": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 36,
-       "spawns": 17
+       "n": 65,
+       "spawns": 31
       },
       "9613": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 358,
-       "spawns": 38
+       "n": 603,
+       "spawns": 68
       }
      },
      "zones": [
@@ -17157,7 +17175,7 @@
     "255891": {
      "levels": {
       "43": {
-       "at": 1796173130,
+       "at": 1796584970,
        "v": {
         "class": "WARRIOR",
         "n": "Grungle",
@@ -17212,7 +17230,7 @@
     "255895": {
      "levels": {
       "42": {
-       "at": 1796173307,
+       "at": 1796584960,
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
@@ -17232,7 +17250,7 @@
     "255897": {
      "levels": {
       "41": {
-       "at": 1796181020,
+       "at": 1796584955,
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
@@ -18440,10 +18458,10 @@
      "name": "Twilight Neophyte",
      "spells": {
       "15039": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 96,
-       "spawns": 47
+       "n": 139,
+       "spawns": 72
       }
      },
      "zones": [
@@ -18608,16 +18626,16 @@
      "name": "Chogg'Zac",
      "spells": {
       "11976": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 4,
+       "spawns": 3
       },
       "9613": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 13,
-       "spawns": 2
+       "n": 33,
+       "spawns": 4
       }
      },
      "zones": [
@@ -18717,16 +18735,16 @@
      "name": "Twilight Raider",
      "spells": {
       "12024": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 70,
-       "spawns": 29
+       "n": 105,
+       "spawns": 46
       },
       "23600": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 120,
-       "spawns": 29
+       "n": 174,
+       "spawns": 50
       }
      },
      "zones": [
@@ -18878,10 +18896,10 @@
      "name": "Twilight Worg",
      "spells": {
       "3604": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 12,
-       "spawns": 6
+       "n": 19,
+       "spawns": 10
       }
      },
      "zones": [
@@ -21180,6 +21198,17 @@
         "ty": "Humanoid",
         "z": "Riverglades"
        }
+      },
+      "39": {
+       "at": 1796586181,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Thug",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
       }
      },
      "name": "Redridge Thug",
@@ -21349,7 +21378,7 @@
     "259766": {
      "levels": {
       "44": {
-       "at": 1796173129,
+       "at": 1796584969,
        "v": {
         "armor": 2574,
         "class": "WARRIOR",
@@ -22392,7 +22421,7 @@
     "260570": {
      "levels": {
       "41": {
-       "at": 1796173303,
+       "at": 1796584980,
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
@@ -22824,10 +22853,10 @@
      "name": "Twilight Brute",
      "spells": {
       "14102": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 8,
-       "spawns": 5
+       "n": 16,
+       "spawns": 10
       }
      },
      "zones": [
@@ -22868,10 +22897,10 @@
      "name": "Empowered Brute",
      "spells": {
       "1286699": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 157,
-       "spawns": 66
+       "n": 224,
+       "spawns": 92
       },
       "1287573": {
        "at": "2026-12-05",
@@ -22880,10 +22909,10 @@
        "spawns": 8
       },
       "8374": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 28,
-       "spawns": 26
+       "n": 39,
+       "spawns": 37
       }
      },
      "zones": [
@@ -23074,10 +23103,10 @@
        "spawns": 16
       },
       "9613": {
-       "at": "2026-12-05",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 242,
-       "spawns": 38
+       "n": 335,
+       "spawns": 53
       }
      },
      "zones": [
@@ -23149,10 +23178,10 @@
        "spawns": 10
       },
       "7165": {
-       "at": "2026-12-04",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 265,
-       "spawns": 218
+       "n": 281,
+       "spawns": 234
       }
      },
      "zones": [
@@ -23405,6 +23434,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "The Barrens"
+       }
+      },
+      "35": {
+       "at": 1796578026,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Earthbind Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Tirisfal Glades"
        }
       }
      },
@@ -24798,7 +24838,7 @@
        }
       },
       "24": {
-       "at": 1796187003,
+       "at": 1796582001,
        "v": {
         "class": "WARRIOR",
         "n": "Excitable Slime",
@@ -26240,6 +26280,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Thunder Bluff"
+       }
+      },
+      "44": {
+       "at": 1796576859,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tirisfal Glades"
        }
       },
       "50": {
@@ -28358,6 +28409,17 @@
         "z": "Thunder Bluff"
        }
       },
+      "20": {
+       "at": 1796582480,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "22": {
        "at": 1796084505,
        "v": {
@@ -30219,16 +30281,16 @@
      "name": "Riptear",
      "spells": {
       "1319792": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 48,
-       "spawns": 12
+       "n": 60,
+       "spawns": 16
       },
       "8599": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 22,
-       "spawns": 10
+       "n": 31,
+       "spawns": 14
       }
      },
      "zones": [
@@ -34476,7 +34538,7 @@
        }
       },
       "2": {
-       "at": 1795541292,
+       "at": 1796591762,
        "v": {
         "class": "WARRIOR",
         "fam": "Boar",
@@ -34769,7 +34831,7 @@
        }
       },
       "9": {
-       "at": 1795926046,
+       "at": 1796583283,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -35061,7 +35123,7 @@
        }
       },
       "8": {
-       "at": 1795636944,
+       "at": 1796591703,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -36088,10 +36150,10 @@
      "name": "Burning Blade Apprentice",
      "spells": {
       "12746": {
-       "at": "2026-12-04",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 59,
-       "spawns": 58
+       "n": 61,
+       "spawns": 60
       },
       "20791": {
        "at": "2026-12-03",
@@ -36156,10 +36218,10 @@
        "spawns": 5
       },
       "20798": {
-       "at": "2026-12-04",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 15,
-       "spawns": 11
+       "n": 16,
+       "spawns": 12
       }
      },
      "zones": [
@@ -36330,7 +36392,7 @@
     "3216": {
      "levels": {
       "37": {
-       "at": 1796333795,
+       "at": 1796583684,
        "v": {
         "armor": 1607,
         "class": "WARRIOR",
@@ -36784,10 +36846,10 @@
      "name": "Stormhide",
      "spells": {
       "5401": {
-       "at": "2026-12-02",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 64,
-       "spawns": 12
+       "n": 66,
+       "spawns": 13
       },
       "6730": {
        "at": "2026-11-29",
@@ -36828,10 +36890,10 @@
      "name": "Thunderhead",
      "spells": {
       "5401": {
-       "at": "2026-12-04",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 95,
-       "spawns": 18
+       "n": 100,
+       "spawns": 19
       }
      },
      "zones": [
@@ -36866,10 +36928,10 @@
      "name": "Stormsnout",
      "spells": {
       "5401": {
-       "at": "2026-12-04",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 3
+       "n": 11,
+       "spawns": 5
       }
      },
      "zones": [
@@ -37404,10 +37466,10 @@
      "name": "Sunscale Scytheclaw",
      "spells": {
       "3391": {
-       "at": "2026-11-28",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 2,
+       "spawns": 2
       }
      },
      "zones": [
@@ -37443,7 +37505,7 @@
        }
       },
       "18": {
-       "at": 1795574973,
+       "at": 1796591847,
        "v": {
         "class": "WARRIOR",
         "n": "Bristleback Hunter",
@@ -37504,7 +37566,7 @@
     "3261": {
      "levels": {
       "18": {
-       "at": 1795575286,
+       "at": 1796591845,
        "v": {
         "class": "PALADIN",
         "n": "Bristleback Thornweaver",
@@ -37535,10 +37597,10 @@
        "spawns": 2
       },
       "782": {
-       "at": "2026-12-04",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 4
+       "n": 8,
+       "spawns": 5
       }
      },
      "zones": [
@@ -38243,7 +38305,7 @@
     "3310": {
      "levels": {
       "55": {
-       "at": 1796334735,
+       "at": 1796591653,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -38352,7 +38414,7 @@
     "3320": {
      "levels": {
       "45": {
-       "at": 1796267815,
+       "at": 1796591502,
        "v": {
         "armor": 3005,
         "class": "WARRIOR",
@@ -39144,10 +39206,10 @@
      "name": "Bael'dun Excavator",
      "spells": {
       "7164": {
-       "at": "2026-12-02",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 9,
-       "spawns": 8
+       "n": 20,
+       "spawns": 18
       }
      },
      "zones": [
@@ -41728,6 +41790,17 @@
         "z": "Stranglethorn Vale"
        }
       },
+      "35": {
+       "at": 1796592032,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Thousand Needles"
+       }
+      },
       "37": {
        "at": 1795807029,
        "v": {
@@ -42295,7 +42368,23 @@
       }
      },
      "name": "Wrathtail Razortail",
-     "spells": {}
+     "spells": {
+      "6016": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      },
+      "782": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      }
+     },
+     "zones": [
+      "Ashenvale"
+     ]
     },
     "3713": {
      "levels": {
@@ -42351,7 +42440,10 @@
       }
      },
      "name": "Wrathtail Sea Witch",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Ashenvale"
+     ]
     },
     "3717": {
      "levels": {
@@ -42379,7 +42471,10 @@
       }
      },
      "name": "Wrathtail Sorceress",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Ashenvale"
+     ]
     },
     "3721": {
      "levels": {
@@ -42583,10 +42678,10 @@
      "name": "Cenarion Protector",
      "spells": {
       "7090": {
-       "at": "2026-12-01",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 4
+       "n": 7,
+       "spawns": 7
       }
      },
      "zones": [
@@ -42638,7 +42733,7 @@
        }
       },
       "26": {
-       "at": 1796585631,
+       "at": 1796587274,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -42900,10 +42995,10 @@
      "name": "Wildthorn Lurker",
      "spells": {
       "6920": {
-       "at": "2026-12-03",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 94,
-       "spawns": 11
+       "n": 98,
+       "spawns": 12
       }
      },
      "zones": [
@@ -45380,10 +45475,10 @@
      "name": "Elder Cloud Serpent",
      "spells": {
       "8246": {
-       "at": "2026-11-28",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 3,
+       "spawns": 2
       }
      },
      "zones": [
@@ -45393,7 +45488,7 @@
     "4120": {
      "levels": {
       "28": {
-       "at": 1795668753,
+       "at": 1796592006,
        "v": {
         "class": "WARRIOR",
         "n": "Thundering Boulderkin",
@@ -45656,7 +45751,7 @@
        }
       },
       "32": {
-       "at": 1795758591,
+       "at": 1796592028,
        "v": {
         "class": "WARRIOR",
         "fam": "Scorpid",
@@ -45792,7 +45887,7 @@
     "4150": {
      "levels": {
       "34": {
-       "at": 1795667974,
+       "at": 1796592048,
        "v": {
         "class": "WARRIOR",
         "n": "Saltstone Gazer",
@@ -46252,7 +46347,7 @@
     "4252": {
      "levels": {
       "32": {
-       "at": 1796101115,
+       "at": 1796592037,
        "v": {
         "class": "WARRIOR",
         "n": "Gnome Racer",
@@ -46497,16 +46592,16 @@
      "name": "Scarlet Scout",
      "spells": {
       "6660": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 104,
-       "spawns": 17
+       "n": 108,
+       "spawns": 18
       },
       "6979": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 58,
-       "spawns": 18
+       "n": 62,
+       "spawns": 20
       }
      },
      "zones": [
@@ -46550,10 +46645,10 @@
        "spawns": 2
       },
       "9053": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 46,
-       "spawns": 6
+       "n": 47,
+       "spawns": 7
       }
      },
      "zones": [
@@ -46620,10 +46715,10 @@
      "name": "Scarlet Augur",
      "spells": {
       "9613": {
-       "at": "2026-12-01",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 133,
-       "spawns": 16
+       "n": 222,
+       "spawns": 20
       }
      },
      "zones": [
@@ -46663,22 +46758,22 @@
      "name": "Scarlet Disciple",
      "spells": {
       "6063": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 13,
-       "spawns": 6
+       "n": 18,
+       "spawns": 9
       },
       "8362": {
-       "at": "2026-11-29",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 16,
-       "spawns": 5
+       "n": 22,
+       "spawns": 7
       },
       "9734": {
-       "at": "2026-12-01",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 213,
-       "spawns": 14
+       "n": 265,
+       "spawns": 20
       }
      },
      "zones": [
@@ -51605,7 +51700,29 @@
       }
      },
      "name": "Fallenroot Satyr",
-     "spells": {}
+     "spells": {
+      "1324558": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "676": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "7164": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4789": {
      "levels": {
@@ -51622,7 +51739,7 @@
        }
       },
       "22": {
-       "at": 1795929126,
+       "at": 1796587788,
        "v": {
         "class": "WARRIOR",
         "n": "Fallenroot Rogue",
@@ -51635,7 +51752,17 @@
       }
      },
      "name": "Fallenroot Rogue",
-     "spells": {}
+     "spells": {
+      "22766": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 5
+      }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4791": {
      "levels": {
@@ -51658,15 +51785,25 @@
      "spells": {}
     },
     "4798": {
+     "levels": {},
      "name": "Fallenroot Shadowstalker",
      "spells": {
-      "6205": {
-       "at": "2026-11-24",
+      "22766": {
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 7,
-       "spawns": 2
+       "n": 22,
+       "spawns": 10
+      },
+      "6205": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 33,
+       "spawns": 11
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4802": {
      "levels": {
@@ -51696,7 +51833,17 @@
       }
      },
      "name": "Blackfathom Tide Priestess",
-     "spells": {}
+     "spells": {
+      "9672": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4803": {
      "levels": {
@@ -51729,145 +51876,199 @@
      "spells": {}
     },
     "4805": {
+     "levels": {},
      "name": "Blackfathom Sea Witch",
      "spells": {
-      "12544": {
-       "at": "2026-11-24",
+      "122": {
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 9,
-       "spawns": 5
+       "n": 89,
+       "spawns": 20
+      },
+      "12544": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 103,
+       "spawns": 35
+      },
+      "6136": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 150,
+       "spawns": 22
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4813": {
+     "levels": {},
      "name": "Twilight Shadowmage",
      "spells": {
-      "7645": {
-       "at": "2026-11-24",
+      "12746": {
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 47,
-       "spawns": 7
+       "n": 1,
+       "spawns": 1
+      },
+      "7645": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 53,
+       "spawns": 11
       },
       "9613": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 167,
-       "spawns": 7
+       "n": 225,
+       "spawns": 11
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4814": {
+     "levels": {},
      "name": "Twilight Elementalist",
      "spells": {
       "2609": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 3
+       "n": 11,
+       "spawns": 8
       },
       "8046": {
-       "at": "2026-11-24",
-       "build": "1.60.1",
-       "n": 3,
-       "spawns": 3
-      },
-      "8052": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
        "n": 9,
-       "spawns": 2
+       "spawns": 7
+      },
+      "8052": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 30,
+       "spawns": 10
       },
       "8056": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 15,
-       "spawns": 3
+       "n": 35,
+       "spawns": 10
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4819": {
+     "levels": {},
      "name": "Blindlight Muckdweller",
      "spells": {
       "8382": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 38,
-       "spawns": 4
+       "n": 54,
+       "spawns": 10
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4820": {
+     "levels": {},
      "name": "Blindlight Oracle",
      "spells": {
       "6063": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 2
+       "n": 12,
+       "spawns": 6
       },
       "8362": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 7,
-       "spawns": 2
+       "n": 23,
+       "spawns": 6
       },
       "9532": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 95,
-       "spawns": 4
+       "n": 167,
+       "spawns": 8
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4825": {
+     "levels": {},
      "name": "Aku'mai Snapjaw",
      "spells": {
       "8391": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 66,
-       "spawns": 10
+       "n": 119,
+       "spawns": 20
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4827": {
+     "levels": {},
      "name": "Deep Pool Threshfin",
      "spells": {
       "3604": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 8,
-       "spawns": 3
+       "n": 19,
+       "spawns": 7
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4829": {
+     "levels": {},
      "name": "Aku'mai",
      "spells": {
       "3490": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 4,
-       "spawns": 1
+       "n": 8,
+       "spawns": 2
       },
       "3815": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 1
+       "n": 12,
+       "spawns": 2
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4832": {
+     "levels": {},
      "name": "Twilight Lord Kelris",
      "spells": {
       "8399": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 1
+       "n": 17,
+       "spawns": 2
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "4844": {
      "levels": {
@@ -52604,21 +52805,25 @@
      "spells": {}
     },
     "4978": {
+     "levels": {},
      "name": "Aku'mai Servant",
      "spells": {
       "8398": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 18,
-       "spawns": 2
+       "n": 38,
+       "spawns": 4
       },
       "865": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 9,
-       "spawns": 2
+       "n": 24,
+       "spawns": 4
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "5052": {
      "levels": {
@@ -54939,7 +55144,7 @@
     "5798": {
      "levels": {
       "25": {
-       "at": 1795890568,
+       "at": 1796591869,
        "v": {
         "class": "WARRIOR",
         "n": "Thora Feathermoon",
@@ -54957,7 +55162,7 @@
     "5799": {
      "levels": {
       "24": {
-       "at": 1795890567,
+       "at": 1796591869,
        "v": {
         "class": "WARRIOR",
         "n": "Hannah Bladeleaf",
@@ -54975,7 +55180,7 @@
     "5800": {
      "levels": {
       "24": {
-       "at": 1795890567,
+       "at": 1796591869,
        "v": {
         "class": "WARRIOR",
         "n": "Marcus Bel",
@@ -56195,6 +56400,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "35": {
+       "at": 1796592032,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Strength of Earth Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Thousand Needles"
        }
       },
       "37": {
@@ -57656,21 +57872,25 @@
      "spells": {}
     },
     "6243": {
+     "levels": {},
      "name": "Gelihast",
      "spells": {
       "6533": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 1
+       "n": 12,
+       "spawns": 2
       },
       "7165": {
-       "at": "2026-11-24",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 1
+       "n": 7,
+       "spawns": 2
       }
-     }
+     },
+     "zones": [
+      "Blackfathom Deeps"
+     ]
     },
     "6244": {
      "levels": {
@@ -62552,10 +62772,10 @@
      "name": "Dreaming Whelp",
      "spells": {
       "20821": {
-       "at": "2026-11-27",
+       "at": "2026-12-06",
        "build": "1.60.1",
-       "n": 1,
-       "spawns": 1
+       "n": 3,
+       "spawns": 2
       }
      },
      "zones": [
@@ -63555,7 +63775,7 @@
     "7763": {
      "levels": {
       "48": {
-       "at": 1795399832,
+       "at": 1796592090,
        "v": {
         "armor": 2907,
         "class": "WARRIOR",
@@ -63760,9 +63980,12 @@
     "7824": {
      "levels": {
       "55": {
-       "at": 1796512334,
+       "at": 1796592150,
        "v": {
+        "armor": 3292,
         "class": "WARRIOR",
+        "dmax": 523.7,
+        "dmin": 394.97,
         "n": "Bulkrek Ragefist",
         "rk": "ELITE",
         "run": 8,
@@ -64242,7 +64465,7 @@
     "8020": {
      "levels": {
       "55": {
-       "at": 1796500607,
+       "at": 1796582944,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -64263,7 +64486,7 @@
     "8021": {
      "levels": {
       "50": {
-       "at": 1796101532,
+       "at": 1796582943,
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
@@ -64283,7 +64506,7 @@
     "8115": {
      "levels": {
       "50": {
-       "at": 1796500499,
+       "at": 1796582921,
        "v": {
         "armor": 1539,
         "class": "MAGE",
@@ -64826,6 +65049,17 @@
     },
     "8376": {
      "levels": {
+      "1": {
+       "at": 1796581183,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mechanical Chicken",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "13": {
        "at": 1796304163,
        "v": {
@@ -66902,6 +67136,17 @@
         "z": "The Barrens"
        }
       },
+      "22": {
+       "at": 1796591497,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sprite Darter Hatchling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "35": {
        "at": 1796013808,
        "v": {
@@ -66969,7 +67214,7 @@
        }
       },
       "50": {
-       "at": 1796189664,
+       "at": 1796583766,
        "v": {
         "class": "WARRIOR",
         "n": "Sprite Darter Hatchling",
