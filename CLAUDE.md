@@ -85,6 +85,14 @@ and release commands for people; this file is how we work on it.
   `C_ChatInfo.SendAddonMessage(prefix, text, "CHANNEL", GetChannelName(name))`
   returned 0 (Success) in game. Gander joins its channel with
   `JoinTemporaryChannel`. Untested on Classic Era.
+- Don't remember a window as open from its event. Plunder kept "the mail
+  window is open" from `MAIL_SHOW` until `MAIL_CLOSED`, and on Forever it
+  still said so with no mailbox open (seen in game, 6 Dec 2026; which of the
+  two events misbehaved isn't known). Ask the game at the moment it matters:
+  `C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.MailInfo)`
+  (also `Merchant`, `Banker`, `Auctioneer`; in both games' documentation,
+  not yet seen in game). Blizzard's own windows open and close from
+  `PLAYER_INTERACTION_MANAGER_FRAME_SHOW` and `_HIDE` in both games.
 - The boss-fight check is `C_InstanceEncounter.IsEncounterInProgress` on
   Forever and the global `IsEncounterInProgress` on Classic Era.
 
