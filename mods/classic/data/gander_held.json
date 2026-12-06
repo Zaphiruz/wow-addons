@@ -272,6 +272,274 @@
    "received": "2026-12-06",
    "sender": "a783494ffd8a",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "11870": {
+     "levels": {
+      "50": {
+       "at": 1796573333,
+       "v": {
+        "dmax": 942.51,
+        "dmin": 710.67
+       }
+      }
+     },
+     "name": "Archibald",
+     "spells": {}
+    },
+    "256418": {
+     "levels": {
+      "42": {
+       "at": 1796522264,
+       "v": {
+        "armor": 2262,
+        "dmax": 119.16,
+        "dmin": 89.84
+       }
+      }
+     },
+     "name": "Krom'rosh",
+     "spells": {}
+    },
+    "256438": {
+     "levels": {
+      "39": {
+       "at": 1796492135,
+       "v": {
+        "dmax": 99.4,
+        "dmin": 74.97
+       }
+      }
+     },
+     "name": "Halligan Turner",
+     "spells": {}
+    },
+    "256655": {
+     "levels": {
+      "38": {
+       "at": 1796494348,
+       "v": {
+        "dmax": 83.8,
+        "dmin": 63.2
+       }
+      }
+     },
+     "name": "Gorg",
+     "spells": {}
+    },
+    "256675": {
+     "levels": {
+      "38": {
+       "at": 1796522327,
+       "v": {
+        "dmax": 83.8,
+        "dmin": 63.2
+       }
+      }
+     },
+     "name": "Innkeeper Toka",
+     "spells": {}
+    },
+    "256710": {
+     "levels": {
+      "39": {
+       "at": 1796522417,
+       "v": {
+        "dmax": 63.1,
+        "dmin": 47.59
+       }
+      }
+     },
+     "name": "Tran'gul",
+     "spells": {}
+    },
+    "258963": {
+     "levels": {
+      "36": {
+       "at": 1796491841,
+       "v": {
+        "dmax": 79.22,
+        "dmin": 59.72
+       }
+      }
+     },
+     "name": "Hurley",
+     "spells": {}
+    },
+    "259158": {
+     "levels": {
+      "38": {
+       "at": 1796490640,
+       "v": {
+        "dmax": 92.18,
+        "dmin": 69.52
+       }
+      }
+     },
+     "name": "Fuzzle",
+     "spells": {}
+    },
+    "263071": {
+     "levels": {
+      "42": {
+       "at": 1796494186,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Blademaster Kaijo",
+     "spells": {}
+    },
+    "263316": {
+     "levels": {
+      "35": {
+       "at": 1796488829,
+       "v": {
+        "dmax": 77.32,
+        "dmin": 58.31
+       }
+      }
+     },
+     "name": "Picked Carcass",
+     "spells": {}
+    },
+    "3381": {
+     "levels": {
+      "13": {
+       "at": 1796574245,
+       "v": {
+        "run": 8
+       }
+      }
+     },
+     "name": "Southsea Brigand",
+     "spells": {}
+    },
+    "3388": {
+     "levels": {
+      "32": {
+       "at": 1796574232,
+       "v": {
+        "armor": 1283,
+        "class": "WARRIOR",
+        "dmax": 71.38,
+        "dmin": 53.82,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      }
+     },
+     "name": "Mahren Skyseer",
+     "spells": {}
+    },
+    "4556": {
+     "levels": {
+      "30": {
+       "at": 1796574985,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Gordon Wendham",
+     "spells": {}
+    },
+    "4603": {
+     "levels": {
+      "30": {
+       "at": 1796524132,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Nicholas Atwood",
+     "spells": {}
+    },
+    "5624": {
+     "levels": {
+      "55": {
+       "at": 1796574989,
+       "v": {
+        "dmax": 149.63,
+        "dmin": 112.85
+       }
+      }
+     },
+     "name": "Undercity Guardian",
+     "spells": {}
+    },
+    "5894": {
+     "levels": {
+      "22": {
+       "at": 1796573738,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Silverpine Forest"
+       }
+      }
+     },
+     "name": "Corrupt Minor Manifestation of Water",
+     "spells": {}
+    },
+    "5895": {
+     "levels": {
+      "22": {
+       "at": 1796573728,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Silverpine Forest"
+       }
+      }
+     },
+     "name": "Minor Manifestation of Water",
+     "spells": {}
+    },
+    "7007": {
+     "levels": {
+      "22": {
+       "at": 1796573759,
+       "v": {
+        "armor": 754,
+        "class": "PALADIN",
+        "dmax": 47.33,
+        "dmin": 35.7,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Silverpine Forest"
+       }
+      }
+     },
+     "name": "Tiev Mordune",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-06",
+   "sender": "acd0d078eb62",
+   "spells": {}
   }
  ],
  "seen": [
@@ -351,7 +619,8 @@
   "0bcbb5664498569a",
   "a0fa4ec9953dd4e1",
   "def6367b78540298",
-  "e77b5971d451f961"
+  "e77b5971d451f961",
+  "10b7aa5f196fd5be"
  ],
  "version": 1
 }
