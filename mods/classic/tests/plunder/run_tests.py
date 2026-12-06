@@ -325,6 +325,11 @@ function widget(kind, name, parent, template)
   function w:ClearAllPoints() self.point = nil end
   function w:GetPoint() local p = self.point or { "CENTER", nil, "CENTER", 0, 0 }; return p[1], p[2], p[3], p[4], p[5] end
   function w:EnableMouse(v) self.mouse = not not v end
+  w.scale = 1
+  function w:SetScale(v) assert(type(v) == "number" and v > 0, "a scale of " .. tostring(v)); self.scale = v end
+  function w:GetScale() return self.scale end
+  function w:SetSize(x, y) self.width, self.height = x, y end
+  function w:GetHeight() return self.height end
   function w:StartMoving() self.moving = true end
   function w:StopMovingOrSizing() self.moving = false end
   function w:Click(button)
@@ -1087,6 +1092,87 @@ SCENARIOS = {
   login(saved)
   local point, _, _, x, y = PlunderToasts:GetPoint()
   ok(point == "TOPLEFT" and x == 40 and y == -300, tostring(point) .. " " .. tostring(x) .. " " .. tostring(y))
+''',
+"the Size dropdown makes the toasts bigger and smaller, and shows two samples": r'''
+  login()
+  ok(PlunderDB.toastSize == 100 and PlunderToasts.scale == 1, "100% to start with: " .. tostring(PlunderToasts.scale))
+  panel():Show()
+  ok(panel().toastSize:GetText() == "100%", panel().toastSize:GetText())
+  getLoot(2589)
+  panel().toastSize:Click()
+  ok(list(menu()) == "75% | 100% | 125% | 150% | 175% | 200%", list(menu()))
+  choose("150%")
+  ok(PlunderDB.toastSize == 150 and PlunderToasts.scale == 1.5, tostring(PlunderDB.toastSize) .. " " .. tostring(PlunderToasts.scale))
+  ok(panel().toastSize:GetText() == "150%", panel().toastSize:GetText())
+  ok(#toasts() == 2 and toasts()[1] == "[A sample of loot] x2" and coinToasts()[2] == "12(silver) 40(copper)",
+    "two samples, in place of what was there: " .. list(coinToasts()))
+  panel().toastSize:Click()
+  choose("75%")
+  ok(PlunderToasts.scale == 0.75 and #toasts() == 2, "the samples don't pile up: " .. list(toasts()))
+  local saved = PlunderDB
+  login(saved)
+  ok(PlunderToasts.scale == 0.75, "kept over a /reload: " .. tostring(PlunderToasts.scale))
+  panel():Show()
+  ok(panel().toastSize:GetText() == "75%", panel().toastSize:GetText())
+''',
+"Lines at once sets how many toasts show": r'''
+  login()
+  ok(PlunderDB.toastLines == 6 and PlunderToasts.height == 120, "six to start with: " .. tostring(PlunderToasts.height))
+  for i = 2, 9 do getLoot(2589, i) end
+  ok(list(toasts()) == "[Linen Cloth] x4 | [Linen Cloth] x5 | [Linen Cloth] x6 | [Linen Cloth] x7 | [Linen Cloth] x8 | [Linen Cloth] x9", list(toasts()))
+  panel():Show()
+  ok(panel().toastLines:GetText() == "6", panel().toastLines:GetText())
+  panel().toastLines:Click()
+  ok(list(menu()) == "3 | 4 | 5 | 6 | 7 | 8 | 9 | 10", list(menu()))
+  choose("3")
+  ok(PlunderDB.toastLines == 3 and PlunderToasts.height == 60 and panel().toastLines:GetText() == "3", tostring(PlunderToasts.height))
+  ok(#toasts() == 2, "the samples: " .. list(toasts()))
+  for i = 2, 9 do getLoot(2589, i) end
+  ok(list(toasts()) == "[Linen Cloth] x7 | [Linen Cloth] x8 | [Linen Cloth] x9", "the newest three: " .. list(toasts()))
+  panel().toastLines:Click()
+  choose("10")
+  for i = 2, 13 do getLoot(2589, i) end
+  ok(#toasts() == 10 and toasts()[10] == "[Linen Cloth] x13" and PlunderToasts.height == 200, list(toasts()))
+  local saved = PlunderDB
+  login(saved)
+  ok(PlunderToasts.height == 200, "kept over a /reload")
+  for i = 2, 13 do getLoot(2589, i) end
+  ok(#toasts() == 10, list(toasts()))
+''',
+"a size or a number of lines that isn't one of the choices goes back to the usual": r'''
+  login({ toastSize = 37, toastLines = 99 })
+  ok(PlunderDB.toastSize == 100 and PlunderDB.toastLines == 6 and PlunderToasts.scale == 1, tostring(PlunderDB.toastSize) .. " " .. tostring(PlunderDB.toastLines))
+  login({ toastSize = "big", toastLines = 4.5 })
+  ok(PlunderDB.toastSize == 100 and PlunderDB.toastLines == 6, tostring(PlunderDB.toastSize) .. " " .. tostring(PlunderDB.toastLines))
+  login({ toastSize = 200, toastLines = 3 })
+  ok(PlunderDB.toastSize == 200 and PlunderDB.toastLines == 3 and PlunderToasts.scale == 2 and PlunderToasts.height == 60, "the ends of both lists are kept")
+  login({ toastSize = 75, toastLines = 10 })
+  ok(PlunderDB.toastSize == 75 and PlunderDB.toastLines == 10, "and the other ends")
+  login({ toastLines = 2 })
+  ok(PlunderDB.toastLines == 6, "two is too few")
+''',
+"the toasts stay where they are on the screen when their size changes": r'''
+  login()
+  local point, _, _, x, y = PlunderToasts:GetPoint()
+  ok(point == "CENTER" and x == 320 and y == -80, "where they start")
+  panel():Show()
+  panel().toastSize:Click()
+  choose("200%")
+  point, _, _, x, y = PlunderToasts:GetPoint()
+  ok(point == "CENTER" and x == 160 and y == -40, "at twice the size the same place is half as far in the toasts' own measure: " .. x .. " " .. y)
+  panel().move:Click()
+  PlunderToasts:Drag("TOPLEFT", 30, -100)
+  ok(PlunderDB.toastAt[2] == 60 and PlunderDB.toastAt[3] == -200, "saved in the screen's measure: " .. PlunderDB.toastAt[2] .. " " .. PlunderDB.toastAt[3])
+  panel().toastSize:Click()
+  choose("100%")
+  point, _, _, x, y = PlunderToasts:GetPoint()
+  ok(point == "TOPLEFT" and x == 60 and y == -200, x .. " " .. y)
+  ok(PlunderDB.toastAt[2] == 60 and PlunderDB.toastAt[3] == -200, "and what is saved doesn't move")
+  local saved = PlunderDB
+  saved.toastSize = 125
+  login(saved)
+  point, _, _, x, y = PlunderToasts:GetPoint()
+  ok(point == "TOPLEFT" and x == 48 and y == -160, x .. " " .. y)
 ''',
 
 # ---- moving the toasts ----

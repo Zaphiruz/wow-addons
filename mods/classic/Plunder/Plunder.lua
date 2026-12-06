@@ -118,11 +118,13 @@ end
 -- Settings
 ---------------------------------------------------------------------------
 local DEFAULTS = { fast = true, open = true, toasts = true, toastMoney = true, toastGroup = false,
-                   toastQuality = 0, trade = "whisper" }
+                   toastQuality = 0, toastSize = 100, toastLines = 6, trade = "whisper" }
 local CHAR_DEFAULTS = { rolls = false, noRaid = true }
 local TRADE_MODES = { "off", "me", "whisper", "group" }
 local TRADE_LABEL = { off = "Off", me = "Print it for you", whisper = "Whisper the other player", group = "Tell your group" }
 local TOAST_QUALITY = { [0] = "Everything", "White and better", "Green and better", "Blue and better", "Purple and better" }
+local TOAST_SIZES = { 75, 100, 125, 150, 175, 200 }  -- percent of the usual size
+local TOAST_LINES = { 3, 10 }                        -- the fewest and the most toasts on screen at once
 
 local function loadSettings()
   if type(PlunderDB) ~= "table" then PlunderDB = {} end
@@ -133,6 +135,11 @@ local function loadSettings()
   end
   if not TRADE_LABEL[db.trade] then db.trade = DEFAULTS.trade end
   if not TOAST_QUALITY[db.toastQuality] then db.toastQuality = DEFAULTS.toastQuality end
+  local sized = false
+  for _, pct in ipairs(TOAST_SIZES) do sized = sized or db.toastSize == pct end
+  if not sized then db.toastSize = DEFAULTS.toastSize end
+  local lines = db.toastLines
+  if lines ~= math.floor(lines) or lines < TOAST_LINES[1] or lines > TOAST_LINES[2] then db.toastLines = DEFAULTS.toastLines end
   -- How trades were summed up before the minimap list switched that off.
   if type(db.tradeWas) ~= "string" or not TRADE_LABEL[db.tradeWas] or db.tradeWas == "off" then db.tradeWas = nil end
   if type(db.minimap) ~= "table" then db.minimap = {} end
@@ -530,7 +537,10 @@ end
 -- wording turned into patterns, so it works in any language the game is in.
 ---------------------------------------------------------------------------
 do
-  local MAX_LINES, TOAST_TIME = 6, 5
+  -- How many show at once (db.toastLines) and how big they are
+  -- (db.toastSize, a percentage) are the player's: the frame has a line
+  -- for the most there can be, and is scaled as a whole.
+  local MOST_LINES, TOAST_TIME = TOAST_LINES[2], 5
   local LINE_HEIGHT, WIDTH = 20, 320
   local COIN = "Interface\\Icons\\INV_Misc_Coin_01"
   local frame
@@ -588,8 +598,8 @@ do
   end
 
   local function render()
-    local first = math.max(1, #active - MAX_LINES + 1)
-    for i = 1, MAX_LINES do
+    local first = math.max(1, #active - db.toastLines + 1)
+    for i = 1, MOST_LINES do
       local line, toast = frame.lines[i], active[first + i - 1]
       if toast then
         line.label:SetText(toast.text)
@@ -610,7 +620,7 @@ do
   function W.toast(label, icon)
     if not frame then return end
     active[#active + 1] = { text = label, icon = icon, till = GetTime() + TOAST_TIME }
-    while #active > MAX_LINES do tremove(active, 1) end
+    while #active > db.toastLines do tremove(active, 1) end
     render()
     C_Timer.After(TOAST_TIME + 0.05, expire)
   end
@@ -646,19 +656,37 @@ do
     W.toast(line or words, not line and COIN or nil)
   end)
 
+  -- A scaled frame measures its own place in its own size, so the place
+  -- is kept in the screen's measure and divided here: the toasts stay
+  -- where they are when their size changes.
   local function place()
-    local at = db.toastAt
+    local at, scale = db.toastAt, db.toastSize / 100
     frame:ClearAllPoints()
     if at then
-      frame:SetPoint(at[1], UIParent, at[1], at[2], at[3])
+      frame:SetPoint(at[1], UIParent, at[1], at[2] / scale, at[3] / scale)
     else
-      frame:SetPoint("CENTER", UIParent, "CENTER", 320, -80)
+      frame:SetPoint("CENTER", UIParent, "CENTER", 320 / scale, -80 / scale)
     end
+  end
+
+  -- The two toasts /plunder test shows, in place of what is on screen.
+  function W.sampleToasts()
+    active = {}
+    W.toast("|cff1eff00[A sample of loot]|r x2")
+    W.toast(W.coinLine(0, 12, 40))
+  end
+
+  -- Size the toasts as the settings say; with sample, show two to see it by.
+  function W.sizeToasts(sample)
+    if not frame then return end
+    frame:SetScale(db.toastSize / 100)
+    frame:SetSize(WIDTH, db.toastLines * LINE_HEIGHT)
+    place()
+    if sample then W.sampleToasts() end
   end
 
   function W.buildToasts()
     frame = CreateFrame("Frame", "PlunderToasts", UIParent)
-    frame:SetSize(WIDTH, MAX_LINES * LINE_HEIGHT)
     frame:SetFrameStrata("MEDIUM")
     frame:SetMovable(true)
     frame:SetClampedToScreen(true)
@@ -668,9 +696,12 @@ do
     frame:SetScript("OnDragStop", function(self)
       self:StopMovingOrSizing()
       local point, _, _, x, y = self:GetPoint()
-      if type(point) == "string" and type(x) == "number" and type(y) == "number" then db.toastAt = { point, x, y } end
+      if type(point) == "string" and type(x) == "number" and type(y) == "number" then
+        local scale = db.toastSize / 100
+        db.toastAt = { point, x * scale, y * scale }
+      end
     end)
-    place()
+    W.sizeToasts()
 
     -- Shown while the toasts are being moved: a tinted box to drag.
     local handle = CreateFrame("Frame", nil, frame)
@@ -690,7 +721,7 @@ do
     end)
 
     frame.lines = {}
-    for i = 1, MAX_LINES do
+    for i = 1, MOST_LINES do
       local line = CreateFrame("Frame", nil, frame)
       line:SetSize(WIDTH, LINE_HEIGHT)
       line:SetPoint("TOPLEFT", 0, -(i - 1) * LINE_HEIGHT)
@@ -1150,6 +1181,8 @@ do
     panel.toastMoney:SetChecked(db.toastMoney)
     panel.toastGroup:SetChecked(db.toastGroup)
     panel.toastQuality:SetText(TOAST_QUALITY[db.toastQuality])
+    panel.toastSize:SetText(db.toastSize .. "%")
+    panel.toastLines:SetText(tostring(db.toastLines))
     panel.trade:SetText(TRADE_LABEL[db.trade])
     panel.minimap:SetChecked(not db.minimap.hide)
     panel.debug:SetChecked(debugging)
@@ -1202,9 +1235,39 @@ do
     panel.move = button(panel, "Move the toasts", 150, function() W.moveToasts() end)
     panel.move:SetPoint("LEFT", panel.toastQuality, "RIGHT", 16, 0)
 
-    heading(panel, "Trades", -356)
+    -- Picking either shows two sample toasts, to see the change by.
+    local size = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    size:SetPoint("TOPLEFT", 50, -346)
+    size:SetText("Size")
+    panel.toastSize = dropdown(panel, 150)
+    panel.toastSize:SetPoint("LEFT", panel.toastQuality, "LEFT", 0, -28)
+    panel.toastSize:SetScript("OnClick", function(self)
+      local choices = {}
+      for _, pct in ipairs(TOAST_SIZES) do choices[#choices + 1] = { pct, pct .. "%" } end
+      openMenu(self, choices, db.toastSize, function(pct)
+        db.toastSize = pct
+        W.sizeToasts(true)
+        refreshPanel()
+      end)
+    end)
+    local lines = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    lines:SetPoint("LEFT", panel.toastSize, "RIGHT", 16, 0)
+    lines:SetText("Lines at once")
+    panel.toastLines = dropdown(panel, 60)
+    panel.toastLines:SetPoint("LEFT", lines, "RIGHT", 8, 0)
+    panel.toastLines:SetScript("OnClick", function(self)
+      local choices = {}
+      for n = TOAST_LINES[1], TOAST_LINES[2] do choices[#choices + 1] = { n, tostring(n) } end
+      openMenu(self, choices, db.toastLines, function(n)
+        db.toastLines = n
+        W.sizeToasts(true)
+        refreshPanel()
+      end)
+    end)
+
+    heading(panel, "Trades", -384)
     local after = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    after:SetPoint("TOPLEFT", 20, -378)
+    after:SetPoint("TOPLEFT", 20, -406)
     after:SetText("After a trade, sum up what changed hands:")
     panel.trade = dropdown(panel, 190)
     panel.trade:SetPoint("LEFT", after, "RIGHT", 8, 0)
@@ -1218,15 +1281,15 @@ do
       end)
     end)
 
-    note(panel, "Automatic rolls have their own page: Automatic rolls, under Plunder in the list on the left.", 16, -414)
+    note(panel, "Automatic rolls have their own page: Automatic rolls, under Plunder in the list on the left.", 16, -442)
 
-    panel.minimap = tick(panel, "Show the minimap button", 14, -440, function(v) W.showMinimap(v) end)
-    note(panel, "Left-click it for a list that switches Plunder's parts on and off. Same as /plunder minimap.", 44, -468, WIDTH - 60)
+    panel.minimap = tick(panel, "Show the minimap button", 14, -468, function(v) W.showMinimap(v) end)
+    note(panel, "Left-click it for a list that switches Plunder's parts on and off. Same as /plunder minimap.", 44, -496, WIDTH - 60)
 
     -- Ticking the box does what /plunder debug does.
-    panel.debug = tick(panel, "Debug messages", 14, -490, function(v) switchDebug(v) end)
+    panel.debug = tick(panel, "Debug messages", 14, -518, function(v) switchDebug(v) end)
     note(panel, "Print what Plunder sees and why it holds back, in grey, in your chat window. "
-      .. "Same as /plunder debug. Stays on until you switch it off.", 44, -518, WIDTH - 60)
+      .. "Same as /plunder debug. Stays on until you switch it off.", 44, -546, WIDTH - 60)
 
     panel:SetScript("OnShow", refreshPanel)
     -- The box the toasts are dragged by goes away with the page.
@@ -1741,8 +1804,7 @@ SlashCmdList.PLUNDER = function(msg)
   elseif word == "leave" then
     leaveCommand(rest)
   elseif word == "test" then
-    W.toast("|cff1eff00[A sample of loot]|r x2")
-    W.toast(W.coinLine(0, 12, 40))
+    W.sampleToasts()
     say("two sample toasts are showing. /plunder move lets you drag them somewhere else.")
   elseif word == "move" then
     if W.moveToasts() then

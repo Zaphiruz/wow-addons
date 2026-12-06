@@ -1,5 +1,11 @@
 # Plunder changelog
 
+## 0.3.0 (2026-12-06)
+
+- The toasts have a size: a new Size dropdown on the settings page makes them 75%, 100%, 125%, 150%, 175% or 200% of what they were. Text, pictures and width grow together, and the toasts stay where you put them.
+- A new Lines at once dropdown sets how many toasts show before the oldest drops off, from 3 to 10. It was always 6.
+- Picking either one shows two sample toasts, so you see the change straight away.
+
 ## 0.2.3 (2026-12-06)
 
 - Clams, crates and pouches no longer stay closed because Plunder thinks a mail window is open that isn't. It remembered a window from the moment it opened and, on Forever, wasn't always told it had closed, so nothing was opened until a /reload. Now it asks the game each time whether you are at a vendor, bank, mailbox or auction house, and also looks whether one of those windows is on screen.
