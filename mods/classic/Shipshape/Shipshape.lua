@@ -611,6 +611,12 @@ do
   local STRIPE = 3            -- the class-coloured edge of a card
   local LEFT, RIGHT = 8, 6    -- where a card's icons start, and the room after them
   local GAP = 3               -- between one card and the next
+  local KIND_GAP = 6          -- more room between one kind of thing and the next
+  -- The order of the kinds on a card: what you cast first (on yourself, then
+  -- the buffs you give everyone), then the kinds of item, then your own items.
+  local RANK = { self = 1, others = 2 }
+  for i, kind in ipairs(ITEM_KINDS) do RANK[kind.key] = 2 + i end
+  RANK.other = 3 + #ITEM_KINDS
   local cards = {}            -- { back, stripe } for each person the window holds
   local moreBack              -- the backing of the line below
   local NAMES = 3             -- names written out in debug before "+N"
@@ -684,9 +690,9 @@ do
 
   -- What is missing right now, buff by buff and then item by item, or nil
   -- when the game won't say what buffs people have. Each is { title, icon,
-  -- count, names, who = { { unit, at, class, name, far, left } }, then what
-  -- a click does: spell and group, or item and slot }. at is a person's
-  -- place in the group, you first.
+  -- count, names, cat, who = { { unit, at, class, name, far, left } }, then
+  -- what a click does: spell and group, or item and slot }. at is a person's
+  -- place in the group, you first; cat is the category it comes from.
   local function wanted()
     local want = {}
     if UnitIsDeadOrGhost("player") then return want end
@@ -775,7 +781,7 @@ do
             if #who > NAMES then text = text .. " +" .. (#who - NAMES) end
             want[#want + 1] = { title = found.name, icon = found.icon, names = text, who = who,
                                 count = (not buff.self and #units > 1) and tostring(#who) or "",
-                                spell = found.name, group = found.group }
+                                spell = found.name, group = found.group, cat = target }
           end
         end
       end
@@ -796,6 +802,7 @@ do
       if kind and open[kind.key] and not own[id] and picked(kind.key, FOOD_GROUP[id] or id) then
         local row = itemRow(id, count, (kind.key == "weapon" and "weapon") or (kind.key == "food" and "food") or nil, mine)
         if row then
+          row.cat = kind.key
           byKind[kind.key] = byKind[kind.key] or {}
           tinsert(byKind[kind.key], row)
         end
@@ -815,7 +822,10 @@ do
         local count = itemCount(it.id)
         if picked("other", it.id) and (count > 0 or not itemName(it.id)) then
           local row = itemRow(it.id, count, it.weapon and "weapon" or nil, mine)
-          if row and count > 0 then want[#want + 1] = row end
+          if row and count > 0 then
+            row.cat = "other"
+            want[#want + 1] = row
+          end
         end
       end
     end
@@ -836,7 +846,8 @@ do
 
   -- What is missing, person by person: you first, then the group in its own
   -- order. Each block is { at, class, label, icons = { { want, who } } }. What you
-  -- use yourself (items) is in your block.
+  -- use yourself (items) is in your block. A block's icons are in the order
+  -- of their kinds, and within a kind as they were found.
   local function blocksOf(want)
     local list, byUnit = {}, {}
     for _, w in ipairs(want) do
@@ -851,8 +862,15 @@ do
           byUnit[unit] = block
           list[#list + 1] = block
         end
-        block.icons[#block.icons + 1] = { want = w, who = p }
+        block.icons[#block.icons + 1] = { want = w, who = p, nth = #block.icons + 1 }
       end
+    end
+    for _, block in ipairs(list) do
+      table.sort(block.icons, function(a, b)
+        local x, y = RANK[a.want.cat] or 99, RANK[b.want.cat] or 99
+        if x ~= y then return x < y end
+        return a.nth < b.nth
+      end)
     end
     table.sort(list, function(a, b) return a.at < b.at end)
     return list
@@ -894,7 +912,7 @@ do
   -- Put the cards on screen. Only ever called outside a fight.
   local function show(want)
     local blocks = blocksOf(want)
-    local y, used, cols, people, width = 0, 0, 0, 0, MIN_WIDTH
+    local y, used, reach, people, width = 0, 0, 0, 0, MIN_WIDTH
     for i, head in ipairs(heads) do
       local block, card = blocks[i], cards[i]
       if block and used < #icons then
@@ -906,13 +924,20 @@ do
         local wide = (head.GetUnboundedStringWidth or head.GetStringWidth)(head)
         if type(wide) == "number" then width = math.max(width, LEFT + 1 + wide + RIGHT) end
         y = y + 3 + HEAD + 1
-        local n = 0
+        -- Icons go across until a line is as long as PER_ROW of them, with
+        -- more room where one kind ends and the next begins (but never at
+        -- the start of a line).
+        local x, line, last = LEFT, 0, nil
         for _, it in ipairs(block.icons) do
           if used < #icons then
             used = used + 1
             local b, w, p = icons[used], it.want, it.who
-            place(b, LEFT + (n % PER_ROW) * STEP, y + math.floor(n / PER_ROW) * STEP)
-            n = n + 1
+            if last and w.cat ~= last then x = x + KIND_GAP end
+            if x + STEP > LEFT + PER_ROW * STEP then x, line = LEFT, line + 1 end
+            place(b, x, y + line * STEP)
+            reach = math.max(reach, x + STEP - 2)
+            x = x + STEP
+            last = w.cat
             b.icon:SetTexture(w.icon)
             -- Someone out of reach: the icon is there, but faint.
             b.icon:SetAlpha(p.far and 0.35 or 1)
@@ -938,8 +963,7 @@ do
             b:Show()
           end
         end
-        cols = math.max(cols, math.min(n, PER_ROW))
-        y = y + math.ceil(n / PER_ROW) * STEP + 2
+        y = y + (line + 1) * STEP + 2
         local r, g, b = classRGB(block.class)
         card.stripe:SetColorTexture(r, g, b, 1)
         card.stripe:Show()
@@ -970,7 +994,7 @@ do
     end
     window.want = want  -- what the icons were made from
     if used > 0 then
-      window:SetSize(math.max(width, LEFT + cols * STEP - 2 + RIGHT), y)
+      window:SetSize(math.max(width, reach + RIGHT), y)
       window:Show()
     else
       window:Hide()

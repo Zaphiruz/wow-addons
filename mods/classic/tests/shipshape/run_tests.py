@@ -582,9 +582,11 @@ local function ownerOf(b)
   ok(best, "an icon with no name over it")
   return plain(best:GetText()), bestY
 end
--- "you: Inner Fire, Touch of Weakness | Bob: Power Word: Fortitude (far)",
--- with a slash where a block's icons go on to a next line. Half a second
--- passes first.
+-- "you: Inner Fire, Touch of Weakness; Brilliant Wizard Oil | Bob: Power
+-- Word: Fortitude (far)", with a semicolon where the gap between two icons
+-- is wider than usual (one kind of thing ends and the next begins) and a
+-- slash where a block's icons go on to a next line. Half a second passes
+-- first.
 function blocks()
   advance(0.5)
   local win = ShipshapeWindow
@@ -605,8 +607,23 @@ function blocks()
       at[headY] = block
       t[#t + 1] = block
     end
-    local sep = block.words == "" and "" or (block.y ~= y and " / " or ", ")
-    block.y = y
+    local sep = ""
+    local kind = rawget(b, "tip") and b.tip.want.cat
+    ok(type(kind) == "string", "an icon that doesn't know what kind of thing it is")
+    if block.words ~= "" then
+      if block.y ~= y then
+        sep = " / "
+        ok(x == block.left, "a new line of icons doesn't start where the first did")
+      else
+        ok(x - block.x == 24 or x - block.x == 30, "two icons " .. (x - block.x) .. " apart")
+        sep = x - block.x > 24 and "; " or ", "
+        ok((sep == "; ") == (kind ~= block.kind), "a wider gap that isn't between two kinds of thing, or two kinds with no wider gap")
+      end
+    else
+      block.left = x
+    end
+    ok(x + b.width <= block.left + 8 * 24 - 2, "a line of icons is longer than eight icons")
+    block.y, block.x, block.kind = y, x, kind
     block.words = block.words .. sep .. pictured(b) .. (b.icon.alpha < 1 and " (far)" or "")
   end
   local out, low = {}, 0
@@ -2419,10 +2436,10 @@ SCENARIOS = {
   unbuff("player", "Inner Fire"); unbuff("party1", "Power Word: Fortitude")
   have(13452, 2); have(20749, 1)
   enter("party")
-  ok(blocks() == "you: Inner Fire, Brilliant Wizard Oil, Elixir of the Mongoose | Bob: Power Word: Fortitude", blocks())
+  ok(blocks() == "you: Inner Fire; Brilliant Wizard Oil; Elixir of the Mongoose | Bob: Power Word: Fortitude", blocks())
   clickIcon("you", "Elixir of the Mongoose")
   ok(lastCast() == "Elixir of the Mongoose on player" and bag[13452] == 1, lastCast())
-  ok(blocks() == "you: Inner Fire, Brilliant Wizard Oil | Bob: Power Word: Fortitude", blocks())
+  ok(blocks() == "you: Inner Fire; Brilliant Wizard Oil | Bob: Power Word: Fortitude", blocks())
   local tip = hoverIcon("you", "Brilliant Wizard Oil")
   ok(tip == "Brilliant Wizard Oil | your weapon | 1 in your bags | Click: use it on your weapon", tip)
   buff("player", "Inner Fire"); buff("party1", "Power Word: Fortitude")
@@ -2579,6 +2596,58 @@ SCENARIOS = {
   unbuff("player", "Inner Fire"); unbuff("party1", "Fear Ward")
   ok(cards() == "you 0-43 0.60 0.60 0.60 | Bob 46-89 0.60 0.60 0.60", cards())
   ok(printed() == "", printed())
+''',
+
+# ---- icons in order of what kind of thing they are -----------------------------------------
+"on your card the spells come first, yours before the group's, then what is in your bags": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR")
+  allBuffed()
+  unbuff("player", "Power Word: Fortitude"); unbuff("player", "Inner Fire"); unbuff("player", "Touch of Weakness")
+  unbuff("party1", "Power Word: Fortitude"); unbuff("party1", "Fear Ward")
+  have(13452, 1); have(20749, 1)
+  enter("party")
+  ok(blocks() == "you: Inner Fire, Touch of Weakness; Power Word: Fortitude; Brilliant Wizard Oil; Elixir of the Mongoose | Bob: Power Word: Fortitude, Fear Ward", blocks())
+  ok(rows() == "Power Word: Fortitude 2: you, Bob | Fear Ward 1: Bob | Inner Fire: you | Touch of Weakness: you | Brilliant Wizard Oil: your weapon | Elixir of the Mongoose: you",
+    "debug still says it buff by buff: " .. rows())
+  local x = {}
+  for i, title in ipairs({ "Inner Fire", "Touch of Weakness", "Power Word: Fortitude", "Brilliant Wizard Oil", "Elixir of the Mongoose" }) do
+    x[i] = iconFor("you", title).point[4]
+  end
+  ok(list(x) == "8 | 32 | 62 | 92 | 122", "six more between one kind and the next: " .. list(x))
+  ok(ShipshapeWindow.width == 150, "and the window is wide enough for them: " .. ShipshapeWindow.width)
+  clickIcon("you", "Power Word: Fortitude")
+  ok(lastCast() == "Power Word: Fortitude on player", lastCast())
+  ok(blocks() == "you: Inner Fire, Touch of Weakness; Brilliant Wizard Oil; Elixir of the Mongoose | Bob: Power Word: Fortitude, Fear Ward", "the gap goes with the kind: " .. blocks())
+''',
+"a line of icons with gaps in it still ends where eight icons would": r'''
+  priest()
+  allBuffed()
+  unbuff("player", "Inner Fire"); unbuff("player", "Touch of Weakness")
+  for _, id in ipairs(SCROLLS) do bag[id] = 1 end
+  enter("party")
+  local want = { "Inner Fire, Touch of Weakness; Scroll 01, Scroll 02, Scroll 03, Scroll 04, Scroll 05" }
+  for line = 0, 2 do
+    local t = {}
+    for i = 6 + line * 8, math.min(24, 13 + line * 8) do t[#t + 1] = format("Scroll %02d", i) end
+    want[#want + 1] = table.concat(t, ", ")
+  end
+  ok(blocks() == "you: " .. table.concat(want, " / "), blocks())
+  ok(ShipshapeWindow.width == 204 and ShipshapeWindow.height == 4 * 24 + 19, ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
+''',
+"a new kind that starts a line has no gap before it": r'''
+  priest(nil, { items = { { id = 9001 } } })
+  allBuffed()
+  unbuff("player", "Inner Fire")
+  have(20749, 1)
+  for i = 1, 7 do bag[SCROLLS[i]] = 1 end
+  enter("party")
+  ok(blocks() == "you: Inner Fire; Brilliant Wizard Oil; Scroll 01, Scroll 02, Scroll 03, Scroll 04, Scroll 05 / Scroll 06, Scroll 07", "a gap can push a kind's icons on to the next line: " .. blocks())
+  buff("player", "Inner Fire")
+  have(20749, nil)
+  have(9001, 1)
+  ok(blocks() == "you: Scroll 01, Scroll 02, Scroll 03, Scroll 04, Scroll 05, Scroll 06, Scroll 07 / Elixir number 1", "an eighth icon would fit, but not with its gap: " .. blocks())
+  ok(iconFor("you", "Elixir number 1").point[4] == 8, "and on the new line it has none")
 ''',
 
 # ---- a search box on every list -----------------------------------------------------------

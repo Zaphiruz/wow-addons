@@ -1,5 +1,10 @@
 # Shipshape changelog
 
+## 0.7.0 (2026-12-05)
+
+- The icons on your card are in order of what they are: buffs for yourself, then the group buffs you are missing, then weapon oils and stones, elixirs and flasks, protection potions, scrolls, buff food, and last your own items.
+- A slightly wider gap shows where one kind ends and the next begins.
+
 ## 0.6.0 (2026-12-05)
 
 - A new look for the window: each person is a dark card with a stripe in their class's color down its left edge, and a small gap before the next card.
