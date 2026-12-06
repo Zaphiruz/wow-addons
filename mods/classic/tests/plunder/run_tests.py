@@ -168,7 +168,8 @@ coins, cloth = function() return { kind = 2, name = "12 Copper" } end, function(
 
 -- Master loot.
 Enum = { LootMethod = { Freeforall = 0, Roundrobin = 1, Masterlooter = 2, Group = 3, Needbeforegreed = 4 },
-         TooltipDataType = { Item = 0 } }
+         TooltipDataType = { Item = 0 },
+         PlayerInteractionType = { TradePartner = 1, Merchant = 5, Banker = 8, GuildBanker = 10, MailInfo = 17, Auctioneer = 21 } }
 lootMethod, threshold = 3, 2
 C_PartyInfo = { GetLootMethod = function() return lootMethod end }
 function GetLootThreshold() return threshold end
@@ -210,6 +211,17 @@ C_Container = {
 }
 WINDOWS = { vendor = { "MERCHANT_SHOW", "MERCHANT_CLOSED" }, bank = { "BANKFRAME_OPENED", "BANKFRAME_CLOSED" },
             mail = { "MAIL_SHOW", "MAIL_CLOSED" }, auction = { "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED" } }
+-- What the game answers when asked whether you are at a vendor, a mailbox
+-- and so on. It has no answer for a trade: that is with a player.
+KINDS = { vendor = "Merchant", bank = "Banker", mail = "MailInfo", auction = "Auctioneer" }
+asks = 0
+C_PlayerInteractionManager = {
+  IsInteractingWithNpcOfType = function(kind)
+    asks = asks + 1
+    must(type(kind) == "number", "asked about a kind of window that isn't a number")
+    return windowOpen ~= nil and Enum.PlayerInteractionType[KINDS[windowOpen] or ""] == kind
+  end,
+}
 function openWindow(w) windowOpen = w; fire(WINDOWS[w][1]) end
 function closeWindow(w) windowOpen = nil; fire(WINDOWS[w][2]) end
 
@@ -685,6 +697,104 @@ SCENARIOS = {
   end
   advance(2)
   ok(list(used) == "Big-mouth Clam", "opens once they are all closed: " .. list(used))
+''',
+"a mail window that was never closed in the game's eyes doesn't keep containers shut": r'''
+  login()
+  cmd("debug")
+  fire("MAIL_SHOW")  -- and no MAIL_CLOSED ever comes: seen on Forever
+  put(0, 3, { id = 200, hasLoot = true })
+  out = {}
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(list(used) == "Big-mouth Clam", "the game says no mailbox is open: " .. list(used))
+  ok(printed():find("the mail window was marked open, but the game says it is closed", 1, true), printed())
+  put(0, 3, { id = 200, hasLoot = true })
+  out = {}
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 2 and not printed():find("marked open", 1, true), "forgotten, so it isn't said again: " .. printed())
+''',
+"a window the game says is open keeps containers shut, even when no event said so": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  for _, w in ipairs({ "vendor", "bank", "mail", "auction" }) do
+    windowOpen = w
+    fire("BAG_UPDATE_DELAYED")
+    advance(5)
+    ok(#used == 0, w .. ": " .. list(used))
+  end
+  windowOpen = nil
+  fire("PLAYER_INTERACTION_MANAGER_FRAME_HIDE", Enum.PlayerInteractionType.Auctioneer)
+  advance(2)
+  ok(list(used) == "Big-mouth Clam", "it looks again when the game says a window closed: " .. list(used))
+''',
+"the guild bank counts as the bank": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  KINDS.bank = "GuildBanker"
+  windowOpen = "bank"
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+''',
+"a window that is on screen keeps containers shut, whatever the game answers": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  for _, name in ipairs({ "MerchantFrame", "BankFrame", "MailFrame", "AuctionHouseFrame", "AuctionFrame", "TradeFrame" }) do
+    local shown = true
+    _G[name] = { IsShown = function() return shown end }
+    fire("BAG_UPDATE_DELAYED")
+    advance(5)
+    ok(#used == 0, name .. ": " .. list(used))
+    shown = false
+  end
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(list(used) == "Big-mouth Clam", list(used))
+''',
+"a game that can't be asked is believed by its events": r'''
+  C_PlayerInteractionManager = nil
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("MAIL_SHOW")
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, list(used))
+  fire("MAIL_CLOSED")
+  advance(2)
+  ok(list(used) == "Big-mouth Clam", list(used))
+''',
+"an answer the game hides, or a failing question, leaves the events believed": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("MAIL_SHOW")
+  C_PlayerInteractionManager.IsInteractingWithNpcOfType = function() return SECRET end
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, "hidden: " .. list(used))
+  C_PlayerInteractionManager.IsInteractingWithNpcOfType = function() error("not now") end
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, "failing: " .. list(used))
+  Enum.PlayerInteractionType = nil
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 0, "no kinds to ask about: " .. list(used))
+''',
+"debug says which window is in the way, and how Plunder knows": r'''
+  login()
+  ok(cmd("debug"):find("No window that stops containers opening is up.", 1, true), printed())
+  cmd("debug")
+  windowOpen = "mail"
+  ok(cmd("debug"):find("In the way of opening containers: the mail window (the game says so).", 1, true), printed())
+  cmd("debug")
+  windowOpen = nil
+  MailFrame = { IsShown = function() return true end }
+  ok(cmd("debug"):find("In the way of opening containers: the mail window (it is on screen).", 1, true), printed())
+  cmd("debug")
+  MailFrame = nil
+  openTrade(Bob)
+  ok(cmd("debug"):find("In the way of opening containers: the trade window (an event said so).", 1, true), printed())
 ''',
 "nothing is opened during a trade": r'''
   login({ trade = "off" })

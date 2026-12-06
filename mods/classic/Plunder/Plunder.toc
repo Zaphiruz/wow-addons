@@ -1,7 +1,7 @@
 ## Interface: 11509, 16001
 ## Title: Plunder
 ## Notes: Looting without the fuss: loot goes straight to your bags, clams and crates open by themselves, your loot shows on screen, group rolls follow your rules, and trades are summed up.
-## Version: 0.2.2
+## Version: 0.2.3
 ## X-Curse-Project-ID: 1852442
 ## SavedVariables: PlunderDB
 ## SavedVariablesPerCharacter: PlunderCharDB

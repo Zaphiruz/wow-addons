@@ -333,7 +333,19 @@ do
   local OPEN_WAIT, RETRY_WAIT, POLL = 0.5, 2, 1  -- seconds
   local MAX_TRIES = 2
   local BAGS = 4
-  local windows = {}  -- the windows that are open, by name
+  local windows = {}  -- the windows an event said are open, by name
+  -- The windows that change what using a bag item does. kinds are the
+  -- game's names for being at one (Enum.PlayerInteractionType), frames are
+  -- Blizzard's windows for it. A trade is with a player, so the game has no
+  -- answer for it: its events and its window are all there is.
+  local WINDOWS = {
+    { name = "vendor", kinds = { "Merchant" }, frames = { "MerchantFrame" } },
+    { name = "bank", kinds = { "Banker", "CharacterBanker", "AccountBanker", "GuildBanker" },
+      frames = { "BankFrame", "GuildBankFrame" } },
+    { name = "mail", kinds = { "MailInfo" }, frames = { "MailFrame" } },
+    { name = "auction", kinds = { "Auctioneer" }, frames = { "AuctionHouseFrame", "AuctionFrame" } },
+    { name = "trade", kinds = {}, frames = { "TradeFrame" } },
+  }
   local tried = {}    -- "bag:slot:item" -> { n = times it was used, count = its stack then, said }
   local waiting = false
   local scanTip
@@ -400,11 +412,56 @@ do
     end
   end
 
+  -- Does the game say you are at one of these kinds of window? The second
+  -- result is whether it answered at all.
+  local function atOne(kinds)
+    local ask = C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType
+    local types = Enum and Enum.PlayerInteractionType
+    if not ask or type(types) ~= "table" then return false, false end
+    local answered = false
+    for _, kind in ipairs(kinds) do
+      if types[kind] ~= nil then
+        local ok, yes = pcall(ask, types[kind])
+        if ok and not isSecret(yes) then
+          answered = true
+          if yes == true then return true, true end
+        end
+      end
+    end
+    return false, answered
+  end
+
+  local function onScreen(frames)
+    for _, name in ipairs(frames) do
+      local f = _G[name]
+      if type(f) == "table" and f.IsShown and f:IsShown() then return true end
+    end
+    return false
+  end
+
+  -- The window that is in the way, and how Plunder knows. The game is
+  -- asked each time: MAIL_SHOW came without a MAIL_CLOSED on Forever (seen
+  -- in game), and a window remembered from its event alone then stopped
+  -- everything until a /reload. An event is only believed while the game
+  -- can't say otherwise.
+  function W.windowUp()
+    for _, w in ipairs(WINDOWS) do
+      local yes, answered = atOne(w.kinds)
+      if yes then return w.name, "the game says so" end
+      if onScreen(w.frames) then return w.name, "it is on screen" end
+      if windows[w.name] then
+        if not answered then return w.name, "an event said so" end
+        windows[w.name] = nil
+        dbg("the %s window was marked open, but the game says it is closed", w.name)
+      end
+    end
+  end
+
   -- Why nothing can be opened right now, and whether to look again by
   -- itself (true) or wait for the game to say it's over.
   local function blocked()
     if InCombatLockdown() then return "you're in a fight" end
-    local window = next(windows)
+    local window = W.windowUp()
     if window then return "the " .. window .. " window is open" end
     if UnitIsDeadOrGhost("player") then return "you're dead", true end
     if (UnitCastingInfo and UnitCastingInfo("player")) or (UnitChannelInfo and UnitChannelInfo("player"))
@@ -456,6 +513,7 @@ do
   window("mail", "MAIL_SHOW", "MAIL_CLOSED")
   window("auction", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED")
   window("trade", "TRADE_SHOW", "TRADE_CLOSED")
+  on("PLAYER_INTERACTION_MANAGER_FRAME_HIDE", function() W.lookSoon() end)
   on("BAG_UPDATE_DELAYED", function()
     forget()  -- now, while the slot it left is still empty
     W.lookSoon()
@@ -1657,6 +1715,12 @@ function switchDebug(on)
   say("The game's Auto Loot is %s. Fast loot %s, opening %s, toasts %s, automatic rolls %s, trade summary: %s.",
     W.autoLootOn() and "on" or "off", db.fast and "on" or "off", db.open and "on" or "off",
     db.toasts and "on" or "off", cdb.rolls and "on" or "off", TRADE_LABEL[db.trade]:lower())
+  local window, how = W.windowUp()
+  if window then
+    say("In the way of opening containers: the %s window (%s).", window, how)
+  else
+    say("No window that stops containers opening is up.")
+  end
 end
 
 SLASH_PLUNDER1 = "/plunder"

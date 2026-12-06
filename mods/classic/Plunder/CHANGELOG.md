@@ -1,5 +1,10 @@
 # Plunder changelog
 
+## 0.2.3 (2026-12-06)
+
+- Clams, crates and pouches no longer stay closed because Plunder thinks a mail window is open that isn't. It remembered a window from the moment it opened and, on Forever, wasn't always told it had closed, so nothing was opened until a /reload. Now it asks the game each time whether you are at a vendor, bank, mailbox or auction house, and also looks whether one of those windows is on screen.
+- `/plunder debug` says which window is in the way of opening, and how Plunder knows.
+
 ## 0.2.2 (2026-12-06)
 
 - Clams and crates no longer stop opening after the first two. Plunder counted its tries by bag slot and never started again, so the third clam to land in the same slot stayed closed until a loading screen. The same happened to a stack: only two of it were opened.
