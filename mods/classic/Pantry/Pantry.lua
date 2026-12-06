@@ -1,6 +1,7 @@
 -- Pantry: keeps you stocked. You list the things you want in your bags and
 -- how many of each; when a merchant window opens Pantry buys what is short,
--- and when you walk into town it tells you what is running low.
+-- and when you walk into town it tells you what is running low. The list is
+-- in Pantry's own window, which the minimap button and /pantry open.
 local ADDON = ...
 
 local MAX_ITEMS = 50        -- things the list holds
@@ -8,12 +9,15 @@ local MAX_KEEP = 9999       -- the most of one thing you can ask to keep
 local CARD_ROWS = 6         -- things the notice names before "and N more"
 local SHOWN = 10            -- seconds the notice stays on screen
 local LOGIN_WAIT = 5        -- seconds after logging in before looking at the bags
-local DEFAULT_AT = { "TOP", 0, -180 }
+local DEFAULT_AT = { "TOP", 0, -180 }    -- where the notice starts
+local DEFAULT_WIN = { "CENTER", 0, 0 }   -- where the window starts
 
 local db, cdb               -- PantryDB (the account's), PantryCharDB (this character's)
 local debugging = false
 local ready = false         -- set once logging in has gone through
+local level = 1             -- your character's level
 local panel, panelCategory, panelError
+local windowError
 local W = {}                -- what one part of the file needs from a later one
 
 local function say(fmt, ...) print("|cffe6c15aPantry|r: " .. format(fmt, ...)) end
@@ -64,6 +68,17 @@ local function nameOf(id)
   requestItem(id)
   return "item " .. id
 end
+-- The level an item asks for: the game's own answer, or ours until the game
+-- has loaded the item.
+local function needLevel(id, ours)
+  local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+  if get then
+    local _, _, _, _, need = get(id)
+    if type(need) == "number" then return need end
+  end
+  requestItem(id)
+  return ours
+end
 
 -- Empty slots in your ordinary bags. A quiver, a soul bag or a herb bag
 -- only takes its own kind of thing, so those aren't counted.
@@ -96,6 +111,69 @@ local function listed(t)
 end
 
 ---------------------------------------------------------------------------
+-- Lines: things that come in better versions as you level
+---------------------------------------------------------------------------
+-- Each line is one kind of thing from its weakest version to its best, with
+-- the level each asks for (the game's own answer is used when it has one).
+-- Item numbers and levels are from Wowhead, the same in Classic Era and
+-- Forever. The last two lines are Forever's own, made by cooking.
+local FOOD = { 1, 5, 15, 25, 35, 45 }
+local AMMO = { 1, 10, 25, 40 }
+local LINES = {
+  { levels = FOOD, 159, 1179, 1205, 1708, 1645, 8766 },               -- water
+  { levels = FOOD, 4540, 4541, 4542, 4544, 4601, 8950 },              -- bread
+  { levels = FOOD, 117, 2287, 3770, 3771, 4599, 8952 },               -- meat
+  { levels = FOOD, 2070, 414, 422, 1707, 3927, 8932 },                -- cheese
+  { levels = FOOD, 787, 4592, 4593, 4594, 21552, 8957 },              -- fish
+  { levels = FOOD, 4536, 4537, 4538, 4539, 4602, 8953 },              -- fruit
+  { levels = FOOD, 4604, 4605, 4606, 4607, 4608, 8948 },              -- mushrooms
+  { levels = AMMO, 2512, 2515, 3030, 11285 },                         -- arrows
+  { levels = AMMO, 2516, 2519, 3033, 11284 },                         -- bullets
+  { levels = FOOD, 249865, 249866, 249867, 249868, 249869, 249870 },  -- tea
+  { levels = FOOD, 249871, 249872, 249873, 249874, 249875, 249876 },  -- smoothies
+}
+local lineOf = {}  -- item number -> { line, place in it }
+for _, line in ipairs(LINES) do
+  for i, id in ipairs(line) do lineOf[id] = { line = line, index = i } end
+end
+
+-- The part of its line a thing on the list stands for: from the version
+-- you listed up to the best one your level allows. Returns the line, the
+-- place of the listed version and the place of the best. Nothing for a
+-- thing with no line, or with moving up switched off.
+local function span(it)
+  local at = db.up and lineOf[it.id]
+  if not at then return nil end
+  local line, top = at.line, at.index
+  for j = #line, at.index + 1, -1 do
+    if needLevel(line[j], line.levels[j]) <= level then
+      top = j
+      break
+    end
+  end
+  return line, at.index, top
+end
+
+-- The version of a thing on the list that Pantry keeps you in now.
+local function current(it)
+  local line, _, top = span(it)
+  return line and line[top] or it.id
+end
+
+-- At a merchant (sells: item number -> place on their list): the best
+-- version they sell, and how many you have of it or of a better one.
+local function atMerchant(it, sells)
+  local line, from, top = span(it)
+  if not line then return sells[it.id] and it.id, itemCount(it.id) end
+  local have = 0
+  for j = top, from, -1 do
+    have = have + itemCount(line[j])
+    if sells[line[j]] then return line[j], have end
+  end
+  return nil, have
+end
+
+---------------------------------------------------------------------------
 -- Settings and the list
 ---------------------------------------------------------------------------
 local function bool(v, default)
@@ -109,6 +187,14 @@ local function whole(v, lo, hi, default)
   return v
 end
 local function clampKeep(v) return math.max(0, math.min(MAX_KEEP, math.floor(v))) end
+-- Where a frame sits: { point, x, y, the screen's point it hangs from }.
+local function place(v, default)
+  if type(v) == "table" and type(v[1]) == "string" and type(v[2]) == "number" and type(v[3]) == "number"
+     and (v[4] == nil or type(v[4]) == "string") then
+    return v
+  end
+  return { default[1], default[2], default[3] }
+end
 
 local function loadSettings()
   if type(PantryDB) ~= "table" then PantryDB = {} end
@@ -117,64 +203,99 @@ local function loadSettings()
   db.debug = db.debug == true
   db.buy = bool(db.buy, true)
   db.tell = bool(db.tell, true)
+  db.up = bool(db.up, true)                    -- buy the better version when your level allows
   db.pct = whole(db.pct, 0, 100, 100)          -- an item is low below this share of what you keep
   db.limit = whole(db.limit, 0, 999999, 0)     -- gold spent at one merchant at most; 0: no limit
   db.floor = whole(db.floor, 0, 999999, 0)     -- gold never spent
-  local at = db.at
-  if not (type(at) == "table" and type(at[1]) == "string" and type(at[2]) == "number" and type(at[3]) == "number") then
-    db.at = { DEFAULT_AT[1], DEFAULT_AT[2], DEFAULT_AT[3] }
-  end
-  -- The list: { id, keep } for each thing, in the order they were added.
+  db.at = place(db.at, DEFAULT_AT)
+  db.win = place(db.win, DEFAULT_WIN)
+  if type(db.minimap) ~= "table" then db.minimap = {} end
+  if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
+  if type(db.minimap.angle) ~= "number" then db.minimap.angle = 200 end  -- left, a little below the middle
+  -- The list: { id, keep, buy } for each thing, in the order they were
+  -- added. buy is "always", "low" (only once it is low) or "never".
   local items, seen = {}, {}
   for _, it in ipairs(type(cdb.items) == "table" and cdb.items or {}) do
     if type(it) == "table" and type(it.id) == "number" and it.id > 0 and it.id == math.floor(it.id)
        and type(it.keep) == "number" and it.keep == it.keep and not seen[it.id] and #items < MAX_ITEMS then
       seen[it.id] = true
-      items[#items + 1] = { id = it.id, keep = clampKeep(it.keep) }
+      items[#items + 1] = { id = it.id, keep = clampKeep(it.keep),
+                            buy = (it.buy == "low" or it.buy == "never") and it.buy or "always" }
     end
   end
   cdb.items = items
   debugging = db.debug
 end
 
+-- Bring the settings page and the window up to date.
+local function refresh()
+  W.refreshPage()
+  W.refreshWindow()
+end
+
+-- One of the switches the window and the settings page share.
+local function setSwitch(key, on)
+  db[key] = on and true or false
+  refresh()
+end
+
+-- Where an item is on the list. With moving up on, another version of the
+-- same kind of thing stands for it: the third answer says it was that.
 local function find(id)
   for i, it in ipairs(cdb.items) do
     if it.id == id then return i, it end
+  end
+  local at = db.up and lineOf[id]
+  if not at then return nil end
+  for i, it in ipairs(cdb.items) do
+    local other = lineOf[it.id]
+    if other and other.line == at.line then return i, it, true end
   end
 end
 
 -- Put an item on the list, or change how many of it to keep. With no
 -- number a new item is kept by the stack. Returns what to say.
 local function addItem(id, keep)
-  local _, it = find(id)
+  local _, it, kin = find(id)
   if it then
     if keep then it.keep = keep end
   else
     if #cdb.items >= MAX_ITEMS then return format("the list is full (%d items). Take one off first.", MAX_ITEMS) end
-    it = { id = id, keep = keep or itemStack(id) or 20 }
+    it = { id = id, keep = keep or itemStack(id) or 20, buy = "always" }
     tinsert(cdb.items, it)
   end
-  W.refreshPage()
-  return format("keeping %d %s.", it.keep, nameOf(id))
+  refresh()
+  local msg
+  if kin then
+    msg = format("keeping %d %s, which is on the list already and is the same kind of thing as %s.", it.keep, nameOf(it.id), nameOf(id))
+  else
+    msg = format("keeping %d %s.", it.keep, nameOf(it.id))
+  end
+  local now = current(it)
+  if now ~= it.id then msg = msg .. format(" At your level Pantry buys %s instead.", nameOf(now)) end
+  return msg
 end
 
 local function removeItem(id)
-  local i = find(id)
+  local i, it = find(id)
   if not i then return format("%s isn't on the list.", nameOf(id)) end
   tremove(cdb.items, i)
-  W.refreshPage()
-  return format("%s is off the list.", nameOf(id))
+  refresh()
+  return format("%s is off the list.", nameOf(it.id))
 end
 
 -- What is running low: { id, have, keep } for each thing you have less of
 -- than the share of what you keep that the settings ask for (none at 0%).
+-- A thing that moves up is counted as the version for your level.
 local function lowItems()
-  local low = {}
+  local low, seen = {}, {}
   for _, it in ipairs(cdb.items) do
-    local have = itemCount(it.id)
-    if it.keep > 0 and have * 100 < it.keep * db.pct then
-      low[#low + 1] = { id = it.id, have = have, keep = it.keep }
+    local id = current(it)
+    local have = itemCount(id)
+    if not seen[id] and it.keep > 0 and have * 100 < it.keep * db.pct then
+      low[#low + 1] = { id = id, have = have, keep = it.keep }
     end
+    seen[id] = true
   end
   return low
 end
@@ -200,28 +321,41 @@ end
 -- in the list's order, as far as the money, the settings and the bags allow.
 local function shop()
   local count = GetMerchantNumItems and GetMerchantNumItems() or 0
-  local place = {}
+  local sells = {}
   for i = 1, count do
     local id = GetMerchantItemID and GetMerchantItemID(i)
-    if type(id) == "number" and not place[id] then place[id] = i end
+    if type(id) == "number" and not sells[id] then sells[id] = i end
   end
   local budget = db.limit > 0 and db.limit * 10000 or math.huge
   local spare = (GetMoney and GetMoney() or 0) - db.floor * 10000
   local free = freeSlots()
   local spent = 0
-  local got, left, reasons = {}, {}, {}
+  local got, left, reasons, done = {}, {}, {}, {}
   for _, it in ipairs(cdb.items) do
-    local i, name, have = place[it.id], nameOf(it.id), itemCount(it.id)
+    local best = current(it)
+    local id, have = atMerchant(it, sells)
+    local i = id and sells[id]
+    local name = nameOf(id or best)
     local short = it.keep - have
+    if id and best ~= it.id then
+      dbg("%s: at level %d the best is %s; the best sold here is %s", nameOf(it.id), level, nameOf(best), name)
+    end
     if not i then
       dbg("%s: not sold here", name)
+    elseif done[id] then
+      dbg("%s: bought for another line of the list already", name)
+    elseif it.buy == "never" then
+      dbg("%s: set never to buy", name)
     elseif short <= 0 then
       dbg("%s: you have %d of %d", name, have, it.keep)
+    elseif it.buy == "low" and have * 100 >= it.keep * db.pct then
+      dbg("%s: you have %d of %d, not low enough to buy", name, have, it.keep)
     else
       local price, bundle, available, purchasable, extended = merchantItem(i)
       if type(price) ~= "number" or price <= 0 or purchasable == false or extended then
         dbg("%s: place %d, not sold for money or not for you", name, i)
       else
+        done[id] = true
         bundle = (type(bundle) == "number" and bundle >= 1) and bundle or 1
         -- Something sold one at a time can be asked for by the number, up
         -- to what the merchant gives at once. A bundle is bought the way a
@@ -236,7 +370,7 @@ local function shop()
         if type(available) == "number" and available >= 0 and goes > available then
           goes, why = available, "the merchant has no more"
         end
-        local stack = itemStack(it.id) or 1
+        local stack = itemStack(id) or 1
         local room = math.floor(free * stack / bundle)
         if goes > room then goes, why = room, "your bags are full" end
         local can = math.floor((math.min(budget, spare) - spent) / price)
@@ -293,7 +427,7 @@ do
   local function build()
     card = CreateFrame("Frame", "PantryNotice", UIParent)
     card:SetSize(WIDTH, 6 + HEAD)
-    card:SetPoint(db.at[1], UIParent, db.at[1], db.at[2], db.at[3])
+    card:SetPoint(db.at[1], UIParent, db.at[4] or db.at[1], db.at[2], db.at[3])
     card:SetFrameStrata("HIGH")
     card:SetClampedToScreen(true)
     card:SetMovable(true)
@@ -341,8 +475,10 @@ do
     card:SetScript("OnDragStop", function(self)
       self:StopMovingOrSizing()
       if not moving then return end
-      local point, _, _, x, y = self:GetPoint()
-      if type(point) == "string" and type(x) == "number" and type(y) == "number" then db.at = { point, x, y } end
+      local point, _, onScreen, x, y = self:GetPoint()
+      if type(point) == "string" and type(x) == "number" and type(y) == "number" then
+        db.at = { point, x, y, type(onScreen) == "string" and onScreen or nil }
+      end
     end)
     card:Hide()
   end
@@ -434,72 +570,272 @@ local function switchDebug(on)
   debugging = db.debug
   say("debug is %s.", debugging and "on" or "off")
   if debugging and panelError then say("no settings page: %s", panelError) end
+  if debugging and windowError then say("no window: %s", windowError) end
   if panel then panel.debug:SetChecked(debugging) end
+end
+
+---------------------------------------------------------------------------
+-- Pieces the window and the settings page are both made of
+---------------------------------------------------------------------------
+local function words(parent, text, x, y, font)
+  local s = parent:CreateFontString(nil, "ARTWORK", font or "GameFontHighlight")
+  s:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+  s:SetJustifyH("LEFT")
+  s:SetText(text)
+  return s
+end
+
+local function check(parent, text, x, y, fn, font)
+  local box = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+  box:SetSize(24, 24)
+  box:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
+  box.label = parent:CreateFontString(nil, "ARTWORK", font or "GameFontHighlight")
+  box.label:SetPoint("LEFT", box, "RIGHT", 2, 0)
+  box.label:SetText(text)
+  box:SetScript("OnClick", function(self) fn(self:GetChecked() and true or false) end)
+  return box
+end
+
+-- A box for a whole number. What is typed counts on Enter or on clicking
+-- away; anything that isn't a number puts the old one back.
+local function number(parent, width, letters, get, set)
+  local box = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+  box:SetSize(width, 20)
+  box:SetAutoFocus(false)
+  box:SetMaxLetters(letters)
+  local function apply(self)
+    local v = tonumber(self:GetText())
+    if v and v == v then set(math.floor(v)) end
+    local now = get()
+    self:SetText(now and tostring(now) or "")
+  end
+  box:SetScript("OnEnterPressed", function(self)
+    apply(self)
+    self:ClearFocus()
+  end)
+  box:SetScript("OnEditFocusLost", apply)
+  box:SetScript("OnEscapePressed", function(self)
+    local now = get()
+    self:SetText(now and tostring(now) or "")
+    self:ClearFocus()
+  end)
+  return box
+end
+
+local function setText(box, text)
+  if box:HasFocus() == true then return end  -- being typed in: left alone
+  box:SetText(text)
+end
+
+-- A few words that come up while the mouse is over a frame.
+local function hint(frame, title, ...)
+  local lines = { ... }
+  frame:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(title)
+    for _, line in ipairs(lines) do GameTooltip:AddLine(line, 1, 1, 1, true) end
+    GameTooltip:Show()
+  end)
+  frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+---------------------------------------------------------------------------
+-- The window: the switches and the list, with your bags still open
+---------------------------------------------------------------------------
+do
+  local ROWS, ROW_H, WIDTH = 8, 24, 430
+  local TOP = 74            -- from the window's top edge down to the first row
+  local BUY = { always = "Always", low = "When low", never = "Never" }
+  local NEXT = { always = "low", low = "never", never = "always" }
+  local window
+  local offset = 0          -- how far down the list the window is scrolled
+
+  -- The item on the mouse goes on the list. Returns whether there was one.
+  local function takeCursor()
+    local kind, id = GetCursorInfo()
+    if kind ~= "item" or type(id) ~= "number" then return false end
+    ClearCursor()
+    say("%s", addItem(id))
+    return true
+  end
+
+  -- Bring the window up to date. Only while it is open.
+  function W.refreshWindow()
+    local w = window
+    if not (w and w:IsVisible()) then return end
+    w.buy:SetChecked(db.buy)
+    w.tell:SetChecked(db.tell)
+    w.up:SetChecked(db.up)
+    local n = #cdb.items
+    offset = math.max(0, math.min(offset, n - ROWS))
+    for i, r in ipairs(w.rows) do
+      local it = cdb.items[offset + i]
+      if it then
+        local id = current(it)
+        r.icon:SetTexture(itemIcon(id))
+        r.name:SetText(nameOf(id) .. (id ~= it.id and " |cff808080(moved up)|r" or ""))
+        r.have:SetText(tostring(itemCount(id)))
+        setText(r.keep, tostring(it.keep))
+        r.buy:SetText(BUY[it.buy])
+        r.frame:Show()
+      else
+        r.frame:Hide()
+      end
+    end
+    w.empty:SetShown(n == 0)
+    w.range:SetText(n > 0 and format("%d to %d of %d", offset + 1, math.min(n, offset + ROWS), n) or "")
+  end
+
+  function W.buildWindow()
+    local w = CreateFrame("Frame", "PantryWindow", UIParent)
+    w:SetSize(WIDTH, TOP + ROWS * ROW_H + 38)
+    w:SetPoint(db.win[1], UIParent, db.win[4] or db.win[1], db.win[2], db.win[3])
+    w:SetFrameStrata("MEDIUM")
+    w:SetToplevel(true)
+    w:SetClampedToScreen(true)
+    w:SetMovable(true)
+    w:EnableMouse(true)
+    w:RegisterForDrag("LeftButton")
+    w:Hide()
+    tinsert(UISpecialFrames, "PantryWindow")  -- Escape closes it
+
+    local edge = w:CreateTexture(nil, "BACKGROUND")
+    edge:SetAllPoints()
+    edge:SetColorTexture(0.6, 0.5, 0.2, 1)
+    local back = w:CreateTexture(nil, "BORDER")
+    back:SetPoint("TOPLEFT", 1, -1)
+    back:SetPoint("BOTTOMRIGHT", -1, 1)
+    back:SetColorTexture(0.05, 0.05, 0.06, 0.95)
+    local title = w:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    title:SetPoint("TOPLEFT", w, "TOPLEFT", 10, -8)
+    title:SetText("Pantry")
+
+    w.close = CreateFrame("Button", nil, w, "UIPanelButtonTemplate")
+    w.close:SetSize(22, 20)
+    w.close:SetPoint("TOPRIGHT", w, "TOPRIGHT", -6, -5)
+    w.close:SetText("x")
+    w.close:SetScript("OnClick", function() w:Hide() end)
+    w.settings = CreateFrame("Button", nil, w, "UIPanelButtonTemplate")
+    w.settings:SetSize(70, 20)
+    w.settings:SetPoint("RIGHT", w.close, "LEFT", -4, 0)
+    w.settings:SetText("Settings")
+    w.settings:SetScript("OnClick", function() W.openSettings() end)
+
+    w.buy = check(w, "Buy at merchants", 8, -28, function(v) setSwitch("buy", v) end, "GameFontHighlightSmall")
+    w.tell = check(w, "Tell me in town", 146, -28, function(v) setSwitch("tell", v) end, "GameFontHighlightSmall")
+    w.up = check(w, "Move up with my level", 272, -28, function(v) setSwitch("up", v) end, "GameFontHighlightSmall")
+    hint(w.up, "Move up with my level",
+      "Water, food, arrows and bullets come in better versions as you level. With this on, Pantry buys the best one your level allows in place of the one you listed.")
+
+    words(w, "Item", 36, -58, "GameFontDisableSmall")
+    words(w, "Have", 222, -58, "GameFontDisableSmall")
+    words(w, "Keep", 268, -58, "GameFontDisableSmall")
+    words(w, "Buy", 346, -58, "GameFontDisableSmall")
+    w.empty = words(w, "Nothing yet. Pick up an item from your bags and drop it on this window.", 14, -(TOP + 6), "GameFontDisable")
+
+    w.rows = {}
+    for i = 1, ROWS do
+      local r = {}
+      local function shown() return cdb.items[offset + i] end
+      r.frame = CreateFrame("Frame", nil, w)
+      r.frame:SetSize(WIDTH - 16, ROW_H)
+      r.frame:SetPoint("TOPLEFT", w, "TOPLEFT", 8, -TOP - (i - 1) * ROW_H)
+      r.icon = r.frame:CreateTexture(nil, "ARTWORK")
+      r.icon:SetSize(18, 18)
+      r.icon:SetPoint("LEFT", r.frame, "LEFT", 2, 0)
+      r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+      r.name = r.frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      r.name:SetPoint("LEFT", r.icon, "RIGHT", 6, 0)
+      r.name:SetWidth(180)
+      r.name:SetJustifyH("LEFT")
+      r.name:SetWordWrap(false)
+      r.have = r.frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      r.have:SetPoint("LEFT", r.frame, "LEFT", 208, 0)
+      r.have:SetWidth(40)
+      r.have:SetJustifyH("CENTER")
+      r.keep = number(r.frame, 40, 4,
+        function()
+          local it = shown()
+          return it and it.keep
+        end,
+        function(v)
+          local it = shown()
+          if it then it.keep = clampKeep(v) end
+        end)
+      r.keep:SetPoint("LEFT", r.frame, "LEFT", 262, 0)
+      r.buy = CreateFrame("Button", nil, r.frame, "UIPanelButtonTemplate")
+      r.buy:SetSize(76, 20)
+      r.buy:SetPoint("LEFT", r.frame, "LEFT", 312, 0)
+      r.buy:SetScript("OnClick", function()
+        local it = shown()
+        if not it then return end
+        it.buy = NEXT[it.buy]
+        refresh()
+      end)
+      hint(r.buy, "Buy",
+        "Always: top up to your number at any merchant who sells it.",
+        "When low: only once it is low enough for the notice, then fill up to your number.",
+        "Never: not bought. Pantry still tells you when it is low.",
+        "Click to change.")
+      r.remove = CreateFrame("Button", nil, r.frame, "UIPanelButtonTemplate")
+      r.remove:SetSize(22, 20)
+      r.remove:SetPoint("LEFT", r.frame, "LEFT", 392, 0)
+      r.remove:SetText("x")
+      r.remove:SetScript("OnClick", function()
+        local it = shown()
+        if it then say("%s", removeItem(it.id)) end
+      end)
+      hint(r.remove, "Take it off the list")
+      r.frame:Hide()
+      w.rows[i] = r
+    end
+
+    w.drop = CreateFrame("Button", nil, w, "UIPanelButtonTemplate")
+    w.drop:SetSize(220, 22)
+    w.drop:SetPoint("BOTTOMLEFT", w, "BOTTOMLEFT", 8, 8)
+    w.drop:SetText("Drop an item here to add it")
+    local function dropped()
+      if not takeCursor() then say("pick up an item from your bags first, then click here with it.") end
+    end
+    w.drop:SetScript("OnClick", dropped)
+    w.drop:SetScript("OnReceiveDrag", dropped)
+    w.range = w:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    w.range:SetPoint("BOTTOMRIGHT", w, "BOTTOMRIGHT", -10, 13)
+
+    -- An item let go anywhere on the window goes on the list.
+    w:SetScript("OnReceiveDrag", takeCursor)
+    w:SetScript("OnMouseUp", takeCursor)
+    w:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    w:SetScript("OnDragStop", function(self)
+      self:StopMovingOrSizing()
+      local point, _, onScreen, x, y = self:GetPoint()
+      if type(point) == "string" and type(x) == "number" and type(y) == "number" then
+        db.win = { point, x, y, type(onScreen) == "string" and onScreen or nil }
+      end
+    end)
+    w:EnableMouseWheel(true)
+    w:SetScript("OnMouseWheel", function(_, delta)
+      offset = offset - (delta > 0 and 1 or -1)
+      W.refreshWindow()
+    end)
+    w:SetScript("OnShow", function() W.refreshWindow() end)
+    window = w
+  end
+
+  -- Open the window, or close it when it is open.
+  function W.toggleWindow()
+    if not window then
+      say("the window couldn't be made: %s", windowError or "no reason given")
+    else
+      window:SetShown(not window:IsShown())
+    end
+  end
 end
 
 ---------------------------------------------------------------------------
 -- The settings page, in Options > AddOns
 ---------------------------------------------------------------------------
 do
-  local ROWS, ROW_H = 8, 26
-  local offset = 0  -- how far down the list the page is scrolled
-
-  -- The item on the mouse goes on the list.
-  local function takeCursor()
-    local kind, id = GetCursorInfo()
-    if kind ~= "item" or type(id) ~= "number" then
-      say("pick up an item from your bags first, then click here with it.")
-      return
-    end
-    ClearCursor()
-    say("%s", addItem(id))
-  end
-
-  local function words(parent, text, x, y, font)
-    local s = parent:CreateFontString(nil, "ARTWORK", font or "GameFontHighlight")
-    s:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    s:SetJustifyH("LEFT")
-    s:SetText(text)
-    return s
-  end
-
-  local function check(parent, text, x, y, fn)
-    local box = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    box:SetSize(24, 24)
-    box:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    box.label = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    box.label:SetPoint("LEFT", box, "RIGHT", 4, 0)
-    box.label:SetText(text)
-    box:SetScript("OnClick", function(self) fn(self:GetChecked() and true or false) end)
-    return box
-  end
-
-  -- A box for a whole number. What is typed counts on Enter or on clicking
-  -- away; anything that isn't a number puts the old one back.
-  local function number(parent, width, letters, get, set)
-    local box = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-    box:SetSize(width, 20)
-    box:SetAutoFocus(false)
-    box:SetMaxLetters(letters)
-    local function apply(self)
-      local v = tonumber(self:GetText())
-      if v and v == v then set(math.floor(v)) end
-      local now = get()
-      self:SetText(now and tostring(now) or "")
-    end
-    box:SetScript("OnEnterPressed", function(self)
-      apply(self)
-      self:ClearFocus()
-    end)
-    box:SetScript("OnEditFocusLost", apply)
-    box:SetScript("OnEscapePressed", function(self)
-      local now = get()
-      self:SetText(now and tostring(now) or "")
-      self:ClearFocus()
-    end)
-    return box
-  end
-
   -- A line of words with a number box in it: "Spend at most [ ] gold".
   local function setting(parent, y, before, after, lo, hi, key)
     local lead = words(parent, before, 20, y)
@@ -512,37 +848,18 @@ do
     return box
   end
 
-  local function setText(box, text)
-    if box:HasFocus() == true then return end  -- being typed in: left alone
-    box:SetText(text)
-  end
-
   -- Bring the page up to date. Only while it is open.
   function W.refreshPage()
     local p = panel
     if not (p and p:IsVisible()) then return end
     p.buy:SetChecked(db.buy)
     p.tell:SetChecked(db.tell)
+    p.up:SetChecked(db.up)
     p.debug:SetChecked(debugging)
+    p.minimap:SetChecked(not db.minimap.hide)
     setText(p.pct, tostring(db.pct))
     setText(p.limit, tostring(db.limit))
     setText(p.floor, tostring(db.floor))
-    local n = #cdb.items
-    offset = math.max(0, math.min(offset, n - ROWS))
-    for i, r in ipairs(p.rows) do
-      local it = cdb.items[offset + i]
-      if it then
-        r.icon:SetTexture(itemIcon(it.id))
-        r.name:SetText(nameOf(it.id))
-        r.have:SetText("have " .. itemCount(it.id))
-        setText(r.keep, tostring(it.keep))
-        r.frame:Show()
-      else
-        r.frame:Hide()
-      end
-    end
-    p.empty:SetShown(n == 0)
-    p.range:SetText(n > 0 and format("%d to %d of %d", offset + 1, math.min(n, offset + ROWS), n) or "")
   end
 
   function W.buildPanel()
@@ -557,78 +874,24 @@ do
     title:SetText("Pantry")
     words(p, "Keeps you stocked: buys what is short at a merchant, and tells you in town what is running low.", 16, -42)
 
-    p.buy = check(p, "Buy what is short when a merchant opens (hold Shift to skip)", 16, -66, function(v) db.buy = v end)
-    p.tell = check(p, "Tell me when I come into town and something is running low", 16, -92, function(v) db.tell = v end)
-    p.pct = setting(p, -126, "An item is low below", "% of what I keep (100: anything short)", 0, 100, "pct")
-    p.limit = setting(p, -152, "Spend at most", "gold at one merchant (0: no limit)", 0, 999999, "limit")
-    p.floor = setting(p, -178, "Never go below", "gold", 0, 999999, "floor")
+    p.buy = check(p, "Buy what is short when a merchant opens (hold Shift to skip)", 16, -66, function(v) setSwitch("buy", v) end)
+    p.tell = check(p, "Tell me when I come into town and something is running low", 16, -92, function(v) setSwitch("tell", v) end)
+    p.up = check(p, "Buy the better version when my level allows (water, food, arrows, bullets)", 16, -118, function(v) setSwitch("up", v) end)
+    p.pct = setting(p, -152, "An item is low below", "% of what I keep (100: anything short)", 0, 100, "pct")
+    p.limit = setting(p, -178, "Spend at most", "gold at one merchant (0: no limit)", 0, 999999, "limit")
+    p.floor = setting(p, -204, "Never go below", "gold", 0, 999999, "floor")
 
     p.move = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     p.move:SetSize(140, 22)
-    p.move:SetPoint("TOPLEFT", p, "TOPLEFT", 18, -206)
+    p.move:SetPoint("TOPLEFT", p, "TOPLEFT", 18, -232)
     p.move:SetText("Move the notice")
     p.move:SetScript("OnClick", function() W.move() end)
-    p.debug = check(p, "Debug messages", 180, -205, function(v) switchDebug(v) end)
+    p.debug = check(p, "Debug messages", 180, -231, function(v) switchDebug(v) end)
+    p.minimap = check(p, "Show the minimap button", 16, -262, function(v) W.showMinimap(v) end)
 
-    local head = p:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    head:SetPoint("TOPLEFT", p, "TOPLEFT", 16, -244)
-    head:SetText("What this character keeps")
-    p.drop = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
-    p.drop:SetSize(250, 22)
-    p.drop:SetPoint("LEFT", head, "RIGHT", 16, 0)
-    p.drop:SetText("Drop an item here to add it")
-    p.drop:SetScript("OnClick", takeCursor)
-    p.drop:SetScript("OnReceiveDrag", takeCursor)
-    p.empty = words(p, "Nothing yet. Pick up an item from your bags and drop it on the button above.", 20, -276, "GameFontDisable")
+    words(p, "Your list is in Pantry's own window, so your bags can stay open while you fill it.", 20, -300)
+    words(p, "Left-click the minimap button or type /pantry to open it.", 20, -318)
 
-    p.rows = {}
-    for i = 1, ROWS do
-      local r = {}
-      r.frame = CreateFrame("Frame", nil, p)
-      r.frame:SetSize(560, ROW_H)
-      r.frame:SetPoint("TOPLEFT", p, "TOPLEFT", 16, -270 - (i - 1) * ROW_H)
-      r.icon = r.frame:CreateTexture(nil, "ARTWORK")
-      r.icon:SetSize(20, 20)
-      r.icon:SetPoint("LEFT", r.frame, "LEFT", 4, 0)
-      r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-      r.name = r.frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-      r.name:SetPoint("LEFT", r.icon, "RIGHT", 8, 0)
-      r.name:SetWidth(230)
-      r.name:SetJustifyH("LEFT")
-      r.name:SetWordWrap(false)
-      r.have = r.frame:CreateFontString(nil, "ARTWORK", "GameFontDisable")
-      r.have:SetPoint("LEFT", r.frame, "LEFT", 276, 0)
-      local label = r.frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-      label:SetPoint("LEFT", r.frame, "LEFT", 360, 0)
-      label:SetText("keep")
-      r.keep = number(r.frame, 46, 4,
-        function()
-          local it = cdb.items[offset + i]
-          return it and it.keep
-        end,
-        function(v)
-          local it = cdb.items[offset + i]
-          if it then it.keep = clampKeep(v) end
-        end)
-      r.keep:SetPoint("LEFT", label, "RIGHT", 10, 0)
-      r.remove = CreateFrame("Button", nil, r.frame, "UIPanelButtonTemplate")
-      r.remove:SetSize(70, 20)
-      r.remove:SetPoint("LEFT", r.keep, "RIGHT", 14, 0)
-      r.remove:SetText("Remove")
-      r.remove:SetScript("OnClick", function()
-        local it = cdb.items[offset + i]
-        if it then say("%s", removeItem(it.id)) end
-      end)
-      r.frame:Hide()
-      p.rows[i] = r
-    end
-    p.range = words(p, "", 20, -274 - ROWS * ROW_H, "GameFontDisableSmall")
-
-    p:EnableMouseWheel(true)
-    p:SetScript("OnMouseWheel", function(_, delta)
-      offset = offset - (delta > 0 and 1 or -1)
-      W.refreshPage()
-    end)
     p:SetScript("OnShow", function() W.refreshPage() end)
     -- Closing the settings ends a move that was started from them.
     p:SetScript("OnHide", function() W.endMove() end)
@@ -639,7 +902,7 @@ do
   end
 end
 
-local function openSettings()
+function W.openSettings()
   if not panel then
     say("there is no settings page here. /pantry help lists what you can type.")
   elseif InCombatLockdown() then
@@ -651,15 +914,111 @@ local function openSettings()
 end
 
 ---------------------------------------------------------------------------
+-- The minimap button
+---------------------------------------------------------------------------
+-- Left-click opens Pantry's window, or closes it. Right-click opens the
+-- settings. The button sits on the minimap's edge at PantryDB.minimap.angle
+-- (degrees, 0 = right, 90 = top) and can be dragged around it.
+do
+  local SPARE_ICON = "Interface\\Icons\\INV_Misc_Bag_08"
+  local button
+
+  local function put()
+    local angle = math.rad(db.minimap.angle)
+    local radius = (Minimap:GetWidth() or 140) / 2 + 5
+    button:ClearAllPoints()
+    button:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+  end
+
+  -- While dragging: keep the button on the edge, towards the mouse.
+  local function followCursor()
+    local cx, cy = Minimap:GetCenter()
+    local x, y = GetCursorPosition()
+    local scale = Minimap:GetEffectiveScale() or 1
+    if not (cx and cy and x and y) or scale == 0 then return end
+    db.minimap.angle = math.deg(math.atan2(y / scale - cy, x / scale - cx))
+    put()
+  end
+
+  local function showTip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:SetText("Pantry")
+    for _, s in ipairs({ { "buy", "Buying at merchants" }, { "tell", "Telling in town" }, { "up", "Moving up with your level" } }) do
+      if db[s[1]] then
+        GameTooltip:AddLine(s[2] .. ": on", 1, 1, 1)
+      else
+        GameTooltip:AddLine(s[2] .. ": off", 0.6, 0.6, 0.6)
+      end
+    end
+    GameTooltip:AddLine("Left-click: your list and the switches", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Right-click: settings", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Drag: move around the minimap", 0.5, 0.8, 1)
+    GameTooltip:Show()
+  end
+
+  function W.buildMinimap()
+    if type(Minimap) ~= "table" then return end
+    local b = CreateFrame("Button", "PantryMinimapButton", Minimap)
+    b:SetSize(31, 31)
+    b:SetFrameStrata("MEDIUM")
+    b:SetFrameLevel(8)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:RegisterForDrag("LeftButton")
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+    local back = b:CreateTexture(nil, "BACKGROUND")
+    back:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    back:SetSize(20, 20)
+    back:SetPoint("TOPLEFT", 7, -5)
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture(itemIcon(4540) or SPARE_ICON)  -- a hunk of bread
+    icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+    icon:SetSize(17, 17)
+    icon:SetPoint("TOPLEFT", 7, -6)
+    local border = b:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+
+    b:SetScript("OnClick", function(_, which)
+      if which == "RightButton" then
+        W.openSettings()
+      else
+        W.toggleWindow()
+      end
+    end)
+    b:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", followCursor) end)
+    b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+    b:SetScript("OnEnter", showTip)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    button = b
+    put()
+    W.showMinimap()
+  end
+
+  -- Show or hide the button: on, off, or as saved when nothing is said.
+  -- Returns whether there is a button at all.
+  function W.showMinimap(show)
+    if show ~= nil then db.minimap.hide = not show end
+    if button then button:SetShown(not db.minimap.hide) end
+    W.refreshPage()
+    return button ~= nil
+  end
+end
+
+---------------------------------------------------------------------------
 -- The slash command
 ---------------------------------------------------------------------------
 local HELP = {
-  "/pantry: open the settings",
+  "/pantry: open Pantry's window, where your list is; again closes it",
+  "/pantry settings: open the settings",
   "/pantry add <item> <number>: keep that many of an item in your bags (shift-click the item into the chat line)",
   "/pantry remove <item>: take an item off the list",
   "/pantry list: what you keep, and how many you have",
   "/pantry check: show what is running low now",
   "/pantry move: move the notice; again when you are done",
+  "/pantry minimap: hide the minimap button, or show it again",
   "/pantry debug: switch debug messages on or off",
   "/pantry help: this list",
 }
@@ -686,7 +1045,9 @@ SlashCmdList.PANTRY = function(msg)
   local word, rest = msg:match("^(%S*)%s*(.-)$")
   word = word:lower()
   if word == "" then
-    openSettings()
+    W.toggleWindow()
+  elseif word == "settings" then
+    W.openSettings()
   elseif word == "add" then
     local id, tail = typedItem(rest)
     if not id then
@@ -706,12 +1067,26 @@ SlashCmdList.PANTRY = function(msg)
       say("%s", removeItem(id))
     end
   elseif word == "list" then
-    if #cdb.items == 0 then say("nothing on the list. /pantry add or the settings page puts an item on it.") end
-    for _, it in ipairs(cdb.items) do say("%s: %d of %d", nameOf(it.id), itemCount(it.id), it.keep) end
+    if #cdb.items == 0 then say("nothing on the list. Type /pantry and drop an item on the window, or use /pantry add.") end
+    for _, it in ipairs(cdb.items) do
+      local id = current(it)
+      local name = nameOf(id)
+      if id ~= it.id then name = format("%s (up from %s)", name, nameOf(it.id)) end
+      say("%s: %d of %d", name, itemCount(id), it.keep)
+    end
   elseif word == "check" then
     if not W.notice() then say("nothing is running low.") end
   elseif word == "move" then
     W.move()
+  elseif word == "minimap" then
+    local show = db.minimap.hide
+    if not W.showMinimap(show) then
+      say("there is no minimap here to put a button on.")
+    elseif show then
+      say("the minimap button is showing.")
+    else
+      say("the minimap button is hidden. /pantry minimap brings it back.")
+    end
   elseif word == "debug" then
     switchDebug(not debugging)
   elseif word == "help" then
@@ -726,6 +1101,11 @@ end
 ---------------------------------------------------------------------------
 local resting      -- whether you are rested (in an inn or a city); nil until the game has said
 local shopped      -- this merchant visit has been dealt with
+
+local function readLevel()
+  local n = UnitLevel and UnitLevel("player")
+  if type(n) == "number" and n >= 1 then level = n end
+end
 
 local HANDLERS = {
   -- The game sends this once the window is up. Some merchants send it twice.
@@ -750,6 +1130,7 @@ local HANDLERS = {
   end,
   -- Logging in, a /reload, or a loading screen (a hearthstone, a boat).
   PLAYER_ENTERING_WORLD = function(login, reload)
+    readLevel()
     local was = resting
     resting = IsResting and IsResting() and true or false
     if login then
@@ -763,8 +1144,21 @@ local HANDLERS = {
       W.notice()
     end
   end,
-  BAG_UPDATE_DELAYED = function() W.refreshPage() end,
-  GET_ITEM_INFO_RECEIVED = function() W.refreshPage() end,
+  -- A new level, which the game names here before UnitLevel knows it. Say
+  -- which things on the list have a better version now.
+  PLAYER_LEVEL_UP = function(new)
+    local before = {}
+    for i, it in ipairs(cdb.items) do before[i] = current(it) end
+    if type(new) == "number" and new >= 1 then level = new else readLevel() end
+    dbg("level %d", level)
+    for i, it in ipairs(cdb.items) do
+      local now = current(it)
+      if now ~= before[i] then say("you can use %s now. Pantry buys it instead of %s.", nameOf(now), nameOf(before[i])) end
+    end
+    refresh()
+  end,
+  BAG_UPDATE_DELAYED = function() refresh() end,
+  GET_ITEM_INFO_RECEIVED = function() refresh() end,
 }
 
 local events = CreateFrame("Frame")
@@ -777,14 +1171,24 @@ events:SetScript("OnEvent", function(_, event, ...)
     if ... == ADDON then loadSettings() end
   elseif event == "PLAYER_LOGIN" then
     if not db then return end
-    -- The page is an extra: everything else works without it.
-    local built, err = pcall(W.buildPanel)
+    readLevel()
+    local built, err = pcall(W.buildWindow)
+    if not built then windowError = tostring(err) end
+    -- The page and the minimap button are extras: everything else works without them.
+    built, err = pcall(W.buildPanel)
     if not built then panelError = tostring(err) end
-    for _, it in ipairs(cdb.items) do nameOf(it.id) end  -- asks the game for the names it doesn't have
+    built, err = pcall(W.buildMinimap)
+    if not built then dbg("no minimap button: %s", tostring(err)) end
+    -- Asks the game for the names and levels it doesn't have yet.
+    for _, it in ipairs(cdb.items) do
+      nameOf(it.id)
+      nameOf(current(it))
+    end
     ready = true
     if debugging then
       say("debug is on. /pantry debug or the settings page switches it off.")
       if panelError then say("no settings page: %s", panelError) end
+      if windowError then say("no window: %s", windowError) end
     end
   elseif db and ready then
     local ok, err = pcall(HANDLERS[event], ...)

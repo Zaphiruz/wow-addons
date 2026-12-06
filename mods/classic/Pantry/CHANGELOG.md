@@ -1,5 +1,13 @@
 # Pantry changelog
 
+## 0.2.0 (2026-12-06)
+
+- Pantry has its own window for your list, so your bags can stay open while you fill it: drop an item anywhere on it, type how many to keep, and take one off with the x. /pantry opens and closes it. The list is no longer on the settings page; /pantry settings opens that.
+- A minimap button: left-click for the window, right-click for the settings, drag it round the minimap. /pantry minimap or a box on the settings page hides it.
+- Water, food, arrows and bullets move up with your level. List Ice Cold Milk, and at level 15 Pantry buys Melon Juice instead, a full stock of it, and says so when you gain the level. Bread stays bread and meat stays meat. A merchant who doesn't sell the best one for your level sells you the best they have. One switch turns this off.
+- Each item has its own Buy setting, changed with a click: Always, When low (only once it is low enough for the notice, then filled up), or Never (only watched, for things you make or find).
+- The three switches (buying, the notice in town, moving up) are on the window as well as on the settings page.
+
 ## 0.1.0 (2026-12-06)
 
 - First version. List the things you want in your bags and how many of each: drop an item on the settings page, or type /pantry add with a shift-clicked item and a number.
