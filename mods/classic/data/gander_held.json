@@ -540,6 +540,42 @@
    "received": "2026-12-06",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "263380": {
+     "levels": {},
+     "name": "Ghostmaw",
+     "spells": {
+      "13445": {
+       "at": "2026-12-05",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 5
+      }
+     }
+    },
+    "272228": {
+     "levels": {},
+     "name": "Harvest Sentry",
+     "spells": {
+      "7342": {
+       "at": "2026-12-05",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    }
+   },
+   "received": "2026-12-06",
+   "sender": "acd0d078eb62",
+   "spells": {
+    "13445": "Rend",
+    "7342": "Wide Slash"
+   }
   }
  ],
  "seen": [
@@ -620,7 +656,8 @@
   "a0fa4ec9953dd4e1",
   "def6367b78540298",
   "e77b5971d451f961",
-  "10b7aa5f196fd5be"
+  "10b7aa5f196fd5be",
+  "989f8b0a6d9cfcdb"
  ],
  "version": 1
 }
