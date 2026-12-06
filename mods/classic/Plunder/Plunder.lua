@@ -334,7 +334,7 @@ do
   local MAX_TRIES = 2
   local BAGS = 4
   local windows = {}  -- the windows that are open, by name
-  local tried = {}    -- "bag:slot:item" -> times it was used without going away
+  local tried = {}    -- "bag:slot:item" -> { n = times it was used, count = its stack then, said }
   local waiting = false
   local scanTip
 
@@ -359,7 +359,22 @@ do
     return false
   end
 
-  -- The first container to open: bag, slot, its key in tried, its name.
+  -- A try only counts while the same thing is still in that slot. A
+  -- container that opened has left it (or its stack is smaller), and the
+  -- next one to land there starts afresh: without this the third clam to
+  -- land in one slot was never opened.
+  local function forget()
+    for key, t in pairs(tried) do
+      local bag, slot, id = key:match("^(%d+):(%d+):(%d+)$")
+      local info = C_Container.GetContainerItemInfo(tonumber(bag), tonumber(slot))
+      local hidden = isSecret(info) or (type(info) == "table" and (isSecret(info.itemID) or isSecret(info.stackCount)))
+      if not hidden and not (type(info) == "table" and info.itemID == tonumber(id) and info.stackCount == t.count) then
+        tried[key] = nil
+      end
+    end
+  end
+
+  -- The first container to open: bag, slot, its key in tried, its name, its stack.
   local function candidate()
     for bag = 0, BAGS do
       for slot = 1, number(C_Container.GetContainerNumSlots(bag)) or 0 do
@@ -369,8 +384,15 @@ do
           local id = number(info.itemID)
           if id and not db.leave[id] then
             local key = bag .. ":" .. slot .. ":" .. id
-            if (tried[key] or 0) < MAX_TRIES and not lockedBox(bag, slot) then
-              return bag, slot, key, text(info.itemName) or text(info.hyperlink) or "a container"
+            local name = text(info.itemName) or text(info.hyperlink) or "a container"
+            local t = tried[key]
+            if t and t.n >= MAX_TRIES then
+              if not t.said then
+                t.said = true
+                dbg("leaving %s alone: it was used %d times and is still there", name, t.n)
+              end
+            elseif not lockedBox(bag, slot) then
+              return bag, slot, key, name, number(info.stackCount)
             end
           end
         end
@@ -395,7 +417,7 @@ do
   local function look()
     waiting = false
     if not (db.open and C_Container and C_Container.UseContainerItem) then return end
-    local bag, slot, key, name = candidate()
+    local bag, slot, key, name, count = candidate()
     if not bag then return end
     local why, passing = blocked()
     if why then
@@ -403,7 +425,9 @@ do
       if passing then W.lookSoon(POLL) end
       return
     end
-    tried[key] = (tried[key] or 0) + 1
+    local t = tried[key] or { n = 0 }
+    t.n, t.count = t.n + 1, count
+    tried[key] = t
     dbg("opening %s", name)
     W.opened = GetTime()
     pcall(C_Container.UseContainerItem, bag, slot)
@@ -432,7 +456,10 @@ do
   window("mail", "MAIL_SHOW", "MAIL_CLOSED")
   window("auction", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED")
   window("trade", "TRADE_SHOW", "TRADE_CLOSED")
-  on("BAG_UPDATE_DELAYED", function() W.lookSoon() end)
+  on("BAG_UPDATE_DELAYED", function()
+    forget()  -- now, while the slot it left is still empty
+    W.lookSoon()
+  end)
   on("LOOT_CLOSED", function() W.lookSoon() end)
   on("PLAYER_REGEN_ENABLED", function() W.lookSoon() end)
   on("PLAYER_ENTERING_WORLD", function() W.lookAgain() end)

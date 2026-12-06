@@ -1,5 +1,10 @@
 # Plunder changelog
 
+## 0.2.2 (2026-12-06)
+
+- Clams and crates no longer stop opening after the first two. Plunder counted its tries by bag slot and never started again, so the third clam to land in the same slot stayed closed until a loading screen. The same happened to a stack: only two of it were opened.
+- `/plunder debug` says when a container is left alone because it was used twice and is still there.
+
 ## 0.2.1 (2026-12-05)
 
 - A toast for coins is now one line with each coin's own picture: the gold, silver and copper you got, each number followed by its coin. Coins you got none of are left out. The single gold coin beside the line is gone.

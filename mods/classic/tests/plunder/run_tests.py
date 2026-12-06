@@ -178,11 +178,14 @@ function GetLootThreshold() return threshold end
 bags = { [0] = {}, {}, {}, {}, {} }
 used = {}
 windowOpen = nil
+secretBags = false  -- "all": the game hides what a slot holds; "fields": it hides each thing about it
 function put(bag, slot, o) o.name = items[o.id].name; bags[bag][slot] = o end
 C_Container = {
   GetContainerNumSlots = function(bag) return bags[bag] and 16 or 0 end,
   GetContainerItemInfo = function(bag, slot)
     local it = bags[bag] and bags[bag][slot]
+    if secretBags == "all" then return SECRET end
+    if secretBags == "fields" then return { itemID = SECRET, hasLoot = SECRET, stackCount = SECRET } end
     if it then
       return { itemID = it.id, hasLoot = it.hasLoot == true, isLocked = false, hyperlink = link(it.id),
                stackCount = it.count or 1, itemName = it.name, quality = items[it.id].quality }
@@ -200,7 +203,7 @@ C_Container = {
     must(not lootOpen, "used a bag item while looting")
     table.insert(used, it.name)
     if it.stuck then return end
-    bags[bag][slot] = nil
+    if (it.count or 1) > 1 then it.count = it.count - 1 else bags[bag][slot] = nil end
     corpse(it.contents or { { kind = 1, name = "Small Pearl" } }, { auto = cvars.autoLootDefault == "1", fromItem = true, hold = it.hold })
     fire("BAG_UPDATE_DELAYED")
   end,
@@ -730,6 +733,88 @@ SCENARIOS = {
   fire("BAG_UPDATE_DELAYED")
   advance(60)
   ok(#used == 2, "tries: " .. #used)
+''',
+"clam after clam landing in the same bag slot is opened, however many": r'''
+  login()
+  for i = 1, 5 do
+    put(0, 3, { id = 200, hasLoot = true })
+    fire("BAG_UPDATE_DELAYED")
+    advance(5)
+    ok(#used == i and bags[0][3] == nil, "clam " .. i .. " in that slot wasn't opened: " .. #used)
+  end
+''',
+"a stack of clams is opened down to the last one": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true, count = 5 })
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(#used == 5 and bags[0][3] == nil, "opened " .. #used .. " of 5")
+''',
+"a container that was left alone is forgotten once it has gone from its slot": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true, stuck = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(#used == 2, "tries: " .. #used)
+  put(0, 3, { id = 2589 })  -- you moved it, and something else is there now
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  put(0, 3, { id = 200, hasLoot = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 3 and bags[0][3] == nil, "a new one in that slot is opened: " .. #used)
+''',
+"a new clam is opened even when it lands at once where a stubborn one was": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true, stuck = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(#used == 2, "tries: " .. #used)
+  bags[0][3] = nil
+  fire("BAG_UPDATE_DELAYED")
+  put(0, 3, { id = 200, hasLoot = true })  -- before Plunder has looked again
+  fire("BAG_UPDATE_DELAYED")
+  advance(5)
+  ok(#used == 3 and bags[0][3] == nil, "opened: " .. #used)
+''',
+"a stubborn container in a stack is still left after two tries": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true, stuck = true, count = 4 })
+  put(0, 4, { id = 2589 })
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  bags[0][4] = nil  -- something else in your bags changes
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(#used == 2, "tries: " .. #used)
+''',
+"while the game hides your bags, a stubborn container isn't forgotten": r'''
+  login()
+  put(0, 3, { id = 200, hasLoot = true, stuck = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(#used == 2, "tries: " .. #used)
+  for _, how in ipairs({ "all", "fields" }) do
+    secretBags = how
+    fire("BAG_UPDATE_DELAYED")
+    advance(5)
+    secretBags = false
+    fire("BAG_UPDATE_DELAYED")
+    advance(60)
+    ok(#used == 2, "hidden (" .. how .. "), then tried again: " .. #used)
+  end
+''',
+"debug says when a container is left alone, once": r'''
+  login()
+  cmd("debug")
+  put(0, 3, { id = 200, hasLoot = true, stuck = true })
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(printed():find("leaving Big-mouth Clam alone: it was used 2 times and is still there", 1, true), printed())
+  out = {}
+  fire("BAG_UPDATE_DELAYED")
+  advance(60)
+  ok(printed() == "", "said once: " .. printed())
 ''',
 "things that aren't containers are never used": r'''
   login()
