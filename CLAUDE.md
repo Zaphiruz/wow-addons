@@ -319,6 +319,30 @@ confirmations (`ConfirmBindOnUse`) and Logout in Downcast and Hawker 0.2.0.
   only free text taken from a submission is a name that passes
   `good_name` and is then held. Keep it that way when changing either.
 
+## Shipshape's list of trainer spells
+
+- `mods/classic/Shipshape/ShipshapeSpells.lua` is generated: never edit it by
+  hand. `python mods/classic/tools/shipshape_spells.py` makes it from
+  `mods/classic/data/shipshape_spells.json`, and Shipshape's tests fail when
+  the two disagree.
+- The data is Wowhead's class spell lists (abilities and talents) for each
+  game. To gather it again, paste `tools/shipshape_spells.js` into the browser
+  console on a Wowhead page and give the text to
+  `shipshape_spells.py take <game> <file>`. The tool's first lines say what
+  becomes a step of a spell's ladder.
+- Wowhead's "classic" lists also hold Season of Discovery copies of spells
+  (numbers from 400000) with the same name and rank, which is why a rank's
+  unsold copies are dropped.
+- A Wowhead page can't send to `localhost`: its pages upgrade every request
+  to https. Moving the page to a `http://127.0.0.1` address with the text in
+  it does work.
+- Both games fill tooltips through `TooltipDataProcessor`
+  (`Blizzard_SharedXMLGame/Tooltip/TooltipDataHandler.lua` is the same file on
+  both branches). Shipshape adds to a spell's tooltip with
+  `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, fn)`;
+  `fn` gets the tooltip and its data, and `data.id` is the spell. From the
+  source, not yet seen in game.
+
 ## Releasing
 
 1. Bump `## Version:` in the `.toc`.
