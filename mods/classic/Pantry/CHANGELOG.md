@@ -1,5 +1,13 @@
 # Pantry changelog
 
+## 0.3.0 (2026-12-06)
+
+- The bank: each item in Pantry's window has two new boxes. With "From bank" ticked, Pantry takes what you are short of out of your bank when you open it. With "To bank" ticked, it puts away what you carry over your number. Both are off until you tick them.
+- One line in chat says what went in and what came out, and another says what it couldn't move and why (full bags, a full bank).
+- Hold Shift while you open the bank to skip it that once. /pantry bank does it again while the bank is open.
+- Things that move up with your level are fetched as the version for your level.
+- On World of Warcraft: Forever this is your character's own bank; the account's bank is left alone.
+
 ## 0.2.0 (2026-12-06)
 
 - Pantry has its own window for your list, so your bags can stay open while you fill it: drop an item anywhere on it, type how many to keep, and take one off with the x. /pantry opens and closes it. The list is no longer on the settings page; /pantry settings opens that.

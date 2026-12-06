@@ -1,7 +1,9 @@
 -- Pantry: keeps you stocked. You list the things you want in your bags and
 -- how many of each; when a merchant window opens Pantry buys what is short,
--- and when you walk into town it tells you what is running low. The list is
--- in Pantry's own window, which the minimap button and /pantry open.
+-- and when you walk into town it tells you what is running low. At the bank
+-- it fetches what is short and puts away what is over, for the things you
+-- tick. The list is in Pantry's own window, which the minimap button and
+-- /pantry open.
 local ADDON = ...
 
 local MAX_ITEMS = 50        -- things the list holds
@@ -212,15 +214,17 @@ local function loadSettings()
   if type(db.minimap) ~= "table" then db.minimap = {} end
   if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
   if type(db.minimap.angle) ~= "number" then db.minimap.angle = 200 end  -- left, a little below the middle
-  -- The list: { id, keep, buy } for each thing, in the order they were
-  -- added. buy is "always", "low" (only once it is low) or "never".
+  -- The list: { id, keep, buy, pull, push } for each thing, in the order
+  -- they were added. buy is "always", "low" (only once it is low) or
+  -- "never"; pull fetches it from the bank, push puts what is over away.
   local items, seen = {}, {}
   for _, it in ipairs(type(cdb.items) == "table" and cdb.items or {}) do
     if type(it) == "table" and type(it.id) == "number" and it.id > 0 and it.id == math.floor(it.id)
        and type(it.keep) == "number" and it.keep == it.keep and not seen[it.id] and #items < MAX_ITEMS then
       seen[it.id] = true
       items[#items + 1] = { id = it.id, keep = clampKeep(it.keep),
-                            buy = (it.buy == "low" or it.buy == "never") and it.buy or "always" }
+                            buy = (it.buy == "low" or it.buy == "never") and it.buy or "always",
+                            pull = it.pull == true, push = it.push == true }
     end
   end
   cdb.items = items
@@ -261,7 +265,7 @@ local function addItem(id, keep)
     if keep then it.keep = keep end
   else
     if #cdb.items >= MAX_ITEMS then return format("the list is full (%d items). Take one off first.", MAX_ITEMS) end
-    it = { id = id, keep = keep or itemStack(id) or 20, buy = "always" }
+    it = { id = id, keep = keep or itemStack(id) or 20, buy = "always", pull = false, push = false }
     tinsert(cdb.items, it)
   end
   refresh()
@@ -643,7 +647,7 @@ end
 -- The window: the switches and the list, with your bags still open
 ---------------------------------------------------------------------------
 do
-  local ROWS, ROW_H, WIDTH = 8, 24, 430
+  local ROWS, ROW_H, WIDTH = 8, 24, 540
   local TOP = 74            -- from the window's top edge down to the first row
   local BUY = { always = "Always", low = "When low", never = "Never" }
   local NEXT = { always = "low", low = "never", never = "always" }
@@ -677,6 +681,8 @@ do
         r.have:SetText(tostring(itemCount(id)))
         setText(r.keep, tostring(it.keep))
         r.buy:SetText(BUY[it.buy])
+        r.pull:SetChecked(it.pull)
+        r.push:SetChecked(it.push)
         r.frame:Show()
       else
         r.frame:Hide()
@@ -722,8 +728,8 @@ do
     w.settings:SetScript("OnClick", function() W.openSettings() end)
 
     w.buy = check(w, "Buy at merchants", 8, -28, function(v) setSwitch("buy", v) end, "GameFontHighlightSmall")
-    w.tell = check(w, "Tell me in town", 146, -28, function(v) setSwitch("tell", v) end, "GameFontHighlightSmall")
-    w.up = check(w, "Move up with my level", 272, -28, function(v) setSwitch("up", v) end, "GameFontHighlightSmall")
+    w.tell = check(w, "Tell me in town", 170, -28, function(v) setSwitch("tell", v) end, "GameFontHighlightSmall")
+    w.up = check(w, "Move up with my level", 330, -28, function(v) setSwitch("up", v) end, "GameFontHighlightSmall")
     hint(w.up, "Move up with my level",
       "Water, food, arrows and bullets come in better versions as you level. With this on, Pantry buys the best one your level allows in place of the one you listed.")
 
@@ -731,6 +737,8 @@ do
     words(w, "Have", 222, -58, "GameFontDisableSmall")
     words(w, "Keep", 268, -58, "GameFontDisableSmall")
     words(w, "Buy", 346, -58, "GameFontDisableSmall")
+    words(w, "From bank", 392, -58, "GameFontDisableSmall")
+    words(w, "To bank", 456, -58, "GameFontDisableSmall")
     w.empty = words(w, "Nothing yet. Pick up an item from your bags and drop it on this window.", 14, -(TOP + 6), "GameFontDisable")
 
     w.rows = {}
@@ -777,9 +785,24 @@ do
         "When low: only once it is low enough for the notice, then fill up to your number.",
         "Never: not bought. Pantry still tells you when it is low.",
         "Click to change.")
+      -- The two bank boxes: fetch what is short, put away what is over.
+      local function bankBox(key, x, title, what)
+        local box = CreateFrame("CheckButton", nil, r.frame, "UICheckButtonTemplate")
+        box:SetSize(22, 22)
+        box:SetPoint("LEFT", r.frame, "LEFT", x, 0)
+        box:SetScript("OnClick", function(self)
+          local it = shown()
+          if it then it[key] = self:GetChecked() == true end
+          refresh()
+        end)
+        hint(box, title, what, "Hold Shift while you open the bank to skip it that once.")
+        return box
+      end
+      r.pull = bankBox("pull", 400, "From bank", "When you open your bank, take out what you are short of.")
+      r.push = bankBox("push", 456, "To bank", "When you open your bank, put away what you carry over your number.")
       r.remove = CreateFrame("Button", nil, r.frame, "UIPanelButtonTemplate")
       r.remove:SetSize(22, 20)
-      r.remove:SetPoint("LEFT", r.frame, "LEFT", 392, 0)
+      r.remove:SetPoint("LEFT", r.frame, "LEFT", 500, 0)
       r.remove:SetText("x")
       r.remove:SetScript("OnClick", function()
         local it = shown()
@@ -1008,6 +1031,311 @@ do
 end
 
 ---------------------------------------------------------------------------
+-- The bank
+---------------------------------------------------------------------------
+-- When the bank opens, things with "To bank" ticked that you carry over
+-- their number are put away, then things with "From bank" ticked that you
+-- are short of are taken out. One stack moves at a time: the game locks both
+-- slots until its server has answered, and Pantry waits for that before the
+-- next one.
+do
+  local MOVE_WAIT = 5   -- seconds the game gets to make one move
+  local POLL = 0.2      -- seconds between looks at a move it hasn't made yet
+  local STOPPED = "stopped there. /pantry bank tries again."
+  local CLOSED = "the bank closed before everything was moved."
+  local NOT_MOVED = "the game didn't move it"
+  local WHYS = { "the bank is full", "your bags are full", NOT_MOVED }
+
+  local open = false    -- the bank window is open
+  local run             -- the moving going on now: { jobs, at, move, closed }
+
+  local function slotsIn(bag)
+    local n = C_Container.GetContainerNumSlots(bag)
+    return type(n) == "number" and n or 0
+  end
+  -- The bags of a side that have slots. "carry" is your backpack and bags.
+  -- "bank" is, on Classic Era, the bank's own slots and the bags in its bag
+  -- slots; on Forever, this character's bank tabs.
+  local function bags(side)
+    local all, t = {}, {}
+    if side == "carry" then
+      for bag = 0, NUM_BAG_SLOTS or 4 do all[#all + 1] = bag end
+    elseif C_Bank and C_Bank.FetchPurchasedBankTabIDs and Enum and Enum.BankType then
+      local ok, tabs = pcall(C_Bank.FetchPurchasedBankTabIDs, Enum.BankType.Character)
+      if ok and type(tabs) == "table" then all = tabs end
+    elseif BANK_CONTAINER then
+      all[1] = BANK_CONTAINER
+      local first = (NUM_BAG_SLOTS or 4) + 1
+      for bag = first, first + (NUM_BANKBAGSLOTS or 6) - 1 do all[#all + 1] = bag end
+    end
+    for _, bag in ipairs(all) do
+      if slotsIn(bag) > 0 then t[#t + 1] = bag end
+    end
+    return t
+  end
+  local function slotInfo(bag, slot)
+    local info = C_Container.GetContainerItemInfo(bag, slot)
+    if type(info) == "table" then return info end
+  end
+  local function locked(bag, slot)
+    local info = slotInfo(bag, slot)
+    return info ~= nil and info.isLocked == true
+  end
+  -- How many of an item a side holds.
+  local function count(side, id)
+    local n = 0
+    for _, bag in ipairs(bags(side)) do
+      for slot = 1, slotsIn(bag) do
+        local info = slotInfo(bag, slot)
+        if info and info.itemID == id then n = n + (info.stackCount or 0) end
+      end
+    end
+    return n
+  end
+  -- A quiver, a soul bag or a herb bag only takes its own kind of thing.
+  local function fits(bag, id)
+    local _, family = C_Container.GetContainerNumFreeSlots(bag)
+    if type(family) ~= "number" or family == 0 then return true end
+    local get = (C_Item and C_Item.GetItemFamily) or GetItemFamily
+    local kind = get and get(id)
+    return type(kind) == "number" and bit.band(family, kind) ~= 0
+  end
+  -- The stack to take from: the smallest one, so whole stacks stay whole.
+  local function source(side, id)
+    local fromBag, fromSlot, least
+    for _, bag in ipairs(bags(side)) do
+      for slot = 1, slotsIn(bag) do
+        local info = slotInfo(bag, slot)
+        local n = info and info.itemID == id and not info.isLocked and info.stackCount or 0
+        if n > 0 and (not least or n < least) then fromBag, fromSlot, least = bag, slot, n end
+      end
+    end
+    return fromBag, fromSlot, least
+  end
+  -- Where it can go, and how many fit there: a stack of the same thing with
+  -- room, or else the first empty slot in a bag that takes it. A stack is
+  -- only added to when the game says how many it holds.
+  local function target(side, id)
+    local stack = itemStack(id)
+    local toBag, toSlot
+    for _, bag in ipairs(bags(side)) do
+      local takes = fits(bag, id)
+      for slot = 1, slotsIn(bag) do
+        local info = slotInfo(bag, slot)
+        if not info then
+          if takes and not toBag then toBag, toSlot = bag, slot end
+        elseif stack and info.itemID == id and not info.isLocked and (info.stackCount or stack) < stack then
+          return bag, slot, stack - info.stackCount
+        end
+      end
+    end
+    if toBag then return toBag, toSlot, stack or math.huge end
+  end
+
+  -- What there is to do: the putting away first, so the taking out has room.
+  -- Also returns whether any box is ticked at all, and whether you are short
+  -- of something the bank has none of.
+  local function plan()
+    local puts, takes, seen = {}, {}, {}
+    local ticked, short = false, false
+    for _, it in ipairs(cdb.items) do
+      local id = current(it)
+      if it.pull or it.push then ticked = true end
+      if (it.pull or it.push) and not seen[id] then
+        seen[id] = true
+        local have = count("carry", id)
+        if it.push and have > it.keep then
+          dbg("bank: %s: you carry %d of %d, putting away %d", nameOf(id), have, it.keep, have - it.keep)
+          puts[#puts + 1] = { id = id, to = "bank", left = have - it.keep, done = 0 }
+        elseif it.pull and have < it.keep then
+          if count("bank", id) > 0 then
+            dbg("bank: %s: you carry %d of %d, taking out %d", nameOf(id), have, it.keep, it.keep - have)
+            takes[#takes + 1] = { id = id, to = "carry", left = it.keep - have, done = 0 }
+          else
+            short = true
+            dbg("bank: %s: you carry %d of %d, and the bank has none", nameOf(id), have, it.keep)
+          end
+        end
+      end
+    end
+    for _, job in ipairs(takes) do puts[#puts + 1] = job end
+    return puts, ticked, short
+  end
+
+  -- "6 Sacred Candle" for each job that went a way: what it moved, or with
+  -- a reason, what that reason left behind.
+  local function told(jobs, to, why)
+    local t = {}
+    for _, job in ipairs(jobs) do
+      local n = 0
+      if job.to ~= to then n = 0
+      elseif why == nil then n = job.done
+      elseif job.why == why then n = job.left end
+      if n > 0 then t[#t + 1] = n .. " " .. nameOf(job.id) end
+    end
+    return t
+  end
+  -- The moving is over: say what was done and what wasn't.
+  local function finish(ending)
+    local jobs = run.jobs
+    run = nil
+    local t = told(jobs, "bank")
+    if #t > 0 then say("put %s in the bank.", listed(t)) end
+    t = told(jobs, "carry")
+    if #t > 0 then say("took %s out of the bank.", listed(t)) end
+    for _, to in ipairs({ "bank", "carry" }) do
+      for _, why in ipairs(WHYS) do
+        t = told(jobs, to, why)
+        if #t > 0 then
+          say(to == "bank" and "couldn't put away %s (%s)." or "couldn't take out %s (%s).", listed(t), why)
+        end
+      end
+    end
+    if ending then say("%s", ending) end
+  end
+
+  -- Makes the next move, or finishes when there is none.
+  local function step()
+    while true do
+      local job = run.jobs[run.at]
+      if not job then return finish() end
+      local from = job.to == "bank" and "carry" or "bank"
+      local fromBag, fromSlot, has, toBag, toSlot, room
+      if job.left > 0 then
+        fromBag, fromSlot, has = source(from, job.id)
+        if fromBag then
+          toBag, toSlot, room = target(job.to, job.id)
+          if not toBag then job.why = job.to == "bank" and "the bank is full" or "your bags are full" end
+        end
+      end
+      if toBag then
+        local n = math.min(job.left, has, room)
+        local had = count("carry", job.id)
+        dbg("bank: %d %s from bag %d slot %d to bag %d slot %d", n, nameOf(job.id), fromBag, fromSlot, toBag, toSlot)
+        if n < has then
+          C_Container.SplitContainerItem(fromBag, fromSlot, n)
+        else
+          C_Container.PickupContainerItem(fromBag, fromSlot)
+        end
+        -- The mouse holds it now, and putting it down empties the mouse. If
+        -- the game did neither, stop rather than guess.
+        local held = GetCursorInfo() == "item"
+        if held then C_Container.PickupContainerItem(toBag, toSlot) end
+        if not held or GetCursorInfo() then
+          if held then ClearCursor() end
+          job.why = NOT_MOVED
+          return finish(STOPPED)
+        end
+        run.move = { job = job, n = n, had = had, at = GetTime(),
+                     fromBag = fromBag, fromSlot = fromSlot, toBag = toBag, toSlot = toSlot }
+        return
+      end
+      -- Nothing more for this one: done, no room, or none left to take from.
+      run.at = run.at + 1
+    end
+  end
+
+  -- Is anything still waiting to be moved?
+  local function more()
+    for _, job in ipairs(run.jobs) do
+      if job.left > 0 and not job.why then return true end
+    end
+    return false
+  end
+
+  -- Looks whether the game has made the move being waited for, and goes on
+  -- from there. What you carry is counted, which can be read with the bank
+  -- closed too.
+  local function look()
+    local m = run and run.move
+    if not m then return end
+    local have = count("carry", m.job.id)
+    local landed
+    if m.job.to == "carry" then landed = have >= m.had + m.n else landed = have <= m.had - m.n end
+    local free = run.closed or not (locked(m.fromBag, m.fromSlot) or locked(m.toBag, m.toSlot))
+    local late = GetTime() - m.at >= MOVE_WAIT
+    if not (landed and free) and not late then return end
+    run.move = nil
+    if landed then
+      m.job.done, m.job.left = m.job.done + m.n, m.job.left - m.n
+    elseif not run.closed then
+      m.job.why = NOT_MOVED
+    end
+    if run.closed then
+      finish(more() and CLOSED or nil)
+    elseif landed and free then
+      step()
+    else
+      finish(STOPPED)
+    end
+  end
+  W.bankLook = look
+
+  -- Starts the moving. byHand: /pantry bank asked, so say why nothing happens.
+  local function start(byHand)
+    if run then
+      if byHand then say("already moving things in the bank.") end
+      return
+    end
+    if debugging then
+      local t = {}
+      for _, bag in ipairs(bags("bank")) do t[#t + 1] = format("%d (%d slots)", bag, slotsIn(bag)) end
+      dbg("bank: bags %s", table.concat(t, ", "))
+    end
+    local jobs, ticked, short = plan()
+    if #jobs == 0 then
+      if not byHand then return end
+      if not ticked then
+        say("nothing on your list has From bank or To bank ticked. Type /pantry for the list.")
+      elseif short then
+        say("nothing to move: the bank has none of what you are short of.")
+      else
+        say("nothing to move: what you carry matches your list.")
+      end
+      return
+    end
+    if InCombatLockdown() then
+      say("nothing is moved in the bank during a fight.")
+      return
+    end
+    if GetCursorInfo() then
+      say("you are holding something, so nothing was moved in the bank. /pantry bank tries again.")
+      return
+    end
+    local mine = { jobs = jobs, at = 1 }
+    run = mine
+    -- The game's events say when a move is done; this looks as well, and
+    -- is what gives up on a move the game never makes.
+    local function tick()
+      look()
+      if run == mine then C_Timer.After(POLL, tick) end
+    end
+    C_Timer.After(POLL, tick)
+    step()
+  end
+
+  function W.bankOpened()
+    open = true
+    if IsShiftKeyDown() then
+      dbg("bank: Shift is held, so nothing is moved")
+      return
+    end
+    start(false)
+  end
+  function W.bankClosed()
+    open = false
+    if run then run.closed = true end
+  end
+  function W.bankNow()
+    if not open then
+      say("open your bank first.")
+      return
+    end
+    start(true)
+  end
+end
+
+---------------------------------------------------------------------------
 -- The slash command
 ---------------------------------------------------------------------------
 local HELP = {
@@ -1017,6 +1345,7 @@ local HELP = {
   "/pantry remove <item>: take an item off the list",
   "/pantry list: what you keep, and how many you have",
   "/pantry check: show what is running low now",
+  "/pantry bank: with your bank open, fetch and put away now what your list asks for",
   "/pantry move: move the notice; again when you are done",
   "/pantry minimap: hide the minimap button, or show it again",
   "/pantry debug: switch debug messages on or off",
@@ -1076,6 +1405,8 @@ SlashCmdList.PANTRY = function(msg)
     end
   elseif word == "check" then
     if not W.notice() then say("nothing is running low.") end
+  elseif word == "bank" then
+    W.bankNow()
   elseif word == "move" then
     W.move()
   elseif word == "minimap" then
@@ -1157,7 +1488,14 @@ local HANDLERS = {
     end
     refresh()
   end,
-  BAG_UPDATE_DELAYED = function() refresh() end,
+  BANKFRAME_OPENED = function() W.bankOpened() end,
+  BANKFRAME_CLOSED = function() W.bankClosed() end,
+  -- The game has let go of a slot, or the bags have changed: a move may be done.
+  ITEM_LOCK_CHANGED = function() W.bankLook() end,
+  BAG_UPDATE_DELAYED = function()
+    W.bankLook()
+    refresh()
+  end,
   GET_ITEM_INFO_RECEIVED = function() refresh() end,
 }
 

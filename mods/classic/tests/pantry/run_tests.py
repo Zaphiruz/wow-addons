@@ -60,10 +60,10 @@ ITEMS = {
   [4541] = { name = "Freshly Baked Bread", stack = 20, level = 5 },
   [117] = { name = "Tough Jerky", stack = 20 },
   [2287] = { name = "Haunch of Meat", stack = 20, level = 5 },
-  [2512] = { name = "Rough Arrow", stack = 200 },
-  [2515] = { name = "Sharp Arrow", stack = 200, level = 10 },
-  [3030] = { name = "Razor Arrow", stack = 200, level = 25 },
-  [11285] = { name = "Jagged Arrow", stack = 200, level = 40 },
+  [2512] = { name = "Rough Arrow", stack = 200, family = 1 },
+  [2515] = { name = "Sharp Arrow", stack = 200, level = 10, family = 1 },
+  [3030] = { name = "Razor Arrow", stack = 200, level = 25, family = 1 },
+  [11285] = { name = "Jagged Arrow", stack = 200, level = 40, family = 1 },
   [5565] = { name = "Infernal Stone", stack = 5 },
   [4500] = { name = "Traveler's Backpack", stack = 1 },
 }
@@ -80,7 +80,16 @@ local function info(x)
   if not it or unloaded[id] then return nil end
   return it.name, link(id), 1, 1, it.level or 0, "Reagent", "Reagent", it.stack, "", "icon:" .. it.name
 end
-local function count(x, bank) must(not bank, "counted what is in the bank"); return bag[itemID(x)] or 0 end
+local function count(x, bank)
+  must(not bank, "counted what is in the bank")
+  local id = itemID(x)
+  if not slotsOf then return bag[id] or 0 end
+  local n = 0
+  for b = 0, 4 do
+    for _, it in pairs(slotsOf[b] or {}) do if it.id == id then n = n + it.n end end
+  end
+  return n
+end
 local function instant(x) local id = itemID(x); local it = ITEMS[id]; if it then return id, "Reagent", "Reagent", "", "icon:" .. it.name, 5, 0 end end
 GetItemInfo, GetItemCount, GetItemInfoInstant = info, count, instant
 C_Item = {
@@ -91,6 +100,11 @@ C_Item = {
 }
 C_Container = {
   GetContainerNumFreeSlots = function(b)
+    if slotsOf then
+      local n = 0
+      for s = 1, sizeOf[b] or 0 do if not slotsOf[b][s] then n = n + 1 end end
+      return n, familyOf[b] or 0
+    end
     if b == 0 then return free, 0 end
     if b == 1 then return quiver, 1 end
     return 0, 0
@@ -180,7 +194,146 @@ function forever()
              isPurchasable = isPurchasable, isUsable = isUsable, hasExtendedCost = hasExtendedCost }
   end }
   C_Item.GetItemInfo, C_Item.GetItemCount, C_Item.GetItemInfoInstant = info, count, instant
+  C_Item.GetItemFamily, GetItemFamily = GetItemFamily, nil
+  -- The bank is tabs there, each a bag of its own, and there is an account bank beside the character's.
+  local game = getmetatable(_G) and getmetatable(_G).__index
+  for _, k in ipairs({ "BANK_CONTAINER", "NUM_BANKBAGSLOTS" }) do
+    if game then game[k] = nil end
+    rawset(_G, k, nil)
+  end
+  Enum = { BankType = { Character = 0, Account = 2 } }
+  C_Bank = { FetchPurchasedBankTabIDs = function(kind)
+    must(kind == Enum.BankType.Character, "looked in a bank that isn't this character's")
+    return { 6, 7 }
+  end }
 end
+
+-- Bag slots, for the bank. Until a scenario packs some, bags are only counts.
+-- Bags 0 to 4 are carried. Classic Era's bank is container -1 (24 slots) and
+-- the bags in its six bag slots, 5 to 10; Forever's is its bank tabs.
+BANK_CONTAINER, NUM_BAG_SLOTS, NUM_BANKBAGSLOTS, NUM_BANKGENERIC_SLOTS = -1, 4, 6, 24
+slotsOf, sizeOf, familyOf = nil, {}, {}
+bankOpen = false
+refuseMoves = false   -- the game takes the item off the mouse and moves nothing
+slowGame = false      -- the game never lets go of the slots after a move: true, or "from" or "to" for one of them
+lateBags = false      -- the game lets go of the slots before the stacks have changed
+deadMouse = false     -- the game doesn't pick the item up, once
+stickyMouse = false   -- the game doesn't put the item down: it stays on the mouse
+moved = {}            -- every move the game made, in words
+bit = { band = function(a, b)
+  local r, p = 0, 1
+  while a > 0 and b > 0 do
+    if a % 2 == 1 and b % 2 == 1 then r = r + p end
+    a, b, p = math.floor(a / 2), math.floor(b / 2), p * 2
+  end
+  return r
+end }
+function GetItemFamily(x) local it = ITEMS[itemID(x)]; return it and (it.family or 0) end
+local function isBank(b) return b == -1 or b >= 5 end
+-- pack({ [0] = 16, [-1] = 24 }): which bags there are and how many slots each
+-- has; families says which only take one kind of thing ({ [1] = 1 }: a quiver).
+function pack(layout, families)
+  slotsOf, sizeOf, familyOf = {}, {}, families or {}
+  for b, size in pairs(layout) do sizeOf[b], slotsOf[b] = size, {} end
+end
+function put(b, s, id, n) slotsOf[b][s] = { id = id, n = n } end
+-- What is in a slot: "20 Sacred Candle", or "" when it is empty.
+function at(b, s) local it = slotsOf[b][s]; return it and (it.n .. " " .. ITEMS[it.id].name) or "" end
+local function total(id, bank)
+  local n = 0
+  for b, slots in pairs(slotsOf) do
+    if isBank(b) == bank then
+      for _, it in pairs(slots) do if it.id == id then n = n + it.n end end
+    end
+  end
+  return n
+end
+function carried(id) return total(id, false) end
+function banked(id) return total(id, true) end
+local function slot(b, s)
+  must(slotsOf, "used a bag slot before the scenario packed any")
+  must(sizeOf[b] and type(s) == "number" and s >= 1 and s <= sizeOf[b], "no such slot: bag " .. tostring(b) .. " slot " .. tostring(s))
+  must(bankOpen or not isBank(b), "reached into the bank with it closed")
+  return slotsOf[b][s]
+end
+function C_Container.GetContainerNumSlots(b) return slotsOf and sizeOf[b] or 0 end
+function C_Container.GetContainerItemInfo(b, s)
+  must(not slotsOf or bankOpen or not isBank(b), "looked in the bank with it closed")
+  local it = slotsOf and slotsOf[b] and slotsOf[b][s]
+  if not it then return nil end
+  return { itemID = it.id, stackCount = it.n, isLocked = it.locked == true, hyperlink = link(it.id), iconFileID = 1 }
+end
+local function lift(b, s, n)
+  local here = slot(b, s)
+  must(cursor == nil, "picked something up with the mouse already holding something")
+  if not here then return end
+  if deadMouse then deadMouse = false; return end
+  must(not here.locked, "picked up from a slot the game still has locked")
+  here.locked = true
+  cursor = { "item", here.id, link(here.id), from = { b, s }, n = n or here.n }
+end
+function C_Container.SplitContainerItem(b, s, n)
+  local here = slot(b, s)
+  must(here and type(n) == "number" and n >= 1 and n < here.n and n == math.floor(n), "split off " .. tostring(n) .. " of a stack of " .. tostring(here and here.n))
+  lift(b, s, n)
+end
+function C_Container.PickupContainerItem(b, s)
+  if cursor == nil then return lift(b, s) end
+  must(cursor.from, "used the mouse while the player was holding something")
+  local here, c = slot(b, s), cursor
+  if here then
+    must(here.id == c[2], "put a stack down on a different item: they would swap places")
+    must(not here.locked, "put down on a slot the game still has locked")
+    must(here.n + c.n <= ITEMS[here.id].stack, "put down more than the stack has room for: nobody has seen what that does")
+  else
+    local family = familyOf[b] or 0
+    must(family == 0 or bit.band(family, ITEMS[c[2]].family or 0) ~= 0, "put an item in a bag that doesn't take it")
+  end
+  if stickyMouse then return end
+  cursor = nil
+  local from = slotsOf[c.from[1]][c.from[2]]
+  local refused, slow, late = refuseMoves, slowGame, lateBags
+  if not refused then
+    if here then here.locked = true end
+    table.insert(moved, c.n .. " " .. ITEMS[c[2]].name .. (isBank(b) and " in" or " out"))
+  end
+  -- The game answers a moment later: the locks go, the stacks change and the bags are told.
+  local keepFrom, keepTo = slow == true or slow == "from", slow == true or slow == "to"
+  local function unlock()
+    if not keepFrom then from.locked = nil end
+    if here and not keepTo then here.locked = nil end
+    if not keepFrom then fire("ITEM_LOCK_CHANGED", c.from[1], c.from[2]) end
+    if not keepTo then fire("ITEM_LOCK_CHANGED", b, s) end
+  end
+  local function change()
+    if not refused then
+      from.n = from.n - c.n
+      if here then here.n = here.n + c.n else here = { id = c[2], n = c.n, locked = keepTo or nil }; slotsOf[b][s] = here end
+      if from.n == 0 and not keepFrom then slotsOf[c.from[1]][c.from[2]] = nil end
+    end
+    fire("BAG_UPDATE_DELAYED")
+  end
+  if late then
+    table.insert(timers, { at = now + 0.1, fn = unlock })
+    table.insert(timers, { at = now + 0.3, fn = change })
+  else
+    table.insert(timers, { at = now + 0.1, fn = function() change(); unlock() end })
+  end
+end
+function ClearCursor()
+  if cursor and cursor.from then slotsOf[cursor.from[1]][cursor.from[2]].locked = nil end
+  cursor = nil
+end
+-- A character at the bank: one bag of 16 slots, the bank's own 24 slots and a bank bag of 12.
+function atBank() pack({ [0] = 16, [-1] = 24, [5] = 12 }) end
+-- The bank window opens, and the game is given time to do what was asked of it.
+function openBank(held)
+  shift, bankOpen = held or false, true
+  fire("BANKFRAME_OPENED")
+  advance(30)
+end
+function closeBank() bankOpen = false; fire("BANKFRAME_CLOSED") end
+function moves() local s = list(moved); moved = {}; return s end
 
 -- Frames. A missing field answers with a function that does nothing.
 local noop = function() end
@@ -363,13 +516,15 @@ function win()
   return PantryWindow
 end
 -- Its list, in words: "Sacred Candle have 3 keep 20", with "[When low]" or
--- "[Never]" after an item that isn't always bought.
+-- "[Never]" after an item that isn't always bought, and "from bank" and
+-- "to bank" for the boxes that are ticked.
 function rows()
   local w, t = PantryWindow, {}
   for _, r in ipairs(w.rows) do
     if r.frame.shown then
       local buy = r.buy:GetText()
       t[#t + 1] = plain(r.name:GetText()) .. " have " .. r.have:GetText() .. " keep " .. r.keep:GetText() .. (buy == "Always" and "" or " [" .. buy .. "]")
+        .. (r.pull:GetChecked() == true and " from bank" or "") .. (r.push:GetChecked() == true and " to bank" or "")
     end
   end
   return list(t)
@@ -411,7 +566,7 @@ SCENARIOS = {
 "/pantry help lists every command, and an unknown word says so": r'''
   login()
   local help = cmd("help")
-  for _, word in ipairs({ "/pantry:", "settings", "add", "remove", "list", "check", "move", "minimap", "debug", "help" }) do
+  for _, word in ipairs({ "/pantry:", "settings", "add", "remove", "list", "check", "bank", "move", "minimap", "debug", "help" }) do
     ok(help:find(word, 1, true), "help doesn't mention " .. word .. ": " .. help)
   end
   ok(cmd("frobnicate") == "Pantry: no command called frobnicate. Type /pantry help for commands.", cmd("frobnicate"))
@@ -1298,6 +1453,367 @@ SCENARIOS = {
   visit(wares(CANDLE))
   ok(bought() == "20 Sacred Candle", bought())
 ''',
+
+# ---- the bank ----------------------------------------------------------------------------
+"what is short comes out of the bank when it opens": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 4, 17029, 20); put(5, 2, 17029, 20); put(-1, 5, 17032, 20)
+  login(nil, { items = { { id = 17029, keep = 30, pull = true }, { id = 17032, keep = 5 } } })
+  openBank()
+  ok(moves() == "17 Sacred Candle out | 3 Sacred Candle out | 7 Sacred Candle out", moves())
+  ok(carried(17029) == 30 and banked(17029) == 13, carried(17029) .. " carried, " .. banked(17029) .. " in the bank")
+  ok(at(0, 1) == "20 Sacred Candle" and at(0, 2) == "10 Sacred Candle" and at(5, 2) == "13 Sacred Candle" and at(-1, 4) == "", "stacks are topped up before an empty slot is used")
+  ok(printed() == "Pantry: took 27 Sacred Candle out of the bank.", printed())
+  ok(carried(17032) == 0, "an item without the box is left where it is")
+  closeBank()
+  openBank()
+  ok(moves() == "" and printed() == "", "nothing short the next time, so nothing moved or said")
+''',
+"what you carry over your number goes into the bank": r'''
+  atBank()
+  put(0, 1, 17029, 20); put(0, 2, 17029, 15); put(-1, 1, 17029, 18); put(0, 3, 17032, 9)
+  login(nil, { items = { { id = 17029, keep = 20, push = true }, { id = 17032, keep = 5 } } })
+  openBank()
+  ok(moves() == "2 Sacred Candle in | 13 Sacred Candle in", moves())
+  ok(carried(17029) == 20 and banked(17029) == 33 and carried(17032) == 9, carried(17029) .. " carried")
+  ok(printed() == "Pantry: put 15 Sacred Candle in the bank.", printed())
+  ok(cmd("bank") == "Pantry: nothing to move: what you carry matches your list.", "carrying just your number is no reason to put any away")
+  fighting = true
+  ok(cmd("bank") == "Pantry: nothing to move: what you carry matches your list.", "and with nothing to move, a fight isn't worth a word")
+''',
+"putting away comes first, and each box does only its own thing": r'''
+  atBank()
+  put(0, 1, 17029, 5); put(0, 2, 17032, 12); put(0, 3, 17031, 30); put(0, 4, 17026, 2)
+  put(-1, 1, 17029, 20); put(-1, 2, 17031, 20); put(-1, 3, 17026, 20)
+  login(nil, { items = { { id = 17029, keep = 15, pull = true }, { id = 17032, keep = 5, push = true },
+                         { id = 17031, keep = 10, pull = true }, { id = 17026, keep = 10, push = true } } })
+  openBank()
+  ok(moves() == "7 Rune of Portals in | 10 Sacred Candle out", moves())
+  ok(printed() == "Pantry: put 7 Rune of Portals in the bank.\nPantry: took 10 Sacred Candle out of the bank.", printed())
+  ok(carried(17031) == 30 and carried(17026) == 2, "too many isn't put away without To bank, and too few isn't fetched without From bank")
+''',
+"an item with both boxes is kept at its number either way": r'''
+  atBank()
+  put(0, 1, 17029, 26); put(-1, 1, 17032, 20)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true, push = true }, { id = 17032, keep = 8, pull = true, push = true },
+                         { id = 17031, keep = 0, push = true } } })
+  put(0, 2, 17031, 4)
+  openBank()
+  ok(carried(17029) == 20 and carried(17032) == 8 and carried(17031) == 0, moves())
+  ok(printed() == "Pantry: put 6 Sacred Candle and 4 Rune of Teleportation in the bank.\nPantry: took 8 Rune of Portals out of the bank.", printed())
+''',
+"the bank with less than you are short of gives what it has, and says no more": r'''
+  atBank()
+  put(-1, 1, 17029, 4)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true }, { id = 17032, keep = 5, pull = true } } })
+  openBank()
+  ok(carried(17029) == 4 and printed() == "Pantry: took 4 Sacred Candle out of the bank.", printed())
+''',
+"with full bags it takes out what fits and says what it couldn't": r'''
+  pack({ [0] = 2, [-1] = 24 })
+  put(0, 1, 17029, 3); put(0, 2, 9001, 20); put(-1, 1, 17029, 20); put(-1, 2, 17029, 20); put(-1, 3, 17032, 20)
+  login(nil, { items = { { id = 17029, keep = 30, pull = true }, { id = 17032, keep = 5, pull = true } } })
+  openBank()
+  ok(carried(17029) == 20 and carried(17032) == 0, moves())
+  ok(printed() == "Pantry: took 17 Sacred Candle out of the bank.\nPantry: couldn't take out 10 Sacred Candle and 5 Rune of Portals (your bags are full).", printed())
+''',
+"with a full bank it puts away what fits and says what it couldn't": r'''
+  pack({ [0] = 16, [-1] = 2 })
+  put(0, 1, 17029, 20); put(0, 2, 17029, 20); put(-1, 1, 17029, 15); put(-1, 2, 9001, 20)
+  login(nil, { items = { { id = 17029, keep = 10, push = true } } })
+  openBank()
+  ok(carried(17029) == 35 and banked(17029) == 20, moves())
+  ok(printed() == "Pantry: put 5 Sacred Candle in the bank.\nPantry: couldn't put away 25 Sacred Candle (the bank is full).", printed())
+''',
+"a quiver takes arrows and nothing else": r'''
+  pack({ [0] = 1, [1] = 4, [-1] = 24 }, { [1] = 1 })
+  put(0, 1, 9001, 20); put(-1, 1, 2515, 200); put(-1, 2, 2515, 200); put(-1, 3, 17029, 20)
+  login(nil, { items = { { id = 2515, keep = 400, pull = true }, { id = 17029, keep = 20, pull = true } } })
+  openBank()
+  ok(at(1, 1) == "200 Sharp Arrow" and at(1, 2) == "200 Sharp Arrow", "the arrows went into the quiver: " .. moves())
+  ok(printed() == "Pantry: took 400 Sharp Arrow out of the bank.\nPantry: couldn't take out 20 Sacred Candle (your bags are full).", printed())
+''',
+"one move at a time, each waiting for the game": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 4, 17029, 20); put(5, 2, 17029, 20)
+  login(nil, { items = { { id = 17029, keep = 30, pull = true } } })
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  ok(moves() == "17 Sacred Candle out", "only the first move so far")
+  fire("BAG_UPDATE_DELAYED"); fire("ITEM_LOCK_CHANGED", 0, 1)
+  ok(moves() == "" and printed() == "", "nothing more while the game still has the slots locked")
+  advance(0.15)
+  ok(moves() == "3 Sacred Candle out", "the next as soon as the game lets go")
+  advance(30)
+  ok(carried(17029) == 30 and printed() == "Pantry: took 27 Sacred Candle out of the bank.", printed())
+''',
+"closing the bank stops the moving": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 4, 17029, 20); put(5, 2, 17029, 20)
+  login(nil, { items = { { id = 17029, keep = 30, pull = true } } })
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  closeBank()
+  advance(30)
+  ok(moves() == "17 Sacred Candle out", "nothing after the first move: " .. moves())
+  ok(printed() == "Pantry: took 17 Sacred Candle out of the bank.\nPantry: the bank closed before everything was moved.", printed())
+  openBank()
+  ok(carried(17029) == 30 and printed() == "Pantry: took 10 Sacred Candle out of the bank.", "the next visit does the rest: " .. printed())
+''',
+"holding Shift while the bank opens moves nothing": r'''
+  atBank()
+  put(-1, 1, 17029, 20)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true } } })
+  openBank(true)
+  ok(moves() == "" and printed() == "", moves() .. printed())
+  shift = false
+  ok(cmd("bank") == "" and moves() == "20 Sacred Candle out", "/pantry bank does it while the bank is open")
+  advance(30)
+  ok(printed() == "Pantry: took 20 Sacred Candle out of the bank.", printed())
+  ok(cmd("bank") == "Pantry: nothing to move: what you carry matches your list.", "and says so when there is nothing to do")
+  closeBank()
+  ok(cmd("bank") == "Pantry: open your bank first.", "and wants the bank open")
+''',
+"nothing is moved in a fight, or with something on the mouse": r'''
+  atBank()
+  put(-1, 1, 17029, 20)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true } } })
+  fighting = true
+  openBank()
+  ok(moves() == "" and printed() == "Pantry: nothing is moved in the bank during a fight.", printed())
+  closeBank()
+  fighting = false
+  carry(9001)
+  openBank()
+  ok(moves() == "" and cursor ~= nil, "the mouse is left alone")
+  ok(printed() == "Pantry: you are holding something, so nothing was moved in the bank. /pantry bank tries again.", printed())
+  cursor = nil
+  cmd("bank"); advance(30)
+  ok(carried(17029) == 20, "and then it goes")
+''',
+"a move the game doesn't make is given up, and said": r'''
+  atBank()
+  put(-1, 1, 17029, 20); put(-1, 2, 17032, 20)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true }, { id = 17032, keep = 5, pull = true } } })
+  refuseMoves = true
+  openBank()
+  ok(carried(17029) == 0 and carried(17032) == 0, "nothing moved")
+  ok(printed() == "Pantry: couldn't take out 20 Sacred Candle (the game didn't move it).\nPantry: stopped there. /pantry bank tries again.", printed())
+  refuseMoves, slowGame = false, true
+  cmd("bank"); advance(30)
+  ok(printed() == "Pantry: took 20 Sacred Candle out of the bank.\nPantry: stopped there. /pantry bank tries again.", "it stops too when the game never lets go of the slots: " .. printed())
+  ok(moves() == "20 Sacred Candle out", "after the one move: " .. moves())
+''',
+"a thing that moves up is fetched as the version for your level": r'''
+  level = 15
+  atBank()
+  put(0, 1, 1205, 5); put(0, 2, 1179, 20); put(-1, 1, 1179, 20); put(-1, 2, 1205, 20)
+  login(nil, { items = { { id = 1179, keep = 20, pull = true, push = true } } })
+  openBank()
+  ok(moves() == "15 Melon Juice out", moves())
+  ok(carried(1179) == 20, "the weaker one you still carry is left alone")
+''',
+"two lines for the same thing are moved once": r'''
+  level = 15
+  atBank()
+  put(-1, 1, 1205, 20); put(-1, 2, 1205, 20)
+  login({ up = false }, { items = { { id = 1179, keep = 20, pull = true }, { id = 1205, keep = 20, pull = true } } })
+  PantryDB.up = true
+  openBank()
+  ok(moves() == "20 Melon Juice out", moves())
+''',
+"on Forever the bank is its tabs, and only this character's": r'''
+  forever()
+  pack({ [0] = 16, [6] = 98, [7] = 98 })
+  put(0, 1, 17029, 20); put(0, 2, 17029, 10); put(7, 50, 17032, 20); put(6, 1, 9001, 20)
+  login(nil, { items = { { id = 17029, keep = 20, push = true }, { id = 17032, keep = 5, pull = true } } })
+  openBank()
+  ok(moves() == "10 Sacred Candle in | 5 Rune of Portals out", moves())
+  ok(at(6, 2) == "10 Sacred Candle" and at(7, 50) == "15 Rune of Portals", "in the first tab with room")
+''',
+"an item the game hasn't loaded is moved a whole stack at a time into empty slots": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 1, 17029, 20); put(-1, 2, 17029, 20)
+  unloaded[17029] = true
+  login(nil, { items = { { id = 17029, keep = 30, pull = true } } })
+  openBank()
+  ok(moves() == "20 Sacred Candle out | 7 Sacred Candle out", "no topping up of a stack whose size isn't known: " .. moves())
+  ok(at(0, 2) == "20 Sacred Candle" and at(0, 3) == "7 Sacred Candle", at(0, 2) .. ", " .. at(0, 3))
+''',
+"the smallest stack is taken from, so whole stacks stay whole": r'''
+  atBank()
+  put(0, 1, 17029, 20); put(0, 2, 17029, 6); put(-1, 3, 17032, 20); put(5, 1, 17032, 4)
+  login(nil, { items = { { id = 17029, keep = 20, push = true }, { id = 17032, keep = 4, pull = true } } })
+  openBank()
+  ok(moves() == "6 Sacred Candle in | 4 Rune of Portals out", moves())
+  ok(at(0, 1) == "20 Sacred Candle" and at(0, 2) == "4 Rune of Portals" and at(-1, 3) == "20 Rune of Portals", at(0, 1) .. ", " .. at(0, 2))
+''',
+"a move isn't done until the stacks have changed": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 4, 17029, 20); put(5, 2, 17029, 20); put(0, 5, 17032, 9)
+  login(nil, { items = { { id = 17029, keep = 30, pull = true }, { id = 17032, keep = 5, push = true } } })
+  lateBags = true
+  openBank()
+  ok(moves() == "4 Rune of Portals in | 17 Sacred Candle out | 3 Sacred Candle out | 7 Sacred Candle out", moves())
+  ok(carried(17029) == 30 and carried(17032) == 5 and banked(17032) == 4, carried(17029) .. " and " .. carried(17032) .. " carried")
+  ok(printed() == "Pantry: put 4 Rune of Portals in the bank.\nPantry: took 27 Sacred Candle out of the bank.", printed())
+''',
+"an item the game won't pick up or put down is left where it was": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 1, 17029, 20); put(-1, 2, 17032, 20)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true }, { id = 17032, keep = 5, pull = true } } })
+  deadMouse = true
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  ok(printed() == "Pantry: couldn't take out 17 Sacred Candle (the game didn't move it).\nPantry: stopped there. /pantry bank tries again.", "said at once: " .. printed())
+  ok(moves() == "" and cursor == nil, "nothing was asked of the game after that")
+  stickyMouse = true
+  ok(cmd("bank") == "Pantry: couldn't take out 17 Sacred Candle (the game didn't move it).\nPantry: stopped there. /pantry bank tries again.", "the same when it stays on the mouse")
+  ok(cursor == nil and slotsOf[-1][1].locked == nil and banked(17029) == 20, "and it is put back")
+  advance(30)
+  ok(printed() == "" and moves() == "", "nothing more comes of it")
+''',
+"a stack the game has locked is left alone": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(0, 2, 17029, 4); put(-1, 1, 17029, 6); put(-1, 2, 17029, 20)
+  slotsOf[0][1].locked = true; slotsOf[-1][1].locked = true
+  login(nil, { items = { { id = 17029, keep = 17, pull = true } } })
+  openBank()
+  ok(moves() == "10 Sacred Candle out", moves())
+  ok(at(0, 2) == "14 Sacred Candle" and at(-1, 2) == "10 Sacred Candle", at(0, 2) .. ", " .. at(-1, 2))
+''',
+"a line without a box doesn't stand in the way of one with": r'''
+  level = 15
+  atBank()
+  put(-1, 1, 1205, 20)
+  login({ up = false }, { items = { { id = 1179, keep = 20 }, { id = 1205, keep = 10, pull = true } } })
+  PantryDB.up = true
+  openBank()
+  ok(moves() == "10 Melon Juice out", moves())
+''',
+"it waits for each of the two slots": r'''
+  atBank()
+  put(0, 1, 17029, 5); put(-1, 1, 17029, 20); put(-1, 2, 17032, 20)
+  login(nil, { items = { { id = 17029, keep = 25, pull = true }, { id = 17032, keep = 5, pull = true } } })
+  slowGame = "to"
+  openBank()
+  ok(moves() == "15 Sacred Candle out", "the slot it went to stays locked: " .. moves())
+  ok(printed() == "Pantry: took 15 Sacred Candle out of the bank.\nPantry: stopped there. /pantry bank tries again.", printed())
+  closeBank()
+  slotsOf[0][1].locked = nil
+  slowGame = "from"
+  openBank()
+  ok(moves() == "5 Sacred Candle out", "the slot it came from stays locked: " .. moves())
+  ok(printed() == "Pantry: took 5 Sacred Candle out of the bank.\nPantry: stopped there. /pantry bank tries again.", printed())
+''',
+"the bags changing is looked at straight away": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 4, 17029, 20); put(5, 2, 17029, 20)
+  login(nil, { items = { { id = 17029, keep = 30, pull = true } } })
+  lateBags = true
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  advance(0.25)
+  ok(moves() == "17 Sacred Candle out", "the slots are free but the stacks haven't changed: " .. moves())
+  advance(0.1)
+  ok(moves() == "3 Sacred Candle out", "the next move the moment they have: " .. moves())
+  advance(30)
+  printed()
+''',
+"what couldn't be moved anyway isn't blamed on the bank closing": r'''
+  pack({ [0] = 2, [-1] = 24 })
+  put(0, 1, 9001, 20); put(0, 2, 17032, 3); put(-1, 1, 17029, 20); put(-1, 2, 17032, 20)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true }, { id = 17032, keep = 10, pull = true } } })
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  closeBank()
+  advance(30)
+  ok(printed() == "Pantry: took 7 Rune of Portals out of the bank.\nPantry: couldn't take out 20 Sacred Candle (your bags are full).", printed())
+''',
+"/pantry bank says when it is already moving, and when the bank has nothing for you": r'''
+  atBank()
+  put(-1, 1, 17029, 20); put(-1, 2, 17029, 20)
+  login(nil, { items = { { id = 17029, keep = 40, pull = true }, { id = 17032, keep = 5, pull = true } } })
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  ok(cmd("bank") == "Pantry: already moving things in the bank.", "while it is at it")
+  fire("BANKFRAME_OPENED")
+  advance(30)
+  ok(moves() == "20 Sacred Candle out | 20 Sacred Candle out", "a second opening changes nothing: " .. moves())
+  ok(printed() == "Pantry: took 40 Sacred Candle out of the bank.", printed())
+  ok(cmd("bank") == "Pantry: nothing to move: the bank has none of what you are short of.", "short of runes, and the bank has none")
+''',
+"the bank closing as the last thing moves is not worth a word": r'''
+  atBank()
+  put(-1, 1, 17029, 20); put(0, 1, 17032, 9)
+  login(nil, { items = { { id = 17029, keep = 20, pull = true } } })
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  closeBank()
+  ok(printed() == "", "it waits for the move it had asked for")
+  advance(30)
+  ok(printed() == "Pantry: took 20 Sacred Candle out of the bank.", printed())
+  PantryCharDB.items[1] = { id = 17032, keep = 5, buy = "always", pull = false, push = true }
+  refuseMoves = true
+  bankOpen = true
+  fire("BANKFRAME_OPENED")
+  closeBank()
+  advance(30)
+  ok(printed() == "Pantry: the bank closed before everything was moved.", "a move that never came isn't blamed on the game once the bank is shut: " .. printed())
+  ok(cmd("bank") == "Pantry: open your bank first.", "and nothing is left running")
+''',
+"/pantry bank with no box ticked says so": r'''
+  atBank()
+  put(-1, 1, 17029, 20)
+  keeping(17029, 20)
+  openBank()
+  ok(moves() == "" and printed() == "", "nothing by itself")
+  ok(cmd("bank") == "Pantry: nothing on your list has From bank or To bank ticked. Type /pantry for the list.", "what the command says")
+''',
+"each item has a From bank and a To bank box": r'''
+  keeping(17029, 20, 17032, 5)
+  local w = win()
+  ok(PantryCharDB.items[1].pull == false and PantryCharDB.items[1].push == false, "both off to start with")
+  w.rows[1].pull:Click()
+  w.rows[2].push:Click()
+  ok(PantryCharDB.items[1].pull == true and PantryCharDB.items[1].push == false and PantryCharDB.items[2].push == true, "saved")
+  ok(rows() == "Sacred Candle have 0 keep 20 from bank | Rune of Portals have 0 keep 5 to bank", rows())
+  ok(tip(w.rows[1].pull):find("take out", 1, true) and tip(w.rows[1].push):find("put away", 1, true), "each says what it does")
+  reload()
+  win()
+  ok(rows() == "Sacred Candle have 0 keep 20 from bank | Rune of Portals have 0 keep 5 to bank", "kept over a reload: " .. rows())
+  PantryWindow.rows[1].pull:Click()
+  ok(PantryCharDB.items[1].pull == false and rows():find("Sacred Candle have 0 keep 20 | ", 1, true) == 1, "and off again")
+''',
+"the bank boxes change the item their row shows": r'''
+  local a = {}
+  for i = 1, 11 do a[#a + 1] = 9000 + i; a[#a + 1] = i end
+  keeping(unpack(a))
+  local w = win()
+  for _ = 1, 3 do w:Wheel(-1) end
+  w.rows[8].pull:Click(); w.rows[7].push:Click()
+  ok(PantryCharDB.items[11].pull == true and PantryCharDB.items[10].push == true, "the last two")
+  ok(PantryCharDB.items[8].pull == false and PantryCharDB.items[7].push == false, "not the ones those rows showed first")
+''',
+"a list saved before the bank boxes leaves the bank alone": r'''
+  login(nil, { items = { { id = 17029, keep = 20 }, { id = 17032, keep = 5, pull = "yes", push = 1 }, { id = 17031, keep = 5, pull = true, push = true } } })
+  local t = {}
+  for _, it in ipairs(PantryCharDB.items) do t[#t + 1] = tostring(it.pull) .. "/" .. tostring(it.push) end
+  ok(list(t) == "false/false | false/false | true/true", list(t))
+  cmd("add 17026 5")
+  ok(PantryCharDB.items[4].pull == false and PantryCharDB.items[4].push == false, "a new item starts with both off")
+''',
+"debug says what it finds in the bank and what it moves": r'''
+  atBank()
+  put(0, 1, 17029, 3); put(-1, 4, 17029, 20)
+  login({ debug = true }, { items = { { id = 17029, keep = 10, pull = true } } })
+  printed()
+  openBank()
+  local said = printed()
+  ok(said:find("bank: bags -1 (24 slots), 5 (12 slots)" .. string.char(10), 1, true), said)
+  ok(said:find("bank: Sacred Candle: you carry 3 of 10, taking out 7", 1, true), said)
+  ok(said:find("bank: 7 Sacred Candle from bag -1 slot 4 to bag 0 slot 1", 1, true), said)
+''',
 }
 
 failed = 0
@@ -1309,6 +1825,7 @@ for name, body in SCENARIOS.items():
         L.execute(GUARD)
         L.execute(body)
         L.execute('assert(#violations == 0, "the addon did something the game punishes or refuses: " .. table.concat(violations, "; "))')
+        L.execute('assert(not (cursor and cursor.from), "the addon left an item on the mouse")')
         print("PASS", name)
     except Exception as e:
         failed += 1
