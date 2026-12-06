@@ -2102,7 +2102,7 @@ SCENARIOS = {
   learn(1459, 23028)
   login()
   join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST")
-  ok(rows() == "Arcane Intellect 2: you, Alice", "nothing for the warrior: " .. rows())
+  ok(rows() == "Arcane Intellect 3: you, Bob, Alice", "the warrior is asked for too: " .. rows())
   click(1, "RightButton")
   ok(lastCast() == "Arcane Brilliance on player" and rows() == "", lastCast() .. " / " .. rows())
 ''',

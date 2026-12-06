@@ -1,5 +1,9 @@
 # Shipshape changelog
 
+## 0.8.1 (2026-12-06)
+
+- Arcane Intellect is asked for on warriors and rogues too, as Divine Spirit is since 0.8.0. To leave a role out, untick its box beside the buff under Buffs for others.
+
 ## 0.8.0 (2026-12-06)
 
 - A buff someone already has from another player now shows as a grey icon on their card. Click it to cast your own over it; right-click casts the group version. Before, the icon went away as soon as anyone had given the buff.

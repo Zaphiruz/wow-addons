@@ -65,7 +65,7 @@ local CLASS_BUFFS = {
   },
   MAGE = {
     { key = "intellect", name = "Arcane Intellect", ids = { 1459 },
-      groupName = "Arcane Brilliance", groupIds = { 23028 }, skip = NO_MANA },
+      groupName = "Arcane Brilliance", groupIds = { 23028 } },
     { key = "dampen", name = "Dampen Magic", ids = { 604 }, off = true },
     { key = "amplify", name = "Amplify Magic", ids = { 1008 }, off = true },
     { key = "magearmor", name = "Mage Armor", ids = { 6117 }, self = true, set = "armor" },
