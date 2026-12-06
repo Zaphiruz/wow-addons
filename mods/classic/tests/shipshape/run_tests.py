@@ -169,7 +169,7 @@ LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER 
 function InCombatLockdown() return fighting end
 
 -- Buffs. auraReads counts how often the addon asks.
-auraReads, secretAuras = 0, false
+auraReads, secretAuras, secretSource = 0, false, false
 C_UnitAuras = {
   GetAuraDataByIndex = function(unit, i, filter)
     assert(filter == "HELPFUL", "asked for auras that aren't buffs: " .. tostring(filter))
@@ -178,7 +178,9 @@ C_UnitAuras = {
     local a = u and u.auras[i]
     if not a then return nil end
     if secretAuras then return { name = SECRET, spellId = SECRET, duration = SECRET, expirationTime = SECRET } end
-    return { name = a.name, spellId = a.id, duration = a.dur, expirationTime = a.ends }
+    local by = a.by
+    if secretSource and by then by = SECRET end
+    return { name = a.name, spellId = a.id, duration = a.dur, expirationTime = a.ends, sourceUnit = by }
   end,
 }
 -- A unit gets a buff; left is the minutes it has left (its full time if not given).
@@ -187,13 +189,16 @@ local function lowestId(name)
   for id, s in pairs(SPELLS) do if s.name == name and (not low or id < low) then low = id end end
   return low
 end
-function buff(unit, name, left, id)
+function buff(unit, name, left, id, by)
   local s = assert(byName(name), "no spell called " .. name)
   local u = assert(units[unit], "nobody is " .. unit)
   for i = #u.auras, 1, -1 do if u.auras[i].name == name then table.remove(u.auras, i) end end
-  table.insert(u.auras, { name = name, id = id or lowestId(name), dur = s.dur, ends = now + (left and left * 60 or s.dur) })
+  table.insert(u.auras, { name = name, id = id or lowestId(name), dur = s.dur, ends = now + (left and left * 60 or s.dur), by = by })
   fire("UNIT_AURA", unit)
 end
+-- The same, and the game says who cast it: by is the caster's unit. A buff
+-- given with buff() has no caster the game will name.
+function buffBy(unit, name, by, left) buff(unit, name, left, nil, by) end
 function unbuff(unit, name)
   local u = units[unit]
   for i = #u.auras, 1, -1 do if u.auras[i].name == name then table.remove(u.auras, i) end end
@@ -376,6 +381,7 @@ function widget(kind, name, parent, template)
     return true
   end
   function w:SetAlpha(a) self.alpha = a end
+  function w:SetDesaturated(v) self.grey = not not v end
   function w:GetAlpha() return self.alpha end
   function w:SetScale(v) guard(self, "SetScale"); self.scale = v end
   function w:GetScale() return self.scale end
@@ -624,7 +630,12 @@ function blocks()
     end
     ok(x + b.width <= block.left + 8 * 24 - 2, "a line of icons is longer than eight icons")
     block.y, block.x, block.kind = y, x, kind
-    block.words = block.words .. sep .. pictured(b) .. (b.icon.alpha < 1 and " (far)" or "")
+    -- Out of reach: faint and grey. Someone else's buff: grey, less faint.
+    local who = b.tip.who
+    local far, theirs = who.far == true, who.theirs == true
+    ok(b.icon.alpha == (far and 0.35 or theirs and 0.7 or 1), "an icon as faint as " .. tostring(b.icon.alpha))
+    ok((rawget(b.icon, "grey") == true) == (far or theirs), "an icon is grey for no reason, or not grey when it should be")
+    block.words = block.words .. sep .. pictured(b) .. (far and " (far)" or theirs and " (theirs)" or "")
   end
   local out, low = {}, 0
   for i, block in ipairs(t) do
@@ -703,7 +714,7 @@ function shownRows()
     local name = (unit == nil or unit == "player") and "you" or tip.who.name
     ok(ownerOf(b) == name, "an icon for " .. name .. " sits under " .. ownerOf(b))
     ok(b.icon.texture == tip.want.icon, "an icon shows the wrong picture")
-    ok((b.icon.alpha < 1) == (tip.who.far == true), "an icon is dimmed for someone in reach, or not for someone out of it")
+    ok((b.icon.alpha < 1) == (tip.who.far == true or tip.who.theirs == true), "an icon is dimmed for someone in reach, or not for someone out of it")
     if not by[tip.want] then by[tip.want] = { want = tip.want, icons = {} } end
     table.insert(by[tip.want].icons, b)
   end
@@ -770,9 +781,9 @@ function press(r, button)
       oil(30)
     elseif s.group then
       local done = {}
-      for token, x in pairs(units) do if not done[x] and not x.far then done[x] = true; buff(token, name) end end
+      for token, x in pairs(units) do if not done[x] and not x.far then done[x] = true; buff(token, name, nil, nil, "player") end end
     else
-      buff(unit, name)
+      buff(unit, name, nil, nil, "player")
     end
   end
 end
@@ -920,7 +931,7 @@ SCENARIOS = {
   allBuffed()
   join("party1", "Bob", "WARRIOR")
   join("party2", "Alice", "MAGE")
-  buff("party1", "Shadow Protection"); buff("party1", "Fear Ward")
+  buff("party1", "Shadow Protection"); buff("party1", "Fear Ward"); buff("party1", "Divine Spirit")
   buff("party2", "Shadow Protection"); buff("party2", "Fear Ward"); buff("party2", "Divine Spirit")
   ok(rows() == "Power Word: Fortitude 2: Bob, Alice", rows())
   unbuff("player", "Power Word: Fortitude")
@@ -999,12 +1010,12 @@ SCENARIOS = {
   ok(lastCast() == "DE Prayer of Fortitude on player", lastCast())
   ok(not rows():find("Fortitude", 1, true), "and knows the prayer's buff by the game's name for it: " .. rows())
 ''',
-"Divine Spirit isn't asked for on warriors and rogues": r'''
+"Divine Spirit is asked for on everyone, warriors and rogues too": r'''
   priest()
   allBuffed()
   join("party1", "Bob", "WARRIOR"); join("party2", "Rita", "ROGUE"); join("party3", "Alice", "MAGE")
   for _, u in ipairs({ "party1", "party2", "party3" }) do buff(u, "Shadow Protection"); buff(u, "Fear Ward"); buff(u, "Power Word: Fortitude") end
-  ok(rows() == "Divine Spirit 1: Alice", rows())
+  ok(rows() == "Divine Spirit 3: Bob, Rita, Alice", rows())
 ''',
 "buffs for yourself are never asked for on others": r'''
   priest()
@@ -1096,7 +1107,7 @@ SCENARIOS = {
   join("party1", "Carl", "HUNTER")
   for _, n in ipairs({ "Power Word: Fortitude", "Divine Spirit", "Shadow Protection", "Fear Ward" }) do buff("party1", n) end
   join("partypet1", "Fang", "WARRIOR")
-  buff("partypet1", "Shadow Protection"); buff("partypet1", "Fear Ward")
+  buff("partypet1", "Shadow Protection"); buff("partypet1", "Fear Ward"); buff("partypet1", "Divine Spirit")
   ok(rows() == "", "pets are off to start with: " .. rows())
   panel().pets:Click()
   ok(ShipshapeDB.pets == true, "saved")
@@ -2477,14 +2488,14 @@ SCENARIOS = {
   priest()
   allBuffed()
   raidUp()
-  for i = 2, 12 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward") end
+  for i = 2, 12 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward"); buff("raid" .. i, "Divine Spirit") end
   local b = blocks()
   ok(b:find("Member2: Power Word: Fortitude | Member3: Power Word: Fortitude", 1, true) == 1, b)
   ok(b:find("Member11: Power Word: Fortitude | and 1 more person", 1, true) and not b:find("Member12", 1, true), "ten blocks: " .. b)
   ok(#shownIcons() == 10, #shownIcons() .. " icons")
   ok(rows() == "Power Word: Fortitude 11: Member2, Member3, Member4 +8", rows())
   ok(hover(1) == "Power Word: Fortitude | Member2 | 11 people are missing it | Click: cast on Member2 | Right-click: Prayer of Fortitude", hover(1))
-  for i = 13, 15 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward") end
+  for i = 13, 15 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward"); buff("raid" .. i, "Divine Spirit") end
   b = blocks()
   ok(b:find("| and 4 more people", 1, true) and ShipshapeWindow.height == 10 * 46 + 17, b .. " / " .. ShipshapeWindow.height)
   clickIcon("Member2", "Power Word: Fortitude")
@@ -2867,6 +2878,102 @@ SCENARIOS = {
   priest()
   local p = page("Buffs for others")
   ok(p.rows[1].name:GetText() == "Priest" and p.rows[6].name:GetText() == "Paladin", p.rows[1].name:GetText() .. " / " .. p.rows[6].name:GetText())
+''',
+
+# ---- buffs another player cast: grey, and a click casts your own ---------------------------
+"a buff another player cast shows grey, and a click casts your own over it": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST")
+  allBuffed()
+  ok(blocks() == "" and not ShipshapeWindow.shown, "buffs with no caster the game names: nothing to show: " .. blocks())
+  buffBy("party1", "Power Word: Fortitude", "party2")
+  ok(blocks() == "Bob: Power Word: Fortitude (theirs)", blocks())
+  ok(rows() == "Power Word: Fortitude: from others: Bob", rows())
+  clickIcon("Bob", "Power Word: Fortitude")
+  ok(lastCast() == "Power Word: Fortitude on party1", lastCast())
+  ok(blocks() == "" and not ShipshapeWindow.shown, "it is yours now: " .. blocks())
+''',
+"on a card what is missing comes before what is someone else's": r'''
+  priest()
+  join("party1", "Alice", "PRIEST")
+  allBuffed()
+  buffBy("player", "Power Word: Fortitude", "party1"); buffBy("player", "Divine Spirit", "party1")
+  unbuff("player", "Shadow Protection"); unbuff("player", "Touch of Weakness")
+  ok(blocks() == "you: Touch of Weakness; Shadow Protection, Power Word: Fortitude (theirs), Divine Spirit (theirs)", blocks())
+''',
+"someone else's buff that is running out is asked for like a missing one": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST")
+  allBuffed()
+  buffBy("party1", "Power Word: Fortitude", "party2", 1)
+  ok(blocks() == "Bob: Power Word: Fortitude", blocks())
+''',
+"the tooltip of a grey icon says whose buff it is": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST"); join("party3", "Carl", "ROGUE"); join("party4", "Dana", "MAGE")
+  allBuffed()
+  buffBy("party1", "Power Word: Fortitude", "party2", 20)
+  rows()
+  local tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob (from Alice, 20 min left) | Click: cast your own on Bob | Right-click: Prayer of Fortitude", tip)
+  unbuff("party3", "Power Word: Fortitude"); unbuff("party4", "Power Word: Fortitude")
+  ok(rows() == "Power Word: Fortitude 2: Carl, Dana; from others: Bob", rows())
+  tip = hoverIcon("Carl", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Carl | 2 people are missing it | Click: cast on Carl | Right-click: Prayer of Fortitude", "only the missing are counted: " .. tip)
+  ok(blocks() == "Bob: Power Word: Fortitude (theirs) | Carl: Power Word: Fortitude | Dana: Power Word: Fortitude", blocks())
+  tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob (from Alice, 20 min left) | Click: cast your own on Bob | Right-click: Prayer of Fortitude", "a grey icon doesn't count the missing: " .. tip)
+''',
+"your own buffs are never grey, whatever the game calls you": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR")
+  raidUp()
+  allBuffed()
+  buffBy("party1", "Power Word: Fortitude", "raid1")
+  buffBy("player", "Inner Fire", "player")
+  buffBy("player", "Power Word: Fortitude", "raid1")
+  ok(blocks() == "", "raid1 is you: " .. blocks())
+''',
+"when the game won't say who cast a buff, nothing is grey": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST")
+  allBuffed()
+  secretSource = true
+  buffBy("party1", "Power Word: Fortitude", "party2")
+  ok(blocks() == "", blocks())
+''',
+"someone else's buff on a person out of reach is faint like any other": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR", { far = true }); join("party2", "Alice", "PRIEST")
+  allBuffed()
+  buffBy("party1", "Power Word: Fortitude", "party2")
+  ok(blocks() == "Bob: Power Word: Fortitude (far)", blocks())
+''',
+"a buff that isn't asked for on someone has no grey icon either": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR", { role = "TANK" }); join("party2", "Alice", "PRIEST", { role = "HEALER" })
+  allBuffed()
+  page("Buffs for others")
+  roleLine("Buffs for others", "Power Word: Fortitude", "TANK")
+  buffBy("party1", "Power Word: Fortitude", "party2")
+  ok(blocks() == "", "Fortitude was unticked for tanks: " .. blocks())
+  roleLine("Buffs for others", "Power Word: Fortitude", "TANK")
+  ok(blocks() == "Bob: Power Word: Fortitude (theirs)", "and ticked again it shows: " .. blocks())
+''',
+"grey icons can be switched off on the settings page": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "PRIEST")
+  allBuffed()
+  buffBy("party1", "Power Word: Fortitude", "party2")
+  ok(ShipshapeDB.theirs == true and blocks() == "Bob: Power Word: Fortitude (theirs)", "on to start with: " .. blocks())
+  panel().theirs:Click()
+  ok(ShipshapeDB.theirs == false and blocks() == "", "off, and saved: " .. blocks())
+  panel().theirs:Click()
+  ok(ShipshapeDB.theirs == true and panel().theirs:GetChecked() == true and blocks() == "Bob: Power Word: Fortitude (theirs)", blocks())
+  login({ theirs = false })
+  ok(ShipshapeDB.theirs == false, "kept")
+  login({ theirs = "maybe" })
+  ok(ShipshapeDB.theirs == true, "nonsense is put right")
 ''',
 }
 

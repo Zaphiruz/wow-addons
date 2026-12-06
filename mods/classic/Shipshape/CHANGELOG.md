@@ -1,5 +1,13 @@
 # Shipshape changelog
 
+## 0.8.0 (2026-12-06)
+
+- A buff someone already has from another player now shows as a grey icon on their card. Click it to cast your own over it; right-click casts the group version. Before, the icon went away as soon as anyone had given the buff.
+- A person keeps a card while they carry another player's buff that you could give, so with a second buffer of your class in the group the window is up more often.
+- The tooltip of a grey icon says who gave the buff and how long it has left.
+- New box in Options > AddOns > Shipshape: "Show buffs from other players, greyed out". Untick it and the window works as it did before.
+- Divine Spirit is asked for on warriors and rogues too. To leave a role out, untick its box beside the buff under Buffs for others.
+
 ## 0.7.0 (2026-12-05)
 
 - The icons on your card are in order of what they are: buffs for yourself, then the group buffs you are missing, then weapon oils and stones, elixirs and flasks, protection potions, scrolls, buff food, and last your own items.

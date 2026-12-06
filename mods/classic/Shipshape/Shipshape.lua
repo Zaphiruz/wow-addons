@@ -55,7 +55,7 @@ local CLASS_BUFFS = {
     { key = "fort", name = "Power Word: Fortitude", ids = { 1243, 1244, 1245, 2791, 10937, 10938 },
       groupName = "Prayer of Fortitude", groupIds = { 21562, 21564 } },
     { key = "spirit", name = "Divine Spirit", ids = { 14752, 14818, 14819, 27841 },
-      groupName = "Prayer of Spirit", groupIds = { 27681 }, skip = NO_MANA },
+      groupName = "Prayer of Spirit", groupIds = { 27681 } },
     { key = "shadow", name = "Shadow Protection", ids = { 976, 10957, 10958 },
       groupName = "Prayer of Shadow Protection", groupIds = { 27683 } },
     { key = "fear", name = "Fear Ward", ids = { 6346 } },
@@ -284,6 +284,7 @@ local function loadSettings()
   if not oneOf(SIZES, db.scale) then db.scale = 1 end
   if db.hideInFight ~= false then db.hideInFight = true end
   db.pets = db.pets == true
+  if db.theirs ~= false then db.theirs = true end  -- show buffs other players cast, greyed
   local at = db.at
   if type(at) ~= "table" or type(at[1]) ~= "string" or type(at[2]) ~= "number" or type(at[3]) ~= "number" then
     db.at = { DEFAULT_AT[1], DEFAULT_AT[2], DEFAULT_AT[3] }
@@ -507,8 +508,10 @@ local function carried()
 end
 
 -- The buffs on a unit, by name and by spell number: each { left, dur } in
--- seconds, left = math.huge for one that doesn't run out. nil when the game
--- hides them (Forever, in a fight).
+-- seconds, left = math.huge for one that doesn't run out. One the game says
+-- another player cast also has theirs = true and by, the caster's name;
+-- where the game doesn't say who cast it, it counts as your own. nil when
+-- the game hides the buffs (Forever, in a fight).
 local function aurasOf(unit)
   local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
   local byName, byId = {}, {}
@@ -522,6 +525,17 @@ local function aurasOf(unit)
     local entry = { left = math.huge }
     if type(dur) == "number" and dur > 0 and type(ends) == "number" and ends > 0 then
       entry.left, entry.dur = ends - GetTime(), dur
+    end
+    local by = a.sourceUnit
+    if not isSecret(by) and type(by) == "string" and by ~= "player" then
+      -- In a raid your own buffs can come back under your raid name.
+      local okSame, same = true, false
+      if UnitIsUnit then okSame, same = pcall(UnitIsUnit, by, "player") end
+      if okSame and not isSecret(same) and not same then
+        entry.theirs = true
+        local okName, who = pcall(UnitName, by)
+        if okName and not isSecret(who) and type(who) == "string" then entry.by = who end
+      end
     end
     if type(name) == "string" then byName[name] = entry end
     if type(id) == "number" then byId[id] = entry end
@@ -592,7 +606,8 @@ end
 -- holder (which the game itself hides in a fight, if you want that) and the
 -- window. The window has a card for each person: a dark backing with a
 -- stripe in their class's colour, their name, and beneath it an icon for
--- each thing they are missing. The icons are the game's
+-- each thing they are missing, and a grey one for each buff another player
+-- gave them that you could give yourself. The icons are the game's
 -- secure cast buttons, so they and everything they sit in can only be
 -- changed outside a fight: in one, the window keeps what it showed when
 -- the fight began.
@@ -688,11 +703,21 @@ do
     return row
   end
 
+  -- Names for debug: the first few, then how many more.
+  local function named(names)
+    local text = table.concat(names, ", ", 1, math.min(#names, NAMES))
+    if #names > NAMES then text = text .. " +" .. (#names - NAMES) end
+    return text
+  end
+
   -- What is missing right now, buff by buff and then item by item, or nil
   -- when the game won't say what buffs people have. Each is { title, icon,
   -- count, names, cat, who = { { unit, at, class, name, far, left } }, then
   -- what a click does: spell and group, or item and slot }. at is a person's
   -- place in the group, you first; cat is the category it comes from.
+  -- Someone who has the buff from another player is in who as well, with
+  -- theirs = true and by, the caster's name: their icon is grey, and a
+  -- click casts your own over it. missing counts the ones without it.
   local function wanted()
     local want = {}
     if UnitIsDeadOrGhost("player") then return want end
@@ -767,20 +792,22 @@ do
                   end
                 end
               end
-              if not has or runningOut(has.left, has.dur) then
+              local lacks = not has or runningOut(has.left, has.dur)
+              if lacks or (db.theirs and has.theirs) then
                 who[#who + 1] = { unit = unit, at = at, class = class,
                                   name = unit == "player" and "you" or (UnitName(unit)) or "?",
-                                  far = unit ~= "player" and not inRange(found.name, unit), left = has and has.left }
+                                  far = unit ~= "player" and not inRange(found.name, unit), left = has and has.left,
+                                  theirs = not lacks or nil, by = not lacks and has.by or nil }
               end
             end
           end
           if #who > 0 then
-            local names = {}
-            for i = 1, math.min(#who, NAMES) do names[i] = who[i].name end
-            local text = table.concat(names, ", ")
-            if #who > NAMES then text = text .. " +" .. (#who - NAMES) end
-            want[#want + 1] = { title = found.name, icon = found.icon, names = text, who = who,
-                                count = (not buff.self and #units > 1) and tostring(#who) or "",
+            local lacking, lent = {}, {}
+            for _, p in ipairs(who) do tinsert(p.theirs and lent or lacking, p.name) end
+            local text = named(lacking)
+            if #lent > 0 then text = (text ~= "" and text .. "; " or "") .. "from others: " .. named(lent) end
+            want[#want + 1] = { title = found.name, icon = found.icon, names = text, who = who, missing = #lacking,
+                                count = (not buff.self and #units > 1 and #lacking > 0) and tostring(#lacking) or "",
                                 spell = found.name, group = found.group, cat = target }
           end
         end
@@ -847,7 +874,8 @@ do
   -- What is missing, person by person: you first, then the group in its own
   -- order. Each block is { at, class, label, icons = { { want, who } } }. What you
   -- use yourself (items) is in your block. A block's icons are in the order
-  -- of their kinds, and within a kind as they were found.
+  -- of their kinds; within a kind what is missing comes before what someone
+  -- else gave, each as they were found.
   local function blocksOf(want)
     local list, byUnit = {}, {}
     for _, w in ipairs(want) do
@@ -869,6 +897,7 @@ do
       table.sort(block.icons, function(a, b)
         local x, y = RANK[a.want.cat] or 99, RANK[b.want.cat] or 99
         if x ~= y then return x < y end
+        if (a.who.theirs == true) ~= (b.who.theirs == true) then return b.who.theirs == true end
         return a.nth < b.nth
       end)
     end
@@ -939,9 +968,10 @@ do
             x = x + STEP
             last = w.cat
             b.icon:SetTexture(w.icon)
-            -- Someone out of reach: the icon is there, but faint.
-            b.icon:SetAlpha(p.far and 0.35 or 1)
-            b.icon:SetDesaturated(p.far and true or false)
+            -- Someone out of reach: the icon is there, but faint. A buff
+            -- another player gave: grey, and less faint.
+            b.icon:SetAlpha(p.far and 0.35 or (p.theirs and 0.7 or 1))
+            b.icon:SetDesaturated((p.far or p.theirs) and true or false)
             b.tip = it
             if w.item then
               attr(b, "*type1", "item")
@@ -1070,6 +1100,10 @@ do
     local line = p.name
     if p.far then
       line = line .. " (out of range)"
+    elseif p.theirs then
+      line = line .. " (from " .. (p.by or "someone else")
+      if p.left and p.left ~= math.huge then line = line .. format(", %d min left", minutesLeft(p.left)) end
+      line = line .. ")"
     elseif p.left and p.left ~= math.huge then
       line = line .. format(" (%d min left)", minutesLeft(p.left))
     end
@@ -1078,8 +1112,9 @@ do
       GameTooltip:AddLine(format("%d in your bags", w.bags), 0.7, 0.7, 0.7)
       GameTooltip:AddLine(w.slot and "Click: use it on your weapon" or "Click: use it", 0.5, 0.9, 0.5)
     else
-      if #w.who > 1 then GameTooltip:AddLine(format("%d people are missing it", #w.who), 0.7, 0.7, 0.7) end
-      GameTooltip:AddLine("Click: cast on " .. p.name, 0.5, 0.9, 0.5)
+      local missing = w.missing or #w.who
+      if missing > 1 and not p.theirs then GameTooltip:AddLine(format("%d people are missing it", missing), 0.7, 0.7, 0.7) end
+      GameTooltip:AddLine((p.theirs and "Click: cast your own on " or "Click: cast on ") .. p.name, 0.5, 0.9, 0.5)
       if w.group then GameTooltip:AddLine("Right-click: " .. w.group, 0.5, 0.9, 0.5) end
     end
     GameTooltip:Show()
@@ -1653,6 +1688,7 @@ do
     panel.size:SetText(sizeLabel(db.scale))
     panel.fight:SetChecked(db.hideInFight)
     panel.pets:SetChecked(db.pets)
+    panel.theirs:SetChecked(db.theirs)
     panel.move:SetText(moving and "Done moving" or "Move the window")
     panel.minimap:SetChecked(not db.minimap.hide)
     panel.debug:SetChecked(debugging)
@@ -1915,17 +1951,21 @@ do
       db.pets = v
       changed()
     end)
+    panel.theirs = tick(panel, "Show buffs from other players, greyed out (a click casts your own)", 14, -224, function(v)
+      db.theirs = v
+      changed()
+    end)
     panel.move = button(panel, "Move the window", 160, function() W.move() end)
-    panel.move:SetPoint("TOPLEFT", 18, -232)
+    panel.move:SetPoint("TOPLEFT", 18, -258)
 
-    heading(panel, "The minimap button", -276)
-    panel.minimap = tick(panel, "Show the minimap button", 14, -292, function(v) W.showMinimap(v) end)
+    heading(panel, "The minimap button", -302)
+    panel.minimap = tick(panel, "Show the minimap button", 14, -318, function(v) W.showMinimap(v) end)
     local hint = words(panel, "Left-click it for a list that switches each kind on and off. /shipshape minimap hides and shows it too.",
-      44, -320, "GameFontDisableSmall")
+      44, -346, "GameFontDisableSmall")
     hint:SetWidth(WIDTH - 60)
     hint:SetJustifyH("LEFT")
 
-    panel.debug = tick(panel, "Debug messages", 14, -352, function(v) switchDebug(v) end)
+    panel.debug = tick(panel, "Debug messages", 14, -378, function(v) switchDebug(v) end)
 
     buildMenu()
     panel.menu, panel.catcher = menu, catcher
