@@ -964,7 +964,7 @@
     "10578": {
      "levels": {
       "8": {
-       "at": 1795544441,
+       "at": 1796521883,
        "v": {
         "armor": 322,
         "class": "WARRIOR",
@@ -6199,7 +6199,7 @@
     "14729": {
      "levels": {
       "35": {
-       "at": 1795926969,
+       "at": 1796522720,
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
@@ -13385,7 +13385,7 @@
     "248201": {
      "levels": {
       "60": {
-       "at": 1795885040,
+       "at": 1796521155,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -23121,7 +23121,7 @@
     "262492": {
      "levels": {
       "60": {
-       "at": 1795925061,
+       "at": 1796521502,
        "v": {
         "armor": 2888,
         "class": "PALADIN",
@@ -23885,7 +23885,7 @@
     "264072": {
      "levels": {
       "30": {
-       "at": 1795826795,
+       "at": 1796521482,
        "v": {
         "armor": 981,
         "class": "PALADIN",
@@ -23905,7 +23905,7 @@
     "264074": {
      "levels": {
       "35": {
-       "at": 1795908949,
+       "at": 1796521496,
        "v": {
         "armor": 707,
         "class": "MAGE",
@@ -24291,7 +24291,7 @@
     "265576": {
      "levels": {
       "44": {
-       "at": 1795573635,
+       "at": 1796519715,
        "v": {
         "class": "WARRIOR",
         "n": "Rettrick",
@@ -24789,7 +24789,7 @@
        }
       },
       "6": {
-       "at": 1795556318,
+       "at": 1796522060,
        "v": {
         "class": "WARRIOR",
         "fam": "Spider",
@@ -25076,7 +25076,7 @@
     "267291": {
      "levels": {
       "1": {
-       "at": 1796017955,
+       "at": 1796521868,
        "v": {
         "class": "WARRIOR",
         "n": "Emerald Riding Raptor",
@@ -25093,7 +25093,7 @@
     "267297": {
      "levels": {
       "1": {
-       "at": 1795560147,
+       "at": 1796521870,
        "v": {
         "class": "WARRIOR",
         "n": "Turquoise Riding Raptor",
@@ -25110,7 +25110,7 @@
     "267298": {
      "levels": {
       "1": {
-       "at": 1796017954,
+       "at": 1796521868,
        "v": {
         "class": "WARRIOR",
         "n": "Violet Riding Raptor",
@@ -27081,6 +27081,17 @@
         "z": "Zephras Isle"
        }
       },
+      "12": {
+       "at": 1796521521,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pachimari",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
+       }
+      },
       "13": {
        "at": 1796186989,
        "v": {
@@ -27588,6 +27599,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Undercity"
+       }
+      },
+      "15": {
+       "at": 1796522418,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Durotar"
        }
       },
       "16": {
@@ -29728,7 +29750,7 @@
        }
       },
       "60": {
-       "at": 1796170428,
+       "at": 1796522295,
        "v": {
         "class": "WARRIOR",
         "n": "Unknown",
@@ -32148,7 +32170,7 @@
     "2964": {
      "levels": {
       "10": {
-       "at": 1795827052,
+       "at": 1796521421,
        "v": {
         "class": "MAGE",
         "n": "Windfury Sorceress",
@@ -35681,7 +35703,7 @@
     "3188": {
      "levels": {
       "12": {
-       "at": 1795909908,
+       "at": 1796522027,
        "v": {
         "armor": 580,
         "class": "WARRIOR",
@@ -36397,7 +36419,7 @@
     "3234": {
      "levels": {
       "14": {
-       "at": 1795575146,
+       "at": 1796520732,
        "v": {
         "class": "WARRIOR",
         "n": "Lost Barrens Kodo",
@@ -37951,7 +37973,7 @@
     "3304": {
      "levels": {
       "11": {
-       "at": 1795817251,
+       "at": 1796521884,
        "v": {
         "armor": 545,
         "class": "WARRIOR",
@@ -39755,7 +39777,7 @@
        }
       },
       "18": {
-       "at": 1795750407,
+       "at": 1796520649,
        "v": {
         "class": "WARRIOR",
         "run": 9.03,
@@ -40150,7 +40172,7 @@
     "3453": {
      "levels": {
       "15": {
-       "at": 1796337661,
+       "at": 1796521648,
        "v": {
         "armor": 685,
         "class": "WARRIOR",
@@ -46956,7 +46978,7 @@
     "4343": {
      "levels": {
       "37": {
-       "at": 1795615228,
+       "at": 1796520970,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -47016,7 +47038,7 @@
     "4355": {
      "levels": {
       "38": {
-       "at": 1795615230,
+       "at": 1796520967,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -47085,6 +47107,17 @@
     },
     "4386": {
      "levels": {
+      "36": {
+       "at": 1796520947,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Withervine Bark Ripper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Dustwallow Marsh"
+       }
+      },
       "37": {
        "at": 1796084470,
        "v": {
@@ -47365,7 +47398,20 @@
      }
     },
     "4411": {
-     "levels": {},
+     "levels": {
+      "36": {
+       "at": 1796520940,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Darkfang Lurker",
+        "run": 4,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
      "name": "Darkfang Lurker",
      "spells": {
       "22766": {
@@ -47828,7 +47874,7 @@
     "4453": {
      "levels": {
       "31": {
-       "at": 1796101120,
+       "at": 1796520162,
        "v": {
         "armor": 1247,
         "class": "WARRIOR",
@@ -49207,7 +49253,7 @@
     "4580": {
      "levels": {
       "30": {
-       "at": 1795887286,
+       "at": 1796522709,
        "v": {
         "class": "WARRIOR",
         "n": "Lucille Castleton",
@@ -54019,7 +54065,7 @@
     "5706": {
      "levels": {
       "20": {
-       "at": 1796007399,
+       "at": 1796522643,
        "v": {
         "class": "WARRIOR",
         "n": "Davitt Hickson",
@@ -54036,7 +54082,7 @@
     "5707": {
      "levels": {
       "20": {
-       "at": 1796007400,
+       "at": 1796522643,
        "v": {
         "class": "WARRIOR",
         "n": "Reginald Grimsford",
@@ -54324,7 +54370,7 @@
     "5774": {
      "levels": {
       "1": {
-       "at": 1795804745,
+       "at": 1796512610,
        "v": {
         "class": "WARRIOR",
         "n": "Riding Wolf",
@@ -57994,7 +58040,7 @@
     "6546": {
      "levels": {
       "62": {
-       "at": 1796099661,
+       "at": 1796521035,
        "v": {
         "armor": 1875,
         "class": "MAGE",
@@ -61363,6 +61409,17 @@
         "ty": "Non-combat Pet",
         "z": "The Barrens"
        }
+      },
+      "47": {
+       "at": 1796519733,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Black Tabby",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tanaris"
+       }
       }
      },
      "name": "Black Tabby",
@@ -61578,6 +61635,17 @@
         "z": "Orgrimmar"
        }
       },
+      "12": {
+       "at": 1796521539,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Green Wing Macaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
+       }
+      },
       "14": {
        "at": 1796012413,
        "v": {
@@ -61617,6 +61685,17 @@
     },
     "7389": {
      "levels": {
+      "46": {
+       "at": 1796519353,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Senegal",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tanaris"
+       }
+      },
       "50": {
        "at": 1795922029,
        "v": {
@@ -61892,9 +61971,12 @@
     "7407": {
      "levels": {
       "50": {
-       "at": 1796505934,
+       "at": 1796519688,
        "v": {
+        "armor": 3018,
         "class": "WARRIOR",
+        "dmax": 134.64,
+        "dmin": 101.52,
         "n": "Chief Engineer Bilgewhizzle",
         "run": 8,
         "spd": 2,
@@ -62398,7 +62480,7 @@
     "7564": {
      "levels": {
       "40": {
-       "at": 1795573635,
+       "at": 1796519770,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -64406,9 +64488,12 @@
     "8579": {
      "levels": {
       "41": {
-       "at": 1796506247,
+       "at": 1796519915,
        "v": {
+        "armor": 1714,
         "class": "PALADIN",
+        "dmax": 86.88,
+        "dmin": 65.54,
         "n": "Yeh'kinya",
         "run": 8,
         "spd": 2,
@@ -65000,6 +65085,17 @@
     },
     "8885": {
      "levels": {
+      "1": {
+       "at": 1796512610,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Riding Raptor",
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      },
       "2": {
        "at": 1796183780,
        "v": {
@@ -66097,7 +66193,7 @@
     "9564": {
      "levels": {
       "45": {
-       "at": 1795999685,
+       "at": 1796522350,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
