@@ -590,8 +590,9 @@ end
 ---------------------------------------------------------------------------
 -- Three frames: the mover (a bar you drag, only there while moving), the
 -- holder (which the game itself hides in a fight, if you want that) and the
--- window. The window has a block for each person: their name, and beneath
--- it an icon for each thing they are missing. The icons are the game's
+-- window. The window has a card for each person: a dark backing with a
+-- stripe in their class's colour, their name, and beneath it an icon for
+-- each thing they are missing. The icons are the game's
 -- secure cast buttons, so they and everything they sit in can only be
 -- changed outside a fight: in one, the window keeps what it showed when
 -- the fight began.
@@ -607,6 +608,11 @@ do
   local STEP, HEAD = 24, 13   -- an icon with its gap, and a name's line
   local PER_ROW = 8           -- icons side by side before a next line
   local MIN_WIDTH = 70
+  local STRIPE = 3            -- the class-coloured edge of a card
+  local LEFT, RIGHT = 8, 6    -- where a card's icons start, and the room after them
+  local GAP = 3               -- between one card and the next
+  local cards = {}            -- { back, stripe } for each person the window holds
+  local moreBack              -- the backing of the line below
   local NAMES = 3             -- names written out in debug before "+N"
   local more                  -- the line that says how many people didn't fit
 
@@ -829,7 +835,7 @@ do
   end
 
   -- What is missing, person by person: you first, then the group in its own
-  -- order. Each block is { at, label, icons = { { want, who } } }. What you
+  -- order. Each block is { at, class, label, icons = { { want, who } } }. What you
   -- use yourself (items) is in your block.
   local function blocksOf(want)
     local list, byUnit = {}, {}
@@ -839,8 +845,9 @@ do
         local block = byUnit[unit]
         if not block then
           local mine = unit == "player"
-          block = { at = mine and 1 or p.at, icons = {},
-                    label = inClassColour(mine and "you" or p.name, mine and playerClass or p.class) }
+          local class = mine and playerClass or p.class
+          block = { at = mine and 1 or p.at, icons = {}, class = class,
+                    label = inClassColour(mine and "you" or p.name, class) }
           byUnit[unit] = block
           list[#list + 1] = block
         end
@@ -861,26 +868,50 @@ do
     region.at = at
   end
 
-  -- Put the blocks on screen. Only ever called outside a fight.
+  -- A class's colour as numbers: grey when the game has none for it.
+  local function classRGB(class)
+    local c = class and type(RAID_CLASS_COLORS) == "table" and RAID_CLASS_COLORS[class]
+    if type(c) == "table" and type(c.r) == "number" and type(c.g) == "number" and type(c.b) == "number" then
+      return c.r, c.g, c.b
+    end
+    return 0.6, 0.6, 0.6
+  end
+
+  -- A backing goes right across the window, y down from its top and h high.
+  -- Like everything else, it is only moved when that changes.
+  local function lay(back, y, h)
+    local at = y .. ":" .. h
+    if back.at ~= at then
+      back:ClearAllPoints()
+      back:SetPoint("TOPLEFT", window, "TOPLEFT", 0, -y)
+      back:SetPoint("TOPRIGHT", window, "TOPRIGHT", 0, -y)
+      back:SetHeight(h)
+      back.at = at
+    end
+    back:Show()
+  end
+
+  -- Put the cards on screen. Only ever called outside a fight.
   local function show(want)
     local blocks = blocksOf(want)
-    local y, used, cols, people, width = 3, 0, 0, 0, MIN_WIDTH
+    local y, used, cols, people, width = 0, 0, 0, 0, MIN_WIDTH
     for i, head in ipairs(heads) do
-      local block = blocks[i]
+      local block, card = blocks[i], cards[i]
       if block and used < #icons then
         people = i
+        local top = y
         head:SetText(block.label)
-        place(head, 4, y)
+        place(head, LEFT + 1, y + 3)
         head:Show()
         local wide = (head.GetUnboundedStringWidth or head.GetStringWidth)(head)
-        if type(wide) == "number" then width = math.max(width, wide + 8) end
-        y = y + HEAD
+        if type(wide) == "number" then width = math.max(width, LEFT + 1 + wide + RIGHT) end
+        y = y + 3 + HEAD + 1
         local n = 0
         for _, it in ipairs(block.icons) do
           if used < #icons then
             used = used + 1
             local b, w, p = icons[used], it.want, it.who
-            place(b, 3 + (n % PER_ROW) * STEP, y + math.floor(n / PER_ROW) * STEP)
+            place(b, LEFT + (n % PER_ROW) * STEP, y + math.floor(n / PER_ROW) * STEP)
             n = n + 1
             b.icon:SetTexture(w.icon)
             -- Someone out of reach: the icon is there, but faint.
@@ -908,9 +939,16 @@ do
           end
         end
         cols = math.max(cols, math.min(n, PER_ROW))
-        y = y + math.ceil(n / PER_ROW) * STEP + 1
+        y = y + math.ceil(n / PER_ROW) * STEP + 2
+        local r, g, b = classRGB(block.class)
+        card.stripe:SetColorTexture(r, g, b, 1)
+        card.stripe:Show()
+        lay(card.back, top, y - top)
+        y = y + GAP
       else
         head:Hide()
+        card.back:Hide()
+        card.stripe:Hide()
       end
     end
     for i = used + 1, #icons do
@@ -921,15 +959,18 @@ do
     local left = #blocks - people
     if left > 0 then
       more:SetText(left == 1 and "and 1 more person" or format("and %d more people", left))
-      place(more, 4, y)
+      place(more, LEFT + 1, y + 2)
       more:Show()
-      y = y + HEAD
+      lay(moreBack, y, HEAD + 4)
+      y = y + HEAD + 4
     else
       more:Hide()
+      moreBack:Hide()
+      y = y - GAP
     end
     window.want = want  -- what the icons were made from
     if used > 0 then
-      window:SetSize(math.max(width, cols * STEP + 4), y + 2)
+      window:SetSize(math.max(width, LEFT + cols * STEP - 2 + RIGHT), y)
       window:Show()
     else
       window:Hide()
@@ -1106,12 +1147,24 @@ do
     window = CreateFrame("Frame", "ShipshapeWindow", holder)
     window:SetPoint("TOPLEFT", holder, "TOPLEFT", 0, 0)
     window:SetSize(WIDTH, ROW + 6)
-    local back = window:CreateTexture(nil, "BACKGROUND")
-    back:SetAllPoints()
-    back:SetColorTexture(0, 0, 0, 0.55)
     window:Hide()
 
+    -- The window itself has no backing: each person's card has its own.
+    local function backing()
+      local back = window:CreateTexture(nil, "BACKGROUND")
+      back:SetColorTexture(0.04, 0.04, 0.05, 0.8)
+      back:Hide()
+      return back
+    end
+    moreBack = backing()
     for i = 1, MAX_PEOPLE do
+      local back = backing()
+      local stripe = window:CreateTexture(nil, "BORDER")
+      stripe:SetPoint("TOPLEFT", back, "TOPLEFT", 0, 0)
+      stripe:SetPoint("BOTTOMLEFT", back, "BOTTOMLEFT", 0, 0)
+      stripe:SetWidth(STRIPE)
+      stripe:Hide()
+      cards[i] = { back = back, stripe = stripe }
       local head = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
       head:SetJustifyH("LEFT")
       head:SetWordWrap(false)
@@ -1127,14 +1180,22 @@ do
       -- so the button takes both and the game acts on one of them.
       b:RegisterForClicks("AnyUp", "AnyDown")
       b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+      -- A black square with the picture a pixel inside it, and the picture's
+      -- own rounded border cut off.
+      b.edge = b:CreateTexture(nil, "BACKGROUND")
+      b.edge:SetAllPoints()
+      b.edge:SetColorTexture(0, 0, 0, 1)
       b.icon = b:CreateTexture(nil, "ARTWORK")
-      b.icon:SetAllPoints()
+      b.icon:SetPoint("TOPLEFT", 1, -1)
+      b.icon:SetPoint("BOTTOMRIGHT", -1, 1)
+      b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
       b:SetScript("OnEnter", showTip)
       b:SetScript("OnLeave", hideTip)
       b:Hide()
       icons[i] = b
     end
     window.icons, window.heads, window.more = icons, heads, more
+    window.cards, window.moreBack = cards, moreBack
     C_Timer.After(3, tick)
   end
 

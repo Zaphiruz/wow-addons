@@ -160,6 +160,10 @@ RAID_CLASS_COLORS = {
   ROGUE = { colorStr = "fffff468" }, PRIEST = { colorStr = "ffffffff" }, SHAMAN = { colorStr = "ff0070dd" },
   MAGE = { colorStr = "ff3fc7eb" }, WARLOCK = { colorStr = "ff8788ee" }, DRUID = { colorStr = "ffff7c0a" },
 }
+-- The game gives each colour as numbers too.
+for _, c in pairs(RAID_CLASS_COLORS) do
+  c.r, c.g, c.b = tonumber(c.colorStr:sub(3, 4), 16) / 255, tonumber(c.colorStr:sub(5, 6), 16) / 255, tonumber(c.colorStr:sub(7, 8), 16) / 255
+end
 LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER = "Hunter", ROGUE = "Rogue", PRIEST = "Priest",
                                SHAMAN = "Shaman", MAGE = "Mage", WARLOCK = "Warlock", DRUID = "Druid" }
 function InCombatLockdown() return fighting end
@@ -355,6 +359,8 @@ function widget(kind, name, parent, template)
   end
   function w:GetText() return self.text end
   function w:SetTexture(t) self.texture = t end
+  function w:SetColorTexture(r, g, b, a) self.colour = { r, g, b, a } end
+  function w:SetTexCoord(...) self.coords = { ... } end
   function w:SetChecked(v) self.checked = not not v end
   function w:GetChecked() return self.checked end
   function w:Show() guard(self, "Show"); self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
@@ -395,9 +401,13 @@ function widget(kind, name, parent, template)
     else
       self.point = { point, a, b, c, d }
     end
+    -- Every corner it is held by, for what is held by more than one.
+    local all = rawget(self, "points") or {}
+    all[point] = self.point
+    self.points = all
   end
   function w:SetAllPoints(a) guard(self, "SetAllPoints"); if type(a) == "table" then table.insert(a.dependents, self) end end
-  function w:ClearAllPoints() guard(self, "ClearAllPoints"); self.point = nil end
+  function w:ClearAllPoints() guard(self, "ClearAllPoints"); self.point = nil; self.points = nil end
   function w:GetPoint() local p = self.point or { "CENTER", nil, "CENTER", 0, 0 }; return p[1], p[2], p[3], p[4], p[5] end
   function w:StartMoving() guard(self, "StartMoving"); self.moving = true end
   function w:StopMovingOrSizing() self.moving = false end
@@ -530,6 +540,35 @@ function shownIcons()
   return t
 end
 local function pictured(b) return (b.icon.texture:gsub("^icon:", "")) end
+-- The cards on screen, top to bottom: a dark backing behind each person's
+-- name and icons, with a stripe down its left edge. Each is { y, h, back,
+-- stripe }.
+local GAP = 3
+function shownCards()
+  local t = {}
+  if not visible() then return t end
+  local win = ShipshapeWindow
+  for _, c in ipairs(win.cards) do
+    if c.back.shown then
+      local pts = rawget(c.back, "points") or {}
+      local l, r = pts.TOPLEFT, pts.TOPRIGHT
+      ok(l and r and l[2] == win and r[2] == win and l[3] == "TOPLEFT" and r[3] == "TOPRIGHT" and l[4] == 0 and r[4] == 0 and l[5] == r[5],
+        "a card doesn't reach from the window's left edge to its right")
+      ok(c.stripe.shown, "a card without its stripe")
+      t[#t + 1] = { y = -l[5], h = c.back.height, back = c.back, stripe = c.stripe }
+    else
+      ok(not c.stripe.shown, "a stripe without its card")
+    end
+  end
+  table.sort(t, function(a, b) return a.y < b.y end)
+  return t
+end
+-- The card that something at y, h tall, lies wholly on.
+local function cardAt(cards, y, h)
+  for _, c in ipairs(cards) do
+    if y >= c.y and y + h <= c.y + c.h then return c end
+  end
+end
 -- Whose block an icon is in: the name nearest above it.
 local function ownerOf(b)
   local _, y = spot(b)
@@ -550,9 +589,13 @@ function blocks()
   advance(0.5)
   local win = ShipshapeWindow
   local t, at, taken = {}, {}, {}
+  local cards = shownCards()
   for _, b in ipairs(shownIcons()) do
     local x, y = spot(b)
     local who, headY = ownerOf(b)
+    local card = cardAt(cards, y, b.height)
+    ok(card and card == cardAt(cards, headY, 10), "an icon isn't on the card its person's name is on")
+    ok(x >= 3, "an icon covers its card's stripe")
     ok(not taken[x .. ":" .. y], "two icons in one place")
     taken[x .. ":" .. y] = true
     ok(x >= 0 and x + b.width <= win.width and y + b.height <= win.height, "an icon sticks out of the window")
@@ -572,19 +615,57 @@ function blocks()
     low = math.max(low, block.y + 22)
   end
   if visible() then
+    local names = 0
     for _, h in ipairs(win.heads) do
       if h.shown then
         local _, hy = spot(h)
+        names = names + 1
+        local under = cardAt(cards, hy, 10)
+        ok(under, "a name with no card behind it")
+        ok(under and hy >= under.y + 2, "a name touches the top edge of its card")
         if not at[hy] then out[#out + 1] = plain(h:GetText()) .. ": nothing" end
       end
     end
+    ok(#cards == names, #cards .. " cards for " .. names .. " people")
+    local bottom = 0
+    for i, c in ipairs(cards) do
+      ok(c.y == (i == 1 and 0 or bottom + GAP), "the cards aren't one under the other with a gap between: " .. c.y)
+      bottom = c.y + c.h
+    end
+    local back = win.moreBack
+    ok(back.shown == win.more.shown, "the line for the people who didn't fit and its backing don't come and go together")
     if win.more.shown then
       local _, my = spot(win.more)
       ok(my >= low and my + 10 <= win.height, "the line for the people who didn't fit isn't under the last block")
+      local pts = rawget(back, "points") or {}
+      ok(pts.TOPLEFT and pts.TOPRIGHT and pts.TOPLEFT[2] == win and pts.TOPRIGHT[2] == win and pts.TOPLEFT[4] == 0 and pts.TOPRIGHT[4] == 0,
+        "the backing of the last line doesn't reach across the window")
+      local y = -pts.TOPLEFT[5]
+      ok(y == bottom + GAP and my >= y and my + 10 <= y + back.height, "the last line isn't on its backing, a gap under the last card")
+      bottom = y + back.height
       out[#out + 1] = plain(win.more:GetText())
     end
+    ok(#cards == 0 or win.height == bottom, "the window is " .. tostring(win.height) .. " high and what is in it " .. bottom)
   end
   return list(out)
+end
+-- The cards in words: "you 0-43 1.00 1.00 1.00 | Bob 46-89 0.78 0.61 0.43",
+-- each with where it starts and ends down the window and its stripe's colour.
+function cards()
+  advance(0.5)
+  local t = {}
+  for _, c in ipairs(shownCards()) do
+    local name = "?"
+    for _, h in ipairs(ShipshapeWindow.heads) do
+      if h.shown then
+        local _, hy = spot(h)
+        if hy >= c.y and hy < c.y + c.h then name = plain(h:GetText()) end
+      end
+    end
+    local col = rawget(c.stripe, "colour") or {}
+    t[#t + 1] = format("%s %d-%d %.2f %.2f %.2f", name, c.y, c.y + c.h, col[1] or -1, col[2] or -1, col[3] or -1)
+  end
+  return list(t)
 end
 function iconFor(who, title)
   for _, b in ipairs(shownIcons()) do
@@ -2360,7 +2441,7 @@ SCENARIOS = {
     want[#want + 1] = table.concat(t, ", ")
   end
   ok(blocks() == "you: " .. table.concat(want, " / "), blocks())
-  ok(ShipshapeWindow.width == 196 and ShipshapeWindow.height == 91, "eight icons wide, a name and three lines high: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
+  ok(ShipshapeWindow.width == 204 and ShipshapeWindow.height == 91, "eight icons wide, a name and three lines high: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
 ''',
 "the window is as big as what is in it": r'''
   priest()
@@ -2370,10 +2451,10 @@ SCENARIOS = {
   ok(ShipshapeWindow.width == 70 and ShipshapeWindow.height == 43, "one icon: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
   join("party1", "Bob", "MAGE")
   ok(blocks() == "you: Inner Fire | Bob: Power Word: Fortitude, Divine Spirit, Shadow Protection, Fear Ward", blocks())
-  ok(ShipshapeWindow.width == 100 and ShipshapeWindow.height == 81, "two blocks, four icons wide: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
+  ok(ShipshapeWindow.width == 108 and ShipshapeWindow.height == 89, "two blocks, four icons wide: " .. ShipshapeWindow.width .. " x " .. ShipshapeWindow.height)
   local icon = iconFor("Bob", "Divine Spirit")
   ok(icon.width == 22 and icon.height == 22, "an icon's size: " .. icon.width)
-  ok(icon.point[4] == 27 and icon.point[5] == -54, "the second icon of the second block: " .. icon.point[4] .. ", " .. icon.point[5])
+  ok(icon.point[4] == 32 and icon.point[5] == -63, "the second icon of the second block: " .. icon.point[4] .. ", " .. icon.point[5])
 ''',
 "more people than the window holds are counted": r'''
   priest()
@@ -2388,10 +2469,14 @@ SCENARIOS = {
   ok(hover(1) == "Power Word: Fortitude | Member2 | 11 people are missing it | Click: cast on Member2 | Right-click: Prayer of Fortitude", hover(1))
   for i = 13, 15 do join("raid" .. i, "Member" .. i, "WARRIOR"); buff("raid" .. i, "Shadow Protection"); buff("raid" .. i, "Fear Ward") end
   b = blocks()
-  ok(b:find("| and 4 more people", 1, true) and ShipshapeWindow.height == 3 + 10 * 38 + 13 + 2, b .. " / " .. ShipshapeWindow.height)
+  ok(b:find("| and 4 more people", 1, true) and ShipshapeWindow.height == 10 * 46 + 17, b .. " / " .. ShipshapeWindow.height)
   clickIcon("Member2", "Power Word: Fortitude")
   b = blocks()
   ok(b:find("Member3: Power Word: Fortitude", 1, true) == 1 and b:find("Member12: Power Word: Fortitude | and 3 more people", 1, true), "the next one moves up: " .. b)
+  for i = 13, 15 do buff("raid" .. i, "Power Word: Fortitude") end
+  b = blocks()
+  ok(b:find("Member12: Power Word: Fortitude", 1, true) and not b:find("more", 1, true) and ShipshapeWindow.height == 10 * 46 - 3,
+    "ten are left, and the last line goes with its backing: " .. b .. " / " .. ShipshapeWindow.height)
   clickIcon("Member3", "Power Word: Fortitude", "RightButton")
   ok(blocks() == "" and not ShipshapeWindow.more.shown, "the group's buff clears them all: " .. blocks())
 ''',
@@ -2414,17 +2499,86 @@ SCENARIOS = {
 
 "nothing in the window is moved unless it has to be": r'''
   priest()
-  join("party1", "Bob", "MAGE")
+  join("party1", "Bob", "WARRIOR")
   allBuffed()
   unbuff("player", "Inner Fire"); unbuff("party1", "Fear Ward")
   ok(blocks() == "you: Inner Fire | Bob: Fear Ward", blocks())
   local a, b, head = iconFor("you", "Inner Fire"), iconFor("Bob", "Fear Ward"), ShipshapeWindow.heads[2]
-  local before = a.placed + b.placed + head.placed
+  local card = shownCards()[2].back
+  local before = a.placed + b.placed + head.placed + card.placed
   advance(30)
   ok(blocks() == "you: Inner Fire | Bob: Fear Ward", blocks())
-  ok(a.placed + b.placed + head.placed == before, "looked at again ten times, placed again " .. (a.placed + b.placed + head.placed - before) .. " times")
+  local now = a.placed + b.placed + head.placed + card.placed
+  ok(now == before, "looked at again ten times, placed again " .. (now - before) .. " times")
   buff("player", "Inner Fire")
   ok(blocks() == "Bob: Fear Ward", "but they do move when a block goes: " .. blocks())
+  ok(cards() == "Bob 0-43 0.78 0.61 0.43", cards())
+''',
+
+# ---- the window's look: cards, stripes and trimmed icons -----------------------------------
+"each person is a card with a stripe in their class's colour": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR"); join("party2", "Alice", "MAGE")
+  allBuffed()
+  unbuff("player", "Inner Fire"); unbuff("party1", "Power Word: Fortitude"); unbuff("party2", "Fear Ward")
+  ok(blocks() == "you: Inner Fire | Bob: Power Word: Fortitude | Alice: Fear Ward", blocks())
+  ok(cards() == "you 0-43 1.00 1.00 1.00 | Bob 46-89 0.78 0.61 0.43 | Alice 92-135 0.25 0.78 0.92", cards())
+  ok(ShipshapeWindow.height == 135, "three cards and the gaps between them: " .. ShipshapeWindow.height)
+  local c = shownCards()[2]
+  local pts = rawget(c.stripe, "points") or {}
+  ok(c.stripe.width == 3 and pts.TOPLEFT and pts.TOPLEFT[2] == c.back and pts.TOPLEFT[3] == "TOPLEFT"
+    and pts.BOTTOMLEFT and pts.BOTTOMLEFT[2] == c.back and pts.BOTTOMLEFT[3] == "BOTTOMLEFT", "a stripe runs down its card's left edge")
+  local dark = rawget(c.back, "colour")
+  ok(dark and dark[1] < 0.15 and dark[2] < 0.15 and dark[3] < 0.15 and dark[4] >= 0.7 and dark[4] < 1, "a card is dark and a little see-through")
+  ok(rawget(c.stripe, "colour")[4] == 1, "and its stripe isn't")
+  local x = ShipshapeWindow.heads[2].point[4]
+  ok(x >= 6 and iconFor("Bob", "Power Word: Fortitude").point[4] == x - 1, "the name and the icons start clear of the stripe: " .. x)
+  buff("party1", "Power Word: Fortitude")
+  ok(cards() == "you 0-43 1.00 1.00 1.00 | Alice 46-89 0.25 0.78 0.92", "a card goes with its person, and the next takes its place and its colour: " .. cards())
+  buff("player", "Inner Fire"); buff("party2", "Fear Ward")
+  ok(cards() == "" and blocks() == "", cards())
+''',
+"your own card has your class's colour whatever is on it": r'''
+  priest()
+  allBuffed()
+  have(20749, 1)
+  enter("party")
+  ok(blocks() == "you: Brilliant Wizard Oil", blocks())
+  ok(cards() == "you 0-43 1.00 1.00 1.00", cards())
+''',
+"a card grows with its lines of icons": r'''
+  priest()
+  join("party1", "Bob", "WARRIOR")
+  allBuffed()
+  unbuff("party1", "Fear Ward")
+  for _, id in ipairs(SCROLLS) do bag[id] = 1 end
+  enter("party")
+  ok(cards() == "you 0-91 1.00 1.00 1.00 | Bob 94-137 0.78 0.61 0.43", cards())
+''',
+"the icons are trimmed and have a black edge": r'''
+  priest()
+  allBuffed()
+  unbuff("player", "Inner Fire")
+  ok(blocks() == "you: Inner Fire", blocks())
+  local b = iconFor("you", "Inner Fire")
+  local edge = rawget(b, "edge")
+  local col = edge and rawget(edge, "colour")
+  ok(col and col[1] == 0 and col[2] == 0 and col[3] == 0 and col[4] == 1, "a black square behind the picture")
+  local pts = rawget(b.icon, "points") or {}
+  ok(pts.TOPLEFT and pts.TOPLEFT[4] == 1 and pts.TOPLEFT[5] == -1 and pts.BOTTOMRIGHT and pts.BOTTOMRIGHT[4] == -1 and pts.BOTTOMRIGHT[5] == 1,
+    "the picture sits a pixel inside it")
+  local t = rawget(b.icon, "coords")
+  ok(t and t[1] == t[3] and t[2] == t[4] and t[1] > 0.05 and t[1] < 0.12 and math.abs(t[1] + t[2] - 1) < 0.001, "the picture's own rounded border is cut off")
+''',
+"without the game's class colours the stripes are grey": r'''
+  local game = getmetatable(_G).__index  -- the game's own globals, which the guard holds
+  game.RAID_CLASS_COLORS = nil
+  priest()
+  join("party1", "Bob", "WARRIOR")
+  allBuffed()
+  unbuff("player", "Inner Fire"); unbuff("party1", "Fear Ward")
+  ok(cards() == "you 0-43 0.60 0.60 0.60 | Bob 46-89 0.60 0.60 0.60", cards())
+  ok(printed() == "", printed())
 ''',
 
 # ---- a search box on every list -----------------------------------------------------------

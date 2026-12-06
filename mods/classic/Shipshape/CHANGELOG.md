@@ -1,5 +1,11 @@
 # Shipshape changelog
 
+## 0.6.0 (2026-12-05)
+
+- A new look for the window: each person is a dark card with a stripe in their class's color down its left edge, and a small gap before the next card.
+- The icons are tidier: the picture's rounded border is trimmed off and each icon has a thin black edge.
+- The window has no box around everything any more, so it covers less of the game.
+
 ## 0.5.0 (2026-12-05)
 
 - The window is laid out by person now, not by buff: each person's name, in their class's color, with an icon beneath for everything they are missing. Your own block comes first and also holds the items you can use.
