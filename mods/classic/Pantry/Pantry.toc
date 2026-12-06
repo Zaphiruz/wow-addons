@@ -1,0 +1,7 @@
+## Interface: 11509, 16001
+## Title: Pantry
+## Notes: Keeps you stocked. List what you want in your bags and how many: Pantry buys what is short when a merchant opens, and tells you in town what is running low.
+## Version: 0.1.0
+## SavedVariables: PantryDB
+## SavedVariablesPerCharacter: PantryCharDB
+Pantry.lua
