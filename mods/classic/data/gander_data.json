@@ -968,8 +968,8 @@
        "v": {
         "armor": 322,
         "class": "WARRIOR",
-        "dmax": 13.74,
-        "dmin": 10.35,
+        "dmax": 16.49,
+        "dmin": 12.42,
         "n": "Bom'bay",
         "run": 8,
         "spd": 2,
@@ -3858,8 +3858,8 @@
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
-        "dmax": 785.39,
-        "dmin": 592.26,
+        "dmax": 942.51,
+        "dmin": 710.67,
         "n": "Archibald",
         "rk": "ELITE",
         "run": 8,
@@ -6203,8 +6203,8 @@
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
-        "dmax": 64.44,
-        "dmin": 48.58,
+        "dmax": 77.32,
+        "dmin": 58.31,
         "n": "Ralston Farnsley",
         "run": 8,
         "spd": 2,
@@ -17822,10 +17822,10 @@
       "42": {
        "at": 1796522264,
        "v": {
-        "armor": 2525,
+        "armor": 2262,
         "class": "WARRIOR",
-        "dmax": 119.34,
-        "dmin": 90.01,
+        "dmax": 119.16,
+        "dmin": 89.84,
         "n": "Krom'rosh",
         "r2": 14,
         "r3": 14,
@@ -17905,8 +17905,8 @@
        "v": {
         "armor": 1849,
         "class": "WARRIOR",
-        "dmax": 82.85,
-        "dmin": 62.46,
+        "dmax": 99.4,
+        "dmin": 74.97,
         "n": "Halligan Turner",
         "run": 8,
         "spd": 2,
@@ -18161,8 +18161,8 @@
        "v": {
         "armor": 1724,
         "class": "WARRIOR",
-        "dmax": 69.85,
-        "dmin": 52.66,
+        "dmax": 83.8,
+        "dmin": 63.2,
         "n": "Gorg",
         "run": 8,
         "spd": 2,
@@ -18238,8 +18238,8 @@
        "v": {
         "armor": 1724,
         "class": "WARRIOR",
-        "dmax": 69.85,
-        "dmin": 52.66,
+        "dmax": 83.8,
+        "dmin": 63.2,
         "n": "Innkeeper Toka",
         "run": 8,
         "spd": 2,
@@ -18258,8 +18258,8 @@
        "v": {
         "armor": 942,
         "class": "MAGE",
-        "dmax": 52.6,
-        "dmin": 39.64,
+        "dmax": 63.1,
+        "dmin": 47.59,
         "n": "Tran'gul",
         "run": 8,
         "spd": 2,
@@ -20795,8 +20795,8 @@
        "v": {
         "armor": 1494,
         "class": "WARRIOR",
-        "dmax": 66.01,
-        "dmin": 49.77,
+        "dmax": 79.22,
+        "dmin": 59.72,
         "n": "Hurley",
         "run": 8,
         "spd": 2,
@@ -21093,8 +21093,8 @@
        "v": {
         "armor": 1724,
         "class": "WARRIOR",
-        "dmax": 76.83,
-        "dmin": 57.92,
+        "dmax": 92.18,
+        "dmin": 69.52,
         "n": "Fuzzle",
         "run": 8.33,
         "spd": 2,
@@ -23213,8 +23213,8 @@
        "v": {
         "armor": 2888,
         "class": "PALADIN",
-        "dmax": 5127.52,
-        "dmin": 3867.87,
+        "dmax": 6153.26,
+        "dmin": 4641.22,
         "n": "Rimblat Earthshatter",
         "rk": "ELITE",
         "run": 8,
@@ -23372,6 +23372,24 @@
       }
      },
      "name": "Earthbind Totem",
+     "spells": {}
+    },
+    "263071": {
+     "levels": {
+      "42": {
+       "at": 1796494186,
+       "v": {
+        "class": "PALADIN",
+        "n": "Blademaster Kaijo",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Blademaster Kaijo",
      "spells": {}
     },
     "263113": {
@@ -23573,8 +23591,8 @@
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
-        "dmax": 64.44,
-        "dmin": 48.58,
+        "dmax": 77.32,
+        "dmin": 58.31,
         "n": "Picked Carcass",
         "run": 8,
         "spd": 2,
@@ -23728,6 +23746,12 @@
      },
      "name": "Ghostmaw",
      "spells": {
+      "13445": {
+       "at": "2026-12-05",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 5
+      },
       "3604": {
        "at": "2026-12-05",
        "build": "1.60.1",
@@ -24023,8 +24047,8 @@
        "v": {
         "armor": 707,
         "class": "MAGE",
-        "dmax": 47.05,
-        "dmin": 35.46,
+        "dmax": 56.46,
+        "dmin": 42.55,
         "n": "Mazu'kon",
         "run": 8,
         "spd": 2,
@@ -27632,7 +27656,14 @@
       }
      },
      "name": "Harvest Sentry",
-     "spells": {},
+     "spells": {
+      "7342": {
+       "at": "2026-12-05",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
      "zones": [
       "Riverglades"
      ]
@@ -35856,8 +35887,8 @@
        "v": {
         "armor": 580,
         "class": "WARRIOR",
-        "dmax": 22.43,
-        "dmin": 16.91,
+        "dmax": 26.93,
+        "dmin": 20.28,
         "n": "Master Gadrin",
         "run": 8,
         "spd": 2,
@@ -38126,8 +38157,8 @@
        "v": {
         "armor": 545,
         "class": "WARRIOR",
-        "dmax": 19.61,
-        "dmin": 14.79,
+        "dmax": 23.54,
+        "dmin": 17.74,
         "n": "Master Vornal",
         "run": 8,
         "spd": 2,
@@ -39190,7 +39221,7 @@
        "at": 1796574245,
        "v": {
         "class": "WARRIOR",
-        "run": 8.33,
+        "run": 8,
         "spd": 2,
         "ty": "Humanoid",
         "z": "The Barrens"
@@ -39344,6 +39375,26 @@
       }
      },
      "name": "Jorn Skyseer",
+     "spells": {}
+    },
+    "3388": {
+     "levels": {
+      "32": {
+       "at": 1796574232,
+       "v": {
+        "armor": 1283,
+        "class": "WARRIOR",
+        "dmax": 71.38,
+        "dmin": 53.82,
+        "n": "Mahren Skyseer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      }
+     },
+     "name": "Mahren Skyseer",
      "spells": {}
     },
     "3389": {
@@ -48049,8 +48100,8 @@
        "v": {
         "armor": 1247,
         "class": "WARRIOR",
-        "dmax": 57.73,
-        "dmin": 43.53,
+        "dmax": 69.28,
+        "dmin": 52.23,
         "n": "Wizzle Brassbolts",
         "run": 8,
         "spd": 2,
@@ -49181,8 +49232,8 @@
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
-        "dmax": 56.32,
-        "dmin": 42.45,
+        "dmax": 67.58,
+        "dmin": 50.95,
         "n": "Gordon Wendham",
         "run": 8,
         "spd": 2,
@@ -49678,6 +49729,23 @@
       }
      },
      "name": "Benijah Fenner",
+     "spells": {}
+    },
+    "4603": {
+     "levels": {
+      "30": {
+       "at": 1796524132,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Nicholas Atwood",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Nicholas Atwood",
      "spells": {}
     },
     "4604": {
@@ -53719,8 +53787,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 124.7,
-        "dmin": 94.04,
+        "dmax": 149.63,
+        "dmin": 112.85,
         "n": "Undercity Guardian",
         "run": 8,
         "spd": 2,
@@ -53801,6 +53869,84 @@
       }
      },
      "name": "Takata Steelblade",
+     "spells": {}
+    },
+    "5645": {
+     "levels": {
+      "43": {
+       "at": 1796512754,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sandfury Hideskinner",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Sandfury Hideskinner",
+     "spells": {}
+    },
+    "5646": {
+     "levels": {
+      "43": {
+       "at": 1796519451,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sandfury Axe Thrower",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "44": {
+       "at": 1796512664,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sandfury Axe Thrower",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Sandfury Axe Thrower",
+     "spells": {}
+    },
+    "5647": {
+     "levels": {
+      "43": {
+       "at": 1796512904,
+       "v": {
+        "class": "MAGE",
+        "n": "Sandfury Firecaller",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "44": {
+       "at": 1796519478,
+       "v": {
+        "class": "MAGE",
+        "n": "Sandfury Firecaller",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Sandfury Firecaller",
      "spells": {}
     },
     "5651": {
@@ -55510,6 +55656,40 @@
       }
      },
      "name": "Searn Firewarder",
+     "spells": {}
+    },
+    "5894": {
+     "levels": {
+      "22": {
+       "at": 1796573738,
+       "v": {
+        "class": "PALADIN",
+        "n": "Corrupt Minor Manifestation of Water",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Silverpine Forest"
+       }
+      }
+     },
+     "name": "Corrupt Minor Manifestation of Water",
+     "spells": {}
+    },
+    "5895": {
+     "levels": {
+      "22": {
+       "at": 1796573728,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Minor Manifestation of Water",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Silverpine Forest"
+       }
+      }
+     },
+     "name": "Minor Manifestation of Water",
      "spells": {}
     },
     "5899": {
@@ -58237,8 +58417,8 @@
        "v": {
         "armor": 1875,
         "class": "MAGE",
-        "dmax": 104.46,
-        "dmin": 78.78,
+        "dmax": 125.36,
+        "dmin": 94.52,
         "n": "Tabetha",
         "run": 8,
         "spd": 2,
@@ -59536,6 +59716,26 @@
        "spawns": 2
       }
      }
+    },
+    "7007": {
+     "levels": {
+      "22": {
+       "at": 1796573759,
+       "v": {
+        "armor": 754,
+        "class": "PALADIN",
+        "dmax": 47.33,
+        "dmin": 35.7,
+        "n": "Tiev Mordune",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Silverpine Forest"
+       }
+      }
+     },
+     "name": "Tiev Mordune",
+     "spells": {}
     },
     "701": {
      "levels": {
@@ -62719,8 +62919,8 @@
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
+        "dmax": 89.16,
+        "dmin": 67.25,
         "n": "Marin Noggenfogger",
         "run": 8,
         "spd": 2,
@@ -63872,6 +64072,23 @@
       }
      },
      "name": "Barrens Guard",
+     "spells": {}
+    },
+    "8017": {
+     "levels": {
+      "55": {
+       "at": 1796521868,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sen'jin Guardian",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Sen'jin Guardian",
      "spells": {}
     },
     "8020": {
@@ -65288,6 +65505,23 @@
       }
      },
      "name": "Muuran",
+     "spells": {}
+    },
+    "8882": {
+     "levels": {
+      "1": {
+       "at": 1796519526,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Riding Tiger",
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Riding Tiger",
      "spells": {}
     },
     "8883": {
@@ -67307,6 +67541,7 @@
     "134": "Fire Shield",
     "13443": "Rend",
     "13444": "Sunder Armor",
+    "13445": "Rend",
     "13585": "Lightning Shield",
     "13728": "Earth Shock",
     "13730": "Demoralizing Shout",
@@ -67531,6 +67766,7 @@
     "7165": "Battle Stance",
     "7272": "Dust Cloud",
     "7295": "Soul Drain",
+    "7342": "Wide Slash",
     "7357": "Poisonous Stab",
     "7399": "Terrify",
     "744": "Poison",
