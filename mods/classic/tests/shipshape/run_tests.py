@@ -110,6 +110,11 @@ C_Spell = {
     if s then return { name = s.name, iconID = "icon:" .. s.name, spellID = id } end
   end,
   GetSpellName = function(x) local s = SPELLS[x]; return s and s.name end,
+  GetSpellLevelLearned = function(x)
+    if secretLevels then return SECRET end
+    local id = type(x) == "number" and x or knownByName(x)
+    return id and LEARNED_AT[id] or 0
+  end,
   IsSpellInRange = function(name, unit)
     rangeChecks = rangeChecks + 1
     local u = units[unit]
@@ -118,6 +123,9 @@ C_Spell = {
   end,
 }
 rangeChecks = 0
+secretLevels = false
+LEARNED_AT = { [1243] = 1, [1244] = 12, [1245] = 24, [2791] = 36, [10937] = 48, [10938] = 60,
+               [21562] = 48, [21564] = 60, [27681] = 60, [27683] = 56, [23028] = 56 }
 C_SpellBook = { IsSpellKnown = function(id) return known[id] == true end }
 
 -- You and your group. units[token] = { name, class, auras, dead, offline,
@@ -525,7 +533,11 @@ end
 
 -- Your level. At a level-up the event comes first and UnitLevel moves after.
 level = 60
-function UnitLevel(u) if u == "player" then return level end end
+function UnitLevel(u)
+  if u == "player" then return level end
+  local x = units[u]
+  if x then return x.level or 60 end
+end
 function levelUp(n) fire("PLAYER_LEVEL_UP", n); level = n end
 function GameTooltip:Show() self.shown = true end
 function GameTooltip:Hide() self.shown = false; self.owner = nil end
@@ -3040,6 +3052,161 @@ SCENARIOS = {
   ok(ShipshapeDB.theirs == false, "kept")
   login({ theirs = "maybe" })
   ok(ShipshapeDB.theirs == true, "nonsense is put right")
+''',
+
+# ---- too low level for the buff ---------------------------------------------------------------
+"someone too low level for the rank you have gets no icon": r'''
+  me("PRIEST"); learn(10938)  -- rank 6, learned at 60: it lands on level 50 and up
+  login()
+  join("party1", "Bob", "WARRIOR", { level = 49 })
+  join("party2", "Alice", "MAGE", { level = 50 })
+  ok(blocks() == "you: Power Word: Fortitude | Alice: Power Word: Fortitude", blocks())
+  ok(rows() == "Power Word: Fortitude 2: you, Alice", "and he isn't counted: " .. rows())
+  ok(hoverIcon("Alice", "Power Word: Fortitude") == "Power Word: Fortitude | Alice | 2 people are missing it | Click: cast on Alice", hoverIcon("Alice", "Power Word: Fortitude"))
+  units.party1.level = 50
+  advance(4)
+  ok(blocks() == "you: Power Word: Fortitude | Bob: Power Word: Fortitude | Alice: Power Word: Fortitude", "he gained a level: " .. blocks())
+''',
+"a lower rank reaches lower levels": r'''
+  priest()  -- rank 2, learned at 12
+  allBuffed()
+  join("party1", "Bob", "WARRIOR", { level = 1 })
+  for _, n in ipairs({ "Shadow Protection", "Fear Ward", "Divine Spirit" }) do buff("party1", n) end
+  ok(blocks() == "", "level 1 is too low for rank 2: " .. blocks())
+  local o = cmd("debug")
+  ok(o:find("Now: nothing is missing; too low level: Bob (level 1) for Power Word: Fortitude (learned at 12).", 1, true), "debug names him, and only for what he lacks: " .. o)
+  units.party1.level = 2
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", blocks())
+''',
+"the highest rank you know is the one that counts": r'''
+  me("PRIEST"); learn(1243, 1245, 10938)
+  login()
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 49 })
+  ok(blocks() == "", blocks())
+  forget(10938)
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", "without rank 6 it is rank 3, from level 14: " .. blocks())
+''',
+"you are never too low for your own buff": r'''
+  me("PRIEST"); learn(10938)
+  level = 5
+  login()
+  ok(blocks() == "you: Power Word: Fortitude", blocks())
+''',
+"someone too low level who has it from another player gets no grey icon": r'''
+  me("PRIEST"); learn(10938)
+  login()
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 49 })
+  join("party2", "Alice", "PRIEST")
+  buffBy("party1", "Power Word: Fortitude", "party2"); buffBy("party2", "Power Word: Fortitude", "party2")
+  ok(blocks() == "Alice: Power Word: Fortitude (theirs)", blocks())
+  units.party1.level = 55
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude (theirs) | Alice: Power Word: Fortitude (theirs)", blocks())
+''',
+"someone too low for the group's version has no right-click": r'''
+  me("PRIEST"); learn(10937, 21564)  -- rank 5 lands from level 38, the Prayer's second rank from 50
+  login()
+  ShipshapeDB.trainTip = false
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 49 })
+  join("party2", "Alice", "MAGE")
+  ok(blocks() == "Bob: Power Word: Fortitude | Alice: Power Word: Fortitude", blocks())
+  local tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob | 2 people are missing it | Click: cast on Bob", "no right-click line for him: " .. tip)
+  clickIcon("Bob", "Power Word: Fortitude", "RightButton")
+  ok(lastCast() == "nothing", "and a right-click does nothing: " .. tostring(lastCast()))
+  tip = hoverIcon("Alice", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Alice | 2 people are missing it | Click: cast on Alice | Right-click: Prayer of Fortitude", tip)
+  clickIcon("Alice", "Power Word: Fortitude", "RightButton")
+  ok(lastCast() == "Prayer of Fortitude on party2", lastCast())
+  units.party1.level = 50
+  unbuff("party1", "Prayer of Fortitude")  -- the mock's Prayer lands on everyone
+  ok(blocks() == "Bob: Power Word: Fortitude", blocks())
+  tip = hoverIcon("Bob", "Power Word: Fortitude")
+  ok(tip == "Power Word: Fortitude | Bob | Click: cast on Bob | Right-click: Prayer of Fortitude", "at 50 he has it again: " .. tip)
+  clickIcon("Bob", "Power Word: Fortitude", "RightButton")
+  ok(lastCast() == "Prayer of Fortitude on party1", lastCast())
+''',
+"a level the game doesn't tell counts as high enough": r'''
+  me("PRIEST"); learn(10938)
+  login()
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 0 })
+  ok(blocks() == "Bob: Power Word: Fortitude", "level 0 is the game not knowing: " .. blocks())
+  units.party1.level = SECRET
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", "a hidden level: " .. blocks())
+  units.party1.level = -1
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", blocks())
+  UnitLevel = nil
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", "a game without the question: " .. blocks())
+''',
+"for a spell the trainer's list doesn't have, the game is asked what level it is learned at": r'''
+  SPELLS_SRC = 'ShipshapeSpells = { classic = { PRIEST = "" } }'
+  me("PRIEST"); learn(10938)
+  login()
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 49 })
+  ok(blocks() == "", "the game says 60: " .. blocks())
+  LEARNED_AT[10938] = 0
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", "the game says 0, so nobody is left out: " .. blocks())
+  LEARNED_AT[10938] = 60
+  secretLevels = true
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", "a hidden answer: " .. blocks())
+  secretLevels = false
+  C_Spell.GetSpellLevelLearned = function() error("no such spell") end
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", "the question fails: " .. blocks())
+  C_Spell.GetSpellLevelLearned = nil
+  advance(4)
+  ok(blocks() == "Bob: Power Word: Fortitude", "a game without the question: " .. blocks())
+''',
+"the trainer's list is believed before the game's answer": r'''
+  me("PRIEST"); learn(1244)  -- rank 2, learned at 12
+  LEARNED_AT[1244] = 60
+  login()
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 10 })
+  ok(blocks() == "Bob: Power Word: Fortitude", blocks())
+''',
+"a blessing too high for someone leaves them the next one": r'''
+  SPELLS_SRC = 'ShipshapeSpells = { classic = { PALADIN = "19740:1:40:10;19742:1:14:10" } }'
+  me("PALADIN")
+  learn(19740, 19742)
+  login()
+  join("party1", "Bob", "PALADIN", { level = 29 }); join("party2", "Alice", "PALADIN", { level = 30 })
+  ok(rows() == "Blessing of Might 2: you, Alice | Blessing of Wisdom 1: Bob", rows())
+  units.party1.level = 3
+  advance(4)
+  ok(rows() == "Blessing of Might 2: you, Alice", "too low for either: " .. rows())
+''',
+"on Forever a low level is left out the same way": r'''
+  forever(); me("PRIEST"); learn(10938)
+  login()
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 49 })
+  ok(blocks() == "", blocks())
+''',
+"debug says who is too low level, and for what": r'''
+  me("PRIEST"); learn(10937, 21564)
+  login()
+  buff("player", "Power Word: Fortitude")
+  join("party1", "Bob", "WARRIOR", { level = 20 })
+  join("party2", "Alice", "MAGE", { level = 45 })
+  local o = cmd("debug")
+  ok(o:find("Now: Power Word: Fortitude 1: Alice; too low level: Bob (level 20) for Power Word: Fortitude (learned at 48); Alice (level 45) for Prayer of Fortitude (learned at 60).", 1, true), o)
+  units.party1.level, units.party2.level = 60, 60
+  out = {}
+  advance(4)
+  ok(printed() == "Shipshape: Power Word: Fortitude 2: Bob, Alice", "said again when it changes, without the low levels: " .. printed())
 ''',
 
 # ---- out of range: the button is switched off -------------------------------------------------

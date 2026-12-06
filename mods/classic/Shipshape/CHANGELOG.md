@@ -1,5 +1,12 @@
 # Shipshape changelog
 
+## 0.9.2 (2026-12-06)
+
+- Someone too low level for your buff no longer gets an icon. A buff lands on players up to ten levels under the level its rank is learned at, so the rank 6 Power Word: Fortitude you learn at 60 is offered from level 50. Below that the game only said "Target is too low level".
+- The same goes for the group's version: someone too low for your Prayer of Fortitude keeps their icon for the single buff, without the right-click.
+- A paladin's next blessing is offered to someone too low for the first one.
+- `/shipshape debug` says who was left out for being too low, and for which buff.
+
 ## 0.9.1 (2026-12-06)
 
 - The trainer's line on a spell's tooltip no longer has a price: it says the level only, such as "Rank 5 at level 32", or "Rank 5 at your trainer now" once you are high enough.

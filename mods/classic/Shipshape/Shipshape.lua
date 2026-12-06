@@ -681,6 +681,25 @@ do
     end
   end
 
+  -- The level the rank you would cast is learned at, or nil when nothing
+  -- says: the highest step you have on the trainer's list, and for a spell
+  -- that isn't on it (a group's version that comes from a book) what the
+  -- game says for its name.
+  function W.learnedAt(ids, name)
+    local steps = ladderFor(ids)
+    if steps then
+      for i = #steps, 1, -1 do
+        for _, id in ipairs(steps[i].ids) do
+          if knows(id) then return steps[i].level end
+        end
+      end
+    end
+    local ask = C_Spell and C_Spell.GetSpellLevelLearned
+    if not ask then return nil end
+    local ok, l = pcall(ask, name)
+    if ok and not isSecret(l) and type(l) == "number" then return l end
+  end
+
   -- The line for a spell's tooltip, and whether the trainer has it now. Nil
   -- when there is nothing more to buy, or the box is unticked.
   function W.trainLine(id)
@@ -873,6 +892,22 @@ do
     return text
   end
 
+  -- A buff doesn't land on someone more than BELOW levels under the level
+  -- its rank is learned at: the game says "Target is too low level" and the
+  -- cast still costs the global cooldown. That is Classic Era's rule (seen
+  -- in game with /cast); that Forever has the same one is a guess.
+  local BELOW = 10
+  -- Someone's level, or nil when the game doesn't say.
+  local function levelOf(unit)
+    if not UnitLevel then return nil end
+    local l = UnitLevel(unit)
+    if isSecret(l) or type(l) ~= "number" or l < 1 then return nil end
+    return l
+  end
+  local function tooLow(names, title, need)
+    return format("%s for %s (learned at %d)", table.concat(names, ", "), title, need)
+  end
+
   -- What is missing right now, buff by buff and then item by item, or nil
   -- when the game won't say what buffs people have. Each is { title, icon,
   -- count, names, cat, who = { { unit, at, class, name, far, left } }, then
@@ -881,8 +916,11 @@ do
   -- Someone who has the buff from another player is in who as well, with
   -- theirs = true and by, the caster's name: their icon is grey, and a
   -- click casts your own over it. missing counts the ones without it.
+  -- Someone too low level for the rank you have isn't in who at all, and
+  -- someone too low for the group's version only has noGroup = true: their
+  -- icon has no right-click. want.low says who was left out, for debug.
   local function wanted()
-    local want = {}
+    local want = { low = {} }
     if UnitIsDeadOrGhost("player") then return want end
     local dungeon = inDungeon()
     local open, any = {}, false
@@ -922,17 +960,25 @@ do
         local found = picked(target, buff.key, buff.off) and (not cdb.dungeon[buff.key] or dungeon) and resolve(buff)
         if found then
           local who = {}
+          local need = W.learnedAt(buff.ids, found.name)
+          local groupNeed = found.group and W.learnedAt(buff.groupIds, found.group)
+          local low, lowGroup = {}, {}
           for at, unit in ipairs(units) do
             local _, class = UnitClass(unit)
             local fits = (unit == "player" or not buff.self) and not (buff.skip and class and buff.skip[class])
             local kept = not buff.self and cdb.roles[buff.key]
             if kept and kept[roles[unit]] == false then fits = false end
+            -- Too low for one of a set leaves them the next of the set.
+            local lvl = fits and unit ~= "player" and levelOf(unit)
+            local short = (lvl and need and lvl + BELOW < need) or false
+            local noGroup = (lvl and groupNeed and lvl + BELOW < groupNeed) or nil
+            if short then fits = false end
             if fits and buff.set then
               taken[buff.set] = taken[buff.set] or {}
               if taken[buff.set][unit] then fits = false end
               taken[buff.set][unit] = true
             end
-            if fits then
+            if fits or short then
               local a = auras[unit]
               local has
               if buff.weapon then
@@ -956,14 +1002,20 @@ do
                 end
               end
               local lacks = not has or runningOut(has.left, has.dur)
-              if lacks or (db.theirs and has.theirs) then
-                who[#who + 1] = { unit = unit, at = at, class = class,
-                                  name = unit == "player" and "you" or (UnitName(unit)) or "?",
+              local name = unit == "player" and "you" or (UnitName(unit)) or "?"
+              if short then
+                -- Debug names the ones who would have had an icon.
+                if lacks then low[#low + 1] = format("%s (level %d)", name, lvl) end
+              elseif lacks or (db.theirs and has.theirs) then
+                if noGroup then lowGroup[#lowGroup + 1] = format("%s (level %d)", name, lvl) end
+                who[#who + 1] = { unit = unit, at = at, class = class, name = name,
                                   far = unit ~= "player" and not inRange(found.name, unit), left = has and has.left,
-                                  theirs = not lacks or nil, by = not lacks and has.by or nil }
+                                  theirs = not lacks or nil, by = not lacks and has.by or nil, noGroup = noGroup }
               end
             end
           end
+          if #low > 0 then want.low[#want.low + 1] = tooLow(low, found.name, need) end
+          if #lowGroup > 0 then want.low[#want.low + 1] = tooLow(lowGroup, found.group, groupNeed) end
           if #who > 0 then
             local lacking, lent = {}, {}
             for _, p in ipairs(who) do tinsert(p.theirs and lent or lacking, p.name) end
@@ -1160,8 +1212,9 @@ do
               attr(b, "*item1", nil)
               attr(b, "target-slot", nil)
               attr(b, "unit", p.unit)
-              attr(b, "*type2", w.group and "spell" or nil)
-              attr(b, "*spell2", w.group)
+              local group = not p.noGroup and w.group or nil
+              attr(b, "*type2", group and "spell" or nil)
+              attr(b, "*spell2", group)
             end
             b:Show()
           end
@@ -1219,12 +1272,13 @@ do
 
   -- What is missing in words, for debug.
   local function inWords(want)
-    if #want == 0 then return "nothing is missing" end
     local t = {}
     for i, w in ipairs(want) do
       t[i] = w.title .. (w.count ~= "" and (" " .. w.count) or "") .. ": " .. w.names
     end
-    return table.concat(t, "; ")
+    local words = #t == 0 and "nothing is missing" or table.concat(t, "; ")
+    if want.low and #want.low > 0 then words = words .. "; too low level: " .. table.concat(want.low, "; ") end
+    return words
   end
 
   -- Look again at who is missing what. In a fight nothing may be changed,
@@ -1291,7 +1345,7 @@ do
         GameTooltip:AddLine("Come closer to cast it", 0.7, 0.7, 0.7)
       else
         GameTooltip:AddLine((p.theirs and "Click: cast your own on " or "Click: cast on ") .. p.name, 0.5, 0.9, 0.5)
-        if w.group then GameTooltip:AddLine("Right-click: " .. w.group, 0.5, 0.9, 0.5) end
+        if w.group and not p.noGroup then GameTooltip:AddLine("Right-click: " .. w.group, 0.5, 0.9, 0.5) end
       end
       if w.ids then W.trainTip(GameTooltip, w.ids) end
     end
