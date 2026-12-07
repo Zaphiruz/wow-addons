@@ -285,7 +285,7 @@ local function loadSettings()
   if db.hideInFight ~= false then db.hideInFight = true end
   db.pets = db.pets == true
   if db.theirs ~= false then db.theirs = true end  -- show buffs other players cast, greyed
-  if db.trainTip ~= false then db.trainTip = true end  -- spell tooltips say what the trainer has next
+  if db.trainTip ~= false then db.trainTip = true end  -- spell tooltips list every rank
   if db.trainSay ~= false then db.trainSay = true end  -- and a level-up says what is new there
   local at = db.at
   if type(at) ~= "table" or type(at[1]) ~= "string" or type(at[2]) ~= "number" or type(at[3]) ~= "number" then
@@ -612,13 +612,14 @@ end
 -- The file has each sold step's price too, which nothing shows: the player
 -- asked for the levels only. The next thing to buy is the step after the highest one
 -- you have, so a talent's later ranks are only offered once you have it.
--- A spell's tooltip gets a line for that step, and a level-up says in chat
--- what became available. Without the file both stay silent.
+-- A spell's tooltip lists every step, with that one marked, and a level-up
+-- says in chat what became available. Without the file both stay silent.
 do
   local ladders               -- this class's ladders, read once your class is known
   local ladderOf = {}         -- spell number -> its ladder
   local leveledTo = 0         -- PLAYER_LEVEL_UP comes before UnitLevel moves
   local lastSaid              -- the spell debug last wrote about
+  local GREEN, GOLD, GREY = { 0.5, 0.9, 0.5 }, { 1, 0.82, 0 }, { 0.6, 0.6, 0.6 }
 
   local function read()
     if ladders then return ladders end
@@ -652,17 +653,20 @@ do
     return math.max(l, leveledTo)
   end
 
-  -- The step the trainer sells you next, or nil. Having a later rank counts
-  -- for the earlier ones: the game doesn't always list those as known.
-  local function nextStep(steps)
-    local have = 0
+  -- The highest step you have, 0 for none. Having a later rank counts for
+  -- the earlier ones: the game doesn't always list those as known.
+  local function haveOf(steps)
     for i = #steps, 1, -1 do
       for _, id in ipairs(steps[i].ids) do
-        if knows(id) then have = i end
+        if knows(id) then return i end
       end
-      if have > 0 then break end
     end
-    local st = steps[have + 1]
+    return 0
+  end
+
+  -- The step the trainer sells you next, or nil.
+  local function nextStep(steps)
+    local st = steps[haveOf(steps) + 1]
     if st and st.sold then return st end
   end
 
@@ -700,8 +704,8 @@ do
     if ok and not isSecret(l) and type(l) == "number" then return l end
   end
 
-  -- The line for a spell's tooltip, and whether the trainer has it now. Nil
-  -- when there is nothing more to buy, or the box is unticked.
+  -- The next thing to buy in one line, and whether the trainer has it now.
+  -- Nil when there is nothing more to buy, or the box is unticked.
   function W.trainLine(id)
     if not db or not db.trainTip then return end
     local steps = ladderFor(id)
@@ -714,12 +718,42 @@ do
     return ready and "At your trainer now" or format("Learn at level %d", st.level), ready
   end
 
-  -- Adds the line to a tooltip: green when you can buy it now, grey before.
+  -- Adds that line to a tooltip: gold when you can buy it now, grey before.
+  -- Shipshape's own icons have it, and so has a spell without ranks.
   function W.trainTip(tip, id)
     local line, ready = W.trainLine(id)
     if not line then return end
-    if ready then tip:AddLine(line, 0.5, 0.9, 0.5) else tip:AddLine(line, 0.6, 0.6, 0.6) end
+    local c = ready and GOLD or GREY
+    tip:AddLine(line, c[1], c[2], c[3])
     return line
+  end
+
+  -- Every rank of a spell for its tooltip, lowest first: the rank and the
+  -- level it is learned at, and beside it "learned" (green), "at your
+  -- trainer now" (gold) for the one you can buy, or "not from a trainer"
+  -- for a rank that is a talent or a book. A rank still to come has its
+  -- level and nothing more. Returns how many lines that made.
+  local function rankTip(tip, steps)
+    local have, lvl = haveOf(steps), myLevel()
+    for i, st in ipairs(steps) do
+      local left = st.level > 0 and format("Rank %d (level %d)", st.rank, st.level) or format("Rank %d", st.rank)
+      local right, c = nil, GREY
+      if i <= have then
+        right, c = "learned", GREEN
+      elseif not st.sold then
+        right = "not from a trainer"
+      elseif i == have + 1 and st.level <= lvl then
+        right, c = "at your trainer now", GOLD
+      end
+      if not right then
+        tip:AddLine(left, c[1], c[2], c[3])
+      elseif tip.AddDoubleLine then
+        tip:AddDoubleLine(left, right, c[1], c[2], c[3], c[1], c[2], c[3])
+      else
+        tip:AddLine(left .. ": " .. right, c[1], c[2], c[3])
+      end
+    end
+    return #steps
   end
 
   -- The game's tooltip of a spell, in the spellbook or on a bar.
@@ -727,10 +761,19 @@ do
     if isSecret(id) or type(id) ~= "number" or type(tip) ~= "table" then return end
     if tip.IsForbidden and tip:IsForbidden() then return end
     if not db or not tip.AddLine then return end
-    local line = W.trainTip(tip, id)
+    local said
+    if db.trainTip then
+      local steps = ladderFor(id)
+      if steps and steps[1].rank > 0 then
+        local n = rankTip(tip, steps)
+        said = format("%d rank%s listed, %s", n, n == 1 and "" or "s", W.trainLine(id) or "nothing more to buy")
+      else
+        said = W.trainTip(tip, id)
+      end
+    end
     if debugging and id ~= lastSaid then
       lastSaid = id
-      dbg("spell %d: %s", id, line or (not db.trainTip and "the tooltip line is switched off")
+      dbg("spell %d: %s", id, said or (not db.trainTip and "the list of ranks is switched off")
         or (ladderFor(id) and "nothing more to buy") or "not on your trainer's list")
     end
   end
@@ -2198,7 +2241,7 @@ do
     panel.move:SetPoint("TOPLEFT", 18, -258)
 
     heading(panel, "Your trainer", -302)
-    panel.trainTip = tick(panel, "Spell tooltips say at which level the next rank can be bought", 14, -318, function(v)
+    panel.trainTip = tick(panel, "Spell tooltips list every rank, with its level and whether you have it", 14, -318, function(v)
       db.trainTip = v
     end)
     panel.trainSay = tick(panel, "At a level-up, say in chat what the trainer has now", 14, -344, function(v)

@@ -488,11 +488,21 @@ function fight() fire("PLAYER_REGEN_DISABLED"); fighting = true; for f in pairs(
 function peace() fighting = false; for f in pairs(drivers) do f.shown = true end; fire("PLAYER_REGEN_ENABLED") end
 
 -- The game's tooltip.
-GameTooltip = { lines = {}, shown = false }
-function GameTooltip:SetOwner(owner, anchor) self.owner, self.lines = owner, {} end
-function GameTooltip:ClearLines() self.lines = {} end
-function GameTooltip:SetText(t) self.lines = { t } end
-function GameTooltip:AddLine(t, r, g, b) table.insert(self.lines, t); self.colour = { r, g, b } end
+GameTooltip = { lines = {}, colours = {}, shown = false }
+function GameTooltip:SetOwner(owner, anchor) self.owner, self.lines, self.colours = owner, {}, {} end
+function GameTooltip:ClearLines() self.lines, self.colours = {}, {} end
+function GameTooltip:SetText(t) self.lines, self.colours = { t }, {} end
+function GameTooltip:AddLine(t, r, g, b)
+  must(type(t) == "string" and t ~= "", "AddLine without a text")
+  table.insert(self.lines, t); self.colour = { r, g, b }; self.colours[#self.lines] = self.colour
+end
+-- A line with a text at each side: written here as "left - right".
+function GameTooltip:AddDoubleLine(l, r, lr, lg, lb, rr, rg, rb)
+  must(type(l) == "string" and l ~= "" and type(r) == "string" and r ~= "", "AddDoubleLine wants a text at each side")
+  table.insert(self.lines, l .. " - " .. r)
+  self.colour = { lr, lg, lb, right = { rr, rg, rb } }
+  self.colours[#self.lines] = self.colour
+end
 -- The game's own tooltip of a spell. Both games run every addon's "post
 -- call" for spells once the tooltip is filled; older clients ran the
 -- tooltip's OnTooltipSetSpell script instead.
@@ -514,7 +524,7 @@ function GameTooltip:GetSpell() return self.spellName, self.spellID end
 function spellTip(id)
   local sp = SPELLS[id]
   GameTooltip.owner, GameTooltip.shown, GameTooltip.colour = "a spell", true, nil
-  GameTooltip.lines = { sp and sp.name or ("spell " .. tostring(id)) }
+  GameTooltip.lines, GameTooltip.colours = { sp and sp.name or ("spell " .. tostring(id)) }, {}
   GameTooltip.spellName, GameTooltip.spellID = sp and sp.name, id
   for _, fn in ipairs(tipCalls[Enum.TooltipDataType.Spell] or {}) do fn(GameTooltip, { type = Enum.TooltipDataType.Spell, id = id }) end
   for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetSpell or {}) do fn(GameTooltip) end
@@ -522,14 +532,31 @@ function spellTip(id)
   for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
   return list(t)
 end
--- The colour of the tooltip's last added line.
-function tipColour()
-  local c = GameTooltip.colour
-  if not c then return "none" end
-  if c[1] == 0.5 and c[2] == 0.9 and c[3] == 0.5 then return "green" end
-  if c[1] == c[2] and c[2] == c[3] then return "grey" end
-  return format("%s %s %s", tostring(c[1]), tostring(c[2]), tostring(c[3]))
+-- A colour in a word. A two-sided line with two colours gives both.
+local function colourName(c)
+  if not c or type(c[1]) ~= "number" then return "none" end
+  local name
+  if c[1] == 0.5 and c[2] == 0.9 and c[3] == 0.5 then name = "green"
+  elseif c[1] == 1 and c[2] == 0.82 and c[3] == 0 then name = "gold"
+  elseif c[1] == c[2] and c[2] == c[3] then name = "grey"
+  else name = format("%s %s %s", tostring(c[1]), tostring(c[2]), tostring(c[3])) end
+  if c.right then
+    local right = colourName(c.right)
+    if right ~= name then name = name .. "/" .. right end
+  end
+  return name
 end
+-- The colour of the tooltip's last added line.
+function tipColour() return colourName(GameTooltip.colour) end
+-- Line n under a spell's name in its tooltip, with its colour: "text [colour]".
+function rankLine(id, n)
+  spellTip(id)
+  local text = GameTooltip.lines[n + 1]
+  if not text then return "no line " .. n end
+  return plain(text) .. " [" .. colourName(GameTooltip.colours[n + 1]) .. "]"
+end
+-- How many lines a spell's tooltip has under its name.
+function rankCount(id) spellTip(id); return #GameTooltip.lines - 1 end
 
 -- Your level. At a level-up the event comes first and UnitLevel moves after.
 level = 60
@@ -3277,68 +3304,130 @@ SCENARIOS = {
 ''',
 
 # ---- what the trainer sells: spell tooltips and the level-up line ---------------------------
-"a spell's tooltip says at which level the next rank comes": r'''
+"a spell's tooltip lists every rank: learned, at the trainer now, or still to come": r'''
+  me("PRIEST"); level = 30
+  learn(1243, 1244)
+  login()
+  local want = "Power Word: Fortitude | Rank 1 (level 1) - learned | Rank 2 (level 12) - learned | Rank 3 (level 24) - at your trainer now | Rank 4 (level 36) | Rank 5 (level 48) | Rank 6 (level 60)"
+  ok(spellTip(1244) == want, spellTip(1244))
+  ok(spellTip(1243) == want, "the same on a lower rank's tooltip: " .. spellTip(1243))
+  ok(spellTip(10938) == want, "and on a rank you don't have: " .. spellTip(10938))
+  ok(rankLine(1244, 1) == "Rank 1 (level 1) - learned [green]", rankLine(1244, 1))
+  ok(rankLine(1244, 2) == "Rank 2 (level 12) - learned [green]", rankLine(1244, 2))
+  ok(rankLine(1244, 3) == "Rank 3 (level 24) - at your trainer now [gold]", rankLine(1244, 3))
+  ok(rankLine(1244, 4) == "Rank 4 (level 36) [grey]", rankLine(1244, 4))
+  ok(rankLine(1244, 6) == "Rank 6 (level 60) [grey]", rankLine(1244, 6))
+''',
+"a rank you are too low for has its level and nothing more": r'''
   me("PRIEST"); level = 18
   learn(139, 6074)
   login()
-  ok(spellTip(6074) == "Renew | Rank 3 at level 20", spellTip(6074))
-  ok(tipColour() == "grey", "still to come is grey: " .. tipColour())
-  ok(spellTip(139) == "Renew | Rank 3 at level 20", "the same on a lower rank's tooltip: " .. spellTip(139))
-  ok(spellTip(10929) == "Renew | Rank 3 at level 20", "and on a rank you don't have: " .. spellTip(10929))
+  ok(rankCount(6074) == 10, "Renew has ten ranks: " .. rankCount(6074))
+  ok(rankLine(6074, 2) == "Rank 2 (level 14) - learned [green]", rankLine(6074, 2))
+  ok(rankLine(6074, 3) == "Rank 3 (level 20) [grey]", rankLine(6074, 3))
+  ok(rankLine(6074, 4) == "Rank 4 (level 26) [grey]", rankLine(6074, 4))
+  ok(tipColour() == "grey", "the last line: " .. tipColour())
 ''',
-"when you are high enough the line says the trainer has it now": r'''
+"when you are high enough the next rank says the trainer has it now, one rank at a time": r'''
   me("PRIEST"); level = 20
   learn(139, 6074)
   login()
-  ok(spellTip(6074) == "Renew | Rank 3 at your trainer now", spellTip(6074))
-  ok(tipColour() == "green", tipColour())
+  ok(rankLine(6074, 3) == "Rank 3 (level 20) - at your trainer now [gold]", rankLine(6074, 3))
   level = 31
-  ok(spellTip(6074) == "Renew | Rank 3 at your trainer now", "one rank at a time: " .. spellTip(6074))
+  ok(rankLine(6074, 3) == "Rank 3 (level 20) - at your trainer now [gold]", rankLine(6074, 3))
+  ok(rankLine(6074, 4) == "Rank 4 (level 26) [grey]", "one rank at a time: " .. rankLine(6074, 4))
   learn(6075)
-  ok(spellTip(6074) == "Renew | Rank 4 at your trainer now", spellTip(6074))
-  level = 19
-  ok(spellTip(6074) == "Renew | Rank 4 at level 26" and tipColour() == "grey", spellTip(6074) .. " " .. tipColour())
+  ok(rankLine(6074, 3) == "Rank 3 (level 20) - learned [green]", rankLine(6074, 3))
+  ok(rankLine(6074, 4) == "Rank 4 (level 26) - at your trainer now [gold]", rankLine(6074, 4))
+  level = 25
+  ok(rankLine(6074, 4) == "Rank 4 (level 26) [grey]", "a level short: " .. rankLine(6074, 4))
+  level = 26
+  ok(rankLine(6074, 4) == "Rank 4 (level 26) - at your trainer now [gold]", "the level itself: " .. rankLine(6074, 4))
 ''',
-"the highest rank, and a rank that only drops as a book, add no line": r'''
+"a rank that only drops as a book says it is not from a trainer": r'''
   me("PRIEST"); level = 60
   learn(139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929)
   login()
-  ok(spellTip(10929) == "Renew", "rank 10 is a book, not the trainer's: " .. spellTip(10929))
+  ok(rankLine(10929, 9) == "Rank 9 (level 56) - learned [green]", rankLine(10929, 9))
+  ok(rankLine(10929, 10) == "Rank 10 (level 60) - not from a trainer [grey]", rankLine(10929, 10))
   learn(25315)
-  ok(spellTip(25315) == "Renew", spellTip(25315))
+  ok(rankLine(25315, 10) == "Rank 10 (level 60) - learned [green]", "once you have it, it is learned like the rest: " .. rankLine(25315, 10))
   learn(1243, 1244, 1245, 2791, 10937, 10938)
-  ok(spellTip(10938) == "Power Word: Fortitude", spellTip(10938))
+  ok(spellTip(10938) == "Power Word: Fortitude | Rank 1 (level 1) - learned | Rank 2 (level 12) - learned | Rank 3 (level 24) - learned | Rank 4 (level 36) - learned | Rank 5 (level 48) - learned | Rank 6 (level 60) - learned", spellTip(10938))
 ''',
 "a later rank counts for the ones before it": r'''
   -- The game doesn't always list a lower rank as known once you have a higher one.
   me("PRIEST"); level = 26
   learn(6075)
   login()
-  ok(spellTip(6075) == "Renew | Rank 4 at your trainer now", spellTip(6075))
+  ok(rankLine(6075, 1) == "Rank 1 (level 8) - learned [green]", rankLine(6075, 1))
+  ok(rankLine(6075, 2) == "Rank 2 (level 14) - learned [green]", rankLine(6075, 2))
+  ok(rankLine(6075, 3) == "Rank 3 (level 20) - learned [green]", rankLine(6075, 3))
+  ok(rankLine(6075, 4) == "Rank 4 (level 26) - at your trainer now [gold]", rankLine(6075, 4))
   forget(6075); learn(25315)
-  ok(spellTip(25315) == "Renew", "the book rank is above them all: " .. spellTip(25315))
+  ok(rankLine(25315, 4) == "Rank 4 (level 26) - learned [green]", "the book rank is above them all: " .. rankLine(25315, 4))
+  ok(rankLine(25315, 9) == "Rank 9 (level 56) - learned [green]", rankLine(25315, 9))
 ''',
-"a spell you haven't learned says when you can": r'''
+"a spell you haven't learned lists its ranks too": r'''
   me("PRIEST"); level = 10
   login()
-  ok(spellTip(976) == "Shadow Protection | Rank 1 at level 30", spellTip(976))
-  ok(spellTip(1706) == "Levitate | Learn at level 34", "one without ranks: " .. spellTip(1706))
-  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 at your trainer now", spellTip(1243))
-  level = 34
-  ok(spellTip(1706) == "Levitate | At your trainer now" and tipColour() == "green", spellTip(1706))
-  learn(1706)
-  ok(spellTip(1706) == "Levitate", spellTip(1706))
+  ok(spellTip(976) == "Shadow Protection | Rank 1 (level 30) | Rank 2 (level 42) | Rank 3 (level 56)", spellTip(976))
+  ok(rankLine(1243, 1) == "Rank 1 (level 1) - at your trainer now [gold]", rankLine(1243, 1))
+  ok(rankLine(1243, 2) == "Rank 2 (level 12) [grey]", rankLine(1243, 2))
 ''',
-"a talent's later ranks are only offered once you have the talent": r'''
+"a spell without ranks keeps its one line": r'''
+  me("PRIEST"); level = 10
+  login()
+  ok(spellTip(1706) == "Levitate | Learn at level 34" and tipColour() == "grey", spellTip(1706) .. " " .. tipColour())
+  level = 34
+  ok(spellTip(1706) == "Levitate | At your trainer now" and tipColour() == "gold", spellTip(1706) .. " " .. tipColour())
+  learn(1706)
+  ok(spellTip(1706) == "Levitate", "nothing once you have it: " .. spellTip(1706))
+''',
+"a talent's first rank is not from a trainer, and its later ranks wait for it": r'''
   me("PRIEST"); level = 40
   login()
-  ok(spellTip(17311) == "Mind Flay", "no talent, nothing to buy: " .. spellTip(17311))
-  ok(spellTip(14752) == "Divine Spirit" and spellTip(14818) == "Divine Spirit", "on Classic Era Divine Spirit is one: " .. spellTip(14818))
+  ok(spellTip(17311) == "Mind Flay | Rank 1 - not from a trainer | Rank 2 (level 28) | Rank 3 (level 36) | Rank 4 (level 44) | Rank 5 (level 52) | Rank 6 (level 60)", spellTip(17311))
+  ok(rankLine(17311, 1) == "Rank 1 - not from a trainer [grey]", "no level is known for it, so none is written: " .. rankLine(17311, 1))
+  ok(rankLine(17311, 2) == "Rank 2 (level 28) [grey]", "no talent, nothing to buy: " .. rankLine(17311, 2))
+  ok(rankLine(14818, 1) == "Rank 1 - not from a trainer [grey]" and rankLine(14752, 2) == "Rank 2 (level 40) [grey]", "on Classic Era Divine Spirit is one: " .. rankLine(14818, 1))
   learn(15407, 14752)
-  ok(spellTip(15407) == "Mind Flay | Rank 2 at your trainer now", spellTip(15407))
-  ok(spellTip(14752) == "Divine Spirit | Rank 2 at your trainer now", spellTip(14752))
+  ok(rankLine(15407, 1) == "Rank 1 - learned [green]", rankLine(15407, 1))
+  ok(rankLine(15407, 2) == "Rank 2 (level 28) - at your trainer now [gold]", rankLine(15407, 2))
+  ok(rankLine(15407, 3) == "Rank 3 (level 36) [grey]", rankLine(15407, 3))
+  ok(rankLine(14752, 2) == "Rank 2 (level 40) - at your trainer now [gold]", rankLine(14752, 2))
 ''',
-"spells of other classes and spells no trainer sells get no line": r'''
+"a rank no trainer sells in the middle holds back the ones after it": r'''
+  SPELLS_SRC = 'ShipshapeSpells = { classic = { PRIEST = "1243:1:1:10,1244:2:12:,1245:3:24:5000" } }'
+  me("PRIEST"); level = 60
+  learn(1243)
+  login()
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 (level 1) - learned | Rank 2 (level 12) - not from a trainer | Rank 3 (level 24)", spellTip(1243))
+  learn(1244)
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 (level 1) - learned | Rank 2 (level 12) - learned | Rank 3 (level 24) - at your trainer now", spellTip(1243))
+''',
+"a spell with one rank is listed like the others": r'''
+  SPELLS_SRC = 'ShipshapeSpells = { classic = { PRIEST = "1243:1:1:10" } }'
+  me("PRIEST"); level = 5
+  login()
+  cmd("debug")
+  out = {}
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 (level 1) - at your trainer now", spellTip(1243))
+  ok(printed() == "Shipshape: spell 1243: 1 rank listed, Rank 1 at your trainer now", printed())
+  learn(1243)
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 (level 1) - learned", spellTip(1243))
+''',
+"a mage's water: the last ranks are books": r'''
+  me("MAGE"); level = 60
+  for _, id in ipairs({ 5504, 5505, 5506, 6127, 10138 }) do known[id] = true end  -- not the mock's spells, so not through learn()
+  login()
+  ok(rankCount(5504) == 8, "eight ranks: " .. rankCount(5504))
+  ok(rankLine(5504, 5) == "Rank 5 (level 40) - learned [green]", rankLine(5504, 5))
+  ok(rankLine(5504, 6) == "Rank 6 (level 50) - at your trainer now [gold]", rankLine(5504, 6))
+  ok(rankLine(5504, 7) == "Rank 7 (level 60) - not from a trainer [grey]", rankLine(5504, 7))
+  ok(rankLine(5504, 8) == "Rank 8 (level 60) - not from a trainer [grey]", rankLine(5504, 8))
+''',
+"spells of other classes and spells no trainer sells get no lines": r'''
   me("PRIEST"); level = 10
   login()
   ok(spellTip(1459) == "Arcane Intellect", "a mage's: " .. spellTip(1459))
@@ -3346,28 +3435,37 @@ SCENARIOS = {
   ok(spellTip(433) == "Food", spellTip(433))
   me("MAGE"); learn(1459)
   login()
-  ok(spellTip(1459) == "Arcane Intellect | Rank 2 at level 14", "for a mage it is the trainer's: " .. spellTip(1459))
+  ok(spellTip(1459) == "Arcane Intellect | Rank 1 (level 1) - learned | Rank 2 (level 14) | Rank 3 (level 28) | Rank 4 (level 42) | Rank 5 (level 56)", "for a mage it is the trainer's: " .. spellTip(1459))
   ok(spellTip(139) == "Renew", "and a priest's is not: " .. spellTip(139))
 ''',
 "on Forever the list is Forever's own": r'''
   forever(); me("PRIEST"); level = 20
   login()
-  ok(spellTip(14752) == "Divine Spirit | Rank 1 at level 30", "sold there, a talent on Classic Era: " .. spellTip(14752))
+  ok(spellTip(14752) == "Divine Spirit | Rank 1 (level 30) | Rank 2 (level 40) | Rank 3 (level 50) | Rank 4 (level 60)", "sold there, a talent on Classic Era: " .. spellTip(14752))
   ok(spellTip(6346) == "Fear Ward | At your trainer now", spellTip(6346))
 ''',
-"no price is written, whatever the spell costs": r'''
+"a rank with more than one number is learned by any of them, and no price is written": r'''
   forever(); me("ROGUE"); level = 60
   login()
-  ok(spellTip(1241582) == "spell 1241582", "Mutilate's first rank isn't the trainer's: " .. spellTip(1241582))
+  ok(spellTip(1241582) == "spell 1241582 | Rank 1 (level 40) - not from a trainer | Rank 2 (level 50) | Rank 3 (level 60)", "Mutilate's first rank isn't the trainer's: " .. spellTip(1241582))
   known[399961] = true  -- not one of the mock's spells, so not through learn()
-  ok(spellTip(1241582) == "spell 1241582 | Rank 2 at your trainer now", "either number of the first rank will do: " .. spellTip(1241582))
+  ok(spellTip(1241582) == "spell 1241582 | Rank 1 (level 40) - learned | Rank 2 (level 50) - at your trainer now | Rank 3 (level 60)", "either number of the first rank will do: " .. spellTip(1241582))
+  ok(rankCount(399956) == 3 and rankLine(399956, 2) == "Rank 2 (level 50) - at your trainer now [gold]", "and each number's tooltip has the list: " .. spellTip(399956))
   SPELLS_SRC = 'ShipshapeSpells = { classic = { PRIEST = "1243:1:1:0,1244:2:12:10000" } }'
   tocVersion = 11509
   me("PRIEST"); level = 12
   login()
-  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 at your trainer now", "one that costs nothing is still the trainer's: " .. spellTip(1243))
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 (level 1) - at your trainer now | Rank 2 (level 12)", "one that costs nothing is still the trainer's: " .. spellTip(1243))
   learn(1243)
-  ok(spellTip(1243) == "Power Word: Fortitude | Rank 2 at your trainer now", "and a dear one reads the same: " .. spellTip(1243))
+  ok(spellTip(1243) == "Power Word: Fortitude | Rank 1 (level 1) - learned | Rank 2 (level 12) - at your trainer now", "and a dear one reads the same: " .. spellTip(1243))
+''',
+"a tooltip that can't write at both sides gets each rank on one line": r'''
+  GameTooltip.AddDoubleLine = nil
+  me("PRIEST"); level = 30
+  learn(1243, 1244)
+  login()
+  ok(spellTip(1244) == "Power Word: Fortitude | Rank 1 (level 1): learned | Rank 2 (level 12): learned | Rank 3 (level 24): at your trainer now | Rank 4 (level 36) | Rank 5 (level 48) | Rank 6 (level 60)", spellTip(1244))
+  ok(rankLine(1244, 1) == "Rank 1 (level 1): learned [green]" and rankLine(1244, 3) == "Rank 3 (level 24): at your trainer now [gold]", rankLine(1244, 3))
 ''',
 "the new tooltip call is used when the game has it, and only that": r'''
   me("PRIEST"); level = 18; learn(139, 6074)
@@ -3377,10 +3475,10 @@ SCENARIOS = {
 ''',
 "a client without the new tooltip calls is hooked the old way": r'''
   TooltipDataProcessor = nil
-  me("PRIEST"); level = 18; learn(139, 6074)
+  me("PRIEST"); level = 20; learn(139, 6074)
   login()
   ok(#(GameTooltip.hooks.OnTooltipSetSpell or {}) == 1, "hooked once")
-  ok(spellTip(6074) == "Renew | Rank 3 at level 20", spellTip(6074))
+  ok(rankCount(6074) == 10 and rankLine(6074, 3) == "Rank 3 (level 20) - at your trainer now [gold]", rankLine(6074, 3))
 ''',
 "a spell number the game hides adds nothing and breaks nothing": r'''
   forever(); me("PRIEST"); level = 20
@@ -3392,7 +3490,8 @@ SCENARIOS = {
   call(GameTooltip, {})
   call(GameTooltip, { id = "139" })
   ok(#GameTooltip.lines == 1, list(GameTooltip.lines))
-  local shut = { IsForbidden = function() return true end, AddLine = function() error("touched a tooltip addons may not touch") end }
+  local shut = { IsForbidden = function() return true end, AddLine = function() error("touched a tooltip addons may not touch") end,
+                 AddDoubleLine = function() error("touched a tooltip addons may not touch") end }
   call(shut, { id = 1243 })
   call(nil, { id = 1243 })
 ''',
@@ -3446,18 +3545,19 @@ SCENARIOS = {
 "the tooltip knows your new level before the game's own number moves": r'''
   me("PRIEST"); level = 19; learn(139, 6074)
   login()
-  ok(spellTip(6074) == "Renew | Rank 3 at level 20", spellTip(6074))
+  ok(rankLine(6074, 3) == "Rank 3 (level 20) [grey]", rankLine(6074, 3))
   fire("PLAYER_LEVEL_UP", 20)  -- UnitLevel still says 19
-  ok(spellTip(6074) == "Renew | Rank 3 at your trainer now", spellTip(6074))
+  ok(rankLine(6074, 3) == "Rank 3 (level 20) - at your trainer now [gold]", rankLine(6074, 3))
 ''',
-"the tooltip line and the level-up line each have a box on the settings page": r'''
+"the tooltip's ranks and the level-up line each have a box on the settings page": r'''
   me("PRIEST"); level = 11; learn(1243, 17)
   login()
   panel():Show()
   ok(ShipshapeDB.trainTip == true and ShipshapeDB.trainSay == true, "both on to start with")
   ok(panel().trainTip:GetChecked() == true and panel().trainSay:GetChecked() == true, "and ticked")
   panel().trainTip:Click()
-  ok(ShipshapeDB.trainTip == false and spellTip(1243) == "Power Word: Fortitude", "no line: " .. spellTip(1243))
+  ok(ShipshapeDB.trainTip == false and spellTip(1243) == "Power Word: Fortitude", "no ranks: " .. spellTip(1243))
+  ok(spellTip(1706) == "Levitate", "and no line on a spell without ranks: " .. spellTip(1706))
   out = {}
   levelUp(12)
   ok(printed():find("your trainer has", 1, true), "the level-up line has its own box: " .. printed())
@@ -3466,7 +3566,9 @@ SCENARIOS = {
   levelUp(12)  -- the same level again would say the same again
   ok(ShipshapeDB.trainSay == false and printed() == "", printed())
   panel().trainTip:Click()
-  ok(ShipshapeDB.trainTip == true and spellTip(1243) == "Power Word: Fortitude | Rank 2 at your trainer now", spellTip(1243))
+  ok(ShipshapeDB.trainTip == true and rankCount(1243) == 6, "the ranks are back: " .. spellTip(1243))
+  ok(rankLine(1243, 2) == "Rank 2 (level 12) - at your trainer now [gold]", rankLine(1243, 2))
+  ok(spellTip(1706) == "Levitate | Learn at level 34", spellTip(1706))
   login({ trainTip = false, trainSay = false })
   panel():Show()
   ok(ShipshapeDB.trainTip == false and ShipshapeDB.trainSay == false, "kept")
@@ -3474,12 +3576,13 @@ SCENARIOS = {
   login({ trainTip = "no", trainSay = 0 })
   ok(ShipshapeDB.trainTip == true and ShipshapeDB.trainSay == true, "nonsense is put right")
 ''',
-"Shipshape's own icons say it too": r'''
+"Shipshape's own icons keep to one line: the next rank": r'''
   me("PRIEST"); level = 24; learn(1244)
   login()
   join("party1", "Bob", "WARRIOR")
   ok(rows() == "Power Word: Fortitude 2: you, Bob", rows())
   ok(hover(1):find(" | Rank 3 at your trainer now", 1, true), hover(1))
+  ok(not hover(1):find("Rank 1", 1, true) and not hover(1):find("learned", 1, true), "no list of ranks there: " .. hover(1))
   level = 23
   ok(hover(1):find(" | Rank 3 at level 24", 1, true), hover(1))
   panel().trainTip:Click()
@@ -3512,17 +3615,28 @@ SCENARIOS = {
   ok(text:find("Trainer's list: %d+ spells for your class %(Classic Era%). Spell tooltips: hooked."), text)
   out = {}
   spellTip(6074); spellTip(6074)
-  ok(printed() == "Shipshape: spell 6074: Rank 3 at level 20", printed())
+  ok(printed() == "Shipshape: spell 6074: 10 ranks listed, Rank 3 at level 20", printed())
   out = {}
   spellTip(1459)
   ok(printed() == "Shipshape: spell 1459: not on your trainer's list", printed())
   out = {}
   spellTip(6074)
-  ok(printed() == "Shipshape: spell 6074: Rank 3 at level 20", "again after another spell: " .. printed())
+  ok(printed() == "Shipshape: spell 6074: 10 ranks listed, Rank 3 at level 20", "again after another spell: " .. printed())
   learn(6075, 6076, 6077, 6078, 10927, 10928, 10929)
   out = {}
   spellTip(10929)
-  ok(printed() == "Shipshape: spell 10929: nothing more to buy", printed())
+  ok(printed() == "Shipshape: spell 10929: 10 ranks listed, nothing more to buy", printed())
+  out = {}
+  spellTip(1706)
+  ok(printed() == "Shipshape: spell 1706: Learn at level 34", "a spell without ranks: " .. printed())
+  learn(1706)
+  out = {}
+  spellTip(139); spellTip(1706)
+  ok(printed() == "Shipshape: spell 139: 10 ranks listed, nothing more to buy\nShipshape: spell 1706: nothing more to buy", printed())
+  panel().trainTip:Click()
+  out = {}
+  spellTip(139)
+  ok(printed() == "Shipshape: spell 139: the list of ranks is switched off", printed())
 ''',
 }
 

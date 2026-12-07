@@ -1,5 +1,13 @@
 # Shipshape changelog
 
+## 0.10.0 (2026-12-06)
+
+- A spell's tooltip, in the spellbook and on your bars, now lists every rank of the spell with the level it is learned at. The ranks you have say "learned" in green, the one you can buy says "at your trainer now" in gold, and the ranks still to come are grey.
+- A rank no trainer sells, such as the first rank of a talent or a rank that drops as a book, says "not from a trainer".
+- Only the next rank is ever marked as at your trainer, even when you are high enough for the one after it: the trainer sells them in order.
+- A spell without ranks keeps its one line, and so do Shipshape's own buff icons. That line is gold now when the trainer has the spell, to match the list.
+- The box under "Your trainer" in Options > AddOns > Shipshape that switched the one line off now switches the list off.
+
 ## 0.9.2 (2026-12-06)
 
 - Someone too low level for your buff no longer gets an icon. A buff lands on players up to ten levels under the level its rank is learned at, so the rank 6 Power Word: Fortitude you learn at 60 is offered from level 50. Below that the game only said "Target is too low level".

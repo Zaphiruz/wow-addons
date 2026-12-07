@@ -26,3 +26,9 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
   `TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, fn)`;
   `fn` gets the tooltip and its data, and `data.id` is the spell. From the
   source, not yet seen in game.
+- The list of ranks in a spell's tooltip (0.10.0) is one `AddDoubleLine` for
+  each rank: the rank and its level at the left, what it is to you at the
+  right. How that looks under the game's own lines, and whether a talent's
+  tooltip in the talent window gets the list too, is not yet seen in game.
+  What the list says came from the other addon's public notes ("lists that
+  spell's ranks in the tooltip"), not its code.
