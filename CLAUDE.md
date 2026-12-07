@@ -201,6 +201,7 @@ What concerns one addon only goes in that addon's own file,
 folder, and it stays out of the released zip because the `.toc` doesn't list
 it.
 
+- Pantry: its generated list of items for the macros, and the macros.
 - Shipshape: its generated list of trainer spells.
 - Gander: everything about its database. Read `mods/classic/Gander/CLAUDE.md`
   before touching Gander, GanderData, `mods/classic/tools/gander_*.py`,
