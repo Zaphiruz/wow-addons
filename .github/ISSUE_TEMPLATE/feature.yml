@@ -20,6 +20,7 @@ body:
         - Plunder
         - Shipshape
         - Storied
+        - Tuppence
     validations:
       required: true
   - type: textarea

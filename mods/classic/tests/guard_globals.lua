@@ -6,7 +6,8 @@ local owned = {}
 for _, name in ipairs({ "StaticPopupDialogs", "UISpecialFrames", "SlashCmdList", "UIParent", "GameTooltip",
                          "ChatFrame1", "ChatFrame2", "Minimap", "ChatFrameUtil", "LootFrame",
                          "RAID_CLASS_COLORS", "LOCALIZED_CLASS_NAMES_MALE",
-                         "BANK_CONTAINER", "NUM_BAG_SLOTS", "NUM_BANKBAGSLOTS", "MAX_ACCOUNT_MACROS" }) do
+                         "BANK_CONTAINER", "NUM_BAG_SLOTS", "NUM_BANKBAGSLOTS", "MAX_ACCOUNT_MACROS",
+                         "ItemRefTooltip", "ITEM_QUALITY_COLORS" }) do
   owned[name] = rawget(_G, name)
   rawset(_G, name, nil)
 end

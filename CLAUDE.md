@@ -1,6 +1,6 @@
 # WoW addons
 
-World of Warcraft Classic Era addons (Bushel, Downcast, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Pantry, Plunder, Shipshape, Storied), released to
+World of Warcraft Classic Era addons (Bushel, Downcast, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Pantry, Plunder, Shipshape, Storied, Tuppence), released to
 CurseForge and GitHub from this one repository. The README covers the layout
 and release commands for people; this file is how we work on it.
 
@@ -29,7 +29,7 @@ and release commands for people; this file is how we work on it.
   `D:\Battle.net\Games\World of Warcraft\_forever_`, version 1.60.1,
   `## Interface: 16001`. Its UI is built on modern retail code (12.1), so check
   APIs against the `forever` branch of wow-ui-source, not `classic_era`.
-- Bushel, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Pantry, Plunder, Shipshape and Storied support both games from one folder:
+- Bushel, Gander, GanderData, Hattip, Hawker, Hitched, Hopscotch, Huzzah, Pantry, Plunder, Shipshape, Storied and Tuppence support both games from one folder:
   `## Interface: 11509, 16001`. Downcast is Classic Era only.
 - On Forever the CurseForge app installs the released addons as real folders
   (it replaced the junctions), so the game there runs the last release, not
@@ -203,6 +203,8 @@ it.
 
 - Pantry: its generated list of items for the macros, and the macros.
 - Shipshape: its generated list of trainer spells.
+- Tuppence: the auction house calls each game has, how it tells the Horde,
+  Alliance and goblin houses apart, and what hasn't been seen in game.
 - Gander: everything about its database. Read `mods/classic/Gander/CLAUDE.md`
   before touching Gander, GanderData, `mods/classic/tools/gander_*.py`,
   `mods/classic/data/gander_*.json`, `site/` or `worker/`. GanderData and
