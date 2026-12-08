@@ -1,5 +1,10 @@
 # Plunder changelog
 
+## 0.3.1 (2026-12-07)
+
+- Fixed: a finished trade wasn't summed up. Plunder waited for the game to say that both of you had pressed Trade, and on Forever that didn't come. Now it keeps what was in the window each time either of you presses Trade, and sums up the last of those when the trade is complete.
+- `/plunder debug` says what was in the trade window at each press of Trade, and why a finished trade wasn't summed up when it isn't.
+
 ## 0.3.0 (2026-12-06)
 
 - The toasts have a size: a new Size dropdown on the settings page makes them 75%, 100%, 125%, 150%, 175% or 200% of what they were. Text, pictures and width grow together, and the toasts stay where you put them.

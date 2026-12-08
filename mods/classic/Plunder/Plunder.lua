@@ -873,15 +873,19 @@ end
 ---------------------------------------------------------------------------
 -- Trades
 --
--- What each side put in is read while the window is open and kept from the
--- moment both accept (the slots empty as the items change hands). When the
--- game says the trade is complete, it is summed up.
+-- What each side put in is read each time one of you presses Trade, and
+-- the last such reading is what changed hands: after any change in the
+-- window both have to press again. When the game says the trade is
+-- complete, it is summed up. 0.3.0 waited for the game to say that both had
+-- pressed, and on Forever a finished trade was never summed up (seen in
+-- game, 7 Dec 2026): so nothing here needs "both pressed" to come, or to
+-- come before the slots empty.
 ---------------------------------------------------------------------------
 do
   local ENCHANT_SLOT = TRADE_ENCHANT_SLOT or 7  -- "will not be traded": an enchant or a lock to pick
   local MAX_CHAT = 255
   local RECENT = 5  -- seconds from the window closing to the game saying the trade is complete
-  local trade       -- the open trade: { partner, mine, theirs, locked, closed }
+  local trade       -- the open trade: { partner, mine, theirs, changed, closed }
 
   local function coins(copper)
     local parts = {}
@@ -909,8 +913,8 @@ do
     return parts
   end
 
+  -- What is in the window now: your side, then theirs.
   local function read()
-    if not trade or trade.locked then return end
     local mine = side(GetTradePlayerItemInfo, GetTradePlayerItemLink, GetPlayerTradeMoney)
     local theirs = side(GetTradeTargetItemInfo, GetTradeTargetItemLink, GetTargetTradeMoney)
     -- An enchant on the item in the last slot is given by the other side.
@@ -922,7 +926,30 @@ do
     if text(theirName) and text(myEnchant) then
       mine[#mine + 1] = myEnchant .. " on " .. (text(GetTradeTargetItemLink(ENCHANT_SLOT)) or theirName)
     end
-    trade.mine, trade.theirs = mine, theirs
+    return mine, theirs
+  end
+
+  local function listed(parts) return #parts > 0 and table.concat(parts, ", ") or "nothing" end
+
+  -- The game says who has Trade pressed: 1 for yes, your side first. At a
+  -- press the window is read and kept. With neither pressed, something in
+  -- the window changed, and the next press starts afresh. A press that
+  -- finds the window empty straight after one that found something is the
+  -- trade going through, not a new offer, so the earlier reading stays.
+  local function pressed(mine, theirs)
+    if not trade then return end
+    local me, them = number(mine) == 1, number(theirs) == 1
+    if not me and not them then
+      trade.changed = true
+      dbg("trade: nobody has Trade pressed now")
+      return
+    end
+    local giving, getting = read()
+    if #giving > 0 or #getting > 0 or trade.changed or not trade.mine then
+      trade.mine, trade.theirs, trade.changed = giving, getting, false
+    end
+    dbg("trade: %s Trade. You give: %s. They give: %s.",
+      (me and them and "both of you pressed") or (me and "you pressed") or "they pressed", listed(giving), listed(getting))
   end
 
   -- prefix and the parts as chat lines of at most MAX_CHAT letters.
@@ -943,9 +970,19 @@ do
   local function finish()
     local t = trade
     trade = nil
-    if not t or db.trade == "off" or not t.locked or not t.mine then return end
-    if t.closed and GetTime() - t.closed > RECENT then return end
-    if #t.mine == 0 and #t.theirs == 0 then return end
+    if not t or db.trade == "off" then return end
+    if t.closed and GetTime() - t.closed > RECENT then
+      dbg("a trade is complete, but its window closed %d seconds ago: no summary", GetTime() - t.closed)
+      return
+    end
+    if not t.mine then
+      dbg("the trade is complete, but the game never said that either of you pressed Trade: no summary")
+      return
+    end
+    if #t.mine == 0 and #t.theirs == 0 then
+      dbg("the trade is complete and nothing changed hands: no summary")
+      return
+    end
     local partner = t.partner
     local mode = db.trade
     local channel = "WHISPER"
@@ -993,20 +1030,8 @@ do
       second = text(second)
       trade.partner = { name = first, to = second and (first .. "-" .. second) or first }
     end
-    read()
   end)
-  on("TRADE_PLAYER_ITEM_CHANGED", read)
-  on("TRADE_TARGET_ITEM_CHANGED", read)
-  on("TRADE_MONEY_CHANGED", read)
-  on("TRADE_ACCEPT_UPDATE", function(mine, theirs)
-    if not trade then return end
-    if number(mine) == 1 and number(theirs) == 1 then
-      read()
-      trade.locked = true
-    else
-      trade.locked = false
-    end
-  end)
+  on("TRADE_ACCEPT_UPDATE", pressed)
   on("TRADE_CLOSED", function()
     if trade and not trade.closed then trade.closed = GetTime() end
   end)

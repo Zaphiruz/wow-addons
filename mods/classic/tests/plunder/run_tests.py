@@ -272,21 +272,41 @@ function GetTradeTargetItemLink(i) local x = theirs[i]; return x and link(x.id) 
 function GetTradePlayerItemLink(i) local x = mine[i]; return x and link(x.id) end
 function GetTargetTradeMoney() return theirMoney end
 function GetPlayerTradeMoney() return myMoney end
+iPressed, theyPressed = 0, 0  -- 1 while that side has Trade pressed
 function openTrade(p)
   units.NPC = p
   theirs, mine, theirMoney, myMoney = {}, {}, 0, 0
+  iPressed, theyPressed = 0, 0
   windowOpen = "trade"
   fire("TRADE_SHOW")
 end
-function theyAdd(slot, id, count, enchant) theirs[slot] = id and { id = id, count = count, enchant = enchant }; fire("TRADE_TARGET_ITEM_CHANGED", slot) end
-function iAdd(slot, id, count, enchant) mine[slot] = id and { id = id, count = count, enchant = enchant }; fire("TRADE_PLAYER_ITEM_CHANGED", slot) end
-function theyAddMoney(copper) theirMoney = copper; fire("TRADE_MONEY_CHANGED") end
-function iAddMoney(copper) myMoney = copper; fire("TRADE_MONEY_CHANGED") end
-function completeTrade()
-  fire("TRADE_ACCEPT_UPDATE", 1, 1)
+-- The game tells both sides who has Trade pressed.
+function press(me, them) iPressed, theyPressed = me, them; fire("TRADE_ACCEPT_UPDATE", me, them) end
+function iAccept() press(1, theyPressed) end
+function theyAccept() press(iPressed, 1) end
+-- A change in the window unpresses both.
+local function changed() if iPressed == 1 or theyPressed == 1 then press(0, 0) end end
+function theyAdd(slot, id, count, enchant) theirs[slot] = id and { id = id, count = count, enchant = enchant }; fire("TRADE_TARGET_ITEM_CHANGED", slot); changed() end
+function iAdd(slot, id, count, enchant) mine[slot] = id and { id = id, count = count, enchant = enchant }; fire("TRADE_PLAYER_ITEM_CHANGED", slot); changed() end
+function theyAddMoney(copper) theirMoney = copper; fire("TRADE_MONEY_CHANGED"); changed() end
+function iAddMoney(copper) myMoney = copper; fire("PLAYER_TRADE_MONEY"); changed() end
+-- The trade goes through. How the game reports the second press isn't
+-- known for sure (Plunder 0.3.0 waited for "both pressed" and it never came
+-- on Forever), so `how` is each way it might:
+--   "mine"   you press, they press after you, and the game says no more (the default)
+--   "theirs" they press, you press after them, and the game says no more
+--   "both"   the game says both pressed before the items go
+--   "reset"  it says both pressed, then that nobody has, then the items go
+--   "late"   it says both pressed only after the items have gone
+function completeTrade(how)
+  how = how or "mine"
+  if how == "theirs" then press(0, 1) else press(1, 0) end
+  if how == "both" or how == "reset" then press(1, 1) end
+  if how == "reset" then press(0, 0) end
   theirs, mine, theirMoney, myMoney = {}, {}, 0, 0
   fire("TRADE_TARGET_ITEM_CHANGED", 1)
   fire("TRADE_PLAYER_ITEM_CHANGED", 1)
+  if how == "late" then press(1, 1) end
   units.NPC, windowOpen = nil, nil
   fire("TRADE_CLOSED")
   fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
@@ -1750,6 +1770,164 @@ SCENARIOS = {
   ok(plain(said[1]) == "WHISPER:Bob: I gave you: [Linen Cloth] x20, 1g 20s 50c.", plain(said[1]))
   ok(plain(said[2]) == "WHISPER:Bob: You gave me: [Silk Mantle], [Bloodvine] x2.", plain(said[2]))
 ''',
+"a trade is summed up however the game reports the two presses of Trade": r'''
+  login()
+  for _, how in ipairs({ "mine", "theirs", "both", "reset", "late" }) do
+    said = {}
+    openTrade(Bob)
+    iAdd(1, 2589, 20)
+    theyAdd(1, 101)
+    completeTrade(how)
+    ok(#said == 2, how .. ": " .. list(said))
+    ok(plain(said[1]) == "WHISPER:Bob: I gave you: [Linen Cloth] x20." and plain(said[2]) == "WHISPER:Bob: You gave me: [Silk Mantle].", how .. ": " .. list(said))
+  end
+''',
+"what was put in after a press of Trade is summed up too": r'''
+  login()
+  openTrade(Bob)
+  iAdd(1, 2589, 20)
+  iAccept()
+  theyAdd(1, 101)  -- a change: both have to press again
+  completeTrade("theirs")
+  ok(#said == 2 and plain(said[2]) == "WHISPER:Bob: You gave me: [Silk Mantle].", list(said))
+''',
+"a later press with something in the window always counts, even if the game didn't say Trade was unpressed": r'''
+  login()
+  openTrade(Bob)
+  iAccept()  -- an empty window
+  theirs[1] = { id = 101 }
+  fire("TRADE_TARGET_ITEM_CHANGED", 1)  -- and no word that Trade is unpressed
+  theyAccept()
+  theirs = {}
+  units.NPC, windowOpen = nil, nil
+  fire("TRADE_CLOSED")
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 1 and plain(said[1]) == "WHISPER:Bob: You gave me: [Silk Mantle].", "their side: " .. list(said))
+  said = {}
+  openTrade(Bob)
+  theyAccept()
+  mine[1] = { id = 2589, count = 20 }
+  fire("TRADE_PLAYER_ITEM_CHANGED", 1)
+  iAccept()
+  mine = {}
+  units.NPC, windowOpen = nil, nil
+  fire("TRADE_CLOSED")
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 1 and plain(said[1]) == "WHISPER:Bob: I gave you: [Linen Cloth] x20.", "your side: " .. list(said))
+''',
+"a change earlier in the trade doesn't make an empty window at the end count": r'''
+  login()
+  openTrade(Bob)
+  iAdd(1, 2589, 20)
+  iAccept()
+  theyAdd(1, 101)  -- unpresses both
+  completeTrade("late")
+  ok(#said == 2, list(said))
+''',
+"a trade is summed up once": r'''
+  login()
+  openTrade(Bob)
+  theyAdd(1, 101)
+  completeTrade()
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 1, list(said))
+''',
+"what was taken out again after a press isn't summed up": r'''
+  login()
+  cmd("debug")
+  openTrade(Bob)
+  iAdd(1, 2589, 20)
+  theyAdd(1, 101)
+  theyAccept()
+  theyAdd(1, nil)
+  completeTrade()
+  ok(#said == 1 and plain(said[1]) == "WHISPER:Bob: I gave you: [Linen Cloth] x20.", list(said))
+  said = {}
+  openTrade(Bob)
+  theyAdd(1, 101)
+  theyAccept()
+  theyAdd(1, nil)
+  out = {}
+  completeTrade()
+  ok(#said == 0, "an empty trade says nothing: " .. list(said))
+  ok(printed():find("the trade is complete and nothing changed hands: no summary", 1, true), printed())
+''',
+"a trade the game never reported a press for isn't summed up, and debug says so": r'''
+  login()
+  cmd("debug")
+  openTrade(Bob)
+  theyAdd(1, 101)
+  out = {}
+  theirs = {}
+  fire("TRADE_TARGET_ITEM_CHANGED", 1)
+  units.NPC, windowOpen = nil, nil
+  fire("TRADE_CLOSED")
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 0, list(said))
+  ok(printed() == "Plunder: the trade is complete, but the game never said that either of you pressed Trade: no summary", printed())
+''',
+"debug says what was in the window at each press of Trade": r'''
+  login()
+  cmd("debug")
+  openTrade(Bob)
+  iAdd(1, 2589, 20)
+  out = {}
+  iAccept()
+  ok(printed() == "Plunder: trade: you pressed Trade. You give: [Linen Cloth] x20. They give: nothing.", printed())
+  out = {}
+  theyAddMoney(500)
+  ok(printed() == "Plunder: trade: nobody has Trade pressed now", printed())
+  out = {}
+  theyAccept()
+  ok(printed() == "Plunder: trade: they pressed Trade. You give: [Linen Cloth] x20. They give: 5s.", printed())
+  out = {}
+  iAccept()
+  ok(printed() == "Plunder: trade: both of you pressed Trade. You give: [Linen Cloth] x20. They give: 5s.", printed())
+  login()
+  openTrade(Bob)
+  out = {}
+  iAccept()
+  ok(printed() == "", "nothing with debug off: " .. printed())
+''',
+"a 'trade complete' long after the window closed isn't summed up": r'''
+  login()
+  cmd("debug")
+  openTrade(Bob)
+  theyAdd(1, 101)
+  theyAccept()
+  cancelTrade()
+  advance(5)
+  fire("TRADE_CLOSED")  -- a second one doesn't start the count again
+  advance(1)
+  out = {}
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 0, list(said))
+  ok(printed() == "Plunder: a trade is complete, but its window closed 6 seconds ago: no summary", printed())
+  openTrade(Bob)
+  theyAdd(1, 101)
+  theyAccept()
+  cancelTrade()
+  advance(5)
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 1, "five seconds is still this trade: " .. list(said))
+''',
+"values the game hides for the presses are no press": r'''
+  login()
+  openTrade(Bob)
+  theyAdd(1, 101)
+  fire("TRADE_ACCEPT_UPDATE", SECRET, SECRET)
+  fire("TRADE_ACCEPT_UPDATE", nil, "1")
+  theirs = {}
+  units.NPC, windowOpen = nil, nil
+  fire("TRADE_CLOSED")
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 0, list(said))
+  cmd("debug")
+  out = {}
+  fire("TRADE_ACCEPT_UPDATE", 1, 1)  -- with no trade open
+  fire("TRADE_ACCEPT_UPDATE", 0, 0)
+  ok(printed() == "", "a press with no trade open is nothing, and no error: " .. printed())
+''',
 "only the side that gave something gets a line": r'''
   login()
   openTrade(Bob)
@@ -1780,6 +1958,15 @@ SCENARIOS = {
   cancelTrade()
   fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
   ok(#said == 0, list(said))
+  openTrade(Bob)
+  theyAdd(1, 101)
+  theyAccept()
+  cancelTrade()
+  fire("UI_INFO_MESSAGE", 1, "Trade cancelled.")
+  openTrade(Bob)
+  cancelTrade()
+  fire("UI_INFO_MESSAGE", 1, ERR_TRADE_COMPLETE)
+  ok(#said == 0, "the trade before isn't summed up at a later one: " .. list(said))
 ''',
 "the summary can go to your group instead": r'''
   login({ trade = "group" })
