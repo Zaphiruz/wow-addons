@@ -1877,6 +1877,24 @@
      "name": "Sawtooth Crocolisk",
      "spells": {}
     },
+    "1084": {
+     "levels": {
+      "35": {
+       "at": 1796611333,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Young Sawtooth Crocolisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Young Sawtooth Crocolisk",
+     "spells": {}
+    },
     "1085": {
      "levels": {
       "34": {
@@ -2027,6 +2045,21 @@
      },
      "name": "Bluff Runner Windstrider",
      "spells": {}
+    },
+    "10882": {
+     "levels": {},
+     "name": "Arikara",
+     "spells": {
+      "17213": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Thousand Needles"
+     ]
     },
     "10896": {
      "levels": {
@@ -2705,6 +2738,23 @@
       }
      },
      "name": "Bloodvenom Post Brave",
+     "spells": {}
+    },
+    "11198": {
+     "levels": {
+      "42": {
+       "at": 1796611512,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Draenei Exile",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Draenei Exile",
      "spells": {}
     },
     "11259": {
@@ -4203,6 +4253,23 @@
       }
      },
      "name": "Spectral Attendant",
+     "spells": {}
+    },
+    "11874": {
+     "levels": {
+      "44": {
+       "at": 1796611486,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Masat T'andr",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Masat T'andr",
      "spells": {}
     },
     "11877": {
@@ -7039,6 +7106,23 @@
      "name": "Zandalarian Emissary",
      "spells": {}
     },
+    "15078": {
+     "levels": {
+      "50": {
+       "at": 1796593629,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jang",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Jang",
+     "spells": {}
+    },
     "1508": {
      "levels": {
       "1": {
@@ -7073,6 +7157,24 @@
       }
      },
      "name": "Servant of the Hand",
+     "spells": {}
+    },
+    "15088": {
+     "levels": {
+      "61": {
+       "at": 1796593611,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Booty Bay Elite",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Booty Bay Elite",
      "spells": {}
     },
     "1509": {
@@ -8923,8 +9025,8 @@
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
-        "dmax": 137.86,
-        "dmin": 103.95,
+        "dmax": 165.42,
+        "dmin": 124.76,
         "n": "Zun'dartha",
         "run": 8,
         "spd": 2,
@@ -8934,6 +9036,26 @@
       }
      },
      "name": "Zun'dartha",
+     "spells": {}
+    },
+    "1776": {
+     "levels": {
+      "42": {
+       "at": 1796611497,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 99.3,
+        "dmin": 74.87,
+        "n": "Magtoor",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Magtoor",
      "spells": {}
     },
     "1778": {
@@ -14168,6 +14290,34 @@
      "name": "Baron Revilgaz",
      "spells": {}
     },
+    "249698": {
+     "levels": {
+      "1": {
+       "at": 1796603736,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Frosty Lashling",
+        "run": 6,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
+      "60": {
+       "at": 1796604073,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Frosty Lashling",
+        "run": 6,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Frosty Lashling",
+     "spells": {}
+    },
     "2497": {
      "levels": {
       "41": {
@@ -17523,6 +17673,46 @@
      "name": "Ball and Chain",
      "spells": {}
     },
+    "254770": {
+     "levels": {
+      "42": {
+       "at": 1796611495,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 99.3,
+        "dmin": 74.87,
+        "n": "Pelluk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Pelluk",
+     "spells": {}
+    },
+    "254775": {
+     "levels": {
+      "42": {
+       "at": 1796611762,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 99.3,
+        "dmin": 74.87,
+        "n": "Karana",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Karana",
+     "spells": {}
+    },
     "255002": {
      "levels": {
       "5": {
@@ -17852,8 +18042,8 @@
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
-        "dmax": 336.6,
-        "dmin": 253.83,
+        "dmax": 403.93,
+        "dmin": 304.57,
         "n": "Clugfist",
         "rk": "ELITE",
         "run": 8,
@@ -18016,6 +18206,23 @@
      "name": "Mature Paletusk",
      "spells": {}
     },
+    "255864": {
+     "levels": {
+      "40": {
+       "at": 1796611504,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Seer Onku",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Seer Onku",
+     "spells": {}
+    },
     "255890": {
      "levels": {
       "57": {
@@ -18067,6 +18274,18 @@
      },
      "name": "Bonegnaw",
      "spells": {
+      "19771": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      },
+      "3150": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
       "6730": {
        "at": "2026-12-06",
        "build": "1.60.1",
@@ -18674,6 +18893,23 @@
      "name": "Tamelyn Aldridge",
      "spells": {}
     },
+    "256391": {
+     "levels": {
+      "30": {
+       "at": 1796610565,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Elaine Compton",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Elaine Compton",
+     "spells": {}
+    },
     "256392": {
      "levels": {
       "60": {
@@ -18689,6 +18925,23 @@
       }
      },
      "name": "Pack Kodo",
+     "spells": {}
+    },
+    "256393": {
+     "levels": {
+      "60": {
+       "at": 1796610565,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pack Mule",
+        "run": 9.03,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Pack Mule",
      "spells": {}
     },
     "256398": {
@@ -19161,8 +19414,8 @@
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
-        "dmax": 47.5,
-        "dmin": 35.81,
+        "dmax": 57.01,
+        "dmin": 42.96,
         "n": "Gur'dok",
         "run": 8,
         "spd": 2,
@@ -19255,8 +19508,8 @@
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
+        "dmax": 89.16,
+        "dmin": 67.25,
         "n": "Na'zok",
         "run": 8,
         "spd": 2,
@@ -19968,6 +20221,26 @@
      "name": "Zelena Favorbreeze",
      "spells": {}
     },
+    "257055": {
+     "levels": {
+      "42": {
+       "at": 1796599242,
+       "v": {
+        "armor": 2262,
+        "class": "WARRIOR",
+        "dmax": 99.3,
+        "dmin": 74.87,
+        "n": "Clobrok",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Clobrok",
+     "spells": {}
+    },
     "257056": {
      "levels": {
       "41": {
@@ -20004,8 +20277,8 @@
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
-        "dmax": 82.74,
-        "dmin": 62.4,
+        "dmax": 99.3,
+        "dmin": 74.87,
         "n": "Gobam",
         "run": 8,
         "spd": 2,
@@ -20024,8 +20297,8 @@
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
-        "dmax": 250.81,
-        "dmin": 189.11,
+        "dmax": 300.96,
+        "dmin": 226.95,
         "n": "Chub'chob",
         "rk": "ELITE",
         "run": 8,
@@ -20045,8 +20318,8 @@
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
-        "dmax": 85.64,
-        "dmin": 64.59,
+        "dmax": 102.76,
+        "dmin": 77.51,
         "n": "Jezap Jinglesprocket",
         "run": 8,
         "spd": 2,
@@ -20622,7 +20895,14 @@
       }
      },
      "name": "Eastsea Bombardier",
-     "spells": {},
+     "spells": {
+      "7978": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 2
+      }
+     },
      "zones": [
       "Riverglades"
      ]
@@ -20685,6 +20965,21 @@
      "name": "Elegael Thornpaw",
      "spells": {}
     },
+    "258023": {
+     "levels": {},
+     "name": "Sergeant Riftan",
+     "spells": {
+      "1229741": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Riverglades"
+     ]
+    },
     "258031": {
      "levels": {
       "39": {
@@ -20712,8 +21007,8 @@
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
-        "dmax": 109,
-        "dmin": 82.2,
+        "dmax": 130.78,
+        "dmin": 98.66,
         "n": "Jom-jom",
         "run": 8,
         "spd": 2,
@@ -21250,6 +21545,12 @@
      },
      "name": "Kronk",
      "spells": {
+      "21049": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
       "9128": {
        "at": "2026-12-06",
        "build": "1.60.1",
@@ -21492,7 +21793,20 @@
       }
      },
      "name": "Mog'thar",
-     "spells": {},
+     "spells": {
+      "20298": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 15,
+       "spawns": 1
+      },
+      "7289": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
      "zones": [
       "Riverglades"
      ]
@@ -21523,6 +21837,23 @@
      "zones": [
       "Riverglades"
      ]
+    },
+    "258697": {
+     "levels": {
+      "35": {
+       "at": 1796595790,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Farmer Elbrim",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Farmer Elbrim",
+     "spells": {}
     },
     "2587": {
      "levels": {},
@@ -23539,8 +23870,8 @@
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
-        "dmax": 128.88,
-        "dmin": 97.16,
+        "dmax": 154.64,
+        "dmin": 116.62,
         "n": "Clubtoe",
         "run": 10,
         "spd": 2,
@@ -23617,6 +23948,12 @@
      },
      "name": "Twilight Instigator",
      "spells": {
+      "16568": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 18,
+       "spawns": 10
+      },
       "9613": {
        "at": "2026-12-06",
        "build": "1.60.1",
@@ -23643,7 +23980,20 @@
       }
      },
      "name": "Klunk",
-     "spells": {},
+     "spells": {
+      "11428": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
+      "21055": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
      "zones": [
       "Riverglades"
      ]
@@ -23769,8 +24119,8 @@
        "v": {
         "armor": 1607,
         "class": "WARRIOR",
-        "dmax": 68.07,
-        "dmin": 51.34,
+        "dmax": 81.69,
+        "dmin": 61.6,
         "n": "Twilight Brute",
         "run": 8,
         "spd": 2,
@@ -23901,6 +24251,12 @@
        "build": "1.60.1",
        "n": 95,
        "spawns": 17
+      },
+      "20296": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 40,
+       "spawns": 12
       }
      },
      "zones": [
@@ -23928,8 +24284,8 @@
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
+        "dmax": 89.16,
+        "dmin": 67.25,
         "n": "Twilight Brute",
         "run": 8,
         "spd": 2,
@@ -23958,8 +24314,8 @@
        "v": {
         "armor": 1724,
         "class": "WARRIOR",
-        "dmax": 83.81,
-        "dmin": 63.19,
+        "dmax": 100.56,
+        "dmin": 75.84,
         "n": "Empowered Brute",
         "run": 8,
         "spd": 2,
@@ -23972,8 +24328,8 @@
        "v": {
         "armor": 1849,
         "class": "WARRIOR",
-        "dmax": 86.45,
-        "dmin": 65.18,
+        "dmax": 103.72,
+        "dmin": 78.23,
         "n": "Empowered Brute",
         "run": 8,
         "spd": 2,
@@ -24096,8 +24452,8 @@
        "v": {
         "armor": 20,
         "class": "WARRIOR",
-        "dmax": 1.76,
-        "dmin": 1.43,
+        "dmax": 2.13,
+        "dmin": 1.56,
         "n": "Twilight Ritual Circle",
         "run": 6.94,
         "spd": 2,
@@ -24181,8 +24537,8 @@
        "v": {
         "armor": 1009,
         "class": "MAGE",
-        "dmax": 54.26,
-        "dmin": 40.89,
+        "dmax": 65.11,
+        "dmin": 49.07,
         "n": "Twilight Ritualist",
         "run": 8,
         "spd": 2,
@@ -24195,8 +24551,8 @@
        "v": {
         "armor": 1079,
         "class": "MAGE",
-        "dmax": 56.85,
-        "dmin": 42.85,
+        "dmax": 68.21,
+        "dmin": 51.43,
         "n": "Twilight Ritualist",
         "run": 8,
         "spd": 2,
@@ -24992,8 +25348,8 @@
        "v": {
         "armor": 2262,
         "class": "WARRIOR",
-        "dmax": 82.74,
-        "dmin": 62.4,
+        "dmax": 99.3,
+        "dmin": 74.87,
         "n": "Hamur",
         "run": 8,
         "spd": 2,
@@ -27881,6 +28237,21 @@
      },
      "name": "Malevolent Mirage",
      "spells": {}
+    },
+    "269863": {
+     "levels": {},
+     "name": "Stormwind Crier",
+     "spells": {
+      "460939": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Redridge Mountains"
+     ]
     },
     "270038": {
      "levels": {
@@ -30872,6 +31243,23 @@
       }
      },
      "name": "Enraged Orgrimmar Grunt",
+     "spells": {}
+    },
+    "275042": {
+     "levels": {
+      "55": {
+       "at": 1796609852,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Furious Brave",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Furious Brave",
      "spells": {}
     },
     "275102": {
@@ -43138,6 +43526,26 @@
      "name": "Kurll",
      "spells": {}
     },
+    "3622": {
+     "levels": {
+      "40": {
+       "at": 1796611052,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 89.16,
+        "dmin": 67.25,
+        "n": "Grokor",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Grokor",
+     "spells": {}
+    },
     "3624": {
      "levels": {
       "40": {
@@ -55287,6 +55695,21 @@
      "name": "Jademir Boughguard",
      "spells": {}
     },
+    "533": {
+     "levels": {},
+     "name": "Nightbane Shadow Weaver",
+     "spells": {
+      "9613": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Duskwood"
+     ]
+    },
     "5394": {
      "levels": {
       "45": {
@@ -55603,6 +56026,21 @@
      "name": "Great Goretusk",
      "spells": {}
     },
+    "5477": {
+     "levels": {
+      "39": {
+       "at": 1796611163,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Noboru the Cudgel",
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Noboru the Cudgel",
+     "spells": {}
+    },
     "5523": {
      "levels": {
       "29": {
@@ -55683,6 +56121,26 @@
       }
      },
      "name": "Grunt Tharlak",
+     "spells": {}
+    },
+    "5591": {
+     "levels": {
+      "40": {
+       "at": 1796648100,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 89.16,
+        "dmin": 67.25,
+        "n": "Dar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Dar",
      "spells": {}
     },
     "5594": {
@@ -57279,6 +57737,23 @@
      "zones": [
       "The Barrens"
      ]
+    },
+    "5855": {
+     "levels": {
+      "48": {
+       "at": 1796610773,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Magma Elemental",
+        "run": 10,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Magma Elemental",
+     "spells": {}
     },
     "5856": {
      "levels": {
@@ -61678,8 +62153,8 @@
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
-        "dmax": 56.32,
-        "dmin": 42.45,
+        "dmax": 67.58,
+        "dmin": 50.95,
         "n": "Innkeeper Karakul",
         "run": 8,
         "spd": 2,
@@ -62173,6 +62648,21 @@
      "spells": {
       "13381": {
        "at": "2026-12-03",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Burning Steppes"
+     ]
+    },
+    "7036": {
+     "levels": {},
+     "name": "Thaurissan Spy",
+     "spells": {
+      "744": {
+       "at": "2026-12-06",
        "build": "1.60.1",
        "n": 2,
        "spawns": 1
@@ -63956,6 +64446,21 @@
      "name": "Kebok",
      "spells": {}
     },
+    "7376": {
+     "levels": {},
+     "name": "Sky Shadow",
+     "spells": {
+      "13443": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Deadwind Pass"
+     ]
+    },
     "7380": {
      "levels": {
       "14": {
@@ -65216,6 +65721,44 @@
      "name": "Azure Whelpling",
      "spells": {}
     },
+    "755": {
+     "levels": {
+      "34": {
+       "at": 1796611804,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lost One Mudlurker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "35": {
+       "at": 1796611234,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lost One Mudlurker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Lost One Mudlurker",
+     "spells": {
+      "7159": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Swamp of Sorrows"
+     ]
+    },
     "7550": {
      "levels": {
       "37": {
@@ -65831,8 +66374,8 @@
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
-        "dmax": 112.2,
-        "dmin": 84.61,
+        "dmax": 134.64,
+        "dmin": 101.52,
         "n": "Talo Thornhoof",
         "run": 8,
         "spd": 2,
@@ -66830,6 +67373,23 @@
      "name": "Worb Strongstitch",
      "spells": {}
     },
+    "8176": {
+     "levels": {
+      "45": {
+       "at": 1796611035,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gharash",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Gharash",
+     "spells": {}
+    },
     "8177": {
      "levels": {
       "45": {
@@ -67328,6 +67888,34 @@
       }
      },
      "name": "Young Lashtail Raptor",
+     "spells": {}
+    },
+    "8566": {
+     "levels": {
+      "47": {
+       "at": 1796610772,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dark Iron Lookout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      },
+      "48": {
+       "at": 1796610772,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dark Iron Lookout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Dark Iron Lookout",
      "spells": {}
     },
     "8567": {
@@ -68650,6 +69238,39 @@
      "name": "Quentin",
      "spells": {}
     },
+    "930": {
+     "levels": {},
+     "name": "Black Widow Hatchling",
+     "spells": {
+      "7367": {
+       "at": "2026-12-06",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Duskwood"
+     ]
+    },
+    "931": {
+     "levels": {
+      "55": {
+       "at": 1796610576,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ariena Stormfeather",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Ariena Stormfeather",
+     "spells": {}
+    },
     "9317": {
      "levels": {
       "22": {
@@ -69439,6 +70060,23 @@
      "name": "Galgar",
      "spells": {}
     },
+    "980": {
+     "levels": {
+      "45": {
+       "at": 1796611904,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Grimnal",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Grimnal",
+     "spells": {}
+    },
     "982": {
      "levels": {
       "45": {
@@ -69488,6 +70126,23 @@
       }
      },
      "name": "Thralosh",
+     "spells": {}
+    },
+    "985": {
+     "levels": {
+      "50": {
+       "at": 1796611938,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Malosh",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Malosh",
      "spells": {}
     },
     "9856": {
@@ -69889,6 +70544,7 @@
     "113": "Chains of Ice",
     "11397": "Diseased Shot",
     "11427": "Cleave",
+    "11428": "Knockdown",
     "11430": "Slam",
     "11431": "Healing Touch",
     "11436": "Slow",
@@ -70069,11 +70725,13 @@
     "15801": "Lightning Bolt",
     "16006": "Chain Lightning",
     "16458": "Ghoul Plague",
+    "16568": "Mind Flay",
     "16583": "Shadow Shock",
     "17105": "Banshee Curse",
     "17143": "Holy Strike",
     "172": "Corruption",
     "17207": "Whirlwind",
+    "17213": "Curse of Vengeance",
     "17276": "Scald",
     "17307": "Knockout",
     "1767": "Kick",
@@ -70090,7 +70748,10 @@
     "18968": "Fire Shield",
     "18972": "Slow",
     "19030": "Bear Form",
+    "19771": "Serrated Bite",
     "19816": "Fireball",
+    "20296": "Flamestrike",
+    "20298": "Shadow Bolt",
     "2053": "Lesser Heal",
     "20540": "Ashenvale Outrunner Sneak",
     "2055": "Heal",
@@ -70106,6 +70767,8 @@
     "20821": "Acid Spit",
     "20823": "Fireball",
     "20825": "Shadow Bolt",
+    "21049": "Bloodlust",
+    "21055": "Crush Armor",
     "21067": "Poison Bolt",
     "21335": "Thorns",
     "2138": "Fire Blast",
@@ -70129,6 +70792,7 @@
     "2941": "Immolate",
     "3131": "Frost Breath",
     "3147": "Rend Flesh",
+    "3150": "Rabies",
     "3234": "Disease Touch",
     "3237": "Curse of Thule",
     "3242": "Ravage",
@@ -70164,6 +70828,7 @@
     "3815": "Poison Cloud",
     "4148": "Growl of Fortitude",
     "45": "War Stomp",
+    "460939": "Might of Stormwind",
     "462666": "Scatter Shot",
     "4962": "Encasing Webs",
     "4971": "Healing Ward",
@@ -70261,9 +70926,11 @@
     "7164": "Defensive Stance",
     "7165": "Battle Stance",
     "7272": "Dust Cloud",
+    "7289": "Shrink",
     "7295": "Soul Drain",
     "7342": "Wide Slash",
     "7357": "Poisonous Stab",
+    "7367": "Infected Bite",
     "7386": "Sunder Armor",
     "7399": "Terrify",
     "7405": "Sunder Armor",
@@ -70286,6 +70953,7 @@
     "7896": "Exploding Shot",
     "7951": "Toxic Spit",
     "7966": "Thorns Aura",
+    "7978": "Throw Dynamite",
     "8005": "Healing Wave",
     "8014": "Tetanus",
     "8016": "Spirit Decay",
