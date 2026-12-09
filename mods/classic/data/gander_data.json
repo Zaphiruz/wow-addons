@@ -465,7 +465,7 @@
     "10259": {
      "levels": {
       "1": {
-       "at": 1796390876,
+       "at": 1796597571,
        "v": {
         "class": "WARRIOR",
         "n": "Worg Pup",
@@ -558,7 +558,7 @@
     "1034": {
      "levels": {
       "26": {
-       "at": 1796020954,
+       "at": 1796596397,
        "v": {
         "class": "WARRIOR",
         "n": "Dragonmaw Raider",
@@ -1053,7 +1053,7 @@
     "10598": {
      "levels": {
       "1": {
-       "at": 1796171894,
+       "at": 1796593612,
        "v": {
         "class": "WARRIOR",
         "n": "Smolderweb Hatchling",
@@ -2096,6 +2096,18 @@
     },
     "10928": {
      "levels": {
+      "29": {
+       "at": 1796596521,
+       "v": {
+        "class": "PALADIN",
+        "fam": "Succubus",
+        "n": "Succubus Minion",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Wetlands"
+       }
+      },
       "43": {
        "at": 1795733661,
        "v": {
@@ -2670,6 +2682,18 @@
     },
     "1114": {
      "levels": {
+      "37": {
+       "at": 1796598056,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Gorilla",
+        "n": "Jungle Thunderer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Stranglethorn Vale"
+       }
+      },
       "38": {
        "at": 1795525030,
        "v": {
@@ -3760,6 +3784,28 @@
     },
     "11685": {
      "levels": {
+      "40": {
+       "at": 1796779693,
+       "v": {
+        "class": "MAGE",
+        "n": "Maraudine Priest",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Maraudon"
+       }
+      },
+      "41": {
+       "at": 1796778804,
+       "v": {
+        "class": "MAGE",
+        "n": "Maraudine Priest",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Maraudon"
+       }
+      },
       "42": {
        "at": 1796525882,
        "v": {
@@ -3786,6 +3832,17 @@
         "spd": 2,
         "ty": "Undead",
         "z": "Desolace"
+       }
+      },
+      "42": {
+       "at": 1796788396,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ghostly Marauder",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Maraudon"
        }
       }
      },
@@ -4082,7 +4139,7 @@
     "11860": {
      "levels": {
       "30": {
-       "at": 1795756370,
+       "at": 1796778168,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -4313,7 +4370,7 @@
     "11899": {
      "levels": {
       "55": {
-       "at": 1796432184,
+       "at": 1796593103,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -5922,7 +5979,7 @@
     "13842": {
      "levels": {
       "60": {
-       "at": 1796587127,
+       "at": 1796593691,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -6086,8 +6143,20 @@
     },
     "1417": {
      "levels": {
+      "21": {
+       "at": 1796596580,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Young Wetlands Crocolisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      },
       "22": {
-       "at": 1796020792,
+       "at": 1796596578,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -6314,7 +6383,7 @@
     "14402": {
      "levels": {
       "60": {
-       "at": 1795906397,
+       "at": 1796594265,
        "v": {
         "class": "WARRIOR",
         "n": "Seeker Cromwell",
@@ -6332,7 +6401,7 @@
     "14403": {
      "levels": {
       "60": {
-       "at": 1795820057,
+       "at": 1796693235,
        "v": {
         "class": "WARRIOR",
         "n": "Seeker Nahr",
@@ -7862,8 +7931,17 @@
     },
     "1562": {
      "levels": {
+      "40": {
+       "at": 1796598709,
+       "v": {
+        "class": "MAGE",
+        "n": "Bloodsail Mage",
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      },
       "41": {
-       "at": 1795733528,
+       "at": 1796598708,
        "v": {
         "class": "MAGE",
         "n": "Bloodsail Mage",
@@ -8048,7 +8126,7 @@
     "15686": {
      "levels": {
       "50": {
-       "at": 1796174157,
+       "at": 1796594297,
        "v": {
         "class": "WARRIOR",
         "n": "Auctioneer Rhyker",
@@ -8394,6 +8472,18 @@
         "fam": "Cat",
         "n": "Elder Shadowmaw Panther",
         "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Stranglethorn Vale"
+       }
+      },
+      "43": {
+       "at": 1796598534,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Cat",
+        "n": "Elder Shadowmaw Panther",
+        "run": 4,
         "spd": 1.5,
         "ty": "Beast",
         "z": "Stranglethorn Vale"
@@ -12287,7 +12377,7 @@
        }
       },
       "22": {
-       "at": 1796070374,
+       "at": 1796595003,
        "v": {
         "class": "WARRIOR",
         "n": "Syndicate Rogue",
@@ -12331,7 +12421,7 @@
        }
       },
       "21": {
-       "at": 1796070383,
+       "at": 1796595009,
        "v": {
         "class": "WARRIOR",
         "n": "Syndicate Watchman",
@@ -12808,7 +12898,7 @@
     "2354": {
      "levels": {
       "22": {
-       "at": 1795915384,
+       "at": 1796594930,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -12868,7 +12958,7 @@
     "2358": {
      "levels": {
       "32": {
-       "at": 1795915562,
+       "at": 1796594543,
        "v": {
         "class": "MAGE",
         "n": "Dalaran Summoner",
@@ -13036,7 +13126,7 @@
        }
       },
       "24": {
-       "at": 1795915386,
+       "at": 1796594929,
        "v": {
         "class": "WARRIOR",
         "fam": "Cat",
@@ -13186,7 +13276,7 @@
     "2394": {
      "levels": {
       "32": {
-       "at": 1795802679,
+       "at": 1796594594,
        "v": {
         "class": "WARRIOR",
         "n": "Mallen Swain",
@@ -18596,7 +18686,7 @@
        }
       },
       "34": {
-       "at": 1795908841,
+       "at": 1796595239,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -20763,7 +20853,7 @@
        }
       },
       "35": {
-       "at": 1796020298,
+       "at": 1796596761,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -24083,7 +24173,7 @@
     "2611": {
      "levels": {
       "42": {
-       "at": 1795743753,
+       "at": 1796595287,
        "v": {
         "class": "WARRIOR",
         "n": "Fozruk",
@@ -25903,6 +25993,17 @@
         "z": "Stranglethorn Vale"
        }
       },
+      "37": {
+       "at": 1796592500,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "run": 9,
+        "spd": 1.59,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
       "39": {
        "at": 1796504865,
        "v": {
@@ -26190,7 +26291,7 @@
        }
       },
       "15": {
-       "at": 1795936382,
+       "at": 1796594177,
        "v": {
         "class": "WARRIOR",
         "n": "Rat Familiar",
@@ -28565,7 +28666,7 @@
     "271012": {
      "levels": {
       "32": {
-       "at": 1795909185,
+       "at": 1796596375,
        "v": {
         "class": "WARRIOR",
         "n": "Bassbeak",
@@ -29022,7 +29123,7 @@
     "271913": {
      "levels": {
       "1": {
-       "at": 1795841022,
+       "at": 1796594271,
        "v": {
         "class": "WARRIOR",
         "n": "Plagued Cockroach",
@@ -29085,6 +29186,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Hillsbrad Foothills"
+       }
+      },
+      "51": {
+       "at": 1796593548,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Plagued Cockroach",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       }
      },
@@ -29696,6 +29808,17 @@
     },
     "272329": {
      "levels": {
+      "1": {
+       "at": 1796593612,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "10": {
        "at": 1795659991,
        "v": {
@@ -38156,7 +38279,20 @@
      "spells": {}
     },
     "3226": {
-     "levels": {},
+     "levels": {
+      "11": {
+       "at": 1796593828,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Scorpid",
+        "n": "Corrupted Scorpid",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Durotar"
+       }
+      }
+     },
      "name": "Corrupted Scorpid",
      "spells": {
       "11918": {
@@ -41696,7 +41832,7 @@
        }
       },
       "15": {
-       "at": 1795849090,
+       "at": 1796593387,
        "v": {
         "class": "WARRIOR",
         "fam": "Cat",
@@ -42362,7 +42498,7 @@
     "3464": {
      "levels": {
       "25": {
-       "at": 1796336291,
+       "at": 1796777908,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -42559,7 +42695,7 @@
     "3478": {
      "levels": {
       "31": {
-       "at": 1795832650,
+       "at": 1796778033,
        "v": {
         "armor": 1247,
         "class": "WARRIOR",
@@ -45579,7 +45715,7 @@
     "3934": {
      "levels": {
       "30": {
-       "at": 1796326225,
+       "at": 1796600660,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -46489,7 +46625,7 @@
     "4035": {
      "levels": {
       "26": {
-       "at": 1795751152,
+       "at": 1796778190,
        "v": {
         "class": "WARRIOR",
         "n": "Furious Stone Spirit",
@@ -49178,7 +49314,7 @@
        }
       },
       "37": {
-       "at": 1795615098,
+       "at": 1796592504,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -49196,7 +49332,7 @@
     "4343": {
      "levels": {
       "37": {
-       "at": 1796520970,
+       "at": 1796592179,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -49208,7 +49344,7 @@
        }
       },
       "38": {
-       "at": 1795615033,
+       "at": 1796589391,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -49238,11 +49374,13 @@
        }
       },
       "39": {
-       "at": 1796524160,
+       "at": 1796592195,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
         "n": "Mottled Drywallow Crocolisk",
+        "run": 8,
+        "spd": 2,
         "ty": "Beast",
         "z": "Dustwallow Marsh"
        }
@@ -49302,7 +49440,7 @@
     "4360": {
      "levels": {
       "38": {
-       "at": 1795614907,
+       "at": 1796589768,
        "v": {
         "class": "WARRIOR",
         "n": "Mirefin Warrior",
@@ -49330,7 +49468,7 @@
        }
       },
       "37": {
-       "at": 1795907211,
+       "at": 1796589850,
        "v": {
         "class": "WARRIOR",
         "n": "Mirefin Muckdweller",
@@ -49534,7 +49672,19 @@
     "4396": {
      "levels": {
       "36": {
-       "at": 1795614914,
+       "at": 1796589777,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "n": "Mudrock Tortoise",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "37": {
+       "at": 1796589765,
        "v": {
         "class": "WARRIOR",
         "fam": "Turtle",
@@ -50652,9 +50802,12 @@
     "4500": {
      "levels": {
       "45": {
-       "at": 1795925797,
+       "at": 1796592333,
        "v": {
+        "armor": 4113,
         "class": "WARRIOR",
+        "dmax": 632.02,
+        "dmin": 476.59,
         "n": "Overlord Mok'Morokk",
         "rk": "ELITE",
         "run": 8,
@@ -55091,7 +55244,7 @@
     "5087": {
      "levels": {
       "30": {
-       "at": 1796084616,
+       "at": 1796592335,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -55139,7 +55292,7 @@
        }
       },
       "36": {
-       "at": 1795664539,
+       "at": 1796589408,
        "v": {
         "class": "WARRIOR",
         "n": "Theramore Sentry",
@@ -56715,7 +56868,7 @@
     "5670": {
      "levels": {
       "20": {
-       "at": 1795845773,
+       "at": 1796594398,
        "v": {
         "class": "WARRIOR",
         "n": "Edrick Killian",
@@ -59904,7 +60057,7 @@
     "6167": {
      "levels": {
       "28": {
-       "at": 1795755659,
+       "at": 1796778204,
        "v": {
         "class": "WARRIOR",
         "n": "Chimaera Matriarch",
@@ -62820,7 +62973,7 @@
        }
       },
       "42": {
-       "at": 1795396499,
+       "at": 1796598031,
        "v": {
         "class": "WARRIOR",
         "n": "Mosh'Ogg Warmonger",
@@ -64463,6 +64616,17 @@
     },
     "7380": {
      "levels": {
+      "1": {
+       "at": 1796593612,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Siamese",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "14": {
        "at": 1796269187,
        "v": {
@@ -65583,7 +65747,7 @@
        }
       },
       "48": {
-       "at": 1795819059,
+       "at": 1796779224,
        "v": {
         "class": "WARRIOR",
         "n": "Grace of Air Totem",
@@ -65615,7 +65779,19 @@
      "spells": {}
     },
     "754": {
-     "levels": {},
+     "levels": {
+      "31": {
+       "at": 1796597803,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rebel Watchman",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
      "name": "Rebel Watchman",
      "spells": {
       "1229741": {
@@ -66579,7 +66755,7 @@
     "7853": {
      "levels": {
       "30": {
-       "at": 1796090948,
+       "at": 1796599457,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -69917,7 +70093,7 @@
        }
       },
       "51": {
-       "at": 1795643604,
+       "at": 1796780144,
        "v": {
         "class": "WARRIOR",
         "n": "Sprite Darter Hatchling",
@@ -70296,6 +70472,17 @@
         "z": "Orgrimmar"
        }
       },
+      "23": {
+       "at": 1796777906,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Corrupted Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
+       }
+      },
       "25": {
        "at": 1795804167,
        "v": {
@@ -70349,6 +70536,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Riverglades"
+       }
+      },
+      "56": {
+       "at": 1796593618,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Corrupted Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "60": {
