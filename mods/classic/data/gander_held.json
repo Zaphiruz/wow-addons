@@ -41,6 +41,758 @@
    "received": "2026-12-03",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "10176": {
+     "levels": {
+      "20": {
+       "at": 1796696142,
+       "v": {
+        "dmax": 46.8,
+        "dmin": 35.29
+       }
+      }
+     },
+     "name": "Kaltunk",
+     "spells": {}
+    },
+    "11025": {
+     "levels": {
+      "26": {
+       "at": 1796698975,
+       "v": {
+        "dmax": 58.79,
+        "dmin": 44.34
+       }
+      }
+     },
+     "name": "Mukdrak",
+     "spells": {}
+    },
+    "11116": {
+     "levels": {
+      "30": {
+       "at": 1796648608,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Innkeeper Abeqwa",
+     "spells": {}
+    },
+    "11378": {
+     "levels": {
+      "4": {
+       "at": 1796697037,
+       "v": {
+        "dmax": 6.17,
+        "dmin": 4.64
+       }
+      }
+     },
+     "name": "Foreman Thazz'ril",
+     "spells": {}
+    },
+    "12776": {
+     "levels": {
+      "9": {
+       "at": 1796695222,
+       "v": {
+        "dmax": 18.92,
+        "dmin": 14.23
+       }
+      }
+     },
+     "name": "Hraug",
+     "spells": {}
+    },
+    "216463": {
+     "levels": {
+      "38": {
+       "at": 1796649062,
+       "v": {
+        "class": "MAGE",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Ailgrha Splittusk",
+     "spells": {}
+    },
+    "257250": {
+     "levels": {
+      "44": {
+       "at": 1796694140,
+       "v": {
+        "armor": 2574,
+        "class": "WARRIOR",
+        "dmax": 114.68,
+        "dmin": 86.5,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Marshal Ryan",
+     "spells": {}
+    },
+    "258570": {
+     "levels": {
+      "44": {
+       "at": 1796650941,
+       "v": {
+        "dmax": 126.15,
+        "dmin": 95.15
+       }
+      }
+     },
+     "name": "Da'grosh",
+     "spells": {}
+    },
+    "260993": {
+     "levels": {
+      "42": {
+       "at": 1796652127,
+       "v": {
+        "dmax": 119.16,
+        "dmin": 89.84
+       }
+      }
+     },
+     "name": "Crag'rog",
+     "spells": {}
+    },
+    "260995": {
+     "levels": {
+      "42": {
+       "at": 1796652100,
+       "v": {
+        "dmax": 99.3,
+        "dmin": 74.87
+       }
+      },
+      "43": {
+       "at": 1796651729,
+       "v": {
+        "dmax": 105.91,
+        "dmin": 79.89
+       }
+      }
+     },
+     "name": "Ogre Miner",
+     "spells": {}
+    },
+    "265809": {
+     "levels": {
+      "12": {
+       "at": 1796698895,
+       "v": {
+        "dmax": 20.2,
+        "dmin": 15.21
+       }
+      }
+     },
+     "name": "Brakk",
+     "spells": {}
+    },
+    "266940": {
+     "levels": {
+      "10": {
+       "at": 1796699025,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Turroc",
+     "spells": {}
+    },
+    "267327": {
+     "levels": {
+      "10": {
+       "at": 1796695230,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Kagil",
+     "spells": {}
+    },
+    "267328": {
+     "levels": {
+      "11": {
+       "at": 1796695227,
+       "v": {
+        "dmax": 23.54,
+        "dmin": 17.74
+       }
+      }
+     },
+     "name": "Norzsh",
+     "spells": {}
+    },
+    "271919": {
+     "levels": {
+      "50": {
+       "at": 1796699894,
+       "v": {
+        "class": "PALADIN",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Aeigelyges",
+     "spells": {}
+    },
+    "278382": {
+     "levels": {
+      "38": {
+       "at": 1796649012,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Ravaging Storm Elemental",
+     "spells": {}
+    },
+    "278384": {
+     "levels": {
+      "38": {
+       "at": 1796649057,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Ravaging Flood Elemental",
+     "spells": {}
+    },
+    "278388": {
+     "levels": {
+      "38": {
+       "at": 1796649063,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Ravaging Drought Elemental",
+     "spells": {}
+    },
+    "3139": {
+     "levels": {
+      "10": {
+       "at": 1796698934,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Gar'Thok",
+     "spells": {}
+    },
+    "3142": {
+     "levels": {
+      "18": {
+       "at": 1796699000,
+       "v": {
+        "dmax": 41.76,
+        "dmin": 31.46
+       }
+      }
+     },
+     "name": "Orgnil Soulscar",
+     "spells": {}
+    },
+    "3143": {
+     "levels": {
+      "5": {
+       "at": 1796696236,
+       "v": {
+        "dmax": 8.23,
+        "dmin": 6.2
+       }
+      }
+     },
+     "name": "Gornek",
+     "spells": {}
+    },
+    "3145": {
+     "levels": {
+      "12": {
+       "at": 1796696978,
+       "v": {
+        "dmax": 26.93,
+        "dmin": 20.28
+       }
+      }
+     },
+     "name": "Zureetha Fargaze",
+     "spells": {}
+    },
+    "3153": {
+     "levels": {
+      "11": {
+       "at": 1796696976,
+       "v": {
+        "dmax": 23.54,
+        "dmin": 17.74
+       }
+      }
+     },
+     "name": "Frang",
+     "spells": {}
+    },
+    "3154": {
+     "levels": {
+      "8": {
+       "at": 1796696976,
+       "v": {
+        "dmax": 16.49,
+        "dmin": 12.42
+       }
+      }
+     },
+     "name": "Jen'shan",
+     "spells": {}
+    },
+    "3155": {
+     "levels": {
+      "8": {
+       "at": 1796695233,
+       "v": {
+        "dmax": 16.49,
+        "dmin": 12.42
+       }
+      }
+     },
+     "name": "Rwag",
+     "spells": {}
+    },
+    "3156": {
+     "levels": {
+      "9": {
+       "at": 1796695222,
+       "v": {
+        "dmax": 18.92,
+        "dmin": 14.23
+       }
+      }
+     },
+     "name": "Nartok",
+     "spells": {}
+    },
+    "3157": {
+     "levels": {
+      "10": {
+       "at": 1796696981,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Shikrik",
+     "spells": {}
+    },
+    "3159": {
+     "levels": {
+      "34": {
+       "at": 1796695218,
+       "v": {
+        "dmax": 75.29,
+        "dmin": 56.76
+       }
+      }
+     },
+     "name": "Kzan Thornslash",
+     "spells": {}
+    },
+    "3160": {
+     "levels": {
+      "11": {
+       "at": 1796695206,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Huklah",
+     "spells": {}
+    },
+    "3167": {
+     "levels": {
+      "16": {
+       "at": 1796699345,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Wuark",
+     "spells": {}
+    },
+    "3169": {
+     "levels": {
+      "43": {
+       "at": 1796699026,
+       "v": {
+        "armor": 2414,
+        "class": "WARRIOR",
+        "dmax": 105.91,
+        "dmin": 79.89,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Tarshaw Jaggedscar",
+     "spells": {}
+    },
+    "3170": {
+     "levels": {
+      "14": {
+       "at": 1796697571,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Kaplak",
+     "spells": {}
+    },
+    "3191": {
+     "levels": {
+      "6": {
+       "at": 1796698960,
+       "v": {
+        "dmax": 10.96,
+        "dmin": 8.26
+       }
+      }
+     },
+     "name": "Cook Torka",
+     "spells": {}
+    },
+    "3287": {
+     "levels": {
+      "2": {
+       "at": 1796695065,
+       "v": {
+        "dmax": 3.19,
+        "dmin": 2.37
+       }
+      }
+     },
+     "name": "Hana'zua",
+     "spells": {}
+    },
+    "3309": {
+     "levels": {
+      "45": {
+       "at": 1796694428,
+       "v": {
+        "dmax": 126.1,
+        "dmin": 96.49
+       }
+      }
+     },
+     "name": "Karus",
+     "spells": {}
+    },
+    "3344": {
+     "levels": {
+      "60": {
+       "at": 1796699924,
+       "v": {
+        "dmax": 165.42,
+        "dmin": 124.76
+       }
+      }
+     },
+     "name": "Kardris Dreamseeker",
+     "spells": {}
+    },
+    "3345": {
+     "levels": {
+      "35": {
+       "at": 1796699958,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Godan",
+     "spells": {}
+    },
+    "3403": {
+     "levels": {
+      "40": {
+       "at": 1796699926,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Sian'tsu",
+     "spells": {}
+    },
+    "3404": {
+     "levels": {
+      "35": {
+       "at": 1796699987,
+       "v": {
+        "dmax": 77.32,
+        "dmin": 58.31
+       }
+      }
+     },
+     "name": "Jandi",
+     "spells": {}
+    },
+    "3620": {
+     "levels": {
+      "40": {
+       "at": 1796697568,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Harruk",
+     "spells": {}
+    },
+    "3707": {
+     "levels": {
+      "10": {
+       "at": 1796696980,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Ken'jai",
+     "spells": {}
+    },
+    "4877": {
+     "levels": {
+      "37": {
+       "at": 1796648608,
+       "v": {
+        "dmax": 81.69,
+        "dmin": 61.6
+       }
+      }
+     },
+     "name": "Jandia",
+     "spells": {}
+    },
+    "5765": {
+     "levels": {
+      "10": {
+       "at": 1796696981,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Ruzan",
+     "spells": {}
+    },
+    "5882": {
+     "levels": {
+      "60": {
+       "at": 1796699759,
+       "v": {
+        "dmax": 165.42,
+        "dmin": 124.76
+       }
+      }
+     },
+     "name": "Pephredo",
+     "spells": {}
+    },
+    "5884": {
+     "levels": {
+      "10": {
+       "at": 1796696981,
+       "v": {
+        "dmax": 20.86,
+        "dmin": 15.72
+       }
+      }
+     },
+     "name": "Mai'ah",
+     "spells": {}
+    },
+    "5885": {
+     "levels": {
+      "40": {
+       "at": 1796699772,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Deino",
+     "spells": {}
+    },
+    "5887": {
+     "levels": {
+      "8": {
+       "at": 1796696220,
+       "v": {
+        "dmax": 16.49,
+        "dmin": 12.42
+       }
+      }
+     },
+     "name": "Canaga Earthcaller",
+     "spells": {}
+    },
+    "5943": {
+     "levels": {
+      "15": {
+       "at": 1796699035,
+       "v": {
+        "dmax": 35.19,
+        "dmin": 26.51
+       }
+      }
+     },
+     "name": "Rawrk",
+     "spells": {}
+    },
+    "5953": {
+     "levels": {
+      "30": {
+       "at": 1796699010,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      },
+      "31": {
+       "at": 1796699198,
+       "v": {
+        "dmax": 69.28,
+        "dmin": 52.23
+       }
+      },
+      "32": {
+       "at": 1796699334,
+       "v": {
+        "dmax": 71.38,
+        "dmin": 53.82
+       }
+      }
+     },
+     "name": "Razor Hill Grunt",
+     "spells": {}
+    },
+    "6928": {
+     "levels": {
+      "30": {
+       "at": 1796698996,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Innkeeper Grosk",
+     "spells": {}
+    },
+    "7464": {
+     "levels": {
+      "44": {
+       "at": 1796648947,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Thousand Needles"
+       }
+      }
+     },
+     "name": "Magma Totem II",
+     "spells": {}
+    },
+    "9796": {
+     "levels": {
+      "8": {
+       "at": 1796697017,
+       "v": {
+        "dmax": 16.49,
+        "dmin": 12.42
+       }
+      }
+     },
+     "name": "Galgar",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-10",
+   "sender": "acd0d078eb62",
+   "spells": {}
   }
  ],
  "seen": [
@@ -130,7 +882,8 @@
   "7e18268ac59cc2ca",
   "c3edca021ce52a16",
   "b9c3c5bbf4ad08be",
-  "d45f144b207a13a5"
+  "d45f144b207a13a5",
+  "7c22caee32eb81a3"
  ],
  "version": 1
 }
