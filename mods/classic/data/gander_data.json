@@ -98,6 +98,23 @@
      "name": "Brackenwall Enforcer",
      "spells": {}
     },
+    "10037": {
+     "levels": {
+      "55": {
+       "at": 1796873266,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lakeshire Guard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Lakeshire Guard",
+     "spells": {}
+    },
     "10049": {
      "levels": {
       "30": {
@@ -462,6 +479,66 @@
      "name": "Misha",
      "spells": {}
     },
+    "1022": {
+     "levels": {
+      "25": {
+       "at": 1796596199,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "n": "Mottled Scytheclaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      },
+      "26": {
+       "at": 1796596296,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "n": "Mottled Scytheclaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Mottled Scytheclaw",
+     "spells": {}
+    },
+    "1023": {
+     "levels": {
+      "26": {
+       "at": 1796596128,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "n": "Mottled Razormaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      },
+      "27": {
+       "at": 1796596205,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "n": "Mottled Razormaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Mottled Razormaw",
+     "spells": {}
+    },
     "10259": {
      "levels": {
       "1": {
@@ -497,6 +574,23 @@
       }
      },
      "name": "Ug'thok",
+     "spells": {}
+    },
+    "10267": {
+     "levels": {
+      "53": {
+       "at": 1796868837,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Tinkee Steamboil",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Tinkee Steamboil",
      "spells": {}
     },
     "10278": {
@@ -799,6 +893,23 @@
       "Wetlands"
      ]
     },
+    "1042": {
+     "levels": {
+      "24": {
+       "at": 1796596562,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Red Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Red Whelp",
+     "spells": {}
+    },
     "10427": {
      "levels": {
       "30": {
@@ -837,6 +948,34 @@
       }
      },
      "name": "Motega Firemane",
+     "spells": {}
+    },
+    "1043": {
+     "levels": {
+      "24": {
+       "at": 1796596436,
+       "v": {
+        "class": "PALADIN",
+        "n": "Lost Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Wetlands"
+       }
+      },
+      "25": {
+       "at": 1796596558,
+       "v": {
+        "class": "PALADIN",
+        "n": "Lost Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Lost Whelp",
      "spells": {}
     },
     "10460": {
@@ -2094,6 +2233,23 @@
       "The Barrens"
      ]
     },
+    "10916": {
+     "levels": {
+      "57": {
+       "at": 1796792348,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Winterfall Runner",
+        "run": 6.94,
+        "spd": 2.8,
+        "ty": "Humanoid",
+        "z": "Winterspring"
+       }
+      }
+     },
+     "name": "Winterfall Runner",
+     "spells": {}
+    },
     "10928": {
      "levels": {
       "29": {
@@ -2680,6 +2836,24 @@
      "name": "Awenasa",
      "spells": {}
     },
+    "11139": {
+     "levels": {
+      "55": {
+       "at": 1796792566,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Yugrek",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Winterspring"
+       }
+      }
+     },
+     "name": "Yugrek",
+     "spells": {}
+    },
     "1114": {
      "levels": {
       "37": {
@@ -2762,6 +2936,40 @@
       }
      },
      "name": "Bloodvenom Post Brave",
+     "spells": {}
+    },
+    "11188": {
+     "levels": {
+      "58": {
+       "at": 1796792549,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Evie Whirlbrew",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Winterspring"
+       }
+      }
+     },
+     "name": "Evie Whirlbrew",
+     "spells": {}
+    },
+    "11190": {
+     "levels": {
+      "57": {
+       "at": 1796792527,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Everlook Bruiser",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Winterspring"
+       }
+      }
+     },
+     "name": "Everlook Bruiser",
      "spells": {}
     },
     "11198": {
@@ -2919,6 +3127,24 @@
        "spawns": 24
       }
      }
+    },
+    "11355": {
+     "levels": {
+      "54": {
+       "at": 1796597896,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gurubashi Warrior",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Gurubashi Warrior",
+     "spells": {}
     },
     "11378": {
      "levels": {
@@ -3338,6 +3564,23 @@
       }
      }
     },
+    "1153": {
+     "levels": {
+      "15": {
+       "at": 1796870084,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Torren Squarejaw",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Torren Squarejaw",
+     "spells": {}
+    },
     "11552": {
      "levels": {
       "52": {
@@ -3699,6 +3942,23 @@
      "name": "Whirlwind Shredder",
      "spells": {}
     },
+    "116": {
+     "levels": {
+      "8": {
+       "at": 1796873652,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Defias Bandit",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Defias Bandit",
+     "spells": {}
+    },
     "11624": {
      "levels": {
       "60": {
@@ -3821,6 +4081,34 @@
      "name": "Maraudine Priest",
      "spells": {}
     },
+    "11686": {
+     "levels": {
+      "40": {
+       "at": 1796778967,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ghostly Raider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Maraudon"
+       }
+      },
+      "41": {
+       "at": 1796788461,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ghostly Raider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Ghostly Raider",
+     "spells": {}
+    },
     "11687": {
      "levels": {
       "41": {
@@ -3847,6 +4135,41 @@
       }
      },
      "name": "Ghostly Marauder",
+     "spells": {}
+    },
+    "11688": {
+     "levels": {
+      "43": {
+       "at": 1796779292,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cursed Centaur",
+        "rk": "RARE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Cursed Centaur",
+     "spells": {}
+    },
+    "11748": {
+     "levels": {
+      "40": {
+       "at": 1796874115,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Samantha Swifthoof",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Samantha Swifthoof",
      "spells": {}
     },
     "11750": {
@@ -3929,6 +4252,270 @@
      "name": "Andi Lynn",
      "spells": {}
     },
+    "11777": {
+     "levels": {
+      "40": {
+       "at": 1796780517,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowshard Rumbler",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Maraudon"
+       }
+      },
+      "41": {
+       "at": 1796780377,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowshard Rumbler",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Shadowshard Rumbler",
+     "spells": {}
+    },
+    "11778": {
+     "levels": {
+      "41": {
+       "at": 1796780430,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowshard Smasher",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Maraudon"
+       }
+      },
+      "42": {
+       "at": 1796780427,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowshard Smasher",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Shadowshard Smasher",
+     "spells": {}
+    },
+    "1178": {
+     "levels": {
+      "18": {
+       "at": 1796869549,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mo'grosh Ogre",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mo'grosh Ogre",
+     "spells": {}
+    },
+    "11781": {
+     "levels": {
+      "40": {
+       "at": 1796788204,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ambershard Crusher",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Maraudon"
+       }
+      },
+      "41": {
+       "at": 1796780687,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ambershard Crusher",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Ambershard Crusher",
+     "spells": {}
+    },
+    "11782": {
+     "levels": {
+      "43": {
+       "at": 1796788282,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ambershard Destroyer",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Ambershard Destroyer",
+     "spells": {}
+    },
+    "11785": {
+     "levels": {
+      "40": {
+       "at": 1796788253,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ambereye Basilisk",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      },
+      "41": {
+       "at": 1796788282,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ambereye Basilisk",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Ambereye Basilisk",
+     "spells": {}
+    },
+    "11786": {
+     "levels": {
+      "41": {
+       "at": 1796780852,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ambereye Reaver",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      },
+      "42": {
+       "at": 1796780874,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ambereye Reaver",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Ambereye Reaver",
+     "spells": {}
+    },
+    "11787": {
+     "levels": {
+      "40": {
+       "at": 1796780470,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rock Borer",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      },
+      "41": {
+       "at": 1796780451,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rock Borer",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Rock Borer",
+     "spells": {}
+    },
+    "11788": {
+     "levels": {
+      "41": {
+       "at": 1796780272,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rock Worm",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      },
+      "42": {
+       "at": 1796779767,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rock Worm",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Rock Worm",
+     "spells": {}
+    },
+    "1179": {
+     "levels": {
+      "18": {
+       "at": 1796869579,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mo'grosh Enforcer",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mo'grosh Enforcer",
+     "spells": {}
+    },
     "11797": {
      "levels": {
       "60": {
@@ -3957,6 +4544,54 @@
       }
      },
      "name": "Bunthen Plainswind",
+     "spells": {}
+    },
+    "118": {
+     "levels": {
+      "10": {
+       "at": 1796873378,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Prowler",
+        "run": 6,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      },
+      "9": {
+       "at": 1796873365,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Prowler",
+        "run": 6,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Prowler",
+     "spells": {}
+    },
+    "1180": {
+     "levels": {
+      "19": {
+       "at": 1796869465,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mo'grosh Brute",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 3,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mo'grosh Brute",
      "spells": {}
     },
     "11800": {
@@ -4007,6 +4642,36 @@
       }
      },
      "name": "Sentinel Onaeya",
+     "spells": {}
+    },
+    "1181": {
+     "levels": {
+      "18": {
+       "at": 1796869442,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mo'grosh Shaman",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      },
+      "19": {
+       "at": 1796869582,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mo'grosh Shaman",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mo'grosh Shaman",
      "spells": {}
     },
     "11814": {
@@ -4099,6 +4764,45 @@
      "name": "Vark Battlescar",
      "spells": {}
     },
+    "1183": {
+     "levels": {
+      "20": {
+       "at": 1796869497,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mo'grosh Mystic",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mo'grosh Mystic",
+     "spells": {}
+    },
+    "11832": {
+     "levels": {
+      "62": {
+       "at": 1796792048,
+       "v": {
+        "armor": 2978,
+        "class": "PALADIN",
+        "dmax": 319.35,
+        "dmin": 240.9,
+        "n": "Keeper Remulos",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Moonglade"
+       }
+      }
+     },
+     "name": "Keeper Remulos",
+     "spells": {}
+    },
     "11833": {
      "levels": {
       "20": {
@@ -4137,6 +4841,118 @@
       }
      },
      "name": "Theodore Griffs",
+     "spells": {}
+    },
+    "1184": {
+     "levels": {
+      "13": {
+       "at": 1796869629,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Cliff Lurker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      },
+      "14": {
+       "at": 1796871487,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Cliff Lurker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Cliff Lurker",
+     "spells": {}
+    },
+    "1185": {
+     "levels": {
+      "17": {
+       "at": 1796869431,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Wood Lurker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Wood Lurker",
+     "spells": {}
+    },
+    "11856": {
+     "levels": {
+      "15": {
+       "at": 1796866739,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kaya Flathoof",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stonetalon Mountains"
+       }
+      }
+     },
+     "name": "Kaya Flathoof",
+     "spells": {}
+    },
+    "11858": {
+     "levels": {
+      "18": {
+       "at": 1796866749,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Grundig Darkcloud",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stonetalon Mountains"
+       }
+      }
+     },
+     "name": "Grundig Darkcloud",
+     "spells": {}
+    },
+    "1186": {
+     "levels": {
+      "11": {
+       "at": 1796871223,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Elder Black Bear",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      },
+      "12": {
+       "at": 1796871329,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Elder Black Bear",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Elder Black Bear",
      "spells": {}
     },
     "11860": {
@@ -4391,6 +5207,24 @@
      "name": "Shardi",
      "spells": {}
     },
+    "1190": {
+     "levels": {
+      "11": {
+       "at": 1796870170,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Mountain Boar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountain Boar",
+     "spells": {}
+    },
     "11900": {
      "levels": {
       "55": {
@@ -4431,6 +5265,84 @@
       }
      },
      "name": "Andruk",
+     "spells": {}
+    },
+    "1191": {
+     "levels": {
+      "14": {
+       "at": 1796869388,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Mangy Mountain Boar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      },
+      "15": {
+       "at": 1796869330,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Mangy Mountain Boar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mangy Mountain Boar",
+     "spells": {}
+    },
+    "1192": {
+     "levels": {
+      "16": {
+       "at": 1796869603,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Elder Mountain Boar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      },
+      "17": {
+       "at": 1796869600,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Elder Mountain Boar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Elder Mountain Boar",
+     "spells": {}
+    },
+    "1194": {
+     "levels": {
+      "15": {
+       "at": 1796869377,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Mountain Buzzard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountain Buzzard",
      "spells": {}
     },
     "11943": {
@@ -4488,6 +5400,24 @@
       }
      },
      "name": "Claire Willower",
+     "spells": {}
+    },
+    "1195": {
+     "levels": {
+      "10": {
+       "at": 1796871396,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Forest Lurker",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Forest Lurker",
      "spells": {}
     },
     "11956": {
@@ -4796,6 +5726,34 @@
       "Westfall"
      ]
     },
+    "1211": {
+     "levels": {
+      "10": {
+       "at": 1796599550,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Leper Gnome",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Gnomeregan"
+       }
+      },
+      "8": {
+       "at": 1796599551,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Leper Gnome",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dun Morogh"
+       }
+      }
+     },
+     "name": "Leper Gnome",
+     "spells": {}
+    },
     "12136": {
      "levels": {
       "45": {
@@ -4914,6 +5872,24 @@
       }
      },
      "name": "Young Threshadon",
+     "spells": {}
+    },
+    "12240": {
+     "levels": {
+      "43": {
+       "at": 1796788369,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kolk",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Kolk",
      "spells": {}
     },
     "12241": {
@@ -5060,6 +6036,23 @@
       }
      },
      "name": "Grish Longrunner",
+     "spells": {}
+    },
+    "1259": {
+     "levels": {
+      "22": {
+       "at": 1796595863,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gobbler",
+        "run": 8,
+        "spd": 2.5,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Gobbler",
      "spells": {}
     },
     "12616": {
@@ -5281,6 +6274,23 @@
       }
      },
      "name": "Greshka",
+     "spells": {}
+    },
+    "1283": {
+     "levels": {
+      "30": {
+       "at": 1796871226,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Kalmir",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Kalmir",
      "spells": {}
     },
     "12836": {
@@ -5814,6 +6824,24 @@
      "name": "Deathstalker Agent",
      "spells": {}
     },
+    "13177": {
+     "levels": {
+      "55": {
+       "at": 1796868943,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Vahgruk",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Vahgruk",
+     "spells": {}
+    },
     "13219": {
      "levels": {
       "58": {
@@ -5830,6 +6858,23 @@
       }
      },
      "name": "Jekyll Flandring",
+     "spells": {}
+    },
+    "1340": {
+     "levels": {
+      "30": {
+       "at": 1796870420,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Kadrell",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Kadrell",
      "spells": {}
     },
     "13417": {
@@ -5889,6 +6934,28 @@
      "name": "Willow",
      "spells": {}
     },
+    "13697": {
+     "levels": {
+      "45": {
+       "at": 1796779044,
+       "v": {
+        "armor": 2221,
+        "class": "PALADIN",
+        "dmax": 111.94,
+        "dmin": 84.44,
+        "n": "Cavindra",
+        "r3": 69,
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "Cavindra",
+     "spells": {}
+    },
     "13699": {
      "levels": {
       "40": {
@@ -5929,6 +6996,27 @@
      "name": "Centaur Pariah",
      "spells": {}
     },
+    "13718": {
+     "levels": {
+      "41": {
+       "at": 1796779693,
+       "v": {
+        "armor": 1714,
+        "class": "PALADIN",
+        "dmax": 173.75,
+        "dmin": 131.07,
+        "n": "The Nameless Prophet",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Maraudon"
+       }
+      }
+     },
+     "name": "The Nameless Prophet",
+     "spells": {}
+    },
     "13737": {
      "levels": {
       "36": {
@@ -5944,6 +7032,40 @@
       }
      },
      "name": "Marandis' Sister",
+     "spells": {}
+    },
+    "1379": {
+     "levels": {
+      "15": {
+       "at": 1796869298,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Miran",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Miran",
+     "spells": {}
+    },
+    "1380": {
+     "levels": {
+      "10": {
+       "at": 1796869295,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Saean",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Saean",
      "spells": {}
     },
     "1381": {
@@ -6302,6 +7424,23 @@
      "name": "Kor'kron Elite",
      "spells": {}
     },
+    "1434": {
+     "levels": {
+      "39": {
+       "at": 1796595896,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Menethil Sentry",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Menethil Sentry",
+     "spells": {}
+    },
     "14356": {
      "levels": {
       "39": {
@@ -6643,6 +7782,38 @@
       }
      },
      "name": "Derotain Mudsipper",
+     "spells": {}
+    },
+    "14622": {
+     "levels": {
+      "51": {
+       "at": 1796871956,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thorium Brotherhood Lookout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Thorium Brotherhood Lookout",
+     "spells": {}
+    },
+    "1465": {
+     "levels": {
+      "15": {
+       "at": 1796870211,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Drac Roughcut",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Drac Roughcut",
      "spells": {}
     },
     "14720": {
@@ -7904,6 +9075,34 @@
      "name": "Ravenous Darkhound",
      "spells": {}
     },
+    "1550": {
+     "levels": {
+      "41": {
+       "at": 1796598201,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thrashtail Basilisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Stranglethorn Vale"
+       }
+      },
+      "42": {
+       "at": 1796598295,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thrashtail Basilisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Thrashtail Basilisk",
+     "spells": {}
+    },
     "1553": {
      "levels": {
       "6": {
@@ -7973,6 +9172,24 @@
      "zones": [
       "Tirisfal Glades"
      ]
+    },
+    "1559": {
+     "levels": {
+      "51": {
+       "at": 1796599126,
+       "v": {
+        "class": "WARRIOR",
+        "n": "King Mukla",
+        "rk": "ELITE",
+        "run": 7.5,
+        "spd": 2.8,
+        "ty": "Beast",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "King Mukla",
+     "spells": {}
     },
     "1562": {
      "levels": {
@@ -8243,6 +9460,22 @@
      "name": "Executor Arren",
      "spells": {}
     },
+    "1572": {
+     "levels": {
+      "55": {
+       "at": 1796870332,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thorgrum Borrelson",
+        "rk": "ELITE",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Thorgrum Borrelson",
+     "spells": {}
+    },
     "16014": {
      "levels": {
       "60": {
@@ -8377,6 +9610,23 @@
      "name": "Mupsi Shacklefridd",
      "spells": {}
     },
+    "1642": {
+     "levels": {
+      "55": {
+       "at": 1796873793,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Northshire Guard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Northshire Guard",
+     "spells": {}
+    },
     "1652": {
      "levels": {
       "24": {
@@ -8432,6 +9682,21 @@
       }
      },
      "name": "Defias Profiteer",
+     "spells": {}
+    },
+    "167": {
+     "levels": {
+      "13": {
+       "at": 1796870431,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Morhan Coppertongue",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Morhan Coppertongue",
      "spells": {}
     },
     "1674": {
@@ -8490,6 +9755,53 @@
      "name": "Rot Hide Mongrel",
      "spells": {}
     },
+    "1681": {
+     "levels": {
+      "15": {
+       "at": 1796870084,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Brock Stoneseeker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Brock Stoneseeker",
+     "spells": {}
+    },
+    "1682": {
+     "levels": {
+      "15": {
+       "at": 1796870674,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Yanni Stoutheart",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Yanni Stoutheart",
+     "spells": {}
+    },
+    "1683": {
+     "levels": {
+      "15": {
+       "at": 1796870135,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Warg Deepwater",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Warg Deepwater",
+     "spells": {}
+    },
     "1693": {
      "levels": {
       "14": {
@@ -8536,6 +9848,23 @@
       }
      },
      "name": "Elder Shadowmaw Panther",
+     "spells": {}
+    },
+    "1718": {
+     "levels": {
+      "3": {
+       "at": 1796599670,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Rockjaw Raider",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dun Morogh"
+       }
+      }
+     },
+     "name": "Rockjaw Raider",
      "spells": {}
     },
     "1725": {
@@ -10413,6 +11742,36 @@
      "name": "Samuel Fipps",
      "spells": {}
     },
+    "1922": {
+     "levels": {
+      "7": {
+       "at": 1796873600,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Gray Forest Wolf",
+        "run": 6,
+        "spd": 1.7,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      },
+      "8": {
+       "at": 1796873553,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Gray Forest Wolf",
+        "run": 6,
+        "spd": 1.7,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Gray Forest Wolf",
+     "spells": {}
+    },
     "1923": {
      "levels": {
       "16": {
@@ -10477,6 +11836,23 @@
        "spawns": 1
       }
      }
+    },
+    "1933": {
+     "levels": {
+      "3": {
+       "at": 1796873724,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sheep",
+        "run": 6,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Sheep",
+     "spells": {}
     },
     "1934": {
      "levels": {
@@ -10669,6 +12045,34 @@
       }
      },
      "name": "Rot Hide Graverobber",
+     "spells": {}
+    },
+    "1949": {
+     "levels": {
+      "8": {
+       "at": 1796873458,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Servant of Azora",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      },
+      "9": {
+       "at": 1796873441,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Servant of Azora",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Servant of Azora",
      "spells": {}
     },
     "1952": {
@@ -10931,6 +12335,21 @@
      "zones": [
       "Silverpine Forest"
      ]
+    },
+    "1963": {
+     "levels": {
+      "10": {
+       "at": 1796870695,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Vidra Hearthstove",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Vidra Hearthstove",
+     "spells": {}
     },
     "1973": {
      "levels": {
@@ -11202,6 +12621,23 @@
      "name": "Ravenclaw Apparition",
      "spells": {}
     },
+    "2057": {
+     "levels": {
+      "15": {
+       "at": 1796869295,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Huldar",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Huldar",
+     "spells": {}
+    },
     "205729": {
      "levels": {
       "30": {
@@ -11255,6 +12691,36 @@
       }
      },
      "name": "Moonstalker Runt",
+     "spells": {}
+    },
+    "2089": {
+     "levels": {
+      "25": {
+       "at": 1796595780,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Giant Wetlands Crocolisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      },
+      "26": {
+       "at": 1796595782,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Giant Wetlands Crocolisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Giant Wetlands Crocolisk",
      "spells": {}
     },
     "2093": {
@@ -11703,6 +13169,23 @@
      "name": "Rix Xizzix",
      "spells": {}
     },
+    "2153": {
+     "levels": {
+      "25": {
+       "at": 1796596021,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Terl Arakor",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Terl Arakor",
+     "spells": {}
+    },
     "215643": {
      "levels": {
       "35": {
@@ -11988,6 +13471,24 @@
       }
      },
      "name": "Apothecary Lydon",
+     "spells": {}
+    },
+    "221740": {
+     "levels": {
+      "50": {
+       "at": 1796875168,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Calefactus the Unleashed",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Calefactus the Unleashed",
      "spells": {}
     },
     "2226": {
@@ -12505,6 +14006,23 @@
       }
      },
      "name": "Hillsbrad Footman",
+     "spells": {}
+    },
+    "2270": {
+     "levels": {
+      "28": {
+       "at": 1796594858,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hillsbrad Sentry",
+        "run": 8,
+        "spd": 2.4,
+        "ty": "Humanoid",
+        "z": "Hillsbrad Foothills"
+       }
+      }
+     },
+     "name": "Hillsbrad Sentry",
      "spells": {}
     },
     "2271": {
@@ -13139,6 +14657,23 @@
      "name": "Daggerspine Screamer",
      "spells": {}
     },
+    "2374": {
+     "levels": {
+      "28": {
+       "at": 1796594775,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Torn Fin Muckdweller",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Hillsbrad Foothills"
+       }
+      }
+     },
+     "name": "Torn Fin Muckdweller",
+     "spells": {}
+    },
     "2375": {
      "levels": {
       "30": {
@@ -13184,6 +14719,23 @@
       }
      },
      "name": "Starving Mountain Lion",
+     "spells": {}
+    },
+    "2386": {
+     "levels": {
+      "55": {
+       "at": 1796594911,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Southshore Guard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Hillsbrad Foothills"
+       }
+      }
+     },
+     "name": "Southshore Guard",
      "spells": {}
     },
     "2387": {
@@ -14056,6 +15608,42 @@
      "name": "Izvi Gildfizz",
      "spells": {}
     },
+    "2477": {
+     "levels": {
+      "20": {
+       "at": 1796869316,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gradok",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Gradok",
+     "spells": {}
+    },
+    "2478": {
+     "levels": {
+      "21": {
+       "at": 1796869318,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Haren Swifthoof",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Haren Swifthoof",
+     "spells": {}
+    },
     "248196": {
      "levels": {
       "60": {
@@ -14189,6 +15777,23 @@
       }
      },
      "name": "Jim'bek",
+     "spells": {}
+    },
+    "248248": {
+     "levels": {
+      "35": {
+       "at": 1796873547,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blixie Fitzwink",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Blixie Fitzwink",
      "spells": {}
     },
     "2483": {
@@ -14343,6 +15948,26 @@
       }
      },
      "name": "Lexington Mortaim",
+     "spells": {}
+    },
+    "2493": {
+     "levels": {
+      "41": {
+       "at": 1796599454,
+       "v": {
+        "armor": 2117,
+        "class": "WARRIOR",
+        "dmax": 93.42,
+        "dmin": 70.47,
+        "n": "Dizzy One-Eye",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Dizzy One-Eye",
      "spells": {}
     },
     "249363": {
@@ -14627,6 +16252,23 @@
      "name": "Saltwater Snapjaw",
      "spells": {}
     },
+    "2506": {
+     "levels": {
+      "30": {
+       "at": 1796870004,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Harn",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Harn",
+     "spells": {}
+    },
     "250624": {
      "in": [
       "2999"
@@ -14833,6 +16475,21 @@
       }
      }
     },
+    "2507": {
+     "levels": {
+      "30": {
+       "at": 1796870125,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Uthan",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Uthan",
+     "spells": {}
+    },
     "250735": {
      "in": [
       "2999"
@@ -14882,6 +16539,21 @@
       }
      },
      "name": "Juvenile Vuldren",
+     "spells": {}
+    },
+    "2509": {
+     "levels": {
+      "30": {
+       "at": 1796870267,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Cragg",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Cragg",
      "spells": {}
     },
     "250921": {
@@ -15021,6 +16693,21 @@
      "name": "Ursera Scavenger",
      "spells": {}
     },
+    "2510": {
+     "levels": {
+      "30": {
+       "at": 1796870364,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Ozmok",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Ozmok",
+     "spells": {}
+    },
     "251001": {
      "levels": {
       "55": {
@@ -15150,6 +16837,21 @@
       }
      },
      "name": "Pesky Cirrusfly",
+     "spells": {}
+    },
+    "2512": {
+     "levels": {
+      "30": {
+       "at": 1796869772,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Roghan",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Roghan",
      "spells": {}
     },
     "251245": {
@@ -15621,6 +17323,23 @@
      "name": "Hoarder",
      "spells": {}
     },
+    "2516": {
+     "levels": {
+      "30": {
+       "at": 1796870406,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Kamdar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Kamdar",
+     "spells": {}
+    },
     "251617": {
      "levels": {
       "1": {
@@ -15729,6 +17448,23 @@
      "name": "Strange Hermit",
      "spells": {}
     },
+    "2517": {
+     "levels": {
+      "30": {
+       "at": 1796870357,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Langarr",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Langarr",
+     "spells": {}
+    },
     "251707": {
      "levels": {},
      "name": "Ornery Galestrider",
@@ -15773,6 +17509,23 @@
       }
      },
      "name": "Skyhopper",
+     "spells": {}
+    },
+    "2518": {
+     "levels": {
+      "30": {
+       "at": 1796870007,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mountaineer Swarth",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Mountaineer Swarth",
      "spells": {}
     },
     "2519": {
@@ -16015,6 +17768,24 @@
       }
      },
      "name": "Hanaa Nightwind",
+     "spells": {}
+    },
+    "2521": {
+     "levels": {
+      "50": {
+       "at": 1796599084,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Gorilla",
+        "n": "Skymane Gorilla",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Skymane Gorilla",
      "spells": {}
     },
     "252172": {
@@ -16964,6 +18735,24 @@
      "name": "Dead Cultist",
      "spells": {}
     },
+    "253394": {
+     "levels": {
+      "45": {
+       "at": 1796866093,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Corpsefeeder",
+        "rk": "ELITE",
+        "run": 7,
+        "spd": 3,
+        "ty": "Beast",
+        "z": "Shen'dralas"
+       }
+      }
+     },
+     "name": "Corpsefeeder",
+     "spells": {}
+    },
     "253431": {
      "levels": {
       "39": {
@@ -17130,6 +18919,27 @@
       }
      },
      "name": "Bristleback Skullcrusher",
+     "spells": {}
+    },
+    "253527": {
+     "levels": {
+      "43": {
+       "at": 1796866155,
+       "v": {
+        "armor": 2414,
+        "class": "WARRIOR",
+        "dmax": 105.91,
+        "dmin": 79.89,
+        "n": "Kog'thug the Brave",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Shen'dralas"
+       }
+      }
+     },
+     "name": "Kog'thug the Brave",
      "spells": {}
     },
     "253529": {
@@ -17665,6 +19475,41 @@
      "name": "Veena Vericloud",
      "spells": {}
     },
+    "2544": {
+     "levels": {
+      "41": {
+       "at": 1796598879,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crab",
+        "n": "Southern Sand Crawler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Southern Sand Crawler",
+     "spells": {}
+    },
+    "254490": {
+     "levels": {
+      "37": {
+       "at": 1796866092,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Desolace Bone Worm",
+        "run": 8,
+        "spd": 1,
+        "ty": "Beast",
+        "z": "Shen'dralas"
+       }
+      }
+     },
+     "name": "Desolace Bone Worm",
+     "spells": {}
+    },
     "254560": {
      "levels": {
       "39": {
@@ -17711,6 +19556,38 @@
      "zones": [
       "Riverglades"
      ]
+    },
+    "254566": {
+     "levels": {
+      "42": {
+       "at": 1796790051,
+       "v": {
+        "class": "MAGE",
+        "n": "Rowdy Rose",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Shen'dralas"
+       }
+      }
+     },
+     "name": "Rowdy Rose",
+     "spells": {}
+    },
+    "254567": {
+     "levels": {
+      "41": {
+       "at": 1796790057,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Terrible Tulip",
+        "ty": "Elemental",
+        "z": "Shen'dralas"
+       }
+      }
+     },
+     "name": "Terrible Tulip",
+     "spells": {}
     },
     "254588": {
      "levels": {
@@ -17770,6 +19647,22 @@
        "spawns": 18
       }
      }
+    },
+    "254674": {
+     "levels": {
+      "60": {
+       "at": 1796790077,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Woodwyrd",
+        "rk": "ELITE",
+        "ty": "Undead",
+        "z": "Shen'dralas"
+       }
+      }
+     },
+     "name": "Woodwyrd",
+     "spells": {}
     },
     "254762": {
      "levels": {
@@ -18864,6 +20757,36 @@
       }
      }
     },
+    "2561": {
+     "levels": {
+      "36": {
+       "at": 1796596759,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "n": "Highland Fleshstalker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Arathi Highlands"
+       }
+      },
+      "37": {
+       "at": 1796596747,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "n": "Highland Fleshstalker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Highland Fleshstalker",
+     "spells": {}
+    },
     "2562": {
      "levels": {
       "32": {
@@ -19676,6 +21599,23 @@
       }
      },
      "name": "Na'zok",
+     "spells": {}
+    },
+    "256731": {
+     "levels": {
+      "60": {
+       "at": 1796873265,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kalsey Sanden",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Kalsey Sanden",
      "spells": {}
     },
     "256749": {
@@ -22206,6 +24146,23 @@
      "name": "Auctioneer Quickcoin",
      "spells": {}
     },
+    "258879": {
+     "levels": {
+      "32": {
+       "at": 1796791558,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Steamwheedle Courier",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      }
+     },
+     "name": "Steamwheedle Courier",
+     "spells": {}
+    },
     "258880": {
      "levels": {
       "60": {
@@ -22557,8 +24514,8 @@
         "armor": 3566,
         "class": "WARRIOR",
         "def": 300,
-        "dmax": 137.86,
-        "dmin": 103.95,
+        "dmax": 165.42,
+        "dmin": 124.76,
         "n": "Muln Earthfury",
         "run": 8,
         "spd": 2,
@@ -22577,8 +24534,8 @@
        "v": {
         "armor": 697,
         "class": "PALADIN",
-        "dmax": 36.29,
-        "dmin": 27.33,
+        "dmax": 43.52,
+        "dmin": 32.82,
         "n": "Alaana Stormwalker",
         "run": 6,
         "spd": 2,
@@ -23703,6 +25660,23 @@
       }
      },
      "name": "Venture Co. Agent",
+     "spells": {}
+    },
+    "260471": {
+     "levels": {
+      "39": {
+       "at": 1796868247,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thrash",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Thrash",
      "spells": {}
     },
     "260487": {
@@ -24975,8 +26949,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 124.7,
-        "dmin": 94.04,
+        "dmax": 149.63,
+        "dmin": 112.85,
         "n": "Palah Thunderhoof",
         "run": 8,
         "spd": 2,
@@ -25498,6 +27472,21 @@
      "name": "Mister Graphed",
      "spells": {}
     },
+    "2634": {
+     "levels": {
+      "42": {
+       "at": 1796598934,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Princess Poobah",
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Princess Poobah",
+     "spells": {}
+    },
     "263440": {
      "levels": {
       "42": {
@@ -25648,6 +27637,23 @@
       }
      },
      "name": "Bear",
+     "spells": {}
+    },
+    "263718": {
+     "levels": {
+      "42": {
+       "at": 1796790175,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Bristleback Bodyguard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Shen'dralas"
+       }
+      }
+     },
+     "name": "Bristleback Bodyguard",
      "spells": {}
     },
     "263742": {
@@ -27412,6 +29418,23 @@
      "name": "Vilebranch Raiding Wolf",
      "spells": {}
     },
+    "2682": {
+     "levels": {
+      "24": {
+       "at": 1796595803,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Fradd Swiftgear",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Fradd Swiftgear",
+     "spells": {}
+    },
     "268300": {
      "in": [
       "2970"
@@ -28331,6 +30354,32 @@
       "Stranglethorn Vale"
      ]
     },
+    "269254": {
+     "levels": {
+      "45": {
+       "at": 1796871797,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Famished Blackworg",
+        "ty": "Beast",
+        "z": "Searing Gorge"
+       }
+      },
+      "46": {
+       "at": 1796871796,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Famished Blackworg",
+        "ty": "Beast",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Famished Blackworg",
+     "spells": {}
+    },
     "269452": {
      "levels": {
       "1": {
@@ -28724,6 +30773,63 @@
       "Riverglades"
      ]
     },
+    "270723": {
+     "levels": {
+      "40": {
+       "at": 1796591872,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 89.16,
+        "dmin": 67.25,
+        "n": "Drazzit Dripvalve",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Drazzit Dripvalve",
+     "spells": {}
+    },
+    "270727": {
+     "levels": {
+      "40": {
+       "at": 1796591873,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 89.16,
+        "dmin": 67.25,
+        "n": "Gizzix Grimegurgle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Gizzix Grimegurgle",
+     "spells": {}
+    },
+    "270728": {
+     "levels": {
+      "40": {
+       "at": 1796591405,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Miss Melly",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Miss Melly",
+     "spells": {}
+    },
     "270780": {
      "levels": {
       "48": {
@@ -28759,6 +30865,77 @@
       }
      },
      "name": "Bassbeak",
+     "spells": {}
+    },
+    "271334": {
+     "levels": {
+      "25": {
+       "at": 1796596477,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Maddened Rotclaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Maddened Rotclaw",
+     "spells": {}
+    },
+    "271346": {
+     "levels": {
+      "30": {
+       "at": 1796596498,
+       "v": {
+        "class": "ROGUE",
+        "n": "Dragonmaw Infiltrator",
+        "rk": "ELITE",
+        "run": 4,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Dragonmaw Infiltrator",
+     "spells": {}
+    },
+    "271351": {
+     "levels": {
+      "29": {
+       "at": 1796596532,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dragonmaw Reclaimer",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Wetlands"
+       }
+      }
+     },
+     "name": "Dragonmaw Reclaimer",
+     "spells": {}
+    },
+    "2714": {
+     "levels": {
+      "35": {
+       "at": 1796595150,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Forsaken Courier",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Forsaken Courier",
      "spells": {}
     },
     "271460": {
@@ -29471,6 +31648,23 @@
       }
      },
      "name": "Cat Familiar",
+     "spells": {}
+    },
+    "2721": {
+     "levels": {
+      "35": {
+       "at": 1796595151,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Forsaken Bodyguard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Arathi Highlands"
+       }
+      }
+     },
+     "name": "Forsaken Bodyguard",
      "spells": {}
     },
     "272101": {
@@ -30559,8 +32753,8 @@
        "v": {
         "armor": 2888,
         "class": "PALADIN",
-        "dmax": 5127.52,
-        "dmin": 3867.87,
+        "dmax": 6153.26,
+        "dmin": 4641.22,
         "n": "Nuara Tremorhoof",
         "rk": "ELITE",
         "run": 8,
@@ -32316,6 +34510,23 @@
      "name": "Znort",
      "spells": {}
     },
+    "276786": {
+     "levels": {
+      "2": {
+       "at": 1796873354,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Swift Palomino",
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Swift Palomino",
+     "spells": {}
+    },
     "276795": {
      "levels": {
       "52": {
@@ -33218,6 +35429,23 @@
       }
      },
      "name": "Blixrez Goodstitch",
+     "spells": {}
+    },
+    "2847": {
+     "levels": {
+      "49": {
+       "at": 1796599416,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Jansen Underwood",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "Jansen Underwood",
      "spells": {}
     },
     "2849": {
@@ -35062,7 +37290,7 @@
         "r2": 7,
         "r3": 7,
         "r4": 7,
-        "r5": 7,
+        "r5": 30,
         "r6": 7,
         "rk": "ELITE",
         "run": 8,
@@ -35605,6 +37833,26 @@
      "name": "Sewa Mistrunner",
      "spells": {}
     },
+    "3030": {
+     "levels": {
+      "50": {
+       "at": 1796790813,
+       "v": {
+        "armor": 3018,
+        "class": "WARRIOR",
+        "dmax": 134.64,
+        "dmin": 101.52,
+        "n": "Siln Skychaser",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Siln Skychaser",
+     "spells": {}
+    },
     "3031": {
      "levels": {
       "40": {
@@ -35623,6 +37871,23 @@
       }
      },
      "name": "Tigor Skychaser",
+     "spells": {}
+    },
+    "3032": {
+     "levels": {
+      "60": {
+       "at": 1796790807,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Beram Skychaser",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Beram Skychaser",
      "spells": {}
     },
     "3033": {
@@ -39977,6 +42242,23 @@
      "name": "Hana'zua",
      "spells": {}
     },
+    "3291": {
+     "levels": {
+      "24": {
+       "at": 1796871364,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Greishan Ironstove",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Greishan Ironstove",
+     "spells": {}
+    },
     "3292": {
      "levels": {
       "9": {
@@ -40136,6 +42418,27 @@
       }
      },
      "name": "Master Vornal",
+     "spells": {}
+    },
+    "3305": {
+     "levels": {
+      "55": {
+       "at": 1796872591,
+       "v": {
+        "armor": 3292,
+        "class": "WARRIOR",
+        "dmax": 523.7,
+        "dmin": 394.97,
+        "n": "Grisha",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Grisha",
      "spells": {}
     },
     "3309": {
@@ -41969,7 +44272,7 @@
       "12": {
        "at": 1796791572,
        "v": {
-        "armor": 580,
+        "armor": 722,
         "class": "WARRIOR",
         "dmax": 26.93,
         "dmin": 20.28,
@@ -42791,8 +45094,8 @@
        "v": {
         "armor": 1247,
         "class": "WARRIOR",
-        "dmax": 57.73,
-        "dmin": 43.53,
+        "dmax": 69.28,
+        "dmin": 52.23,
         "n": "Traugh",
         "run": 8,
         "spd": 2,
@@ -43737,6 +46040,23 @@
      "name": "Devrak",
      "spells": {}
     },
+    "3617": {
+     "levels": {
+      "15": {
+       "at": 1796594189,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lordaeron Citizen",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Undercity"
+       }
+      }
+     },
+     "name": "Lordaeron Citizen",
+     "spells": {}
+    },
     "3621": {
      "levels": {
       "50": {
@@ -44270,6 +46590,23 @@
       }
      },
      "name": "Ken'jai",
+     "spells": {}
+    },
+    "3708": {
+     "levels": {
+      "52": {
+       "at": 1796872686,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Gruna",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Gruna",
      "spells": {}
     },
     "3711": {
@@ -45077,6 +47414,23 @@
      "name": "Biletoad",
      "spells": {}
     },
+    "384": {
+     "levels": {
+      "10": {
+       "at": 1796873356,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Katie Hunter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Katie Hunter",
+     "spells": {}
+    },
     "3844": {
      "levels": {
       "23": {
@@ -45809,7 +48163,7 @@
       "30": {
        "at": 1796866834,
        "v": {
-        "armor": 1212,
+        "armor": 1354,
         "class": "WARRIOR",
         "dmax": 67.58,
         "dmin": 50.95,
@@ -45822,6 +48176,23 @@
       }
      },
      "name": "Innkeeper Boorand Plainswind",
+     "spells": {}
+    },
+    "3937": {
+     "levels": {
+      "12": {
+       "at": 1796873757,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kira Songshine",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Kira Songshine",
      "spells": {}
     },
     "3944": {
@@ -45895,6 +48266,21 @@
       }
      },
      "name": "Caravaneer Ruzzgot",
+     "spells": {}
+    },
+    "3948": {
+     "levels": {
+      "10": {
+       "at": 1796870660,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Honni Goldenoat",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Honni Goldenoat",
      "spells": {}
     },
     "3974": {
@@ -46949,6 +49335,42 @@
       }
      },
      "name": "Laughing Sister",
+     "spells": {}
+    },
+    "4064": {
+     "levels": {
+      "20": {
+       "at": 1796873054,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Scout",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Blackrock Scout",
+     "spells": {}
+    },
+    "4065": {
+     "levels": {
+      "21": {
+       "at": 1796873066,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Sentry",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Blackrock Sentry",
      "spells": {}
     },
     "4073": {
@@ -48418,6 +50840,23 @@
      "name": "Gnome Racer",
      "spells": {}
     },
+    "426": {
+     "levels": {
+      "17": {
+       "at": 1796872922,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redridge Brute",
+        "run": 8,
+        "spd": 2.7,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Redridge Brute",
+     "spells": {}
+    },
     "4260": {
      "levels": {
       "37": {
@@ -49147,6 +51586,23 @@
       "Tirisfal Glades"
      ]
     },
+    "430": {
+     "levels": {
+      "18": {
+       "at": 1796872916,
+       "v": {
+        "class": "MAGE",
+        "n": "Redridge Mystic",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Redridge Mystic",
+     "spells": {}
+    },
     "4300": {
      "in": [
       "189"
@@ -49374,6 +51830,174 @@
      "name": "Nyse",
      "spells": {}
     },
+    "4323": {
+     "levels": {
+      "41": {
+       "at": 1796592138,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Searing Hatchling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "42": {
+       "at": 1796592109,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Searing Hatchling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Searing Hatchling",
+     "spells": {}
+    },
+    "4324": {
+     "levels": {
+      "42": {
+       "at": 1796591915,
+       "v": {
+        "class": "PALADIN",
+        "n": "Searing Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "43": {
+       "at": 1796592142,
+       "v": {
+        "class": "PALADIN",
+        "n": "Searing Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Searing Whelp",
+     "spells": {}
+    },
+    "4328": {
+     "levels": {
+      "43": {
+       "at": 1796590277,
+       "v": {
+        "class": "PALADIN",
+        "n": "Firemane Scalebane",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "44": {
+       "at": 1796590315,
+       "v": {
+        "class": "PALADIN",
+        "n": "Firemane Scalebane",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Firemane Scalebane",
+     "spells": {}
+    },
+    "4329": {
+     "levels": {
+      "41": {
+       "at": 1796591995,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Firemane Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "42": {
+       "at": 1796590397,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Firemane Scout",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Firemane Scout",
+     "spells": {}
+    },
+    "4331": {
+     "levels": {
+      "42": {
+       "at": 1796591997,
+       "v": {
+        "class": "PALADIN",
+        "n": "Firemane Ash Tail",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "43": {
+       "at": 1796591151,
+       "v": {
+        "class": "PALADIN",
+        "n": "Firemane Ash Tail",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Firemane Ash Tail",
+     "spells": {}
+    },
+    "4334": {
+     "levels": {
+      "43": {
+       "at": 1796590312,
+       "v": {
+        "class": "PALADIN",
+        "n": "Firemane Flamecaller",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "44": {
+       "at": 1796590316,
+       "v": {
+        "class": "PALADIN",
+        "n": "Firemane Flamecaller",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Firemane Flamecaller",
+     "spells": {}
+    },
     "4341": {
      "levels": {
       "35": {
@@ -49494,6 +52118,36 @@
      "name": "Mottled Drywallow Crocolisk",
      "spells": {}
     },
+    "4345": {
+     "levels": {
+      "40": {
+       "at": 1796592076,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Drywallow Daggermaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "41": {
+       "at": 1796592146,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Drywallow Daggermaw",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Drywallow Daggermaw",
+     "spells": {}
+    },
     "4352": {
      "levels": {
       "36": {
@@ -49593,6 +52247,109 @@
        "spawns": 1
       }
      }
+    },
+    "4362": {
+     "levels": {
+      "36": {
+       "at": 1796589697,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mirefin Coastrunner",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "37": {
+       "at": 1796589766,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mirefin Coastrunner",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Mirefin Coastrunner",
+     "spells": {}
+    },
+    "4363": {
+     "levels": {
+      "38": {
+       "at": 1796589754,
+       "v": {
+        "class": "PALADIN",
+        "n": "Mirefin Oracle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Mirefin Oracle",
+     "spells": {}
+    },
+    "437": {
+     "levels": {
+      "21": {
+       "at": 1796873140,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Renegade",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      },
+      "22": {
+       "at": 1796872893,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Renegade",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Blackrock Renegade",
+     "spells": {}
+    },
+    "4374": {
+     "levels": {
+      "48": {
+       "at": 1796589797,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Strashaz Hydra",
+        "rk": "ELITE",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "49": {
+       "at": 1796589807,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Strashaz Hydra",
+        "rk": "ELITE",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Strashaz Hydra",
+     "spells": {}
     },
     "4386": {
      "levels": {
@@ -49729,6 +52486,23 @@
       }
      }
     },
+    "4390": {
+     "levels": {
+      "44": {
+       "at": 1796589790,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Elder Murk Thresher",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Elder Murk Thresher",
+     "spells": {}
+    },
     "4391": {
      "levels": {
       "38": {
@@ -49804,6 +52578,36 @@
      "name": "Mudrock Tortoise",
      "spells": {}
     },
+    "4397": {
+     "levels": {
+      "37": {
+       "at": 1796589849,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "n": "Mudrock Spikeshell",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "38": {
+       "at": 1796589847,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "n": "Mudrock Spikeshell",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Mudrock Spikeshell",
+     "spells": {}
+    },
     "4398": {
      "levels": {
       "39": {
@@ -49850,6 +52654,34 @@
       }
      },
      "name": "Mudrock Borer",
+     "spells": {}
+    },
+    "440": {
+     "levels": {
+      "19": {
+       "at": 1796873160,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Grunt",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      },
+      "20": {
+       "at": 1796873164,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Grunt",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Blackrock Grunt",
      "spells": {}
     },
     "4400": {
@@ -49951,6 +52783,23 @@
        "spawns": 2
       }
      }
+    },
+    "441": {
+     "levels": {
+      "18": {
+       "at": 1796872919,
+       "v": {
+        "class": "MAGE",
+        "n": "Black Dragon Whelp",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Black Dragon Whelp",
+     "spells": {}
     },
     "4411": {
      "levels": {
@@ -53997,6 +56846,23 @@
      "name": "Hulking Gritjaw Basilisk",
      "spells": {}
     },
+    "475": {
+     "levels": {
+      "5": {
+       "at": 1796873717,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Kobold Tunneler",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Kobold Tunneler",
+     "spells": {}
+    },
     "4773": {
      "levels": {
       "30": {
@@ -54802,6 +57668,23 @@
       }
      }
     },
+    "485": {
+     "levels": {
+      "21": {
+       "at": 1796873039,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Outrunner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Blackrock Outrunner",
+     "spells": {}
+    },
     "4850": {
      "in": [
       "70"
@@ -55320,6 +58203,58 @@
      "name": "Uttnar",
      "spells": {}
     },
+    "4965": {
+     "levels": {
+      "45": {
+       "at": 1796589955,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Pained",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Pained",
+     "spells": {}
+    },
+    "4967": {
+     "levels": {
+      "38": {
+       "at": 1796589954,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Archmage Tervosh",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Archmage Tervosh",
+     "spells": {}
+    },
+    "4968": {
+     "levels": {
+      "-1": {
+       "at": 1796589955,
+       "v": {
+        "class": "MAGE",
+        "n": "Lady Jaina Proudmoore",
+        "rk": "WORLDBOSS",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Lady Jaina Proudmoore",
+     "spells": {}
+    },
     "4972": {
      "levels": {
       "40": {
@@ -55357,6 +58292,41 @@
      "zones": [
       "Blackfathom Deeps"
      ]
+    },
+    "4983": {
+     "levels": {
+      "35": {
+       "at": 1796589998,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ogron",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Ogron",
+     "spells": {}
+    },
+    "505": {
+     "levels": {
+      "20": {
+       "at": 1796873028,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Greater Tarantula",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Greater Tarantula",
+     "spells": {}
     },
     "5052": {
      "levels": {
@@ -55399,8 +58369,8 @@
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
-        "dmax": 56.32,
-        "dmin": 42.45,
+        "dmax": 67.58,
+        "dmin": 50.95,
         "n": "Do'gol",
         "run": 8,
         "spd": 2,
@@ -55598,6 +58568,24 @@
      "name": "Gordunni Mauler",
      "spells": {}
     },
+    "524": {
+     "levels": {
+      "7": {
+       "at": 1796873629,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Rockhide Boar",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Rockhide Boar",
+     "spells": {}
+    },
     "5240": {
      "levels": {
       "43": {
@@ -55624,6 +58612,36 @@
       }
      },
      "name": "Gordunni Warlock",
+     "spells": {}
+    },
+    "525": {
+     "levels": {
+      "5": {
+       "at": 1796873773,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Mangy Wolf",
+        "run": 6,
+        "spd": 1.7,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      },
+      "6": {
+       "at": 1796873767,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Mangy Wolf",
+        "run": 6,
+        "spd": 1.7,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Mangy Wolf",
      "spells": {}
     },
     "5260": {
@@ -56649,6 +59667,23 @@
      "name": "Sarok",
      "spells": {}
     },
+    "5615": {
+     "levels": {
+      "43": {
+       "at": 1796867948,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Wastewander Rogue",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Wastewander Rogue",
+     "spells": {}
+    },
     "5616": {
      "levels": {
       "41": {
@@ -56664,6 +59699,34 @@
       }
      },
      "name": "Wastewander Thief",
+     "spells": {}
+    },
+    "5617": {
+     "levels": {
+      "42": {
+       "at": 1796867382,
+       "v": {
+        "class": "MAGE",
+        "n": "Wastewander Shadow Mage",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "43": {
+       "at": 1796867996,
+       "v": {
+        "class": "MAGE",
+        "n": "Wastewander Shadow Mage",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Wastewander Shadow Mage",
      "spells": {}
     },
     "5622": {
@@ -58039,6 +61102,23 @@
       "Searing Gorge"
      ]
     },
+    "5840": {
+     "levels": {
+      "47": {
+       "at": 1796871887,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dark Iron Steamsmith",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Dark Iron Steamsmith",
+     "spells": {}
+    },
     "5842": {
      "levels": {},
      "name": "Takk the Leaper",
@@ -58053,6 +61133,40 @@
      "zones": [
       "The Barrens"
      ]
+    },
+    "5846": {
+     "levels": {
+      "48": {
+       "at": 1796872612,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Dark Iron Taskmaster",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Dark Iron Taskmaster",
+     "spells": {}
+    },
+    "5853": {
+     "levels": {
+      "47": {
+       "at": 1796871742,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Tempered War Golem",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Tempered War Golem",
+     "spells": {}
     },
     "5855": {
      "levels": {
@@ -58122,6 +61236,36 @@
       "Searing Gorge"
      ]
     },
+    "5858": {
+     "levels": {
+      "47": {
+       "at": 1796872595,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Searing Lava Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Searing Gorge"
+       }
+      },
+      "49": {
+       "at": 1796872193,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Searing Lava Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Searing Lava Spider",
+     "spells": {}
+    },
     "5859": {
      "levels": {
       "26": {
@@ -58138,6 +61282,24 @@
       }
      },
      "name": "Hagg Taurenbane",
+     "spells": {}
+    },
+    "5861": {
+     "levels": {
+      "48": {
+       "at": 1796872485,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Twilight Fire Guard",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Twilight Fire Guard",
      "spells": {}
     },
     "587": {
@@ -59643,6 +62805,106 @@
       "The Deadmines"
      ]
     },
+    "5982": {
+     "levels": {
+      "46": {
+       "at": 1796875057,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Black Slayer",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Black Slayer",
+     "spells": {}
+    },
+    "5988": {
+     "levels": {
+      "51": {
+       "at": 1796874957,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Scorpid",
+        "n": "Scorpok Stinger",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Scorpok Stinger",
+     "spells": {}
+    },
+    "5991": {
+     "levels": {
+      "52": {
+       "at": 1796875080,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Redstone Crystalhide",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Redstone Crystalhide",
+     "spells": {}
+    },
+    "5992": {
+     "levels": {
+      "48": {
+       "at": 1796875001,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Ashmane Boar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Blasted Lands"
+       }
+      },
+      "49": {
+       "at": 1796875023,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Boar",
+        "n": "Ashmane Boar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Ashmane Boar",
+     "spells": {}
+    },
+    "5993": {
+     "levels": {
+      "53": {
+       "at": 1796875072,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Helboar",
+        "run": 8.33,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Helboar",
+     "spells": {}
+    },
     "5994": {
      "levels": {
       "60": {
@@ -59658,6 +62920,38 @@
       }
      },
      "name": "Zayus",
+     "spells": {}
+    },
+    "6007": {
+     "levels": {
+      "53": {
+       "at": 1796875147,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Shadowsworn Enforcer",
+        "run": 8,
+        "spd": 2.4,
+        "ty": "Humanoid",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Shadowsworn Enforcer",
+     "spells": {}
+    },
+    "6009": {
+     "levels": {
+      "55": {
+       "at": 1796875144,
+       "v": {
+        "class": "MAGE",
+        "n": "Shadowsworn Dreadweaver",
+        "ty": "Humanoid",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Shadowsworn Dreadweaver",
      "spells": {}
     },
     "6012": {
@@ -60433,6 +63727,23 @@
      "zones": [
       "The Deadmines"
      ]
+    },
+    "6221": {
+     "levels": {
+      "24": {
+       "at": 1796599521,
+       "v": {
+        "class": "PALADIN",
+        "n": "Addled Leper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Gnomeregan"
+       }
+      }
+     },
+     "name": "Addled Leper",
+     "spells": {}
     },
     "6236": {
      "levels": {
@@ -61769,6 +65080,21 @@
      "name": "Stonevault Basher",
      "spells": {}
     },
+    "6734": {
+     "levels": {
+      "30": {
+       "at": 1796870783,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Innkeeper Hearthstove",
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Innkeeper Hearthstove",
+     "spells": {}
+    },
     "6739": {
      "levels": {
       "30": {
@@ -61973,6 +65299,23 @@
       }
      },
      "name": "Smudge Thunderwood",
+     "spells": {}
+    },
+    "6782": {
+     "levels": {
+      "10": {
+       "at": 1796599703,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hands Springsprocket",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dun Morogh"
+       }
+      }
+     },
+     "name": "Hands Springsprocket",
      "spells": {}
     },
     "6784": {
@@ -63089,6 +66432,58 @@
       "Burning Steppes"
      ]
     },
+    "7044": {
+     "levels": {
+      "52": {
+       "at": 1796868716,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Black Drake",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Black Drake",
+     "spells": {}
+    },
+    "7047": {
+     "levels": {
+      "51": {
+       "at": 1796868710,
+       "v": {
+        "class": "PALADIN",
+        "n": "Black Broodling",
+        "run": 10,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Black Broodling",
+     "spells": {}
+    },
+    "7048": {
+     "levels": {
+      "53": {
+       "at": 1796872742,
+       "v": {
+        "class": "MAGE",
+        "n": "Scalding Broodling",
+        "run": 10,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Scalding Broodling",
+     "spells": {}
+    },
     "7067": {
      "levels": {
       "22": {
@@ -63513,6 +66908,40 @@
      "name": "Jaedenar Hound",
      "spells": {}
     },
+    "7138": {
+     "levels": {
+      "52": {
+       "at": 1796791863,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Irontree Wanderer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Irontree Wanderer",
+     "spells": {}
+    },
+    "7139": {
+     "levels": {
+      "53": {
+       "at": 1796791875,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Irontree Stomper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Irontree Stomper",
+     "spells": {}
+    },
     "715": {
      "levels": {
       "40": {
@@ -63656,6 +67085,24 @@
       }
      },
      "name": "Ajeck Rouack",
+     "spells": {}
+    },
+    "7170": {
+     "levels": {
+      "19": {
+       "at": 1796869315,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thragomm",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Thragomm",
      "spells": {}
     },
     "7175": {
@@ -64020,6 +67467,23 @@
       }
      },
      "name": "Uthel'nay",
+     "spells": {}
+    },
+    "732": {
+     "levels": {
+      "10": {
+       "at": 1796873300,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Murloc Lurker",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      }
+     },
+     "name": "Murloc Lurker",
      "spells": {}
     },
     "7320": {
@@ -64676,6 +68140,26 @@
       }
      },
      "name": "Panther",
+     "spells": {}
+    },
+    "7363": {
+     "levels": {
+      "60": {
+       "at": 1796875081,
+       "v": {
+        "armor": 3566,
+        "class": "WARRIOR",
+        "dmax": 165.42,
+        "dmin": 124.76,
+        "n": "Kum'isha the Collector",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Kum'isha the Collector",
      "spells": {}
     },
     "7366": {
@@ -65941,6 +69425,23 @@
      "name": "Nature Resistance Totem",
      "spells": {}
     },
+    "7468": {
+     "levels": {
+      "50": {
+       "at": 1796868188,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Nature Resistance Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Nature Resistance Totem II",
+     "spells": {}
+    },
     "7483": {
      "levels": {
       "43": {
@@ -66227,6 +69728,21 @@
      "name": "Wood Frog",
      "spells": {}
     },
+    "7556": {
+     "levels": {
+      "14": {
+       "at": 1796869773,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Eagle Owl",
+        "ty": "Non-combat Pet",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Eagle Owl",
+     "spells": {}
+    },
     "7560": {
      "levels": {
       "27": {
@@ -66389,6 +69905,23 @@
       }
      },
      "name": "Lost One Fisherman",
+     "spells": {}
+    },
+    "7572": {
+     "levels": {
+      "60": {
+       "at": 1796874804,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Fallen Hero of the Horde",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Fallen Hero of the Horde",
      "spells": {}
     },
     "7583": {
@@ -66895,6 +70428,23 @@
      "name": "Ox",
      "spells": {}
     },
+    "7794": {
+     "levels": {
+      "55": {
+       "at": 1796599412,
+       "v": {
+        "class": "WARRIOR",
+        "n": "McGavan",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stranglethorn Vale"
+       }
+      }
+     },
+     "name": "McGavan",
+     "spells": {}
+    },
     "7799": {
      "levels": {
       "45": {
@@ -67027,6 +70577,23 @@
      "name": "Oran Snakewrithe",
      "spells": {}
     },
+    "7843": {
+     "levels": {
+      "24": {
+       "at": 1796599468,
+       "v": {
+        "class": "PALADIN",
+        "n": "Gnomeregan Evacuee",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Gnomeregan"
+       }
+      }
+     },
+     "name": "Gnomeregan Evacuee",
+     "spells": {}
+    },
     "7853": {
      "levels": {
       "30": {
@@ -67065,6 +70632,40 @@
       }
      },
      "name": "Jangdor Swiftstrider",
+     "spells": {}
+    },
+    "7855": {
+     "levels": {
+      "44": {
+       "at": 1796867812,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Southsea Pirate",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Southsea Pirate",
+     "spells": {}
+    },
+    "7856": {
+     "levels": {
+      "45": {
+       "at": 1796867772,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Southsea Freebooter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Southsea Freebooter",
      "spells": {}
     },
     "7867": {
@@ -67512,6 +71113,23 @@
      "name": "Orwin Gizzmick",
      "spells": {}
     },
+    "8055": {
+     "levels": {
+      "40": {
+       "at": 1796870882,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thelsamar Mountaineer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Thelsamar Mountaineer",
+     "spells": {}
+    },
     "8115": {
      "levels": {
       "50": {
@@ -67856,6 +71474,24 @@
       }
      },
      "name": "Rartar",
+     "spells": {}
+    },
+    "822": {
+     "levels": {
+      "8": {
+       "at": 1796873550,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Young Forest Bear",
+        "run": 6,
+        "spd": 2.5,
+        "ty": "Beast",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Young Forest Bear",
      "spells": {}
     },
     "824": {
@@ -68723,6 +72359,24 @@
      "name": "Saltscale Warrior",
      "spells": {}
     },
+    "8717": {
+     "levels": {
+      "61": {
+       "at": 1796875179,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Felguard Elite",
+        "rk": "ELITE",
+        "run": 10,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Blasted Lands"
+       }
+      }
+     },
+     "name": "Felguard Elite",
+     "spells": {}
+    },
     "8721": {
      "levels": {
       "50": {
@@ -68982,6 +72636,23 @@
      "name": "Muuran",
      "spells": {}
     },
+    "8881": {
+     "levels": {
+      "2": {
+       "at": 1796867197,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Riding Ram",
+        "run": 6,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Riding Ram",
+     "spells": {}
+    },
     "8882": {
      "levels": {
       "1": {
@@ -69036,6 +72707,23 @@
       }
      },
      "name": "Riding Horse",
+     "spells": {}
+    },
+    "8884": {
+     "levels": {
+      "1": {
+       "at": 1796867177,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Skeletal Mount",
+        "run": 9.7,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Skeletal Mount",
      "spells": {}
     },
     "8885": {
@@ -69922,6 +73610,23 @@
      "name": "Ground Pounder",
      "spells": {}
     },
+    "94": {
+     "levels": {
+      "5": {
+       "at": 1796873769,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Defias Cutpurse",
+        "run": 6,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Defias Cutpurse",
+     "spells": {}
+    },
     "940": {
      "levels": {
       "32": {
@@ -70141,6 +73846,40 @@
      "name": "Arathandris Silversky",
      "spells": {}
     },
+    "9536": {
+     "levels": {
+      "42": {
+       "at": 1796872671,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Maxwort Uberglint",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Maxwort Uberglint",
+     "spells": {}
+    },
+    "9544": {
+     "levels": {
+      "53": {
+       "at": 1796872681,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Yuka Screwspigot",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Yuka Screwspigot",
+     "spells": {}
+    },
     "9549": {
      "levels": {
       "30": {
@@ -70230,6 +73969,23 @@
       }
      },
      "name": "Grizzlowe",
+     "spells": {}
+    },
+    "9563": {
+     "levels": {
+      "57": {
+       "at": 1796872678,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Ragged John",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Ragged John",
      "spells": {}
     },
     "9564": {
@@ -70632,6 +74388,23 @@
       }
      },
      "name": "Thultazor",
+     "spells": {}
+    },
+    "9836": {
+     "levels": {
+      "60": {
+       "at": 1796872678,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mathredis Firestar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Mathredis Firestar",
      "spells": {}
     },
     "984": {
@@ -71044,6 +74817,23 @@
       }
      },
      "name": "Shoja'my",
+     "spells": {}
+    },
+    "9989": {
+     "levels": {
+      "30": {
+       "at": 1796870419,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lina Hearthstove",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Loch Modan"
+       }
+      }
+     },
+     "name": "Lina Hearthstove",
      "spells": {}
     },
     "9996": {
