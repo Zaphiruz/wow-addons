@@ -562,11 +562,17 @@ do
 
   local function forget(tip) doneFor[tip] = nil end
 
+  -- id is the item the tooltip says it is about, where the game gives one.
+  -- A recipe's tooltip holds the thing it makes as well, and on Forever the
+  -- link it hands over is that thing's: a link for another item than id is
+  -- left alone, or the recipe gets the price of what it makes.
   local function addPrices(tip, link, id)
     if not (db and here) or not db.tip or doneFor[tip] then return end
-    local key
+    local key, other
     local linkID, suffix = itemOf(link)
-    if linkID then key = keyOf(linkID, suffix) elseif num(id) then key = id end
+    id = num(id)
+    if id and linkID and linkID ~= id then other, linkID = linkID, nil end
+    if linkID then key = keyOf(linkID, suffix) elseif id then key = id end
     if not key then return end
     doneFor[tip] = true
     if not hooked[tip] and tip.HookScript then
@@ -586,7 +592,10 @@ do
         end
       end
     end
-    if debugging then tip:AddLine(GREY .. "Tuppence looked up " .. tostring(key) .. "|r") end
+    if debugging then
+      tip:AddLine(GREY .. "Tuppence looked up " .. tostring(key) ..
+                  (other and (" (the tooltip's link was for " .. other .. ")") or "") .. "|r")
+    end
   end
 
   local function onTooltipData(tip, data)

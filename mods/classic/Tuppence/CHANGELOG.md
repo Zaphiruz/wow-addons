@@ -1,5 +1,9 @@
 # Tuppence changelog
 
+## 0.1.1 (2026-12-10)
+
+- A recipe's tooltip now shows the recipe's own price. On Forever it showed the price of the thing the recipe makes.
+
 ## 0.1.0 (2026-12-07)
 
 - First version, for Classic Era and World of Warcraft: Forever.

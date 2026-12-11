@@ -393,6 +393,9 @@ function showItem(tip, l, opts)
   local id = tonumber(l:match("item:(%d+)"))
   local suffix = tonumber(l:match("item:%d+:[^:]*:[^:]*:[^:]*:[^:]*:[^:]*:(%-?%d+)")) or 0
   tip:AddLine(ITEMS[id] and itemName(id, suffix) or "?")
+  -- A recipe's tooltip holds the thing it makes as well, and the link it hands
+  -- over is that thing's (opts.makes). The number in its data is the recipe's.
+  if opts.makes then l = link(opts.makes) end
   tip.link = l
   if TooltipDataProcessor then
     for _, fn in ipairs(postCalls[Enum.TooltipDataType.Item] or {}) do
@@ -1042,6 +1045,26 @@ SCENARIOS = {
   login(seed(THREE))
   cmd("debug")
   ok(hoverItem(9778, 845):find("9778:845", 1, true), tipOf(GameTooltip))
+''',
+"a recipe's tooltip shows the recipe's price, not the price of what it makes": r'''
+  item(13478, "Recipe: Elixir of the Sages", 2); item(13447, "Elixir of the Sages")
+  item(13479, "Recipe: Elixir of Nothing", 2)
+  login(seed({ H = { [13478] = 173999, [13447] = 5989 }, S = { [13447] = 59999 } }))
+  local t = hoverItem(13478, nil, { makes = 13447 })
+  ok(t == "Horde  17g 39s 99c  (1 hour ago)", "the recipe's own price, and no Shared line: " .. t)
+  t = hoverItem(13447)
+  ok(t == "Horde  59s 89c  (1 hour ago)\nShared  5g 99s 99c  (1 hour ago)", "the elixir keeps its own: " .. t)
+  t = hoverItem(13479, nil, { makes = 13447 })
+  ok(t == "", "a recipe nobody is selling has no line, whatever it makes: " .. t)
+''',
+"with debug on, a recipe's tooltip says what the link was for": r'''
+  item(13478, "Recipe: Elixir of the Sages", 2); item(13447, "Elixir of the Sages")
+  login(seed({ H = { [13478] = 173999, [13447] = 5989 } }))
+  cmd("debug")
+  local t = hoverItem(13478, nil, { makes = 13447 })
+  ok(t:find("looked up 13478", 1, true) and t:find("13447", 1, true), "both numbers: " .. t)
+  t = hoverItem(13447)
+  ok(t:find("looked up 13447", 1, true) and not t:find("link", 1, true), "an ordinary item has nothing extra: " .. t)
 ''',
 
 # ---- the window ----

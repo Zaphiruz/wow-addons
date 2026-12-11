@@ -31,7 +31,20 @@ only the latest scan of each market, a line per market on item tooltips
   Classic Era's map numbers, the place's English name, and "no faction
   means goblin" only once a faction has been seen from an auctioneer.
 
-## Not seen in game yet (all of it, as of 0.1.0)
+## Seen in game
+
+- Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
+  (Horde)" above the auction window's top right corner, a scan finished, and
+  an item's tooltip had a Horde and a Shared line.
+- The same screenshot: the tooltip of "Recipe: Elixir of the Sages" (on sale
+  for 17g 39s 99c) had the elixir's price, 59s 89c. Blizzard's `GetItem` on
+  Forever returns the link in the tooltip's data
+  (`TooltipUtil.GetDisplayedItem`). That this link is the made item's while
+  the data's `id` is the recipe's is inferred, not seen with debug on. Since
+  0.1.1 a link for another item than `id` is left alone, and with debug on
+  the tooltip line names both numbers.
+
+## Not seen in game yet
 
 `/tuppence debug` prints the auctioneer, its faction, the map number, the
 zone and what Tuppence made of them when an auction window opens.
@@ -44,8 +57,13 @@ zone and what Tuppence made of them when an auction window opens.
 - Forever's map numbers (none are listed), whether its goblin houses share
   one market as Classic Era's do, whether `minPrice` leaves out bid-only
   auctions, and whether an item key's `itemSuffix` is the suffix in a link.
-- Where the Scan button sits: just above the auction window's top right
-  corner, in both games.
+- Where the Scan button sits on Classic Era (on Forever it is seen: just
+  above the auction window's top right corner).
+- A recipe's tooltip on Classic Era. It has no `TooltipDataProcessor`, so
+  the lines come from `OnTooltipSetItem` with `GetItem`'s link and no item
+  number to check it against. Whether that link is the recipe's, and
+  whether the script runs twice for a recipe (which would put the lines in
+  the middle of the tooltip), isn't known.
 - `GetRealmName()` is blank on Forever (Hopscotch found that), so all of
   Forever's prices are under the key `forever|`.
 
