@@ -26,6 +26,16 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
   each piece of about 14,000 characters, going back to a Wowhead page in
   between. Many page loads in a row get a 403 for a while.
 
+## The notice in town
+
+- "In town" is `IsResting()`: a whole city, and only the inside of an inn.
+  The game has no flag for a town's streets; the subzone's name is all there
+  is, and nothing marks a name as a town. Learning towns from where a
+  merchant was opened was offered to the player and not asked for.
+- That the notice stays up and follows the bags (0.6.0) is not yet seen in
+  game. For a moment after logging in the bags aren't believed
+  (`LOGIN_WAIT`), so the notice can't come up with wrong numbers.
+
 ## The macros
 
 - A macro is made only when its box is ticked. While the game is loading the

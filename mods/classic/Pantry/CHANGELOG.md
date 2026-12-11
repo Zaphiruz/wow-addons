@@ -1,5 +1,14 @@
 # Pantry changelog
 
+## 0.6.0 (2026-12-10)
+
+- The "Running low" notice now stays on screen for as long as you are in a city or an inn, instead of going after ten seconds.
+- While it is up it follows your bags: a line goes when you have enough of that item again, the notice goes when nothing is low, and it comes up when something runs low while you are there.
+- It goes when you walk out. A click sends it away until you next walk into a city or an inn. The line in chat is still said once, on walking in.
+- After a /reload in a city or an inn the notice is up again without a line in chat.
+- A new box under "Tell me when I come into town" in Options > AddOns > Pantry, "Keep the notice up while I'm in a city or an inn", is ticked to start with. Untick it and the notice goes after ten seconds as before.
+- A town's streets don't count: the game only tells addons about cities and the inside of an inn, the places where you get rested.
+
 ## 0.5.0 (2026-12-06)
 
 - Macros for your best consumables: Food, Water, Health potion, Mana potion, Healthstone and Bandage. Tick the ones you want on the new Macros page, under Pantry in Options > AddOns, and Pantry makes each as an ordinary macro in the General tab of the macro window. Drag its picture from that page to an action bar once.

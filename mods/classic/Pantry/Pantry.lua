@@ -207,6 +207,7 @@ local function loadSettings()
   db, cdb = PantryDB, PantryCharDB
   db.debug = db.debug == true
   db.tell = bool(db.tell, true)
+  db.stay = bool(db.stay, true)                -- the notice stays up while you are in a city or an inn
   db.pct = whole(db.pct, 0, 100, 100)          -- an item is low below this share of what you keep
   db.limit = whole(db.limit, 0, 999999, 0)     -- gold spent at one merchant at most; 0: no limit
   db.floor = whole(db.floor, 0, 999999, 0)     -- gold never spent
@@ -256,6 +257,7 @@ local function refresh()
   W.refreshPage()
   W.refreshMacros()
   W.refreshWindow()
+  W.townLook()
 end
 
 -- A switch the window and the settings page share.
@@ -448,12 +450,23 @@ end
 
 ---------------------------------------------------------------------------
 -- The notice: a small card on screen that names what is running low
+--
+-- Walking into a city or an inn brings it up, with one line in chat. While
+-- you are there it stays, kept up to date with your bags, and it goes when
+-- you leave or when nothing is low any more. A click sends it away until
+-- you next walk in. Anywhere else (/pantry check), and with the "keep it
+-- up" box unticked, it goes by itself after a while.
 ---------------------------------------------------------------------------
 do
   local WIDTH, LINE, HEAD = 190, 18, 14
   local card
   local moving = false      -- being moved: it stays, and a drag takes it along
   local token = 0           -- counts each showing, so an old timer hides nothing
+  local pinned = false      -- up for as long as you are in town: no timer takes it
+  local away = false        -- clicked away: it stays away until you next walk in
+
+  -- Whether the notice is to stay up where you are now.
+  local function staying() return db.tell and db.stay and W.inTown() end
 
   local function build()
     card = CreateFrame("Frame", "PantryNotice", UIParent)
@@ -496,6 +509,7 @@ do
     card:SetScript("OnMouseUp", function(self, button)
       if not moving then
         self:Hide()
+        pinned, away = false, true
       elseif button == "RightButton" then
         W.endMove()
       end
@@ -550,8 +564,14 @@ do
     end
     card:SetSize(width, y + 3)
     card:Show()
-    -- It goes by itself after a while, unless it was shown again since.
     token = token + 1
+    local was = pinned
+    pinned = not moving and staying()
+    if pinned then
+      if not was then dbg("the notice stays up while you are here") end
+      return
+    end
+    -- It goes by itself after a while, unless it was shown again since.
     local mine = token
     C_Timer.After(SHOWN, function()
       if mine == token and not moving and card:IsShown() then card:Hide() end
@@ -561,9 +581,13 @@ do
   -- Say what is running low, in chat and on the card. Returns false when
   -- nothing is.
   function W.notice()
+    away = false
     local low = lowItems()
     if #low == 0 then
-      if card and not moving then card:Hide() end
+      if card and not moving then
+        card:Hide()
+        pinned = false
+      end
       return false
     end
     local t = {}
@@ -571,6 +595,29 @@ do
     say("running low: %s.", table.concat(t, ", "))
     show(low)
     return true
+  end
+
+  -- Keeps the notice right while you are in town, without a word in chat:
+  -- up when something is low, gone when nothing is, and gone when you have
+  -- left. Called whenever your bags, your list or where you are changes.
+  function W.townLook()
+    if moving then return end
+    if not staying() then
+      if pinned then
+        pinned = false
+        card:Hide()
+        dbg("you left: the notice goes")
+      end
+      return
+    end
+    if away then return end
+    local low = lowItems()
+    if #low > 0 then
+      show(low)
+    elseif pinned then
+      pinned = false
+      card:Hide()
+    end
   end
 
   -- Moving the notice: it comes up and stays until you are done.
@@ -589,7 +636,9 @@ do
     token = token + 1
     card:StopMovingOrSizing()
     card:Hide()
+    pinned = false
     say("the notice stays there.")
+    W.townLook()
   end
 end
 
@@ -906,6 +955,7 @@ do
     local p = panel
     if not (p and p:IsVisible()) then return end
     p.tell:SetChecked(db.tell)
+    p.stay:SetChecked(db.stay)
     p.debug:SetChecked(debugging)
     p.minimap:SetChecked(not db.minimap.hide)
     setText(p.pct, tostring(db.pct))
@@ -926,23 +976,24 @@ do
     words(p, "Keeps you stocked: buys what is short at a merchant, and tells you in town what is running low.", 16, -42)
 
     p.tell = check(p, "Tell me when I come into town and something is running low", 16, -66, function(v) setSwitch("tell", v) end)
-    p.pct = setting(p, -100, "An item is low below", "% of what I keep (100: anything short)", 0, 100, "pct")
-    p.limit = setting(p, -126, "Spend at most", "gold at one merchant (0: no limit)", 0, 999999, "limit")
-    p.floor = setting(p, -152, "Never go below", "gold", 0, 999999, "floor")
+    p.stay = check(p, "Keep the notice up while I'm in a city or an inn", 36, -90, function(v) setSwitch("stay", v) end)
+    p.pct = setting(p, -124, "An item is low below", "% of what I keep (100: anything short)", 0, 100, "pct")
+    p.limit = setting(p, -150, "Spend at most", "gold at one merchant (0: no limit)", 0, 999999, "limit")
+    p.floor = setting(p, -176, "Never go below", "gold", 0, 999999, "floor")
 
     p.move = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
     p.move:SetSize(140, 22)
-    p.move:SetPoint("TOPLEFT", p, "TOPLEFT", 18, -180)
+    p.move:SetPoint("TOPLEFT", p, "TOPLEFT", 18, -204)
     p.move:SetText("Move the notice")
     p.move:SetScript("OnClick", function() W.move() end)
-    p.debug = check(p, "Debug messages", 180, -179, function(v) switchDebug(v) end)
-    p.minimap = check(p, "Show the minimap button", 16, -210, function(v) W.showMinimap(v) end)
+    p.debug = check(p, "Debug messages", 180, -203, function(v) switchDebug(v) end)
+    p.minimap = check(p, "Show the minimap button", 16, -234, function(v) W.showMinimap(v) end)
 
-    words(p, "Your list is in Pantry's own window, so your bags can stay open while you fill it. What is bought,", 20, -248)
-    words(p, "what moves up with your level and what goes to the bank is set there, item by item.", 20, -266)
-    words(p, "Left-click the minimap button or type /pantry to open it.", 20, -284)
-    words(p, "Buttons for your best food, water, potions, healthstone and bandage are on the Macros page,", 20, -316)
-    words(p, "under Pantry in the list on the left.", 20, -334)
+    words(p, "Your list is in Pantry's own window, so your bags can stay open while you fill it. What is bought,", 20, -272)
+    words(p, "what moves up with your level and what goes to the bank is set there, item by item.", 20, -290)
+    words(p, "Left-click the minimap button or type /pantry to open it.", 20, -308)
+    words(p, "Buttons for your best food, water, potions, healthstone and bandage are on the Macros page,", 20, -340)
+    words(p, "under Pantry in the list on the left.", 20, -358)
 
     p:SetScript("OnShow", function() W.refreshPage() end)
     -- Closing the settings ends a move that was started from them.
@@ -1740,6 +1791,10 @@ end
 -- Events
 ---------------------------------------------------------------------------
 local resting      -- whether you are rested (in an inn or a city); nil until the game has said
+local looked = false -- the bags can be believed: not yet for a moment after logging in
+
+-- In a city or an inn, where the notice stays up.
+function W.inTown() return resting == true and looked end
 local shopped      -- this merchant visit has been dealt with
 
 local function readLevel()
@@ -1764,7 +1819,7 @@ local HANDLERS = {
     local was = resting
     resting = IsResting and IsResting() and true or false
     if was ~= nil and was ~= resting then dbg("resting: %s (was %s)", tostring(resting), tostring(was)) end
-    if resting and was == false and db.tell then W.notice() end
+    if resting and was == false and db.tell then W.notice() else W.townLook() end
   end,
   -- Logging in, a /reload, or a loading screen (a hearthstone, a boat).
   PLAYER_ENTERING_WORLD = function(login, reload)
@@ -1772,15 +1827,19 @@ local HANDLERS = {
     W.macrosLook()
     local was = resting
     resting = IsResting and IsResting() and true or false
+    looked = not login
     if login then
-      -- The bags aren't always read yet: look a moment later.
-      if resting and db.tell then
-        C_Timer.After(LOGIN_WAIT, function()
-          if resting and db.tell then W.notice() end
-        end)
-      end
+      -- The bags aren't always read yet: look a moment later. Logged in at
+      -- an inn, that is when it tells; walked into one since, it has told.
+      local here = resting
+      C_Timer.After(LOGIN_WAIT, function()
+        looked = true
+        if here and resting and db.tell then W.notice() else W.townLook() end
+      end)
     elseif not reload and resting and was == false and db.tell then
       W.notice()
+    else
+      W.townLook()  -- a reload in town: up again, and nothing said
     end
   end,
   -- A new level, which the game names here before UnitLevel knows it. Say
