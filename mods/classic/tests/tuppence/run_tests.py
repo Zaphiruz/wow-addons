@@ -56,9 +56,28 @@ SECRET = setmetatable({}, { __index = function() error("read a secret value") en
 ---------------------------------------------------------------------------
 ITEMS = {}
 SUFFIX = { [845] = "of the Bear", [589] = "of the Monkey" }
-function item(id, name, quality, cached) ITEMS[id] = { name = name, quality = quality or 1, cached = cached ~= false } end
-item(2589, "Linen Cloth"); item(14047, "Runecloth"); item(4338, "Mageweave Cloth")
-item(12359, "Thorium Bar"); item(12360, "Arcanite Bar", 2); item(9778, "Bandit Buckler", 2)
+-- The game's own categories: a class and a sub-class for every item.
+CLASSES = { [0] = { "Consumable", { [2] = "Elixir" } }, [4] = { "Armor", { [1] = "Cloth", [6] = "Shields" } },
+            [7] = { "Trade Goods", { [5] = "Cloth", [7] = "Metal & Stone", [9] = "Herb" } },
+            [9] = { "Recipe", { [6] = "Alchemy" } }, [15] = { "Miscellaneous", { [0] = "Junk" } } }
+function item(id, name, quality, cached, class, sub)
+  ITEMS[id] = { name = name, quality = quality or 1, cached = cached ~= false, class = class or 15, sub = sub or 0 }
+end
+item(2589, "Linen Cloth", 1, true, 7, 5); item(14047, "Runecloth", 1, true, 7, 5); item(4338, "Mageweave Cloth", 1, true, 7, 5)
+item(12359, "Thorium Bar", 1, true, 7, 7); item(12360, "Arcanite Bar", 2, true, 7, 7); item(9778, "Bandit Buckler", 2, true, 4, 6)
+item(13463, "Dreamfoil", 1, true, 7, 9); item(13447, "Elixir of the Sages", 1, true, 0, 2)
+item(13478, "Recipe: Elixir of the Sages", 2, true, 9, 6); item(10002, "Shadoweave Pants", 2, true, 4, 1)
+item(19019, "Thunderfury", 3)
+-- Known at once for any item, cached or not.
+instantAsks = 0
+function GetItemInfoInstant(what)
+  instantAsks = instantAsks + 1
+  local id = tonumber(what) or tonumber(tostring(what):match("item:(%d+)"))
+  local it = ITEMS[id]
+  if not it then return nil end
+  local c = CLASSES[it.class]
+  return id, c[1], c[2][it.sub], "", 134400, it.class, it.sub
+end
 function itemName(id, suffix)
   local n = ITEMS[id].name
   if suffix and suffix ~= 0 then n = n .. " " .. (SUFFIX[suffix] or "of Something") end
@@ -193,8 +212,8 @@ end
 function forever()
   modern = true
   QueryAuctionItems, CanSendAuctionQuery, GetNumAuctionItems, GetAuctionItemInfo, GetAuctionItemLink = nil
-  C_Item = { GetItemInfo = GetItemInfo }
-  GetItemInfo = nil
+  C_Item = { GetItemInfo = GetItemInfo, GetItemInfoInstant = GetItemInfoInstant }
+  GetItemInfo, GetItemInfoInstant = nil
   player.realm = ""
   issecretvalue = function(v) return rawequal(v, SECRET) end
   Enum.AuctionHouseSortOrder = { Price = 0, Name = 1, Level = 2, Bid = 3, Buyout = 4, TimeRemaining = 5 }
@@ -265,9 +284,11 @@ function widget(kind, name, parent)
   end
   -- Type and press Enter.
   function w:Enter(t)
-    self.text = t
+    self:Type(t)
     if self.scripts.OnEnterPressed then self.scripts.OnEnterPressed(self) end
+    for _, fn in ipairs(self.hooks.OnEnterPressed or {}) do fn(self) end
   end
+  function w:GetStringWidth() return #plain(self.text) * 6 end
   function w:SetMinMaxValues(low, high) self.low, self.high = low, high end
   function w:GetValue() return self.value end
   function w:SetValue(v)
@@ -306,13 +327,19 @@ function widget(kind, name, parent)
   function w:SetPoint(p, rel, rp, x, y) table.insert(self.points, { p, rel, rp, x, y }) end
   function w:StartMoving() self.moving = true end
   function w:StopMovingOrSizing() self.moving = false end
-  function w:Click()
+  -- Click("RightButton") is the other button; Click(nil, "shift") holds a key down.
+  function w:Click(button, held)
     if not self.enabled then return end
     if self.kind == "CheckButton" then self.checked = not self.checked end
-    if self.scripts.OnClick then self.scripts.OnClick(self, "LeftButton") end
+    if held then keys[held] = true end
+    if self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end
+    keys = { shift = false, ctrl = false }
   end
   return w
 end
+keys = { shift = false, ctrl = false }
+function IsShiftKeyDown() return keys.shift end
+function IsControlKeyDown() return keys.ctrl end
 UIParent = widget("Frame", "UIParent")
 function CreateFrame(kind, name, parent, template)
   local w = widget(kind, name, parent)
@@ -325,6 +352,7 @@ function CreateFrame(kind, name, parent, template)
   if template == "SearchBoxTemplate" then
     w.Instructions = widget("FontString", nil, w)
     w.scripts.OnTextChanged = function(self) self.templateSaw = self.text end
+    w.scripts.OnEnterPressed = function(self) self.templateEntered = true end
   end
   if name then _G[name] = w end
   return w
@@ -440,7 +468,7 @@ function seed(markets, key)
   for m, t in pairs(markets) do
     local p, n = {}, 0
     for k, v in pairs(t) do
-      if k ~= "ago" then
+      if k ~= "ago" and k ~= "qty" then
         p[k] = v
         n = n + 1
         local id, suffix = tonumber(k), 0
@@ -448,10 +476,64 @@ function seed(markets, key)
         if ITEMS[id] then r.names[k] = ITEMS[id].quality .. itemName(id, suffix) end
       end
     end
-    r[m] = { at = time() - (t.ago or 3600), n = n, p = p }
+    r[m] = { at = time() - (t.ago or 3600), n = n, p = p, q = t.qty }
   end
   return { v = 1, realms = { [key or "era|Whitemane"] = r } }
 end
+-- The filters in use, as the window's chips read: "Qty < 500 | not Herb".
+function chips()
+  local t = {}
+  for _, c in ipairs(TuppenceWindow.chips) do if c:IsShown() then t[#t + 1] = plain(c.label:GetText()) end end
+  return table.concat(t, " | ")
+end
+function chip(text)
+  for _, c in ipairs(TuppenceWindow.chips) do
+    if c:IsShown() and plain(c.label:GetText()) == text then return c end
+  end
+  error("no chip \"" .. text .. "\" among: " .. chips(), 2)
+end
+-- The list at the window's left, a line each. A picked entry ends in " <".
+function side()
+  local t = {}
+  for _, r in ipairs(TuppenceWindow.side.rows) do
+    if r:IsShown() then t[#t + 1] = plain(r.label:GetText()) .. (r.state == "on" and " <" or "") end
+  end
+  return table.concat(t, "\n")
+end
+function sideRow(text)
+  for _, r in ipairs(TuppenceWindow.side.rows) do
+    if r:IsShown() and strtrim(plain(r.label:GetText())):gsub(" %(not%)$", "") == text then return r end
+  end
+  error("no \"" .. text .. "\" in the side list:\n" .. side(), 2)
+end
+-- The menu that is open, a line each, and a click on one of its lines.
+function menu()
+  local t = {}
+  if not TuppenceMenu or not TuppenceMenu:IsShown() then return "" end
+  for _, r in ipairs(TuppenceMenu.rows) do if r:IsShown() then t[#t + 1] = plain(r.label:GetText()) end end
+  return table.concat(t, "\n")
+end
+function pick(text)
+  for _, r in ipairs(TuppenceMenu and TuppenceMenu:IsShown() and TuppenceMenu.rows or {}) do
+    if r:IsShown() and plain(r.label:GetText()) == text then r:Click() return end
+  end
+  error("no \"" .. text .. "\" in the menu:\n" .. menu(), 2)
+end
+-- The names of the rows the window shows, in order.
+function names()
+  local t = {}
+  for _, row in ipairs(TuppenceWindow.table.rows) do
+    if row:IsShown() then t[#t + 1] = plain(row.name:GetText()) end
+  end
+  return table.concat(t, ", ")
+end
+function rowOf(name)
+  for _, row in ipairs(TuppenceWindow.table.rows) do
+    if row:IsShown() and plain(row.name:GetText()) == name then return row end
+  end
+  error("no row for " .. name .. " among: " .. names(), 2)
+end
+function everything() TuppenceWindow.clear:Click() end
 -- The rows the window shows, a line each: name | Horde | Alliance | Shared | spread | percent.
 function rows()
   local t = {}
@@ -465,6 +547,14 @@ function rows()
   return table.concat(t, "\n")
 end
 function colorOf(cell) local c = cell.color; return c and (c[1] .. "," .. c[2] .. "," .. c[3]) or "none" end
+-- Six items at the Horde house, three of them at the Alliance one and one at the goblin one, all counted.
+MARKET = { H = { [14047] = 420, [12359] = 6100, [2589] = 20, [13463] = 3000, ["9778:845"] = 5000, [13478] = 173999,
+                 qty = { [14047] = 800, [12359] = 120, [2589] = 5000, [13463] = 300, ["9778:845"] = 1, [13478] = 2 },
+                 ago = 2 * 3600 },
+           A = { [14047] = 375, [12359] = 6450, [13463] = 4500, qty = { [14047] = 200, [12359] = 90, [13463] = 40 },
+                 ago = 30 * 3600 },
+           S = { [14047] = 900, qty = { [14047] = 10 }, ago = 6 * 86400 } }
+ALL = "Dreamfoil, Runecloth, Thorium Bar, Recipe: Elixir of the Sages, Linen Cloth, Bandit Buckler of the Bear"
 THREE = { H = { [14047] = 420, [12359] = 6100, [2589] = 20, ago = 2 * 3600 },
           A = { [14047] = 375, [12359] = 6450, ago = 30 * 3600 },
           S = { [14047] = 900, ago = 6 * 86400 } }
@@ -475,9 +565,10 @@ SCENARIOS = {
 "first login makes the saved settings": r'''
   login(nil)
   local d = TuppenceDB
-  ok(d.v == 1 and d.debug == false and d.tip == true and d.oldDays == 3, "defaults")
+  ok(d.v == 2 and d.debug == false and d.tip == true and d.oldDays == 3, "defaults")
   ok(type(d.realms) == "table" and type(d.places) == "table" and type(d.window) == "table", "tables")
-  ok(d.window.both == true, "the two-markets box starts ticked")
+  ok(#d.window.filters == 1 and d.window.filters[1].f == "houses", "the two-houses filter is on to start with")
+  ok(next(d.fav) == nil and next(d.watch) == nil and #d.groups == 0 and #d.sets == 0, "empty lists")
 ''',
 "saved data of an odd shape is repaired, and prices are kept": r'''
   local saved = seed(THREE)
@@ -785,7 +876,7 @@ SCENARIOS = {
   scan()
   ok(price("H", 7777) == 100, "priced by its number")
   ok(realm().names[7777] == nil, "no name yet")
-  TuppenceDB.window.both = false
+  TuppenceDB.window.filters = {}
   cmd("")
   ok(rows():find("Item 7777", 1, true), rows())
   advance(3)
@@ -1082,23 +1173,24 @@ SCENARIOS = {
   for _, n in ipairs(UISpecialFrames) do found = found or n == "TuppenceWindow" end
   ok(found, "Escape closes it")
 ''',
-"the box for items at two houses can be unticked to list everything": r'''
+"the window starts with the two-houses filter, and its x lists everything": r'''
   login(seed(THREE))
   cmd("")
   local w = TuppenceWindow
-  ok(w.both.checked == true, "ticked")
-  w.both:Click()
+  ok(chips() == "Two houses or more", chips())
+  chip("Two houses or more").x:Click()
+  ok(chips() == "", "gone: " .. chips())
   ok(rows() == "Runecloth | 4s 20c | 3s 75c | 9s | 5s 25c | +140%\nThorium Bar | 61s | 64s 50c | - | 3s 50c | +6%\nLinen Cloth | 20c | - | - |  | ", rows())
-  ok(w.count:GetText() == "3 items" and TuppenceDB.window.both == false, "counted and saved")
+  ok(w.count:GetText() == "3 items" and #TuppenceDB.window.filters == 0, "counted and saved")
   login(TuppenceDB)
   cmd("")
-  ok(TuppenceWindow.both.checked == false and rows():find("Linen Cloth"), "still unticked next time")
+  ok(chips() == "" and rows():find("Linen Cloth"), "still off next time")
 ''',
 "typing in the search box finds items by name": r'''
   login(seed(THREE))
   cmd("")
   local w = TuppenceWindow
-  w.both:Click()
+  everything()
   w.search:Type("  CLOTH ")
   ok(rows() == "Runecloth | 4s 20c | 3s 75c | 9s | 5s 25c | +140%\nLinen Cloth | 20c | - | - |  | ", rows())
   ok(w.count:GetText() == "2 of 3 items", w.count:GetText())
@@ -1112,12 +1204,7 @@ SCENARIOS = {
   login(seed(THREE))
   cmd("")
   local w = TuppenceWindow
-  w.both:Click()
-  local function names()
-    local t = {}
-    for line in (rows() .. "\n"):gmatch("(.-)\n") do t[#t + 1] = line:match("^(.-) |") end
-    return table.concat(t, ", ")
-  end
+  everything()
   ok(names() == "Runecloth, Thorium Bar, Linen Cloth", "by spread, widest first, no spread last: " .. names())
   w.table.headers.name:Click()
   ok(names() == "Linen Cloth, Runecloth, Thorium Bar", names())
@@ -1158,8 +1245,8 @@ SCENARIOS = {
   login(seed({ H = { [2589] = 20 } }))
   cmd("")
   w = TuppenceWindow
-  ok(rows() == "" and plain(w.table.empty:GetText()):find("two auction houses") and plain(w.table.empty:GetText()):find("Untick"), w.table.empty:GetText())
-  w.both:Click()
+  ok(rows() == "" and plain(w.table.empty:GetText()):find("two auction houses") and plain(w.table.empty:GetText()):find("filter off"), w.table.empty:GetText())
+  chip("Two houses or more").x:Click()
   ok(rows() == "Linen Cloth | 20c | - | - |  | " and not w.table.empty:IsShown(), rows())
 ''',
 "a long list is moved through with the mouse wheel or its bar": r'''
@@ -1215,6 +1302,796 @@ SCENARIOS = {
   ok(infoAsks <= 60, "a first handful: " .. infoAsks)
   advance(60)
   ok(count(realm().names) == 300, "all named in the end: " .. count(realm().names))
+''',
+
+# ---- 0.2.0: quantities ----
+"a Classic Era scan saves how many of each item are on sale": r'''
+  login(nil)
+  openAH("org", { lot(2589, 20, 400), lot(2589, 5, 0), lot(14047, 10, 1000), lot(4338, 3, 0) })
+  scan()
+  local q = realm().H.q
+  ok(q[2589] == 25 and q[14047] == 10, "lots with and without a buyout are counted: " .. tostring(q[2589]) .. ", " .. tostring(q[14047]))
+  ok(q[4338] == nil and price("H", 4338) == nil, "an item nobody set a buyout on has neither")
+  ok(price("H", 2589) == 20, "the price is still the lowest buyout for one")
+''',
+"a Classic Era scan read page by page counts every page": r'''
+  login(nil)
+  local lots = {}
+  for i = 1, 120 do lots[i] = lot(2589, 2, 100) end
+  allAt = math.huge
+  openAH("org", lots)
+  scan(120)
+  ok(realm().H.q[2589] == 240, tostring(realm().H and realm().H.q[2589]))
+''',
+"a Forever scan saves how many of each item are on sale": r'''
+  forever()
+  login(nil)
+  browse.batch = 1
+  local other = lot(9778, 3, 2700, 845)
+  other.level = 30          -- the same item at another level is a line of its own
+  openAH("org", { lot(2589, 20, 400), lot(2589, 5, 100), lot(14047, 10, 1000), lot(9778, 1, 500, 845), other })
+  scan()
+  local q = realm().H.q
+  ok(q[2589] == 25 and q[14047] == 10 and q["9778:845"] == 4, tostring(q[2589]) .. ", " .. tostring(q[14047]) .. ", " .. tostring(q["9778:845"]))
+''',
+"on Forever a list sent again doesn't count anything twice": r'''
+  forever()
+  login(nil)
+  browse.batch = 1
+  openAH("org", { lot(2589, 20, 400), lot(14047, 10, 1000) })
+  cmd("scan")
+  advance(0.7)
+  fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+  advance(30)
+  ok(realm().H.q[2589] == 20 and realm().H.q[14047] == 10, tostring(realm().H.q[2589]))
+''',
+"the tooltip says how many are on sale, once a scan has counted them": r'''
+  login(seed({ H = { [2589] = 20, qty = { [2589] = 5000 }, ago = 3600 }, A = { [2589] = 30, ago = 3600 },
+               S = { [2589] = 40, qty = { [2589] = 7 }, ago = 6 * 86400 } }))
+  ok(hoverItem(2589) == "Horde  20c  x5,000  (1 hour ago)\nAlliance  30c  (1 hour ago)\nShared  40c  x7  (6 days ago)", tipOf(GameTooltip))
+''',
+"prices saved before quantities were counted still load": r'''
+  local saved = seed({ H = { [2589] = 20 } })
+  saved.realms["era|Whitemane"].H.q = "lots"
+  saved.window = { both = false, sort = {} }
+  login(saved)
+  ok(realm().H.q == nil and price("H", 2589) == 20, "a quantity table that isn't one is dropped")
+  ok(TuppenceDB.v == 2 and TuppenceDB.window.both == nil and #TuppenceDB.window.filters == 0, "an unticked box becomes no filter")
+  login({ v = 1, window = { both = true } })
+  ok(#TuppenceDB.window.filters == 1 and TuppenceDB.window.both == nil, "and a ticked one the two-houses filter")
+''',
+
+# ---- 0.2.0: categories and the list on the left ----
+"the list on the left has your lists and the categories of what was scanned": r'''
+  login(seed(MARKET))
+  cmd("")
+  ok(side() == "Everything <\nFavourites\nWatch list\nMy groups\n   + New group\nCategories\nArmor\nRecipe\nTrade Goods", side())
+  ok(names() == "Dreamfoil, Runecloth, Thorium Bar", names())
+''',
+"clicking a category shows only it, and its sub-categories open": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  ok(names() == ALL, names())
+  sideRow("Trade Goods"):Click()
+  ok(chips() == "Trade Goods", chips())
+  ok(names() == "Dreamfoil, Runecloth, Thorium Bar, Linen Cloth", names())
+  ok(side():find("Trade Goods <\n   Cloth\n   Herb\n   Metal & Stone", 1, true) and not side():find("Everything <", 1, true), side())
+  ok(sideRow("Trade Goods").expand == "open" and sideRow("Armor").expand == false, "Armor has one kind here, so nothing to open")
+  sideRow("Herb"):Click()
+  ok(chips() == "Herb" and names() == "Dreamfoil", "a click takes the place of the pick before: " .. chips() .. " / " .. names())
+  sideRow("Herb"):Click()
+  ok(chips() == "" and names() == ALL, "and a click on the pick takes it off: " .. chips())
+  ok(TuppenceWindow.count:GetText() == "6 items", TuppenceWindow.count:GetText())
+''',
+"Shift-click hides a category, Ctrl-click adds one, and Everything clears them": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  sideRow("Trade Goods"):Click()
+  sideRow("Herb"):Click(nil, "shift")
+  ok(chips() == "Trade Goods | not Herb", chips())
+  ok(names() == "Runecloth, Thorium Bar, Linen Cloth", names())
+  ok(plain(sideRow("Herb").label:GetText()) == "   Herb (not)" and sideRow("Herb").state == "not", plain(sideRow("Herb").label:GetText()))
+  sideRow("Herb"):Click(nil, "shift")
+  ok(chips() == "Trade Goods", "Shift-click again takes the not off: " .. chips())
+  sideRow("Recipe"):Click(nil, "ctrl")
+  ok(chips() == "Trade Goods | Recipe", chips())
+  ok(names() == "Dreamfoil, Runecloth, Thorium Bar, Recipe: Elixir of the Sages, Linen Cloth", "either of two categories: " .. names())
+  sideRow("Recipe"):Click(nil, "ctrl")
+  ok(chips() == "Trade Goods", "Ctrl-click again takes it off: " .. chips())
+  sideRow("Recipe"):Click(nil, "ctrl")
+  sideRow("Herb"):Click(nil, "shift")
+  sideRow("Recipe"):Click()
+  ok(chips() == "not Herb | Recipe", "a plain click on one of two picks leaves it alone, and a not stays: " .. chips())
+  sideRow("Armor"):Click(nil, "shift")
+  sideRow("Favourites"):Click()
+  cmd("filter rare")
+  sideRow("Everything"):Click()
+  ok(chips() == "Rare" and side():find("Everything <", 1, true), "categories and lists go, other filters stay: " .. chips())
+''',
+"a right-click opens and shuts a category without picking it": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  sideRow("Trade Goods"):Click("RightButton")
+  ok(chips() == "" and side():find("   Herb", 1, true), "open, nothing picked: " .. side())
+  sideRow("Herb"):Click(nil, "shift")
+  ok(chips() == "not Herb" and names() == "Runecloth, Thorium Bar, Recipe: Elixir of the Sages, Linen Cloth, Bandit Buckler of the Bear", names())
+  sideRow("Trade Goods"):Click("RightButton")
+  ok(side():find("   Herb (not)", 1, true), "it stays open while one of its kinds is in use")
+  chip("not Herb").x:Click()
+  ok(not side():find("   Herb", 1, true), "and shuts once none is: " .. side())
+''',
+"a chip flips to not with a click, and its x takes it off": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  sideRow("Trade Goods"):Click()
+  chip("Trade Goods"):Click()
+  ok(chips() == "not Trade Goods", chips())
+  ok(names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", names())
+  ok(TuppenceDB.window.filters[1].no == true, "saved")
+  chip("not Trade Goods"):Click()
+  ok(chips() == "Trade Goods", "and back: " .. chips())
+  chip("Trade Goods").x:Click()
+  ok(chips() == "" and names() == ALL, chips())
+  cmd("filter rare horde qty<500")
+  chip("At Horde").x:Click()
+  ok(chips() == "Rare | Qty < 500", "the x takes off its own chip: " .. chips())
+''',
+"the filters are kept for next time": r'''
+  login(seed(MARKET))
+  cmd("")
+  sideRow("Trade Goods"):Click()
+  sideRow("Herb"):Click(nil, "shift")
+  login(TuppenceDB)
+  cmd("")
+  ok(chips() == "Two houses or more | Trade Goods | not Herb", chips())
+  ok(names() == "Runecloth, Thorium Bar", names())
+''',
+"on Forever the categories come from its own item call": r'''
+  forever()
+  login(seed(MARKET, "forever|"))
+  cmd("")
+  everything()
+  ok(side():find("Categories\nArmor\nRecipe\nTrade Goods", 1, true), side())
+  cmd("filter -herb")
+  ok(chips() == "not Herb" and not names():find("Dreamfoil"), chips() .. " / " .. names())
+''',
+"a game that can't say an item's category lists none, and the rest works": r'''
+  GetItemInfoInstant = nil
+  login(seed(MARKET))
+  cmd("")
+  ok(side() == "Everything <\nFavourites\nWatch list\nMy groups\n   + New group\nCategories", side())
+  ok(names() == "Dreamfoil, Runecloth, Thorium Bar", names())
+''',
+"an item's category is asked of the game once": r'''
+  login(seed(MARKET))
+  cmd("")
+  local asked = instantAsks
+  ok(asked == 6, "once for each item: " .. asked)
+  everything()
+  TuppenceWindow.search:Type("cloth")
+  sideRow("Trade Goods"):Click()
+  cmd("")
+  cmd("")
+  ok(instantAsks == asked, "and not again, even when the window is opened anew: " .. instantAsks)
+''',
+
+# ---- 0.2.0: filters ----
+"less than 500 on sale, a spread over a quarter, but not herbs": r'''
+  login(seed(MARKET))
+  cmd("")
+  local o = cmd("filter qty<500 spread>.25 -herb")
+  ok(chips() == "Two houses or more | Qty < 500 | Spread > 25% | not Herb", chips())
+  ok(names() == "Runecloth", names())
+  ok(o:find("Qty < 500, Spread > 25%, not Herb", 1, true), o)
+  chip("not Herb").x:Click()
+  ok(names() == "Dreamfoil, Runecloth", names())
+  chip("Spread > 25%"):Click()
+  ok(chips():find("not Spread > 25%", 1, true) and names() == "Thorium Bar", chips() .. " / " .. names())
+''',
+"a quantity filter can name the house, or add the houses up": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  cmd("filter qty@horde<500")
+  ok(chips() == "Qty at Horde < 500", chips())
+  ok(names() == "Dreamfoil, Thorium Bar, Recipe: Elixir of the Sages, Bandit Buckler of the Bear", names())
+  everything()
+  cmd("filter qty@all>=1010")
+  ok(chips() == "Qty in all >= 1,010" and names() == "Runecloth, Linen Cloth", chips() .. " / " .. names())
+  everything()
+  cmd("filter qty@shared=10")
+  ok(chips() == "Qty at Shared = 10" and names() == "Runecloth", chips() .. " / " .. names())
+  everything()
+  cmd("filter qty>4000")
+  ok(chips() == "Qty > 4,000" and names() == "Linen Cloth", "at any house: " .. names())
+''',
+"a house that was scanned before quantities were counted has none to test": r'''
+  local data = { H = { [14047] = 420, [12359] = 6100, qty = { [14047] = 800 } }, A = { [14047] = 375, [12359] = 6450 } }
+  login(seed(data))
+  cmd("")
+  cmd("filter qty<5000")
+  ok(names() == "Runecloth", "Thorium Bar was never counted: " .. names())
+  chip("Qty < 5,000"):Click()
+  ok(names() == "Thorium Bar", "and not turns it round: " .. names())
+''',
+"price filters take coins, a house and a range": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  cmd("filter price<1s")
+  ok(chips() == "Price < 1s" and names() == "Linen Cloth", chips() .. " / " .. names())
+  everything()
+  cmd("filter price:30s-1g")
+  ok(chips() == "Price 30s to 1g", chips())
+  ok(names() == "Dreamfoil, Thorium Bar, Bandit Buckler of the Bear", names())
+  everything()
+  cmd("filter price@alliance>=45s")
+  ok(chips() == "Price at Alliance >= 45s" and names() == "Dreamfoil, Thorium Bar", chips() .. " / " .. names())
+  everything()
+  cmd("filter price>17g39s98c")
+  ok(chips() == "Price > 17g 39s 98c" and names() == "Recipe: Elixir of the Sages", chips() .. " / " .. names())
+  everything()
+  cmd("filter price@shared<=9s")
+  ok(names() == "Runecloth", names())
+''',
+"a range holds at one house, not one end at each": r'''
+  login(seed({ H = { [2589] = 100 }, A = { [2589] = 900 } }))
+  cmd("")
+  everything()
+  cmd("filter price:2s-8s")
+  ok(names() == "", "1s at one house and 9s at the other isn't 2s to 8s: " .. names())
+  everything()
+  cmd("filter price:2s-9s")
+  ok(names() == "Linen Cloth", names())
+''',
+"spread filters take coins or a percentage": r'''
+  login(seed(MARKET))
+  cmd("")
+  cmd("filter spread>=5s25c")
+  ok(chips() == "Two houses or more | Spread >= 5s 25c" and names() == "Dreamfoil, Runecloth", chips() .. " / " .. names())
+  everything()
+  cmd("filter delta<50%")
+  ok(chips() == "Spread < 50%" and names() == "Thorium Bar", "an item at one house has no spread: " .. chips() .. " / " .. names())
+  everything()
+  cmd("filter spread>100")
+  ok(chips() == "Spread > 100%" and names() == "Runecloth", chips() .. " / " .. names())
+  everything()
+  cmd("filter spread:3s-6s")
+  ok(chips() == "Spread 3s to 6s" and names() == "Runecloth, Thorium Bar", chips() .. " / " .. names())
+''',
+"quality filters, and two of them mean either": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  cmd("filter uncommon")
+  ok(chips() == "Uncommon" and names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", chips() .. " / " .. names())
+  cmd("filter -green")
+  ok(chips() == "not Uncommon" and names() == "Dreamfoil, Runecloth, Thorium Bar, Linen Cloth", "the same filter, turned round: " .. chips())
+  everything()
+  cmd("filter quality>=uncommon")
+  ok(chips() == "Quality >= Uncommon" and names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", chips())
+  everything()
+  cmd("filter q:common")
+  ok(chips() == "Common", chips())
+  cmd("filter uncommon")
+  ok(chips() == "Common | Uncommon" and names() == ALL, "either quality: " .. names())
+  sideRow("Armor"):Click()
+  ok(names() == "Bandit Buckler of the Bear", "and a category as well as a quality means both: " .. names())
+''',
+"filters on which houses have a price": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  cmd("filter alliance")
+  ok(chips() == "At Alliance" and names() == "Dreamfoil, Runecloth, Thorium Bar", chips() .. " / " .. names())
+  cmd("filter -goblin")
+  ok(chips() == "At Alliance | not At Shared" and names() == "Dreamfoil, Thorium Bar", chips() .. " / " .. names())
+  everything()
+  cmd("filter houses=1")
+  ok(chips() == "Houses = 1" and names() == "Recipe: Elixir of the Sages, Linen Cloth, Bandit Buckler of the Bear", chips() .. " / " .. names())
+  everything()
+  cmd("filter houses>=2")
+  ok(chips() == "Two houses or more", chips())
+  cmd("filter horde shared")
+  ok(names() == "Runecloth", "at both: " .. names())
+''',
+"not works on any filter": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  cmd("filter not qty<500")
+  ok(chips() == "not Qty < 500" and names() == "Linen Cloth", chips() .. " / " .. names())
+  everything()
+  cmd("filter !tradegoods")
+  ok(chips() == "not Trade Goods" and names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", chips() .. " / " .. names())
+  everything()
+  cmd("filter -price:30s-1g")
+  ok(chips() == "not Price 30s to 1g" and names() == "Runecloth, Recipe: Elixir of the Sages, Linen Cloth", chips() .. " / " .. names())
+  everything()
+  cmd("filter -cloth")
+  ok(names() == "Dreamfoil, Thorium Bar, Recipe: Elixir of the Sages, Bandit Buckler of the Bear", "a sub-category by name: " .. chips() .. " / " .. names())
+  everything()
+  cmd("filter herbs -recipes")
+  ok(chips() == "Herb | not Recipe", "one or many, the same word: " .. chips())
+''',
+"a category word can be pinned to its category": r'''
+  item(10002, "Shadoweave Pants", 2, true, 4, 1)
+  local data = { H = { [14047] = 420, [10002] = 90000, [9778] = 5000 }, A = { [14047] = 500, [10002] = 99000, [9778] = 5500 } }
+  login(seed(data))
+  cmd("")
+  cmd("filter cloth")
+  ok(chips() == "Two houses or more | Cloth | Cloth" and names() == "Shadoweave Pants, Runecloth", "both kinds of cloth: " .. chips() .. " / " .. names())
+  everything()
+  cmd("filter armor/cloth")
+  ok(chips() == "Cloth" and names() == "Shadoweave Pants", chips() .. " / " .. names())
+  everything()
+  cmd("filter cat:shields")
+  ok(chips() == "Shields" and names() == "Bandit Buckler", chips() .. " / " .. names())
+  everything()
+  cmd("filter weapons")
+  ok(chips() == "", "a category nothing scanned is in isn't known")
+''',
+"filters typed in the search box become chips on Enter": r'''
+  login(seed(MARKET))
+  cmd("")
+  local w = TuppenceWindow
+  everything()
+  w.search:Enter("qty<500 not herb cloth")
+  ok(chips() == "Qty < 500 | not Herb | Cloth", chips())
+  ok(w.search:GetText() == "" and names() == "Runecloth", "nothing left in the box: [" .. w.search:GetText() .. "] " .. names())
+  ok(w.search.templateEntered == true, "the box's own Enter script still ran")
+  everything()
+  w.search:Enter("rune -herb")
+  ok(chips() == "not Herb" and w.search:GetText() == "rune" and names() == "Runecloth", "other words stay and search names: " .. chips() .. " [" .. w.search:GetText() .. "]")
+  everything()
+  w.search:Enter('"cloth"')
+  ok(chips() == "" and w.search:GetText() == '"cloth"', "in quotes a word is a name: " .. chips())
+  ok(names() == "Runecloth, Linen Cloth", names())
+  w.search:Enter('-"cloth"')
+  ok(chips() == 'not "cloth"' and names() == ALL:gsub("Runecloth, ", ""):gsub("Linen Cloth, ", ""), chips() .. " / " .. names())
+  everything()
+  w.search:Enter("name:bar")
+  ok(chips() == '"bar"' and names() == "Thorium Bar", chips() .. " / " .. names())
+''',
+"while typing, the box still just searches names": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  TuppenceWindow.search:Type("cloth")
+  ok(chips() == "" and names() == "Runecloth, Linen Cloth", chips() .. " / " .. names())
+''',
+"a filter Tuppence can't read is said, and stays in the box": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  local w = TuppenceWindow
+  out = {}
+  w.search:Enter("price<50 qty<500")
+  ok(chips() == "Qty < 500" and w.search:GetText() == "price<50", chips() .. " [" .. w.search:GetText() .. "]")
+  ok(printed():find("price<50", 1, true) and printed():find("coins", 1, true), printed())
+  ok(cmd("filter qty<lots"):find("whole number"), "a quantity")
+  ok(cmd("filter spread>cheap"):find("percentage"), "a spread")
+  ok(cmd("filter houses>7"):find("1, 2 or 3"), "houses")
+  ok(cmd("filter quality>=shiny"):find("poor, common"), "a quality")
+  ok(cmd("filter bananas<3"):find("bananas", 1, true), "a word that isn't a number filter")
+  ok(cmd("filter spread@horde>5s"):find("no house", 1, true), "a spread is between houses")
+  ok(cmd("filter price@all<5s"):find("added up", 1, true), "prices aren't added up")
+  ok(cmd("filter qty@moon<5"):find("moon", 1, true), "a house that isn't one")
+  ok(cmd("filter price:1g-5s"):find("larger", 1, true), "a range the wrong way round")
+  local before = chips()
+  ok(cmd("filter spread:5s-25%"):find("both", 1, true) and chips() == before, "a range from coins to a percentage: " .. chips())
+  ok(cmd("filter group:nobody"):find("no group", 1, true), "a group that isn't there")
+  ok(cmd("filter cat:nothing"):find("no category", 1, true), "a category that isn't there")
+  ok(chips() == "Qty < 500", "and none of them added a filter: " .. chips())
+''',
+"/tuppence filter lists the filters, adds to them and clears them": r'''
+  login(seed(MARKET))
+  ok(cmd("filter") == "Tuppence: filters: Two houses or more.", cmd("filter"))
+  ok(cmd("filter rare zzz"):find("Two houses or more, Rare", 1, true), cmd("filter"))
+  ok(cmd("filter zzz"):find("zzz", 1, true) and cmd("filter zzz"):find("search box", 1, true), "a word that is no filter is said: " .. cmd("filter zzz"))
+  ok(cmd("filter clear"):find("no filters") and #TuppenceDB.window.filters == 0, "cleared")
+  ok(cmd("filter") == "Tuppence: no filters.", cmd("filter"))
+  cmd("filter rare")
+  cmd("filter rare")
+  ok(#TuppenceDB.window.filters == 1, "the same filter twice is one filter")
+''',
+"Clear all takes every filter off": r'''
+  login(seed(MARKET))
+  cmd("")
+  cmd("filter qty<500 rare")
+  ok(TuppenceWindow.clear:IsShown(), "there to press")
+  everything()
+  ok(chips() == "" and names() == ALL and not TuppenceWindow.clear:IsShown(), chips())
+''',
+"filters that don't fit on two lines are counted": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  for i = 1, 30 do cmd("filter price@alliance>" .. i .. "g") end
+  local shown = 0
+  for _, c in ipairs(TuppenceWindow.chips) do if c:IsShown() then shown = shown + 1 end end
+  ok(shown > 4 and shown < 30, "some shown: " .. shown)
+  ok(TuppenceWindow.more:GetText() == "+" .. (30 - shown) .. " more", TuppenceWindow.more:GetText())
+  ok(names() == "", "and the hidden ones still count")
+  everything()
+  ok(TuppenceWindow.more:GetText() == "", "gone with them")
+''',
+"saved filters that make no sense are dropped at login": r'''
+  local saved = seed(MARKET)
+  saved.window = { filters = { { k = "num", f = "qty", op = "<", v = 500, at = "moon" }, { k = "num", f = "qty", op = "~", v = 1 },
+                               "rare", { k = "cat" }, { k = "list", list = "x" }, { k = "house", m = "Q" },
+                               { k = "num", f = "price", op = "<", v = 5, at = "sum" }, { k = "cat", class = 7, sub = 9, no = "yes" } } }
+  saved.fav = { [14047] = true, [2589] = "yes" }
+  saved.watch = "everything"
+  saved.groups = { "herbs", { name = "Kept", items = { [13463] = true } }, { name = "", items = {} }, { name = "No items" } }
+  saved.sets = { 5, { name = "Mine", filters = "junk" }, { filters = {} }, { name = "Flips", filters = { { k = "house", m = "H" }, "x" } } }
+  login(saved)
+  cmd("")
+  ok(chips() == "Qty < 500 | Price < 5c | Herb", chips())
+  local d = TuppenceDB
+  ok(d.fav[14047] == true and d.fav[2589] == nil and next(d.watch) == nil, "lists")
+  ok(#d.groups == 1 and d.groups[1].name == "Kept", "groups: " .. #d.groups)
+  ok(#d.sets == 2 and #d.sets[1].filters == 0 and #d.sets[2].filters == 1, "saved sets: " .. #d.sets)
+''',
+
+# ---- 0.2.0: the menus ----
+"the Filter menu adds a quality or a house": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  local w = TuppenceWindow
+  w.add:Click()
+  ok(menu() == "Quality\nPoor\nCommon\nUncommon\nRare\nEpic\nPriced at\nHorde\nAlliance\nShared\nTwo houses or more\nNumbers\nPrice...\nSpread in coin...\nSpread in percent...\nQuantity on sale...", menu())
+  pick("Uncommon")
+  ok(menu() == "" and chips() == "Uncommon", "the menu shuts: " .. chips())
+  w.add:Click()
+  pick("Quality")
+  ok(TuppenceMenu:IsShown() and chips() == "Uncommon", "a heading does nothing")
+  pick("Alliance")
+  w.add:Click()
+  pick("Two houses or more")
+  ok(chips() == "Uncommon | At Alliance | Two houses or more", chips())
+''',
+"the Filter menu's Quantity form takes a house and a from and a to": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  local w = TuppenceWindow
+  w.add:Click()
+  pick("Quantity on sale...")
+  local e = TuppenceEditor
+  ok(e:IsShown() and e.house:IsShown() and e.house:GetText() == "At any house", e.house:GetText())
+  e.ok:Click()
+  ok(e:IsShown() and e.error:GetText():find("at least one"), "both boxes empty: " .. e.error:GetText())
+  e.house:Click()
+  ok(e.house:GetText() == "At Horde", e.house:GetText())
+  e.to:SetText("500")
+  e.ok:Click()
+  ok(not e:IsShown() and chips() == "Qty at Horde <= 500", chips())
+  w.add:Click()
+  pick("Quantity on sale...")
+  ok(e.to:GetText() == "" and e.error:GetText() == "" and e.house:GetText() == "At any house", "a fresh form")
+  for _ = 1, 4 do e.house:Click() end
+  ok(e.house:GetText() == "All houses added up", e.house:GetText())
+  e.house:Click()
+  ok(e.house:GetText() == "At any house", "and round again")
+  e.from:SetText("lots")
+  e.ok:Click()
+  ok(e:IsShown() and e.error:GetText():find("whole number"), e.error:GetText())
+  e.from:SetText("900"); e.to:SetText("100")
+  e.ok:Click()
+  ok(e.error:GetText():find("larger"), e.error:GetText())
+  e.from:SetText("100"); e.to:SetText("900")
+  e.to:Enter("900")
+  ok(not e:IsShown() and chips() == "Qty at Horde <= 500 | Qty 100 to 900", "Enter adds it too: " .. chips())
+''',
+"the Filter menu's Price and Spread forms": r'''
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  local w, e = TuppenceWindow
+  w.add:Click()
+  pick("Price...")
+  e = TuppenceEditor
+  e.from:SetText("1g 50s")
+  e.to:SetText("3g")
+  e.ok:Click()
+  ok(chips() == "Price 1g 50s to 3g", chips())
+  w.add:Click()
+  pick("Price...")
+  e.from:SetText("50")
+  e.ok:Click()
+  ok(e:IsShown() and e.error:GetText():find("coins"), e.error:GetText())
+  e.from:SetText("30s")
+  for _ = 1, 3 do e.house:Click() end
+  ok(e.house:GetText() == "At Shared", e.house:GetText())
+  e.house:Click()
+  ok(e.house:GetText() == "At any house", "prices aren't added up, so that isn't offered")
+  e.ok:Click()
+  everything()
+  w.add:Click()
+  pick("Spread in coin...")
+  ok(not e.house:IsShown(), "a spread is between houses, so no house to pick")
+  e.from:SetText("5s")
+  e.ok:Click()
+  w.add:Click()
+  pick("Spread in percent...")
+  e.to:SetText("60%")
+  e.ok:Click()
+  ok(chips() == "Spread >= 5s | Spread <= 60%", chips())
+  w.add:Click()
+  pick("Spread in percent...")
+  e.from:SetText("half")
+  e.ok:Click()
+  ok(e.error:GetText():find("number"), e.error:GetText())
+''',
+"a set of filters can be saved under a name and brought back": r'''
+  login(seed(MARKET))
+  cmd("")
+  local w = TuppenceWindow
+  cmd("filter qty<500 -herb")
+  w.saved:Click()
+  ok(menu() == "Saved filters\nSave these as...", menu())
+  pick("Save these as...")
+  ok(TuppencePrompt:IsShown(), "asks for a name")
+  TuppencePrompt.ok:Click()
+  ok(TuppencePrompt:IsShown() and TuppencePrompt.error:GetText():find("name"), "it needs one: " .. TuppencePrompt.error:GetText())
+  TuppencePrompt.box:Enter("Flip candidates")
+  ok(not TuppencePrompt:IsShown() and #TuppenceDB.sets == 1, "saved")
+  chip("Qty < 500"):Click()
+  ok(chips():find("not Qty < 500", 1, true), chips())
+  everything()
+  cmd("filter rare")
+  w.saved:Click()
+  ok(menu() == "Saved filters\nFlip candidates\nSave these as...\nDelete Flip candidates", menu())
+  pick("Flip candidates")
+  ok(chips() == "Two houses or more | Qty < 500 | not Herb", "brought back in place of what was there: " .. chips())
+  chip("not Herb").x:Click()
+  ok(#TuppenceDB.sets[1].filters == 3, "changing the filters in use leaves the saved ones alone")
+  w.saved:Click()
+  pick("Save these as...")
+  TuppencePrompt.box:Enter("flip candidates")
+  ok(#TuppenceDB.sets == 1 and #TuppenceDB.sets[1].filters == 2, "the same name again takes its place")
+  login(TuppenceDB)
+  cmd("")
+  everything()
+  TuppenceWindow.saved:Click()
+  pick("flip candidates")
+  ok(chips() == "Two houses or more | Qty < 500", "kept over a reload: " .. chips())
+  TuppenceWindow.saved:Click()
+  pick("Delete flip candidates")
+  ok(#TuppenceDB.sets == 0, "deleted")
+  TuppenceWindow.saved:Click()
+  ok(menu() == "Saved filters\nSave these as...", menu())
+''',
+"closing the window shuts its menus and forms": r'''
+  login(seed(MARKET))
+  cmd("")
+  TuppenceWindow.add:Click()
+  pick("Price...")
+  TuppenceWindow.saved:Click()
+  ok(TuppenceMenu:IsShown() and TuppenceEditor:IsShown(), "both up")
+  cmd("")
+  ok(not TuppenceMenu:IsShown() and not TuppenceEditor:IsShown(), "both gone with the window")
+''',
+
+# ---- 0.2.0: favourites, the watch list and groups ----
+"a row's star makes the item a favourite": r'''
+  login(seed(MARKET))
+  cmd("")
+  local row = rowOf("Runecloth")
+  ok(row.star.on == false and row.eye.on == false, "off to start")
+  row.star:Click()
+  ok(rowOf("Runecloth").star.on == true and TuppenceDB.fav[14047] == true, "on, and saved")
+  ok(rowOf("Dreamfoil").star.on == false, "only that one")
+  sideRow("Favourites"):Click()
+  ok(chips() == "Two houses or more | Favourites" and names() == "Runecloth", chips() .. " / " .. names())
+  chip("Favourites"):Click()
+  ok(names() == "Dreamfoil, Thorium Bar", "everything but the favourites: " .. names())
+  chip("not Favourites"):Click()
+  rowOf("Runecloth").star:Click()
+  ok(names() == "" and TuppenceDB.fav[14047] == nil, "taken off, it leaves the list")
+''',
+"a row's circle puts the item on the watch list": r'''
+  login(seed(MARKET))
+  cmd("")
+  rowOf("Thorium Bar").eye:Click()
+  ok(rowOf("Thorium Bar").eye.on == true and TuppenceDB.watch[12359] == true and next(TuppenceDB.fav) == nil, "watched, not a favourite")
+  sideRow("Watch list"):Click()
+  ok(names() == "Thorium Bar", names())
+  sideRow("Favourites"):Click()
+  ok(chips() == "Two houses or more | Favourites" and names() == "", "a click on another list takes its place: " .. chips())
+  sideRow("Watch list"):Click(nil, "ctrl")
+  ok(names() == "Thorium Bar", "with Ctrl, either list: " .. names())
+''',
+"/tuppence fav and watch take a linked item": r'''
+  login(seed(MARKET))
+  local o = cmd("fav " .. link(14047))
+  ok(o:find("Runecloth") and o:find("favourite") and TuppenceDB.fav[14047] == true, o)
+  o = cmd("fav " .. link(14047))
+  ok(o:find("no longer") and TuppenceDB.fav[14047] == nil, o)
+  o = cmd("watch " .. link(9778, 845))
+  ok(o:find("Bandit Buckler of the Bear") and TuppenceDB.watch["9778:845"] == true, "a suffixed item is its own: " .. o)
+  ok(cmd("watch 12359"):find("Thorium Bar") and TuppenceDB.watch[12359] == true, "a number will do")
+  ok(cmd("fav"):find("shift%-click") and cmd("watch banana"):find("shift%-click"), "says what it needs")
+  cmd("")
+  cmd("filter fav")
+  ok(chips() == "Two houses or more | Favourites", chips())
+  cmd("filter -watched")
+  ok(chips() == "Two houses or more | Favourites | not Watch list", chips())
+''',
+"groups are made, filled and deleted with /tuppence group": r'''
+  login(seed(MARKET))
+  local o = cmd("group Alchemy mats")
+  ok(o:find("Alchemy mats") and #TuppenceDB.groups == 1, o)
+  o = cmd("group alchemy MATS " .. link(13463))
+  ok(o:find("Dreamfoil") and o:find("Alchemy mats") and TuppenceDB.groups[1].items[13463] == true, "any case finds it: " .. o)
+  o = cmd("group Bars " .. link(12359))
+  ok(#TuppenceDB.groups == 2 and TuppenceDB.groups[2].items[12359] == true, "a new group is made for the item: " .. o)
+  o = cmd("groups")
+  ok(o:find("Alchemy mats: 1 item") and o:find("Bars: 1 item"), o)
+  o = cmd("group Alchemy mats " .. link(13463))
+  ok(o:find("no longer") and TuppenceDB.groups[1].items[13463] == nil, "again takes it off: " .. o)
+  ok(cmd("group"):find("name") and cmd("ungroup Nobody"):find("no group"), "says what it needs")
+  ok(cmd("group " .. string.rep("x", 31)):find("30") and #TuppenceDB.groups == 2, "a name can't be too long")
+  ok(cmd("group Odd|name"):find("quotes") and cmd('group "Quoted"'):find("quotes") and #TuppenceDB.groups == 2, "nor have a | or quotes in it")
+  cmd("")
+  ok(side():find("My groups\n   Alchemy mats\n   Bars\n   + New group", 1, true), side())
+  sideRow("Bars"):Click()
+  ok(chips() == "Two houses or more | Bars" and names() == "Thorium Bar", chips() .. " / " .. names())
+  o = cmd("ungroup bars")
+  ok(o:find("Bars") and #TuppenceDB.groups == 1 and chips() == "Two houses or more", "its filter goes with it: " .. chips())
+  ok(cmd("groups"):find("Alchemy mats: no items"), cmd("groups"))
+  login({})
+  ok(cmd("groups"):find("no groups"), cmd("groups"))
+''',
+"a group is a filter by its name": r'''
+  login(seed(MARKET))
+  cmd("group Alchemy mats " .. link(13463))
+  cmd("group Rare " .. link(14047))
+  cmd("")
+  cmd("filter alchemymats")
+  ok(chips() == "Two houses or more | Alchemy mats" and names() == "Dreamfoil", chips() .. " / " .. names())
+  everything()
+  cmd('filter -group:"alchemy mats"')
+  ok(chips() == "not Alchemy mats" and not names():find("Dreamfoil"), chips())
+  everything()
+  cmd("filter rare")
+  ok(chips() == "Rare", "a quality word stays a quality")
+  everything()
+  cmd("filter group:rare")
+  ok(names() == "Runecloth", "and group: reaches the group of that name: " .. names())
+''',
+"+ New group asks for a name": r'''
+  login(seed(MARKET))
+  cmd("")
+  sideRow("+ New group"):Click()
+  local p = TuppencePrompt
+  ok(p:IsShown(), "asks")
+  p.box:Enter("  ")
+  ok(p:IsShown() and p.error:GetText():find("name"), p.error:GetText())
+  p.box:Enter("Herbs")
+  ok(not p:IsShown() and TuppenceDB.groups[1].name == "Herbs" and side():find("   Herbs\n", 1, true), side())
+  sideRow("+ New group"):Click()
+  ok(p.box:GetText() == "" and p.error:GetText() == "", "a fresh form")
+  p.box:Enter("herbs")
+  ok(p:IsShown() and p.error:GetText():find("already"), p.error:GetText())
+''',
+"a right-click on a row has its lists and groups": r'''
+  login(seed(MARKET))
+  cmd("group Herbs")
+  cmd("")
+  rowOf("Dreamfoil"):Click("RightButton")
+  ok(menu() == "Dreamfoil\nFavourite\nWatch\nGroups\nAdd to Herbs\nNew group with this...", menu())
+  pick("Add to Herbs")
+  ok(TuppenceDB.groups[1].items[13463] == true, "added")
+  rowOf("Dreamfoil"):Click("RightButton")
+  pick("Favourite")
+  rowOf("Dreamfoil"):Click("RightButton")
+  pick("Watch")
+  ok(rowOf("Dreamfoil").star.on and rowOf("Dreamfoil").eye.on, "both marks")
+  rowOf("Dreamfoil"):Click("RightButton")
+  ok(menu() == "Dreamfoil\nNo longer a favourite\nStop watching\nGroups\nTake off Herbs\nNew group with this...", menu())
+  pick("Take off Herbs")
+  ok(TuppenceDB.groups[1].items[13463] == nil, "taken off")
+  rowOf("Runecloth"):Click("RightButton")
+  pick("New group with this...")
+  TuppencePrompt.box:Enter("Cloth to flip")
+  ok(TuppenceDB.groups[2].name == "Cloth to flip" and TuppenceDB.groups[2].items[14047] == true, "made with the item in it")
+  rowOf("Runecloth"):Click()
+  ok(menu() == "", "a left click opens nothing")
+''',
+"a right-click on a group deletes it": r'''
+  login(seed(MARKET))
+  cmd("group Herbs " .. link(13463))
+  cmd("")
+  sideRow("Herbs"):Click("RightButton")
+  ok(menu() == "Herbs\nDelete this group", menu())
+  pick("Delete this group")
+  ok(#TuppenceDB.groups == 0 and not side():find("Herbs", 1, true), side())
+''',
+"after a scan, chat says which watched prices changed at that house": r'''
+  login(seed({ H = { [14047] = 420, [12359] = 6100, [2589] = 20, ago = 3600 }, A = { [13463] = 4500, ago = 3600 } }))
+  for _, id in ipairs({ 14047, 12359, 2589, 13463, 4338 }) do cmd("watch " .. id) end
+  openAH("org", { lot(14047, 1, 390), lot(2589, 1, 20), lot(13463, 1, 3000) })
+  local o = scan()
+  o = printed()
+  ok(o:find("watch list, Horde: 3 prices changed", 1, true), o)
+  ok(o:find("Runecloth: 4s 20c to 3s 90c (-7%)", 1, true), o)
+  ok(o:find("Thorium Bar: no longer on sale (it was 61s)", 1, true), o)
+  ok(o:find("Dreamfoil: on sale now, at 30s", 1, true), "its Alliance price is another house's business: " .. o)
+  ok(not o:find("Linen Cloth", 1, true) and not o:find("Mageweave", 1, true), "an unchanged price and an item never there aren't said: " .. o)
+  out = {}
+  scan()
+  ok(printed():find("watch list: nothing changed at the Horde house", 1, true), printed())
+''',
+"the watch report says nothing for a house's first scan, or an empty list": r'''
+  login(seed({ A = { [14047] = 375 } }))
+  cmd("watch 14047")
+  openAH("org", { lot(14047, 1, 390) })
+  scan()
+  ok(not printed():find("watch list", 1, true), "nothing to compare with: " .. printed())
+  ok(printed():find("scan done", 1, true) and not printed():find("went wrong", 1, true), printed())
+  cmd("watch 14047")
+  auctions = { lot(14047, 1, 100) }
+  allAt = 0
+  out = {}
+  scan()
+  ok(not printed():find("watch list", 1, true), "and nothing is watched now: " .. printed())
+''',
+"a long watch report stops at ten lines": r'''
+  local h, lots = {}, {}
+  for i = 1, 14 do
+    item(7000 + i, format("Watched %02d", i))
+    h[7000 + i] = 100
+    lots[i] = lot(7000 + i, 1, 200)
+  end
+  login(seed({ H = h }))
+  for i = 1, 14 do cmd("watch " .. (7000 + i)) end
+  openAH("org", lots)
+  scan()
+  local o = printed()
+  ok(o:find("14 prices changed", 1, true) and o:find("Watched 01: 1s to 2s (+100%)", 1, true), o)
+  ok(o:find("Watched 10", 1, true) and not o:find("Watched 11", 1, true) and o:find("and 4 more", 1, true), o)
+''',
+"the list on the left scrolls when it is long": r'''
+  CLASSES[20] = { "Zoo", {} }
+  local h, a = {}, {}
+  for i = 1, 30 do
+    CLASSES[20][2][i] = format("Beast %02d", i)
+    item(5000 + i, "Animal " .. i, 1, true, 20, i)
+    h[5000 + i], a[5000 + i] = 100, 200
+  end
+  login(seed({ H = h, A = a }))
+  cmd("")
+  sideRow("Zoo"):Click()
+  local s = TuppenceWindow.side
+  ok(side():find("Beast 01", 1, true) and not side():find("Beast 30", 1, true), "a windowful")
+  s.frame:Wheel(-1)
+  ok(not side():find("Everything", 1, true), "moved down")
+  for _ = 1, 20 do s.frame:Wheel(-1) end
+  ok(side():find("Beast 30", 1, true), "to the end, and no further: " .. side())
+  s.bar:SetValue(0)
+  ok(side():find("Everything", 1, true), "and its bar moves it too")
+''',
+
+# ---- 0.2.0: help ----
+"/tuppence help filters lists the filter words": r'''
+  login(nil)
+  local o = cmd("help filters")
+  for _, w in ipairs({ "qty<500", "price<", "spread>", "25%", "@horde", "@all", "rare", "houses>=2", "fav", "watch", "herb", "armor/cloth", "-herb", "not " }) do
+    ok(o:find(w, 1, true), "help filters has " .. w .. ": " .. o)
+  end
+  for line in (o .. "\n"):gmatch("(.-)\n") do ok(#line <= 255, "a chat line fits: " .. #line) end
+  o = cmd("help")
+  for _, w in ipairs({ "filter", "fav", "watch", "group", "ungroup", "groups", "help filters" }) do
+    ok(o:find("/tuppence " .. w, 1, true), "help lists " .. w .. ": " .. o)
+  end
+  for line in (o .. "\n"):gmatch("(.-)\n") do ok(#line <= 255, "a chat line fits: " .. #line) end
 ''',
 
 # ---- commands and settings ----

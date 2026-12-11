@@ -1,5 +1,18 @@
 # Tuppence changelog
 
+## 0.2.0 (2026-12-11)
+
+- The price window has a list on its left: Everything, Favourites, Watch list, your own groups, and the game's categories for what you have scanned. Click one to see only that. Ctrl-click adds another, and Shift-click shows everything but that one.
+- Filters: the "+ Filter" button adds a quality, a house the item must have a price at, a price range, a spread in coin or in percent, or a quantity on sale. Price and quantity can be for one house, any house, or (quantity only) all houses added up.
+- Each filter in use shows as a chip above the list. Click a chip to turn it round ("not Herb"), or its x to take it off. "Clear all" takes them all off.
+- Filters can be typed too. Type them in the search box and press Enter: `qty<500 spread>25% -herb` lists items with fewer than 500 on sale and a spread over 25%, leaving out herbs. `/tuppence help filters` lists the words, and `/tuppence filter` takes the same ones.
+- The old tick box for "priced at two houses or more" is now a chip that is on to start with.
+- Favourites and a watch list: click the star or the circle at the left of a row, or right-click the row. After a scan, chat says which watched items changed price at that house, from what to what, and which are no longer on sale.
+- Your own groups: right-click a row to put the item in a group or start a new one, then pick the group in the list on the left. `/tuppence group`, `ungroup` and `groups` do the same from chat.
+- The Saved button keeps the filters in use under a name and brings them back later. They are kept for your whole account.
+- Scans now count how many of each item are on sale. Tooltip lines show it: Horde 4s 20c x501 (2 hours ago). A house scanned before this version has no amounts until it is scanned again, and until then a quantity filter leaves its items out.
+- On Classic Era the game has no Herb or Cloth sub-categories under Trade Goods, so `-herb` works there only once you make a group called Herb. On Forever the game has them.
+
 ## 0.1.1 (2026-12-10)
 
 - A recipe's tooltip now shows the recipe's own price. On Forever it showed the price of the thing the recipe makes.

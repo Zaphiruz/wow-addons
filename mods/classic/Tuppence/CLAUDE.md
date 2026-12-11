@@ -31,6 +31,49 @@ only the latest scan of each market, a line per market on item tooltips
   Classic Era's map numbers, the place's English name, and "no faction
   means goblin" only once a faction has been seen from an auctioneer.
 
+## Lists and filters (0.2.0)
+
+Agreed with the player on 10 Dec 2026: the game's categories at least, the
+player's own groups, favourites, a watch list that reports after a scan,
+filters on quality, price, spread, quantity and category, any of them
+turned round ("not"), by buttons and by typing, and saved sets of filters.
+
+- A filter is a small record in `TuppenceDB.window.filters`:
+  `{k="cat",class,sub}`, `{k="list",list="fav"|"watch"|"g:<group>"}`,
+  `{k="house",m}`, `{k="name",text}`, or
+  `{k="num",f="qty|price|spread|pct|houses|quality",op,v,v2,at}` where `op`
+  is `<`, `<=`, `>`, `>=`, `=` or `range` and `at` is `any`, `H`, `A`, `S`
+  or `sum` (quantity only). `no = true` turns any of them round.
+  `Filters.clean` drops whatever isn't one of these, so a saved filter a
+  later version doesn't know is lost quietly, not an error.
+- Filters of different kinds must all hold. Two categories, two lists or two
+  qualities mean either. A "not" always holds on its own.
+- Typed words go through `Filters.apply`, which returns the words that
+  weren't filters (they stay in the search box as a name search) and a line
+  for each word it couldn't read. A category or group is matched by its
+  name in lower case, letters and digits only, with a final "s" dropped, so
+  "herbs", "Herb" and "trade goods" all work.
+- "spread>.25" and "spread>25%" are the same: a spread of 1 or less with no
+  coin letters is taken as a share. "spread>5s" is in coin.
+- Categories come from `GetItemInfoInstant` (class and sub-class numbers,
+  asked once per item number) and their names from `GetItemClassInfo` and
+  `GetItemSubClassInfo`. Classic Era's Trade Goods have no sub-categories
+  (Blizzard's auction code says they came with TBC), so "herb" is not a
+  category there; Forever has them. The left list shows only categories
+  that scanned items are in.
+- Quantity: a scan saves `q` beside `p`. On Classic Era every lot of an item
+  counts, with or without a buyout, but only items that have a price are
+  kept. On Forever it is the browse result's `totalQuantity`, added up over
+  the lines of one item.
+- The watch report compares the market's prices before and after the scan,
+  so a house's first scan reports nothing. It stops at 10 lines.
+- The menu (`TuppenceMenu`), the number form (`TuppenceEditor`) and the name
+  form (`TuppencePrompt`) are Tuppence's own frames, made the first time
+  they are wanted. Escape shuts each, and so does hiding the window.
+- An error while a scan finishes (after its prices are saved) used to pass
+  without a word, because the step runs under `pcall`. It now says
+  "something went wrong as the scan finished".
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
@@ -66,17 +109,29 @@ zone and what Tuppence made of them when an auction window opens.
   the middle of the tooltip), isn't known.
 - `GetRealmName()` is blank on Forever (Hopscotch found that), so all of
   Forever's prices are under the key `forever|`.
+- Nothing of 0.2.0 has been seen in game: how the left list, the chips, the
+  menu and the two forms look, whether the menu's click-catcher sits right
+  above the window, the star and circle textures (the raid markers), and
+  whether `GetItemInfoInstant` answers for an item the game hasn't loaded
+  (an item without a category is in no category, and a later look at the
+  window doesn't ask again until `/reload`).
 
 ## Saved data
 
 `TuppenceDB.realms["<era or forever>|<realm>"]` holds `names` (item to
 quality digit + name) and one entry per scanned market: `at`, `n` (lots
-seen) and `p` (item to copper for one). An item is its number, or
-`"number:suffix"` for a random suffix. A scan collects into its own table
-and replaces the market's entry only when it finishes.
+seen), `p` (item to copper for one) and, since 0.2.0, `q` (item to how many
+on sale). An item is its number, or `"number:suffix"` for a random suffix.
+A scan collects into its own table and replaces the market's entry only
+when it finishes.
+
+For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
+`true`), `groups` (a list of `{ name, items }`), `sets` (a list of
+`{ name, filters }`) and `window.filters`. Loading 0.1's data turns its
+`window.both` tick box into the "two houses or more" filter.
 
 ## Tests
 
 `mods/classic/tests/tuppence/run_tests.py` has a fake auction house for
 each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
-were all caught.
+were all caught, and 105 of 0.2.0's.

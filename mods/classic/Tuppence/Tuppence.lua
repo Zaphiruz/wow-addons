@@ -11,6 +11,9 @@ local window              -- the price window, made the first time it is opened
 local scanButton          -- our button on the game's auction window
 -- Set further down, called from above.
 local refreshWindow, updateButton, onItemInfo
+-- Filled in further down: the player's lists, the window's filters, and
+-- every priced item as the window lists it.
+local Lists, Filters, Data = {}, {}, {}
 
 local MARKETS = { "H", "A", "S" }
 local LABEL = { H = "Horde", A = "Alliance", S = "Shared" }
@@ -107,21 +110,49 @@ end
 --
 -- TuppenceDB.realms["<game>|<realm>"] = {
 --   names = { [item] = "<quality digit><name>" },
---   H = { at = <when scanned>, n = <lots seen>, p = { [item] = <copper for one> } },
+--   H = { at = <when scanned>, n = <lots seen>, p = { [item] = <copper for one> },
+--         q = { [item] = <how many on sale> } },
 --   A = ..., S = ...,
 -- }
 -- A market that was never scanned has no entry. One scan replaces a
--- market's whole entry.
+-- market's whole entry. Scans before 0.2.0 counted nothing, so theirs has
+-- no q. The lists, the filters in use and the saved sets of filters are
+-- for the whole account: see Lists and Filters.
 ---------------------------------------------------------------------------
 local function tidy()
-  db.v = 1
+  db.v = 2
   db.debug = db.debug == true
   if db.tip ~= false then db.tip = true end
   if type(db.oldDays) ~= "number" or db.oldDays < 1 or db.oldDays > 60 then db.oldDays = 3 end
   db.oldDays = math.floor(db.oldDays)
   if type(db.window) ~= "table" then db.window = {} end
   if type(db.window.sort) ~= "table" then db.window.sort = {} end
-  if db.window.both ~= false then db.window.both = true end
+  -- Up to 0.1.1 the window had one tick box, for items priced at two houses
+  -- or more. That is a filter now.
+  if type(db.window.filters) ~= "table" then
+    db.window.filters = db.window.both == false and {} or { { k = "num", f = "houses", op = ">=", v = 2 } }
+  end
+  db.window.both = nil
+  db.window.filters = Filters.clean(db.window.filters)
+  for _, list in ipairs({ "fav", "watch" }) do
+    if type(db[list]) ~= "table" then db[list] = {} end
+    for key, on in pairs(db[list]) do
+      if on ~= true then db[list][key] = nil end
+    end
+  end
+  local groups, sets = {}, {}
+  for _, g in ipairs(type(db.groups) == "table" and db.groups or {}) do
+    if type(g) == "table" and type(g.name) == "string" and g.name ~= "" and type(g.items) == "table" then
+      groups[#groups + 1] = g
+    end
+  end
+  db.groups = groups
+  for _, set in ipairs(type(db.sets) == "table" and db.sets or {}) do
+    if type(set) == "table" and type(set.name) == "string" and set.name ~= "" then
+      sets[#sets + 1] = { name = set.name, filters = Filters.clean(set.filters) }
+    end
+  end
+  db.sets = sets
   if type(db.places) ~= "table" then db.places = {} end
   for key, market in pairs(db.places) do
     if not LABEL[market] then db.places[key] = nil end
@@ -137,11 +168,129 @@ local function tidy()
         local s = r[m]
         if type(s) ~= "table" or type(s.p) ~= "table" or type(s.at) ~= "number" then
           r[m] = nil
-        elseif type(s.n) ~= "number" then
-          s.n = 0
+        else
+          if type(s.n) ~= "number" then s.n = 0 end
+          if type(s.q) ~= "table" then s.q = nil end
         end
       end
     end
+  end
+end
+
+---------------------------------------------------------------------------
+-- Lists: favourites, the watch list and the player's own groups
+--
+-- Kept for the whole account: db.fav and db.watch are { [item] = true }, and
+-- db.groups is { { name = "Alchemy mats", items = { [item] = true } }, ... }.
+-- A list is named "fav", "watch" or "g:" and a group's name.
+---------------------------------------------------------------------------
+do
+  local MOST = 10           -- lines of a watch report before "and N more"
+
+  -- A group by its name, in any case, and where it is in db.groups.
+  function Lists.group(name)
+    local lower = tostring(name):lower()
+    for i, g in ipairs(db.groups) do
+      if g.name:lower() == lower then return g, i end
+    end
+  end
+
+  function Lists.items(list)
+    if list == "fav" then return db.fav end
+    if list == "watch" then return db.watch end
+    local g = type(list) == "string" and list:sub(1, 2) == "g:" and Lists.group(list:sub(3))
+    return g and g.items or nil
+  end
+
+  function Lists.has(list, key)
+    local items = Lists.items(list)
+    return items ~= nil and items[key] == true
+  end
+
+  function Lists.label(list)
+    if list == "fav" then return "Favourites" end
+    if list == "watch" then return "Watch list" end
+    local g = Lists.group(list:sub(3))
+    return g and g.name or list:sub(3)
+  end
+
+  -- Puts the item on the list or takes it off. True when it is on it now.
+  function Lists.toggle(list, key)
+    local items = Lists.items(list)
+    if not items then return nil end
+    if items[key] then
+      items[key] = nil
+      return false
+    end
+    items[key] = true
+    return true
+  end
+
+  -- Why a name won't do for a group or a saved set of filters, or nil.
+  function Lists.badName(name, what)
+    if name == "" then return format("a %s needs a name.", what) end
+    if #name > 30 then return format("a %s's name can be 30 letters at most.", what) end
+    if name:find("[|\"]") then return format("a %s's name can't have quotes or | in it.", what) end
+  end
+
+  -- The new group, or nil and why not.
+  function Lists.newGroup(name)
+    name = strtrim(tostring(name or ""))
+    local bad = Lists.badName(name, "group")
+    if bad then return nil, bad end
+    local there = Lists.group(name)
+    if there then return nil, format("there is already a group called %s.", there.name) end
+    local g = { name = name, items = {} }
+    tinsert(db.groups, g)
+    return g
+  end
+
+  -- Deletes a group, and the filters in use that pick it.
+  function Lists.dropGroup(name)
+    local g, i = Lists.group(name)
+    if not g then return nil end
+    tremove(db.groups, i)
+    local list, kept = "g:" .. g.name:lower(), {}
+    for _, f in ipairs(db.window.filters) do
+      if not (f.k == "list" and f.list:lower() == list) then kept[#kept + 1] = f end
+    end
+    db.window.filters = kept
+    return g
+  end
+
+  function Lists.nameOf(key)
+    local saved = here.names[key]
+    if saved then return saved:sub(2) end
+    return str((itemInfo(itemString(key)))) or ("item " .. tostring(key))
+  end
+
+  -- After a scan: the watched items whose price at that house changed. old
+  -- is the house's prices before the scan (nil for its first), new after.
+  function Lists.report(market, old, new)
+    if not old or next(db.watch) == nil then return end
+    local lines = {}
+    for key in pairs(db.watch) do
+      local was, is = old[key], new[key]
+      if was ~= is then
+        local name = Lists.nameOf(key)
+        if was and is then
+          lines[#lines + 1] = format("%s: %s to %s (%+d%%)", name, coins(was), coins(is),
+                                     math.floor((is - was) / was * 100 + 0.5))
+        elseif is then
+          lines[#lines + 1] = format("%s: on sale now, at %s", name, coins(is))
+        else
+          lines[#lines + 1] = format("%s: no longer on sale (it was %s)", name, coins(was))
+        end
+      end
+    end
+    if #lines == 0 then
+      say("watch list: nothing changed at the %s house.", LABEL[market])
+      return
+    end
+    table.sort(lines)
+    say("watch list, %s: %s changed.", LABEL[market], plural(#lines, "price", "prices"))
+    for i = 1, math.min(#lines, MOST) do say("  %s", lines[i]) end
+    if #lines > MOST then say("  and %d more.", #lines - MOST) end
   end
 end
 
@@ -319,15 +468,18 @@ do
   local function finishScan()
     local s = scan
     scan = nil
-    here[s.market] = { at = time(), n = s.lots, p = s.prices }
-    local items = 0
+    local before = here[s.market]
+    local items, counted = 0, {}
     for key in pairs(s.prices) do
       items = items + 1
+      counted[key] = s.qty[key]
       if s.names[key] then here.names[key] = s.names[key] end
     end
+    here[s.market] = { at = time(), n = s.lots, p = s.prices, q = counted }
     say("%s scan done: %s priced, from %s on sale.", LABEL[s.market], plural(items, "item", "items"),
         plural(s.lots, "lot", "lots"))
     dbg("that took %d seconds (%s).", GetTime() - s.started, s.mode or "?")
+    Lists.report(s.market, before and before.p, s.prices)
     updateButton()
     if refreshWindow then refreshWindow() end
   end
@@ -344,10 +496,16 @@ do
   local function readLots(s, first, last)
     for i = first, last do
       local name, _, count, quality, _, _, _, _, _, buyout, _, _, _, _, _, _, id = GetAuctionItemInfo("list", i)
-      if type(id) == "number" and type(buyout) == "number" and buyout > 0 then
+      if type(id) == "number" then
         if type(count) ~= "number" or count < 1 then count = 1 end
         local _, suffix = itemOf(GetAuctionItemLink("list", i))
-        add(s, id, suffix or 0, math.floor(buyout / count), str(name), quality)
+        -- Every lot counts towards how many are on sale; only one with a
+        -- buyout has a price.
+        local key = keyOf(id, suffix or 0)
+        s.qty[key] = (s.qty[key] or 0) + count
+        if type(buyout) == "number" and buyout > 0 then
+          add(s, id, suffix or 0, math.floor(buyout / count), str(name), quality)
+        end
       end
     end
   end
@@ -431,7 +589,10 @@ do
         local name, quality
         local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
         if type(info) == "table" then name, quality = str(info.itemName), info.quality end
-        add(s, id, num(key.itemSuffix) or 0, unit, name, quality)
+        local suffix = num(key.itemSuffix) or 0
+        add(s, id, suffix, unit, name, quality)
+        local ours = keyOf(id, suffix)
+        s.qty[ours] = (s.qty[ours] or 0) + (num(r.totalQuantity) or 0)
         s.lots = s.lots + (num(r.totalQuantity) or 0)
         s.count = s.count + 1
       end
@@ -460,7 +621,7 @@ do
 
   function onBrowseUpdated()
     if not scan or scan.state ~= "wait" or game ~= "forever" then return end
-    scan.prices, scan.names, scan.lots, scan.count = {}, {}, 0, 0   -- the list starts over
+    scan.prices, scan.names, scan.qty, scan.lots, scan.count = {}, {}, {}, 0, 0   -- the list starts over
     addResults(scan, C_AuctionHouse.GetBrowseResults())
     dbg("the browse list arrived: %d items so far.", scan.count)
     -- A request for more that is still on its way stays asked for.
@@ -485,7 +646,11 @@ do
     end
     if not worked then
       dbg("the scan broke: %s", tostring(err))
-      if scan == s then stopScan("something went wrong (switch on /tuppence debug and try again to see what)") end
+      if scan == s then
+        stopScan("something went wrong (switch on /tuppence debug and try again to see what)")
+      else   -- it broke while finishing: the prices are saved, what follows a scan may not have happened
+        say("something went wrong as the scan finished (switch on /tuppence debug and scan again to see what).")
+      end
     end
     if scan then updateButton() end
   end
@@ -508,7 +673,8 @@ do
     end
     local now = GetTime()
     scan = { market = market, state = "send", started = now, sentAt = now, heardAt = now, gotAt = now, askedAt = now,
-             got = false, asked = false, prices = {}, names = {}, lots = 0, count = 0, index = 1, total = 0, page = 0 }
+             got = false, asked = false, prices = {}, names = {}, qty = {}, lots = 0, count = 0, index = 1,
+             total = 0, page = 0 }
     say("scanning the %s auction house. Keep its window open.", LABEL[market])
     step()
     if scan and not ticking then
@@ -551,8 +717,9 @@ end
 ---------------------------------------------------------------------------
 -- Tooltips
 --
--- An item's tooltip gets a line per market that has a price for it. Each
--- tooltip gets the lines once until it's cleared.
+-- An item's tooltip gets a line per market that has a price for it, with
+-- how many were on sale when the scan counted them. Each tooltip gets the
+-- lines once until it's cleared.
 ---------------------------------------------------------------------------
 local hookTooltips
 
@@ -585,10 +752,12 @@ do
       local p = s and s.p[key]
       if p then
         local age = "(" .. ago(now - s.at) .. ")"
+        local q = s.q and num(s.q[key])
+        local many = q and ("  x" .. commas(q)) or ""
         if isOld(s.at) then
-          tip:AddDoubleLine(GREY .. LABEL[m] .. "|r", GREY .. coins(p, true) .. "  " .. age .. "|r")
+          tip:AddDoubleLine(GREY .. LABEL[m] .. "|r", GREY .. coins(p, true) .. many .. "  " .. age .. "|r")
         else
-          tip:AddDoubleLine(COLOR[m] .. LABEL[m] .. "|r", coins(p) .. "  " .. GREY .. age .. "|r")
+          tip:AddDoubleLine(COLOR[m] .. LABEL[m] .. "|r", coins(p) .. many .. "  " .. GREY .. age .. "|r")
         end
       end
     end
@@ -661,25 +830,580 @@ local function setOldDays(days, quiet)
 end
 
 ---------------------------------------------------------------------------
+-- Every priced item on this realm, as the window and the filters see it
+--
+-- Built once and kept until something changes (Data.changed). An item has
+-- its prices and quantities by market, its lowest and highest price, the
+-- spread between them, and its kind: the game's own category and
+-- sub-category, which both games give at once for any item
+-- (GetItemInfoInstant). Classic Era's trade goods have no sub-categories
+-- like Herb or Cloth; Forever's do.
+---------------------------------------------------------------------------
+do
+  local NOTHING = {}
+  local kinds = {}                      -- item number -> { class =, sub = }, or false
+  local classNames, subNames = {}, {}   -- as the game named them
+  local base, total, unnamed, cats
+
+  local function kindOf(id)
+    local k = kinds[id]
+    if k == nil then
+      k = false
+      local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+      if type(instant) == "function" then
+        local worked, _, className, subName, _, _, class, sub = pcall(instant, id)
+        class = worked and num(class)
+        if class then
+          sub = num(sub) or 0
+          k = { class = class, sub = sub }
+          classNames[class] = classNames[class] or str(className)
+          subNames[class] = subNames[class] or {}
+          subNames[class][sub] = subNames[class][sub] or str(subName)
+        end
+      end
+      kinds[id] = k
+    end
+    return k or nil
+  end
+
+  local function asked(name, ...)
+    local fn = (C_Item and C_Item[name]) or _G[name]
+    if type(fn) ~= "function" then return end
+    local worked, text = pcall(fn, ...)
+    return worked and str(text) or nil
+  end
+
+  -- A category's name, or a sub-category's when sub is given.
+  function Data.catName(class, sub)
+    if sub == nil then
+      return classNames[class] or asked("GetItemClassInfo", class) or ("Category " .. class)
+    end
+    return (subNames[class] and subNames[class][sub]) or asked("GetItemSubClassInfo", class, sub)
+           or ("Kind " .. class .. "." .. sub)
+  end
+
+  function Data.changed() base = nil end
+
+  -- The items, how many there are, the ones the saved data has no name for,
+  -- and the categories they fall in: { [class] = { [sub] = true } }.
+  function Data.base()
+    if base then return base, total, unnamed, cats end
+    base, total, unnamed, cats = {}, 0, {}, {}
+    local seen = {}
+    for _, market in ipairs(MARKETS) do
+      for key in pairs(here[market] and here[market].p or NOTHING) do
+        if not seen[key] then
+          seen[key] = true
+          total = total + 1
+          local saved, name, quality = here.names[key]
+          if saved then
+            quality, name = tonumber(saved:sub(1, 1)), saved:sub(2)
+          else
+            name = "Item " .. tostring(key)
+            unnamed[#unnamed + 1] = key
+          end
+          local rec = { key = key, tie = tostring(key), name = name, lower = name:lower(), quality = quality,
+                        price = {}, qty = {}, n = 0 }
+          for _, m in ipairs(MARKETS) do
+            local s = here[m]
+            local p = s and s.p[key]
+            if p then
+              rec.price[m] = p
+              rec.qty[m] = s.q and num(s.q[key]) or nil
+              rec.n = rec.n + 1
+              if not rec.low or p < rec.low then rec.low = p end
+              if not rec.high or p > rec.high then rec.high = p end
+            end
+          end
+          if rec.n >= 2 then
+            rec.spread = rec.high - rec.low
+            rec.pct = math.floor(rec.spread / rec.low * 100 + 0.5)
+          end
+          rec.kind = kindOf((splitKey(key)))
+          if rec.kind then
+            cats[rec.kind.class] = cats[rec.kind.class] or {}
+            cats[rec.kind.class][rec.kind.sub] = true
+          end
+          base[#base + 1] = rec
+        end
+      end
+    end
+    return base, total, unnamed, cats
+  end
+end
+
+---------------------------------------------------------------------------
+-- Filters
+--
+-- The filters in use are db.window.filters, a list of plain records:
+--   { k = "cat", class = 7, sub = 9 }        a category, or one of its kinds
+--   { k = "list", list = "fav" }             a list: fav, watch or g:<group>
+--   { k = "house", m = "H" }                 has a price at that house
+--   { k = "name", text = "cloth" }           the name has those letters
+--   { k = "num", f = "qty", op = "<", v = 500, at = "any" }
+--     f is qty, price, spread (copper), pct (spread in percent), houses or
+--     quality; op is <, <=, >, >=, = or range (v to v2); at, for qty and
+--     price, is any, H, A, S or sum (qty only: all houses added up).
+-- no = true turns any of them round. An item is listed when every filter
+-- holds, except that categories, lists and "is this quality" filters are
+-- each one "either of these".
+---------------------------------------------------------------------------
+do
+  local QUALITY = { [0] = "Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary" }
+  local QUALITY_WORDS = { poor = 0, grey = 0, gray = 0, common = 1, white = 1, uncommon = 2, green = 2, rare = 3,
+                          blue = 3, epic = 4, purple = 4, legendary = 5, orange = 5 }
+  local FIELDS = { qty = "qty", quantity = "qty", amount = "qty", price = "price", spread = "spread",
+                   delta = "spread", houses = "houses", quality = "quality", q = "quality" }
+  local FIELD_LABEL = { qty = "Qty", price = "Price", spread = "Spread", pct = "Spread", houses = "Houses",
+                        quality = "Quality" }
+  local AT_WORDS = { any = "any", horde = "H", alliance = "A", shared = "S", neutral = "S", goblin = "S",
+                     all = "sum", total = "sum" }
+  local AT_LABEL = { any = "", H = " at Horde", A = " at Alliance", S = " at Shared", sum = " in all" }
+  local LIST_WORDS = { fav = "fav", favs = "fav", favourite = "fav", favourites = "fav", favorite = "fav",
+                       favorites = "fav", watch = "watch", watched = "watch", watchlist = "watch" }
+  local OPS = {
+    ["<"] = function(a, b) return a < b end, ["<="] = function(a, b) return a <= b end,
+    [">"] = function(a, b) return a > b end, [">="] = function(a, b) return a >= b end,
+    ["="] = function(a, b) return a == b end,
+  }
+  Filters.QUALITY = QUALITY
+
+  -- A saved record made sound, or nil for one that makes no sense.
+  local function clean(f)
+    if type(f) ~= "table" then return end
+    local no = f.no == true or nil
+    if f.k == "cat" and type(f.class) == "number" and (f.sub == nil or type(f.sub) == "number") then
+      return { k = "cat", class = f.class, sub = f.sub, no = no }
+    elseif f.k == "list" and type(f.list) == "string" and (f.list == "fav" or f.list == "watch" or f.list:find("^g:.")) then
+      return { k = "list", list = f.list, no = no }
+    elseif f.k == "house" and type(f.m) == "string" and LABEL[f.m] then
+      return { k = "house", m = f.m, no = no }
+    elseif f.k == "name" and type(f.text) == "string" and f.text ~= "" then
+      return { k = "name", text = f.text:lower(), no = no }
+    elseif f.k == "num" and type(f.f) == "string" and FIELD_LABEL[f.f] and type(f.v) == "number"
+           and type(f.op) == "string" and (OPS[f.op] or (f.op == "range" and type(f.v2) == "number")) then
+      local at
+      if f.f == "qty" or f.f == "price" then
+        at = f.at
+        if type(at) ~= "string" or not AT_LABEL[at] or (at == "sum" and f.f ~= "qty") then at = "any" end
+      end
+      return { k = "num", f = f.f, op = f.op, v = f.v, v2 = f.op == "range" and f.v2 or nil, at = at, no = no }
+    end
+  end
+
+  function Filters.clean(list)
+    local sound = {}
+    for _, f in ipairs(type(list) == "table" and list or {}) do
+      sound[#sound + 1] = clean(f)
+    end
+    return sound
+  end
+
+  -- What a filter tests, whichever way round it is.
+  function Filters.id(f)
+    if f.k == "cat" then return "cat:" .. f.class .. ":" .. tostring(f.sub) end
+    if f.k == "list" then return "list:" .. f.list:lower() end
+    if f.k == "house" then return "house:" .. f.m end
+    if f.k == "name" then return "name:" .. f.text end
+    return table.concat({ "num", f.f, f.at or "", f.op, f.v, f.v2 or "" }, ":")
+  end
+
+  local function amount(field, v)
+    if field == "price" or field == "spread" then return coins(v, true) end
+    if field == "pct" then return tostring(v) .. "%" end
+    if field == "quality" then return QUALITY[v] or tostring(v) end
+    return commas(v)
+  end
+
+  -- A filter as its chip reads.
+  function Filters.label(f)
+    local text
+    if f.k == "cat" then
+      text = Data.catName(f.class, f.sub)
+    elseif f.k == "list" then
+      text = Lists.label(f.list)
+    elseif f.k == "house" then
+      text = "At " .. LABEL[f.m]
+    elseif f.k == "name" then
+      text = '"' .. f.text .. '"'
+    elseif f.f == "houses" and f.op == ">=" and f.v == 2 then
+      text = "Two houses or more"
+    elseif f.f == "quality" and f.op == "=" then
+      text = amount("quality", f.v)
+    elseif f.op == "range" then
+      text = format("%s%s %s to %s", FIELD_LABEL[f.f], AT_LABEL[f.at or "any"], amount(f.f, f.v), amount(f.f, f.v2))
+    else
+      text = format("%s%s %s %s", FIELD_LABEL[f.f], AT_LABEL[f.at or "any"], f.op, amount(f.f, f.v))
+    end
+    return (f.no and "not " or "") .. text
+  end
+
+  local function holds(f, x)
+    if x == nil then return false end
+    if f.op == "range" then return x >= f.v and x <= f.v2 end
+    return OPS[f.op](x, f.v)
+  end
+
+  -- Whether a filter picks an item, before its "not".
+  local function test(f, rec)
+    local k = f.k
+    if k == "cat" then
+      local kind = rec.kind
+      return kind ~= nil and kind.class == f.class and (f.sub == nil or kind.sub == f.sub)
+    elseif k == "list" then
+      return Lists.has(f.list, rec.key)
+    elseif k == "house" then
+      return rec.price[f.m] ~= nil
+    elseif k == "name" then
+      return rec.lower:find(f.text, 1, true) ~= nil
+    end
+    local field = f.f
+    if field == "houses" then return holds(f, rec.n) end
+    if field ~= "qty" and field ~= "price" then return holds(f, rec[field]) end
+    local values, at = field == "qty" and rec.qty or rec.price, f.at or "any"
+    if at == "sum" then
+      local sum
+      for _, m in ipairs(MARKETS) do
+        if values[m] then sum = (sum or 0) + values[m] end
+      end
+      return holds(f, sum)
+    elseif at == "any" then
+      for _, m in ipairs(MARKETS) do
+        if holds(f, values[m]) then return true end
+      end
+      return false
+    end
+    return holds(f, values[at])
+  end
+
+  -- A function that says whether an item passes a list of filters.
+  function Filters.compile(list)
+    local must, never, either = {}, {}, {}
+    for _, f in ipairs(list) do
+      if f.no then
+        never[#never + 1] = f
+      else
+        local kind = ((f.k == "cat" or f.k == "list") and f.k)
+                     or (f.k == "num" and f.f == "quality" and f.op == "=" and "quality") or nil
+        if kind then
+          either[kind] = either[kind] or {}
+          tinsert(either[kind], f)
+        else
+          must[#must + 1] = f
+        end
+      end
+    end
+    return function(rec)
+      for i = 1, #never do
+        if test(never[i], rec) then return false end
+      end
+      for i = 1, #must do
+        if not test(must[i], rec) then return false end
+      end
+      for _, group in pairs(either) do
+        local hit = false
+        for i = 1, #group do
+          if test(group[i], rec) then hit = true break end
+        end
+        if not hit then return false end
+      end
+      return true
+    end
+  end
+
+  -- Changing the filters in use --------------------------------------------
+  function Filters.add(f)
+    f = clean(f)
+    if not f then return end
+    local id = Filters.id(f)
+    for i, g in ipairs(db.window.filters) do
+      if Filters.id(g) == id then
+        db.window.filters[i] = f      -- the same test again: this one's "not" wins
+        return
+      end
+    end
+    tinsert(db.window.filters, f)
+  end
+
+  function Filters.dropWhere(unwanted)
+    local kept = {}
+    for _, f in ipairs(db.window.filters) do
+      if not unwanted(f) then kept[#kept + 1] = f end
+    end
+    db.window.filters = kept
+  end
+
+  function Filters.drop(id)
+    Filters.dropWhere(function(f) return Filters.id(f) == id end)
+  end
+
+  -- The filters in use, as one line, or nil for none.
+  function Filters.describe()
+    local parts = {}
+    for _, f in ipairs(db.window.filters) do parts[#parts + 1] = Filters.label(f) end
+    if #parts > 0 then return table.concat(parts, ", ") end
+  end
+
+  -- Typed filters ----------------------------------------------------------
+  -- "1g50s", "2g", "40s 5c" as copper. A number without a coin is nothing.
+  function Filters.copper(text)
+    local s = tostring(text):lower():gsub("%s", "")
+    if s == "" then return nil end
+    local total, pos = 0, 1
+    while pos <= #s do
+      local n, unit, stop = s:match("^(%d+%.?%d*)([gsc])()", pos)
+      if not n then return nil end
+      total = total + tonumber(n) * (unit == "g" and 10000 or unit == "s" and 100 or 1)
+      pos = stop
+    end
+    return math.floor(total + 0.5)
+  end
+
+  function Filters.whole(text)
+    local n = tonumber((tostring(text):gsub(",", "")))
+    if n and n >= 0 and n == math.floor(n) then return n end
+  end
+
+  -- The field a typed value is for and the value, or nil and what is wanted.
+  local function value(field, text)
+    if field == "qty" then
+      local n = Filters.whole(text)
+      if not n then return nil, "a quantity is a whole number, as in qty<500" end
+      return "qty", n
+    elseif field == "price" then
+      local c = Filters.copper(text)
+      if not c then return nil, "a price needs its coins, as in price<2g50s" end
+      return "price", c
+    elseif field == "spread" then
+      local pct = tonumber(text:match("^([%d%.]+)%%$"))
+      if pct then return "pct", pct end
+      local c = Filters.copper(text)
+      if c then return "spread", c end
+      local n = tonumber(text)
+      -- A number with no coin is a share of the price: .25 is a quarter, 25%.
+      if n and n >= 0 then return "pct", n <= 1 and n * 100 or n end
+      return nil, "a spread is coins or a percentage, as in spread>5s or spread>25%"
+    elseif field == "houses" then
+      local n = tonumber(text)
+      if not n or n < 1 or n > 3 or n ~= math.floor(n) then return nil, "houses is 1, 2 or 3, as in houses>=2" end
+      return "houses", n
+    end
+    local n = QUALITY_WORDS[text] or tonumber(text)
+    if not n or not QUALITY[n] then return nil, "a quality is poor, common, uncommon, rare or epic" end
+    return "quality", n
+  end
+
+  -- Letters and digits only, and no plural s: "Trade Goods" and "tradegoods"
+  -- are the same word, and so are "Herb" and "herbs".
+  local function norm(s)
+    s = s:lower():gsub("[^%w]", "")
+    if #s > 3 and s:sub(-1) == "s" then s = s:sub(1, -2) end
+    return s
+  end
+
+  -- The categories a word names, among those of the scanned items.
+  local function categories(word)
+    local classWord, subWord = word:match("^(.-)/(.+)$")
+    local wanted = norm(classWord or word)
+    local found = {}
+    local _, _, _, cats = Data.base()
+    local classes = {}
+    for class in pairs(cats) do classes[#classes + 1] = class end
+    table.sort(classes)
+    for _, class in ipairs(classes) do
+      local isClass = norm(Data.catName(class)) == wanted
+      if subWord then
+        if isClass then
+          for sub in pairs(cats[class]) do
+            if norm(Data.catName(class, sub)) == norm(subWord) then found[#found + 1] = { k = "cat", class = class, sub = sub } end
+          end
+        end
+      elseif isClass then
+        found[#found + 1] = { k = "cat", class = class }
+      else
+        local subs = {}
+        for sub in pairs(cats[class]) do subs[#subs + 1] = sub end
+        table.sort(subs)
+        for _, sub in ipairs(subs) do
+          if norm(Data.catName(class, sub)) == wanted then found[#found + 1] = { k = "cat", class = class, sub = sub } end
+        end
+      end
+    end
+    return found
+  end
+
+  local function groupNamed(word)
+    local g = Lists.group(word)
+    if g then return g end
+    for _, group in ipairs(db.groups) do
+      if norm(group.name) == norm(word) then return group end
+    end
+  end
+
+  -- One typed word as filters. Nothing means it is a word of a name; nil and
+  -- a reason means it looked like a filter and couldn't be read.
+  local function read(word)
+    local lower = word:lower()
+    local prefix, rest = lower:match("^(%a+):(.+)$")
+    if prefix == "name" then
+      return { { k = "name", text = rest } }
+    elseif prefix == "group" then
+      local g = groupNamed(rest)
+      if not g then return nil, format("there is no group called %s", rest) end
+      return { { k = "list", list = "g:" .. g.name } }
+    elseif prefix == "cat" then
+      local found = categories(rest)
+      if #found == 0 then return nil, format("no category called %s among what was scanned", rest) end
+      return found
+    end
+    local field, at, op, text = lower:match("^(%a+)@?(%a*)([<>=]+)(.+)$")
+    local low, high
+    if not field then
+      field, at, low, high = lower:match("^(%a+)@?(%a*):(.-)%-(.+)$")
+      op = "range"
+    end
+    if not field then
+      field, at, text = lower:match("^(%a+)@?(%a*):(.+)$")
+      op = "="
+    end
+    if field then
+      local known = FIELDS[field]
+      if not known then return nil, format("\"%s\" isn't something to filter on", field) end
+      if not OPS[op] and op ~= "range" then return nil, format("\"%s\" isn't a comparison", op) end
+      local f = { k = "num", op = op }
+      if op == "range" then
+        local lowField, highField
+        lowField, f.v = value(known, low)
+        if not lowField then return nil, f.v end
+        highField, f.v2 = value(known, high)
+        if not highField then return nil, f.v2 end
+        if lowField ~= highField then return nil, "both ends of a range are coins, or both a percentage" end
+        if f.v > f.v2 then return nil, "the first number of a range is the larger one" end
+        f.f = lowField
+      else
+        f.f, f.v = value(known, text)
+        if not f.f then return nil, f.v end
+      end
+      if at ~= "" then
+        if known ~= "qty" and known ~= "price" then
+          return nil, format("%s is between houses, so it takes no house", field)
+        end
+        f.at = AT_WORDS[at]
+        if not f.at then return nil, format("%s isn't a house: use horde, alliance, shared, any or all", at) end
+        if f.at == "sum" and known == "price" then return nil, "prices aren't added up: use a house, or any" end
+      end
+      return { f }
+    end
+    if WORDS[lower] then return { { k = "house", m = WORDS[lower] } } end
+    if QUALITY_WORDS[lower] then return { { k = "num", f = "quality", op = "=", v = QUALITY_WORDS[lower] } } end
+    if LIST_WORDS[lower] then return { { k = "list", list = LIST_WORDS[lower] } } end
+    local g = groupNamed(word)
+    if g then return { { k = "list", list = "g:" .. g.name } } end
+    local found = categories(lower)
+    if #found > 0 then return found end
+    return {}
+  end
+
+  -- Splits typed text into words. A leading - or ! is "not"; a word wholly
+  -- in quotes is the letters of a name, whatever it says.
+  local function words(text)
+    local list, i, n = {}, 1, #text
+    while i <= n do
+      local c = text:sub(i, i)
+      if c:find("%s") then
+        i = i + 1
+      else
+        local first, buf, no, literal = i, {}, false, false
+        if c == "-" or c == "!" then
+          no = true
+          i = i + 1
+        end
+        local start = i
+        while i <= n do
+          c = text:sub(i, i)
+          if c == '"' then
+            local close = text:find('"', i + 1, true) or (n + 1)
+            if i == start and (close >= n or text:sub(close + 1, close + 1):find("%s")) then literal = true end
+            buf[#buf + 1] = text:sub(i + 1, close - 1)
+            i = close + 1
+          elseif c:find("%s") then
+            break
+          else
+            buf[#buf + 1] = c
+            i = i + 1
+          end
+        end
+        list[#list + 1] = { text = table.concat(buf), raw = text:sub(first, i - 1), no = no, literal = literal }
+      end
+    end
+    return list
+  end
+
+  -- Adds the filters in typed text to those in use. Returns the words that
+  -- are no filter (they search names), and what couldn't be read.
+  function Filters.apply(text)
+    local left, errors, pendingNot = {}, {}, false
+    local list = words(text)
+    for index, word in ipairs(list) do
+      local no = word.no or pendingNot
+      pendingNot = false
+      if word.text:lower() == "not" and not word.literal and not word.no and index < #list then
+        pendingNot = true
+      elseif word.text == "" then
+        left[#left + 1] = word.raw
+      else
+        local found, why
+        if word.literal then found = {} else found, why = read(word.text) end
+        if not found then
+          errors[#errors + 1] = format("%s: %s.", word.raw, why)
+          left[#left + 1] = word.raw
+        elseif #found == 0 then
+          if no then
+            Filters.add({ k = "name", text = word.text, no = true })
+          else
+            left[#left + 1] = word.raw
+          end
+        else
+          for _, f in ipairs(found) do
+            f.no = no or nil
+            Filters.add(f)
+          end
+        end
+      end
+    end
+    return table.concat(left, " "), errors
+  end
+end
+
+---------------------------------------------------------------------------
 -- The price window (/tuppence)
 --
--- A search box, a box that keeps the list to items priced at two houses or
--- more, and a table: a fixed set of rows moved through with the mouse wheel
--- or its bar, as Hopscotch's window does.
+-- Left: the player's lists and the categories of what was scanned. Top: a
+-- search box, the menus that add filters, and the filters in use as chips.
+-- Right: the table, a fixed set of rows moved through with the mouse wheel
+-- or its bar, as Hopscotch's window does. The menu, the two small forms and
+-- the chips are Tuppence's own frames: the game's dropdown templates differ
+-- between Classic Era and Forever.
 ---------------------------------------------------------------------------
 local toggleWindow
 
 do
   local ROWS, ROW_HEIGHT, LEFT = 16, 20, 14
+  local SIDE_ROWS, SIDE_HEIGHT, SIDE_WIDTH = 18, 18, 170
+  local MARKS = 36                  -- room at the left of a row for its star and its circle
   local WHEEL_STEP = 3              -- rows per notch of the mouse wheel
+  local CHIP_LINES, CHIP_HEIGHT = 2, 22
   local HIGHLIGHT = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
   local ARROW_UP, ARROW_DOWN = "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton-Up",
                                "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
+  -- The raid markers: in both games since the start, and plain to read.
+  local STAR, CIRCLE = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1",
+                       "Interface\\TargetingFrame\\UI-RaidTargetingIcon_2"
   local NOTHING = {}                -- what a row holds when it shows nothing
   local WHITE, GREEN, RED, DIM = { 1, 1, 1 }, { 0.1, 1, 0.1 }, { 1, 0.3, 0.3 }, { 0.5, 0.5, 0.5 }
 
-  -- Left to right. align = "RIGHT" is for prices, and desc = true sorts
-  -- largest first on the first click.
+  -- Left to right, after the marks. align = "RIGHT" is for prices, and
+  -- desc = true sorts largest first on the first click.
   local COLUMNS = {
     { key = "name", label = "Item", width = 220, font = "GameFontHighlight" },
     { key = "H", label = "Horde", width = 84, align = "RIGHT" },
@@ -688,11 +1412,18 @@ do
     { key = "spread", label = "Spread", width = 84, align = "RIGHT", desc = true },
     { key = "pct", label = "%", width = 56, align = "RIGHT", desc = true },
   }
-  local TABLE_WIDTH = 612
-  local WIDTH, HEIGHT = TABLE_WIDTH + 2 * LEFT + 22, 110 + ROWS * ROW_HEIGHT + 34
+  local TABLE_WIDTH = MARKS + 612
+  local TABLE_X = LEFT + SIDE_WIDTH + 10
+  local WIDTH = TABLE_X + TABLE_WIDTH + 22 + LEFT
+  local TOP = -134                  -- where the headings are
+  local HEIGHT = -TOP + 20 + ROWS * ROW_HEIGHT + 34
+  local CHIP_ROOM = WIDTH - 2 * LEFT - 70   -- "+3 more" sits at the right of the chips
 
   local t = { items = {}, offset = 0, syncing = false, headers = {}, rows = {} }
+  local side = { entries = {}, offset = 0, syncing = false, rows = {}, open = {} }
+  local chips = {}
   local search = ""
+  local menu, editor, prompt        -- made the first time each is wanted
 
   -- Names the saved data doesn't have are asked of the game a few at a time.
   local asked, waiting, queue = {}, {}, {}
@@ -768,74 +1499,33 @@ do
     return s
   end
 
-  -- Everything priced on this realm. An item has the text for each column
-  -- (cells), the values to sort by (sort; nil is "none" and sorts last),
-  -- and the colour of each price.
+  -- The items that pass the filters and the search box, how many items
+  -- there are in all, and the ones without a name yet.
   local function listItems()
-    local list, unnamed, total, seen = {}, {}, 0, {}
-    local old = {}
-    for _, m in ipairs(MARKETS) do old[m] = here[m] ~= nil and isOld(here[m].at) end
-    local both = db.window.both
-    for _, market in ipairs(MARKETS) do
-      for key in pairs(here[market] and here[market].p or NOTHING) do
-        if not seen[key] then
-          seen[key] = true
-          total = total + 1
-          local saved, name, quality = here.names[key]
-          if saved then
-            quality, name = tonumber(saved:sub(1, 1)), saved:sub(2)
-          else
-            name = "Item " .. tostring(key)
-            unnamed[#unnamed + 1] = key
-          end
-          local n, low, high = 0
-          local price = {}
-          for _, m in ipairs(MARKETS) do
-            local p = here[m] and here[m].p[key]
-            if p then
-              price[m] = p
-              n = n + 1
-              if not low or p < low then low = p end
-              if not high or p > high then high = p end
-            end
-          end
-          local lower = name:lower()
-          if (n >= 2 or not both) and (search == "" or lower:find(search, 1, true)) then
-            local spread = n >= 2 and (high - low) or nil
-            local pct = spread and math.floor(spread / low * 100 + 0.5) or nil
-            local item = { key = key, tie = tostring(key), quality = quality,
-                           cells = { name = name, spread = spread and coins(spread, true) or "",
-                                     pct = pct and format("+%d%%", pct) or "" },
-                           sort = { name = lower, spread = spread, pct = pct }, colors = {} }
-            for _, m in ipairs(MARKETS) do
-              local p = price[m]
-              item.cells[m], item.sort[m] = p and coins(p, true) or "-", p
-              if old[m] then
-                item.colors[m] = DIM
-              elseif spread and spread > 0 and p == low then
-                item.colors[m] = GREEN
-              elseif spread and spread > 0 and p == high then
-                item.colors[m] = RED
-              else
-                item.colors[m] = WHITE
-              end
-            end
-            list[#list + 1] = item
-          end
-        end
-      end
+    local all, total, unnamed = Data.base()
+    local pass = Filters.compile(db.window.filters)
+    local list = {}
+    for i = 1, #all do
+      local rec = all[i]
+      if (search == "" or rec.lower:find(search, 1, true)) and pass(rec) then list[#list + 1] = rec end
     end
     return list, total, unnamed
   end
 
+  -- An item with no value for the column ("none") sorts last either way.
   local function sortItems()
     local s = sortOf()
     local key, desc = s.key, false
     for _, column in ipairs(COLUMNS) do
       if column.key == key then desc = (column.desc or false) ~= s.reverse end
     end
+    local function value(rec)
+      if key == "name" then return rec.lower end
+      if key == "spread" or key == "pct" then return rec[key] end
+      return rec.price[key]
+    end
     table.sort(t.items, function(a, b)
-      local x, y = a.sort[key], b.sort[key]
+      local x, y = value(a), value(b)
       if x ~= y then
         if x == nil then return false end
         if y == nil then return true end
@@ -850,17 +1540,35 @@ do
     local list = t.items
     local last = math.max(0, #list - ROWS)
     t.offset = math.max(0, math.min(t.offset, last))
+    local old = {}
+    for _, m in ipairs(MARKETS) do old[m] = here[m] ~= nil and isOld(here[m].at) end
     for i, row in ipairs(t.rows) do
-      local item = list[t.offset + i]
-      row.item = item or NOTHING
-      if item then
-        for _, column in ipairs(COLUMNS) do row[column.key]:SetText(item.cells[column.key] or "") end
-        local c = type(ITEM_QUALITY_COLORS) == "table" and item.quality and ITEM_QUALITY_COLORS[item.quality]
+      local rec = list[t.offset + i]
+      row.item = rec or NOTHING
+      if rec then
+        row.name:SetText(rec.name)
+        row.spread:SetText(rec.spread and coins(rec.spread, true) or "")
+        row.pct:SetText(rec.pct and format("+%d%%", rec.pct) or "")
+        local c = type(ITEM_QUALITY_COLORS) == "table" and rec.quality and ITEM_QUALITY_COLORS[rec.quality]
         if c then row.name:SetTextColor(c.r, c.g, c.b) else row.name:SetTextColor(0.6, 0.6, 0.6) end
+        local wide = rec.spread and rec.spread > 0
         for _, m in ipairs(MARKETS) do
-          local colour = item.colors[m]
+          local p = rec.price[m]
+          row[m]:SetText(p and coins(p, true) or "-")
+          local colour = WHITE
+          if old[m] then
+            colour = DIM
+          elseif wide and p == rec.low then
+            colour = GREEN
+          elseif wide and p == rec.high then
+            colour = RED
+          end
           row[m]:SetTextColor(colour[1], colour[2], colour[3])
         end
+        row.star.on = Lists.has("fav", rec.key)
+        row.star.icon:SetAlpha(row.star.on and 1 or 0.12)
+        row.eye.on = Lists.has("watch", rec.key)
+        row.eye.icon:SetAlpha(row.eye.on and 1 or 0.12)
         row.stripe:SetShown((t.offset + i) % 2 == 0)
         row:Show()
       else
@@ -881,12 +1589,169 @@ do
     end
   end
 
-  function refreshWindow()
+  -- The list on the left ---------------------------------------------------
+  -- "on", "not" or false: whether a pick is among the filters in use.
+  local function pickState(pick)
+    local id = Filters.id(pick)
+    for _, f in ipairs(db.window.filters) do
+      if Filters.id(f) == id then return f.no and "not" or "on" end
+    end
+    return false
+  end
+
+  local function sideEntries()
+    local list, picked = {}, false
+    for _, f in ipairs(db.window.filters) do picked = picked or f.k == "cat" or f.k == "list" end
+    list[1] = { text = "Everything", all = true, state = not picked and "on" or false }
+    list[2] = { text = "Favourites", icon = STAR, pick = { k = "list", list = "fav" } }
+    list[3] = { text = "Watch list", icon = CIRCLE, pick = { k = "list", list = "watch" } }
+    list[4] = { text = "My groups", header = true }
+    for _, g in ipairs(db.groups) do
+      list[#list + 1] = { text = g.name, indent = true, group = g.name, pick = { k = "list", list = "g:" .. g.name } }
+    end
+    list[#list + 1] = { text = "+ New group", indent = true, newGroup = true }
+    list[#list + 1] = { text = "Categories", header = true }
+    local _, _, _, cats = Data.base()
+    local classes = {}
+    for class in pairs(cats) do classes[#classes + 1] = class end
+    table.sort(classes, function(a, b) return Data.catName(a) < Data.catName(b) end)
+    for _, class in ipairs(classes) do
+      local entry = { text = Data.catName(class), class = class, pick = { k = "cat", class = class }, expand = false }
+      list[#list + 1] = entry
+      local subs, inUse = {}, false
+      for sub in pairs(cats[class]) do
+        local e = { text = Data.catName(class, sub), indent = true, pick = { k = "cat", class = class, sub = sub } }
+        e.state = pickState(e.pick)
+        inUse = inUse or e.state ~= false
+        subs[#subs + 1] = e
+      end
+      table.sort(subs, function(a, b) return a.text < b.text end)
+      -- A category with one kind in it is nothing to open.
+      if #subs > 1 then
+        entry.expand = (side.open[class] or inUse) and "open" or "shut"
+        if entry.expand == "open" then
+          for _, e in ipairs(subs) do list[#list + 1] = e end
+        end
+      end
+    end
+    for _, e in ipairs(list) do
+      if e.pick and e.state == nil then e.state = pickState(e.pick) end
+    end
+    return list
+  end
+
+  local function drawSide()
+    local list = sideEntries()
+    side.entries = list
+    local last = math.max(0, #list - SIDE_ROWS)
+    side.offset = math.max(0, math.min(side.offset, last))
+    for i, row in ipairs(side.rows) do
+      local e = list[side.offset + i]
+      row.entry = e or NOTHING
+      if e then
+        row.state = e.state or false
+        row.expand = e.expand or false
+        row.label:SetText((e.indent and "   " or "") .. e.text .. (e.state == "not" and " (not)" or ""))
+        if e.header then
+          row.label:SetTextColor(1, 0.82, 0)
+        elseif e.state == "on" then
+          row.label:SetTextColor(0.1, 1, 0.1)
+        elseif e.state == "not" then
+          row.label:SetTextColor(1, 0.3, 0.3)
+        else
+          row.label:SetTextColor(1, 1, 1)
+        end
+        row.mark:SetShown(e.state == "on" or e.state == "not")
+        row.icon:SetShown(e.icon ~= nil)
+        if e.icon then row.icon:SetTexture(e.icon) end
+        row.plus:SetShown(e.expand == "open" or e.expand == "shut")
+        if e.expand then
+          row.plus:SetTexture(e.expand == "open" and "Interface\\Buttons\\UI-MinusButton-Up"
+                              or "Interface\\Buttons\\UI-PlusButton-Up")
+        end
+        row:Show()
+      else
+        row:Hide()
+      end
+    end
+    side.syncing = true
+    side.bar:SetMinMaxValues(0, last)
+    side.bar:SetValue(side.offset)
+    side.bar:SetShown(last > 0)
+    side.syncing = false
+  end
+
+  -- The filters in use, as chips ---------------------------------------------
+  local function makeChip(index)
+    local chip = CreateFrame("Button", nil, window)
+    chip.index = index
+    chip:SetHeight(CHIP_HEIGHT - 4)
+    local bg = chip:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(1, 0.82, 0, 0.12)
+    chip:SetHighlightTexture(HIGHLIGHT, "ADD")
+    chip.label = chip:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    chip.label:SetPoint("LEFT", 6, 0)
+    chip.x = CreateFrame("Button", nil, chip)
+    chip.x:SetSize(14, 14)
+    chip.x:SetPoint("RIGHT", -3, 0)
+    chip.x:SetNormalTexture("Interface\\Buttons\\UI-StopButton")
+    chip.x:SetHighlightTexture("Interface\\Buttons\\UI-StopButton", "ADD")
+    chip:SetScript("OnClick", function(self)
+      local f = db.window.filters[self.index]
+      if not f then return end
+      f.no = not f.no or nil
+      t.offset = 0
+      refreshWindow(true)
+    end)
+    chip.x:SetScript("OnClick", function()
+      tremove(db.window.filters, chip.index)
+      t.offset = 0
+      refreshWindow(true)
+    end)
+    chip:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:AddLine("Click to turn this filter round (\"not\"). The x takes it off.", 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    chips[index] = chip
+    return chip
+  end
+
+  local function drawChips()
+    local filters = db.window.filters
+    local x, line, shown = 0, 1, 0
+    for i, f in ipairs(filters) do
+      local chip = chips[i] or makeChip(i)
+      chip.label:SetText((f.no and "|cffff6060" or "") .. Filters.label(f) .. (f.no and "|r" or ""))
+      local width = math.floor(chip.label:GetStringWidth() + 0.5) + 28
+      if x > 0 and x + width > CHIP_ROOM then x, line = 0, line + 1 end
+      if line > CHIP_LINES then
+        chip:Hide()
+      else
+        chip:SetWidth(width)
+        chip:ClearAllPoints()
+        chip:SetPoint("TOPLEFT", window, "TOPLEFT", LEFT + x, -84 - (line - 1) * CHIP_HEIGHT)
+        chip:Show()
+        shown = shown + 1
+      end
+      x = x + width + 4
+    end
+    for i = #filters + 1, #chips do chips[i]:Hide() end
+    window.more:SetText(#filters > shown and format("+%d more", #filters - shown) or "")
+    window.clear:SetShown(#filters > 0)
+  end
+
+  function refreshWindow(keep)
+    if keep ~= true then Data.changed() end   -- anything but a change of filters: the prices or names moved
     if not window or not window:IsShown() or not here then return end
     local list, total, unnamed = listItems()
     t.items = list
     sortItems()
     draw()
+    drawSide()
+    drawChips()
     local now, parts = time(), {}
     for _, m in ipairs(MARKETS) do
       local s = here[m]
@@ -901,75 +1766,527 @@ do
     if #list > 0 then
       t.empty:Hide()
     else
+      local filters = db.window.filters
+      local f = filters[1]
       if total == 0 then
         t.empty:SetText("Nothing scanned yet. Open an auction house and press Scan, or type /tuppence scan.")
-      elseif search ~= "" then
-        t.empty:SetText("Nothing matches.")
+      elseif search == "" and #filters == 1 and f.f == "houses" and f.op == ">=" and f.v == 2 and not f.no then
+        t.empty:SetText(format("No item has a price at two auction houses yet. Take the \"Two houses or more\" "
+                               .. "filter off to see all %s.", commas(total)))
       else
-        t.empty:SetText(format("No item has a price at two auction houses yet. Untick the box to see all %s.",
-                               commas(total)))
+        t.empty:SetText("Nothing matches.")
       end
       t.empty:Show()
     end
-    window.both:SetChecked(db.window.both)
     if #unnamed > 0 then wantNames(unnamed) end
   end
 
-  local function build()
-    window = CreateFrame("Frame", "TuppenceWindow", UIParent, "BasicFrameTemplateWithInset")
-    window:Hide()
-    window:SetSize(WIDTH, HEIGHT)
-    window:SetPoint("CENTER")
-    window:SetFrameStrata("DIALOG")
-    window:SetClampedToScreen(true)
-    window:SetMovable(true)
-    window:EnableMouse(true)
-    window:RegisterForDrag("LeftButton")
-    window:SetScript("OnDragStart", window.StartMoving)
-    window:SetScript("OnDragStop", window.StopMovingOrSizing)
-    if type(window.TitleText) == "table" then window.TitleText:SetText("Tuppence") end
-    tinsert(UISpecialFrames, "TuppenceWindow")  -- Escape closes it
-    window.table = t
+  local function filtersChanged()
+    t.offset = 0
+    refreshWindow(true)
+  end
 
+  -- The menu, and the two small forms ----------------------------------------
+  -- entries: { text =, fn = } to click, or { text =, title = true }.
+  local function showMenu(anchor, entries)
+    if not menu then
+      menu = CreateFrame("Frame", "TuppenceMenu", UIParent)
+      menu:Hide()
+      menu:SetFrameStrata("FULLSCREEN_DIALOG")
+      menu:EnableMouse(true)
+      menu:SetClampedToScreen(true)
+      local bg = menu:CreateTexture(nil, "BACKGROUND")
+      bg:SetAllPoints()
+      bg:SetColorTexture(0.05, 0.05, 0.05, 0.96)
+      menu.rows = {}
+      -- A click anywhere else shuts the menu.
+      menu.catcher = CreateFrame("Button", nil, UIParent)
+      menu.catcher:SetFrameStrata("FULLSCREEN")
+      menu.catcher:SetAllPoints(UIParent)
+      menu.catcher:RegisterForClicks("AnyUp")
+      menu.catcher:SetScript("OnClick", function() menu:Hide() end)
+      menu.catcher:Hide()
+      menu:SetScript("OnHide", function() menu.catcher:Hide() end)
+      tinsert(UISpecialFrames, "TuppenceMenu")  -- Escape shuts it
+    end
+    local width = 150
+    for i, e in ipairs(entries) do
+      local row = menu.rows[i]
+      if not row then
+        row = CreateFrame("Button", nil, menu)
+        row:SetHeight(18)
+        row:SetPoint("TOPLEFT", 4, -4 - (i - 1) * 18)
+        row:SetPoint("RIGHT", -4, 0)
+        row:SetHighlightTexture(HIGHLIGHT, "ADD")
+        row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        row.label:SetPoint("LEFT", 6, 0)
+        row.entry = NOTHING
+        row:SetScript("OnClick", function(self)
+          local entry = self.entry
+          menu:Hide()
+          if entry.fn then entry.fn() end
+        end)
+        menu.rows[i] = row
+      end
+      row.entry = e
+      row.label:SetText(e.title and ("|cffffd100" .. e.text .. "|r") or e.text)
+      row:SetEnabled(not e.title)
+      row:Show()
+      width = math.max(width, math.floor(row.label:GetStringWidth() + 0.5) + 28)
+    end
+    for i = #entries + 1, #menu.rows do menu.rows[i]:Hide() end
+    menu:SetSize(width, #entries * 18 + 8)
+    menu:ClearAllPoints()
+    menu:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    menu.catcher:Show()
+    menu:Show()
+  end
+
+  local function form(name, width, height)
+    local f = CreateFrame("Frame", name, UIParent, "BasicFrameTemplateWithInset")
+    f:Hide()
+    f:SetSize(width, height)
+    f:SetFrameStrata("FULLSCREEN_DIALOG")
+    f:SetClampedToScreen(true)
+    f:EnableMouse(true)
+    tinsert(UISpecialFrames, name)
+    f.error = f:CreateFontString(nil, "ARTWORK", "GameFontRedSmall")
+    f.error:SetPoint("BOTTOMLEFT", 14, 40)
+    f.error:SetWidth(width - 28)
+    f.error:SetJustifyH("LEFT")
+    f.ok = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    f.ok:SetSize(80, 22)
+    f.ok:SetPoint("BOTTOMRIGHT", -12, 12)
+    return f
+  end
+
+  local function box(parent, width)
+    local b = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+    b:SetSize(width, 20)
+    b:SetAutoFocus(false)
+    b:SetScript("OnEscapePressed", function() parent:Hide() end)
+    return b
+  end
+
+  -- Asks for a name. onAccept gets what was typed and returns why it won't
+  -- do, or nothing when it will.
+  local function ask(title, onAccept)
+    if not prompt then
+      prompt = form("TuppencePrompt", 280, 120)
+      prompt.box = box(prompt, 230)
+      prompt.box:SetPoint("TOPLEFT", 24, -36)
+      prompt.box:SetMaxLetters(30)
+      prompt.ok:SetText("OK")
+      local function accept()
+        local why = prompt.onAccept(strtrim(prompt.box:GetText() or ""))
+        if why then prompt.error:SetText(why) else prompt:Hide() end
+      end
+      prompt.ok:SetScript("OnClick", accept)
+      prompt.box:SetScript("OnEnterPressed", accept)
+    end
+    prompt.onAccept = onAccept
+    if type(prompt.TitleText) == "table" then prompt.TitleText:SetText(title) end
+    prompt.box:SetText("")
+    prompt.error:SetText("")
+    prompt:ClearAllPoints()
+    prompt:SetPoint("CENTER", window, "CENTER", 0, 40)
+    prompt:Show()
+    prompt.box:SetFocus()
+  end
+
+  -- A new group, with an item in it when key is given.
+  local function askGroup(key)
+    ask("A name for the group", function(name)
+      local g, why = Lists.newGroup(name)
+      if not g then return why end
+      if key then g.items[key] = true end
+      refreshWindow(true)
+    end)
+  end
+
+  -- The form for a filter on a number: a house where that means something,
+  -- and a least and a most, either of which can be left empty.
+  local FORMS = {
+    price = { title = "Price", hint = "Coins, as in 1g 50s. Leave a box empty for no limit.",
+              houses = { "any", "H", "A", "S" }, bad = "a price needs its coins, as in 1g 50s." },
+    spread = { title = "Spread in coin", hint = "Coins, as in 5s. Leave a box empty for no limit.",
+               bad = "a spread in coin needs its coins, as in 5s." },
+    pct = { title = "Spread in percent", hint = "A number, as in 25 for 25%. Leave a box empty for no limit.",
+            bad = "give a number, as in 25." },
+    qty = { title = "Quantity on sale", hint = "Whole numbers. Leave a box empty for no limit.",
+            houses = { "any", "H", "A", "S", "sum" }, bad = "a quantity is a whole number." },
+  }
+  local HOUSE_TEXT = { any = "At any house", H = "At Horde", A = "At Alliance", S = "At Shared",
+                       sum = "All houses added up" }
+
+  local function readNumber(field, text)
+    text = strtrim(text or "")
+    if text == "" then return nil, false end
+    local n
+    if field == "price" or field == "spread" then
+      n = Filters.copper(text)
+    elseif field == "pct" then
+      n = tonumber((text:gsub("%%$", "")))
+      if n and n < 0 then n = nil end
+    else
+      n = Filters.whole(text)
+    end
+    return n, n == nil
+  end
+
+  local function openEditor(anchor, field)
+    if not editor then
+      editor = form("TuppenceEditor", 300, 170)
+      editor.house = CreateFrame("Button", nil, editor, "UIPanelButtonTemplate")
+      editor.house:SetSize(170, 22)
+      editor.house:SetPoint("TOPLEFT", 14, -32)
+      editor.house:SetScript("OnClick", function(self)
+        local houses = FORMS[editor.field].houses
+        editor.at = editor.at % #houses + 1
+        self:SetText(HOUSE_TEXT[houses[editor.at]])
+      end)
+      local from = editor:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      from:SetPoint("TOPLEFT", 16, -66)
+      from:SetText("from")
+      editor.from = box(editor, 90)
+      editor.from:SetPoint("LEFT", from, "RIGHT", 10, 0)
+      local to = editor:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      to:SetPoint("LEFT", editor.from, "RIGHT", 10, 0)
+      to:SetText("to")
+      editor.to = box(editor, 90)
+      editor.to:SetPoint("LEFT", to, "RIGHT", 10, 0)
+      editor.hint = editor:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+      editor.hint:SetPoint("TOPLEFT", 16, -92)
+      editor.hint:SetWidth(268)
+      editor.hint:SetJustifyH("LEFT")
+      editor.ok:SetText("Add")
+      local function accept()
+        local kind = FORMS[editor.field]
+        local low, lowBad = readNumber(editor.field, editor.from:GetText())
+        local high, highBad = readNumber(editor.field, editor.to:GetText())
+        if lowBad or highBad then
+          editor.error:SetText(kind.bad)
+        elseif not low and not high then
+          editor.error:SetText("give at least one number.")
+        elseif low and high and low > high then
+          editor.error:SetText("the first number is the larger one.")
+        else
+          local f = { k = "num", f = editor.field, at = kind.houses and kind.houses[editor.at] or nil }
+          if low and high then
+            f.op, f.v, f.v2 = "range", low, high
+          elseif low then
+            f.op, f.v = ">=", low
+          else
+            f.op, f.v = "<=", high
+          end
+          Filters.add(f)
+          editor:Hide()
+          filtersChanged()
+        end
+      end
+      editor.ok:SetScript("OnClick", accept)
+      editor.from:SetScript("OnEnterPressed", accept)
+      editor.to:SetScript("OnEnterPressed", accept)
+    end
+    local kind = FORMS[field]
+    editor.field, editor.at = field, 1
+    if type(editor.TitleText) == "table" then editor.TitleText:SetText(kind.title) end
+    editor.house:SetShown(kind.houses ~= nil)
+    editor.house:SetText(HOUSE_TEXT.any)
+    editor.from:SetText("")
+    editor.to:SetText("")
+    editor.hint:SetText(kind.hint)
+    editor.error:SetText("")
+    editor:ClearAllPoints()
+    editor:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+    editor:Show()
+    editor.from:SetFocus()
+  end
+
+  -- What the buttons and the rows open ---------------------------------------
+  local function adds(f)
+    return function()
+      Filters.add(f)
+      filtersChanged()
+    end
+  end
+
+  local function addMenu(anchor)
+    local entries = { { text = "Quality", title = true } }
+    for quality = 0, 4 do
+      entries[#entries + 1] = { text = Filters.QUALITY[quality],
+                                fn = adds({ k = "num", f = "quality", op = "=", v = quality }) }
+    end
+    entries[#entries + 1] = { text = "Priced at", title = true }
+    for _, m in ipairs(MARKETS) do
+      entries[#entries + 1] = { text = LABEL[m], fn = adds({ k = "house", m = m }) }
+    end
+    entries[#entries + 1] = { text = "Two houses or more", fn = adds({ k = "num", f = "houses", op = ">=", v = 2 }) }
+    entries[#entries + 1] = { text = "Numbers", title = true }
+    for _, field in ipairs({ "price", "spread", "pct", "qty" }) do
+      entries[#entries + 1] = { text = FORMS[field].title .. "...", fn = function() openEditor(anchor, field) end }
+    end
+    showMenu(anchor, entries)
+  end
+
+  local function saveSet(name)
+    local bad = Lists.badName(name, "set of filters")
+    if bad then return bad end
+    local copy = Filters.clean(db.window.filters)
+    for _, s in ipairs(db.sets) do
+      if s.name:lower() == name:lower() then
+        s.name, s.filters = name, copy
+        return
+      end
+    end
+    tinsert(db.sets, { name = name, filters = copy })
+  end
+
+  local function savedMenu(anchor)
+    local entries = { { text = "Saved filters", title = true } }
+    for _, s in ipairs(db.sets) do
+      entries[#entries + 1] = { text = s.name, fn = function()
+        db.window.filters = Filters.clean(s.filters)
+        filtersChanged()
+      end }
+    end
+    entries[#entries + 1] = { text = "Save these as...", fn = function() ask("A name for these filters", saveSet) end }
+    for i, s in ipairs(db.sets) do
+      entries[#entries + 1] = { text = "Delete " .. s.name, fn = function()
+        if db.sets[i] == s then tremove(db.sets, i) end
+      end }
+    end
+    showMenu(anchor, entries)
+  end
+
+  local function rowMenu(row)
+    local rec = row.item
+    if rec == NOTHING then return end
+    local key = rec.key
+    local function toggles(list)
+      return function()
+        Lists.toggle(list, key)
+        refreshWindow(true)
+      end
+    end
+    local entries = {
+      { text = rec.name, title = true },
+      { text = Lists.has("fav", key) and "No longer a favourite" or "Favourite", fn = toggles("fav") },
+      { text = Lists.has("watch", key) and "Stop watching" or "Watch", fn = toggles("watch") },
+      { text = "Groups", title = true },
+    }
+    for _, g in ipairs(db.groups) do
+      entries[#entries + 1] = { text = (g.items[key] and "Take off " or "Add to ") .. g.name,
+                                fn = toggles("g:" .. g.name) }
+    end
+    entries[#entries + 1] = { text = "New group with this...", fn = function() askGroup(key) end }
+    showMenu(row.name, entries)
+  end
+
+  local function sideClick(row, button)
+    local e = row.entry
+    if e == NOTHING or e.header then return end
+    if e.newGroup then
+      askGroup(nil)
+    elseif e.all then
+      Filters.dropWhere(function(f) return f.k == "cat" or f.k == "list" end)
+      filtersChanged()
+    elseif button == "RightButton" then
+      if e.group then
+        showMenu(row, { { text = e.group, title = true },
+                        { text = "Delete this group", fn = function()
+                          Lists.dropGroup(e.group)
+                          filtersChanged()
+                        end } })
+      elseif e.expand then
+        side.open[e.class] = e.expand ~= "open"
+        drawSide()
+      end
+    else
+      local pick, id = e.pick, Filters.id(e.pick)
+      if IsShiftKeyDown and IsShiftKeyDown() == true then
+        if e.state == "not" then
+          Filters.drop(id)
+        else
+          Filters.add({ k = pick.k, class = pick.class, sub = pick.sub, list = pick.list, no = true })
+        end
+      elseif IsControlKeyDown and IsControlKeyDown() == true then
+        if e.state == "on" then Filters.drop(id) else Filters.add(pick) end
+      else
+        -- A plain click: this and nothing else of its kind, or off again.
+        local others = false
+        for _, f in ipairs(db.window.filters) do
+          others = others or (f.k == pick.k and not f.no and Filters.id(f) ~= id)
+        end
+        if e.state == "on" and not others then
+          Filters.drop(id)
+          if e.expand then side.open[e.class] = false end
+        else
+          Filters.dropWhere(function(f) return f.k == pick.k and not f.no end)
+          Filters.add(pick)
+          if e.expand then side.open[e.class] = true end
+        end
+      end
+      filtersChanged()
+    end
+  end
+
+  -- Building it ----------------------------------------------------------------
+  local function hint(frame, anchor, ...)
+    local lines = { ... }
+    frame:HookScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, anchor)
+      for i, line in ipairs(lines) do
+        if i == 1 then GameTooltip:AddLine(line) else GameTooltip:AddLine(line, 1, 1, 1, true) end
+      end
+      GameTooltip:Show()
+    end)
+    frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
+  end
+
+  local function makeBar(owner, frame, width, height, redraw)
+    local bar = CreateFrame("Slider", nil, window)
+    bar:SetPoint("TOPLEFT", frame, "TOPRIGHT", 4, 0)
+    bar:SetSize(width, height)
+    bar:SetOrientation("VERTICAL")
+    bar:EnableMouse(true)
+    bar:SetThumbTexture("Interface\\Buttons\\UI-ScrollBar-Knob")
+    local knob = bar:GetThumbTexture()
+    if type(knob) == "table" then   -- cut to the size the game's own scroll bars use
+      knob:SetSize(width, 24)
+      knob:SetTexCoord(0.2, 0.8, 0.125, 0.875)
+    end
+    bar:SetValueStep(1)
+    bar:SetObeyStepOnDrag(true)
+    local track = bar:CreateTexture(nil, "BACKGROUND")
+    track:SetAllPoints()
+    track:SetColorTexture(0, 0, 0, 0.35)
+    bar:SetScript("OnValueChanged", function(_, value)
+      if owner.syncing then return end
+      owner.offset = math.floor(value + 0.5)
+      redraw()
+    end)
+    return bar
+  end
+
+  local function buildTop()
     window.status = window:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     window.status:SetPoint("TOPLEFT", LEFT, -34)
     window.status:SetJustifyH("LEFT")
 
-    window.both = CreateFrame("CheckButton", nil, window, "UICheckButtonTemplate")
-    window.both:SetSize(24, 24)
-    window.both:SetPoint("TOPLEFT", LEFT - 4, -54)
-    local bothLabel = window.both:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    bothLabel:SetPoint("LEFT", window.both, "RIGHT", 2, 1)
-    bothLabel:SetText("Only items priced at two auction houses or more")
-    window.both:SetScript("OnClick", function(self)
-      db.window.both = self:GetChecked() and true or false
-      t.offset = 0
-      refreshWindow()
-    end)
-
     window.search = CreateFrame("EditBox", "TuppenceWindowSearch", window, "SearchBoxTemplate")
-    window.search:SetSize(180, 20)
-    window.search:SetPoint("TOPRIGHT", -18, -56)
+    window.search:SetSize(260, 20)
+    window.search:SetPoint("TOPLEFT", LEFT + 6, -56)
     window.search:SetAutoFocus(false)
-    window.search:SetMaxLetters(40)
-    -- Hooked, not set: the box's own script shows its hint and its clear button.
-    window.search:HookScript("OnTextChanged", function(self)
-      local text = strtrim(self:GetText() or ""):lower()
-      if text == search then return end
+    window.search:SetMaxLetters(120)
+    local function searchFor(text)
+      text = strtrim(((text or ""):gsub('"', ""))):lower()
+      if text == search then return false end
       search = text
-      t.offset = 0
-      refreshWindow()
+      return true
+    end
+    -- Hooked, not set: the box's own scripts show its hint and its clear
+    -- button, and drop the cursor on Enter.
+    window.search:HookScript("OnTextChanged", function(self)
+      if searchFor(self:GetText()) then filtersChanged() end
+    end)
+    -- Enter turns the words that are filters into chips; the rest stay.
+    window.search:HookScript("OnEnterPressed", function(self)
+      local left, errors = Filters.apply(self:GetText() or "")
+      for _, line in ipairs(errors) do say("%s", line) end
+      self:SetText(left)
+      searchFor(left)
+      filtersChanged()
+    end)
+    hint(window.search, "ANCHOR_BOTTOMRIGHT", "Search or filter",
+         "Type part of a name to find items.",
+         "Type filters and press Enter to add them: qty<500 spread>25% -herb",
+         "/tuppence help filters lists the words.")
+
+    window.add = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+    window.add:SetSize(84, 22)
+    window.add:SetPoint("LEFT", window.search, "RIGHT", 12, 0)
+    window.add:SetText("+ Filter")
+    window.add:SetScript("OnClick", function(self) addMenu(self) end)
+
+    window.saved = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+    window.saved:SetSize(70, 22)
+    window.saved:SetPoint("LEFT", window.add, "RIGHT", 6, 0)
+    window.saved:SetText("Saved")
+    window.saved:SetScript("OnClick", function(self) savedMenu(self) end)
+
+    window.clear = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
+    window.clear:SetSize(80, 22)
+    window.clear:SetPoint("TOPRIGHT", -LEFT - 4, -55)
+    window.clear:SetText("Clear all")
+    window.clear:SetScript("OnClick", function()
+      db.window.filters = {}
+      filtersChanged()
     end)
 
-    local top = -84
-    local x = 0
+    window.chips = chips
+    window.more = window:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    window.more:SetPoint("TOPRIGHT", -LEFT - 4, -84 - (CHIP_LINES - 1) * CHIP_HEIGHT - 3)
+  end
+
+  local function buildSide()
+    side.frame = CreateFrame("Frame", nil, window)
+    side.frame:SetPoint("TOPLEFT", LEFT, TOP)
+    side.frame:SetSize(SIDE_WIDTH - 16, SIDE_ROWS * SIDE_HEIGHT)
+    side.frame:EnableMouseWheel(true)
+    side.frame:SetScript("OnMouseWheel", function(_, delta)
+      side.offset = side.offset - delta * WHEEL_STEP
+      drawSide()
+    end)
+    for i = 1, SIDE_ROWS do
+      local row = CreateFrame("Button", nil, side.frame)
+      row:SetSize(SIDE_WIDTH - 16, SIDE_HEIGHT)
+      row:SetPoint("TOPLEFT", 0, -(i - 1) * SIDE_HEIGHT)
+      row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+      row:SetHighlightTexture(HIGHLIGHT, "ADD")
+      row.mark = row:CreateTexture(nil, "BACKGROUND")
+      row.mark:SetAllPoints()
+      row.mark:SetColorTexture(1, 0.82, 0, 0.1)
+      row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      row.label:SetPoint("LEFT", 4, 0)
+      row.label:SetWidth(SIDE_WIDTH - 52)
+      row.label:SetJustifyH("LEFT")
+      row.label:SetWordWrap(false)
+      row.icon = row:CreateTexture(nil, "ARTWORK")
+      row.icon:SetSize(12, 12)
+      row.icon:SetPoint("RIGHT", -18, 0)
+      row.plus = row:CreateTexture(nil, "ARTWORK")
+      row.plus:SetSize(12, 12)
+      row.plus:SetPoint("RIGHT", -2, 0)
+      row.entry, row.state, row.expand = NOTHING, false, false
+      row:SetScript("OnClick", sideClick)
+      row:SetScript("OnEnter", function(self)
+        local e = self.entry
+        if e == NOTHING or e.header or e.newGroup or e.all then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(e.text)
+        GameTooltip:AddLine("Click: only this. Ctrl-click: this as well.", 1, 1, 1, true)
+        GameTooltip:AddLine("Shift-click: everything but this.", 1, 1, 1, true)
+        if e.expand then GameTooltip:AddLine("Right-click: open or shut it.", 1, 1, 1, true) end
+        if e.group then GameTooltip:AddLine("Right-click: delete the group.", 1, 1, 1, true) end
+        GameTooltip:Show()
+      end)
+      row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      side.rows[i] = row
+    end
+    side.bar = makeBar(side, side.frame, 12, SIDE_ROWS * SIDE_HEIGHT, drawSide)
+    window.side = side
+  end
+
+  local function buildTable()
+    local x = MARKS
     for _, column in ipairs(COLUMNS) do
       column.x = x
       x = x + column.width
       local right = column.align == "RIGHT"
       local header = CreateFrame("Button", nil, window)
       header:SetSize(column.width, 18)
-      header:SetPoint("TOPLEFT", LEFT + column.x, top)
+      header:SetPoint("TOPLEFT", TABLE_X + column.x, TOP)
       header:SetHighlightTexture(HIGHLIGHT, "ADD")
       local text = header:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
       text:SetPoint(right and "RIGHT" or "LEFT", right and -4 or 4, 0)
@@ -991,18 +2308,17 @@ do
         else
           s.key, s.reverse = column.key, false
         end
-        t.offset = 0
-        refreshWindow()
+        filtersChanged()
       end)
       t.headers[column.key] = header
     end
     local rule = window:CreateTexture(nil, "ARTWORK")
     rule:SetColorTexture(1, 0.82, 0, 0.25)
     rule:SetSize(TABLE_WIDTH, 1)
-    rule:SetPoint("TOPLEFT", LEFT, top - 18)
+    rule:SetPoint("TOPLEFT", TABLE_X, TOP - 18)
 
     t.frame = CreateFrame("Frame", nil, window)
-    t.frame:SetPoint("TOPLEFT", LEFT, top - 20)
+    t.frame:SetPoint("TOPLEFT", TABLE_X, TOP - 20)
     t.frame:SetSize(TABLE_WIDTH, ROWS * ROW_HEIGHT)
     t.frame:EnableMouseWheel(true)
     t.frame:SetScript("OnMouseWheel", function(_, delta)
@@ -1013,6 +2329,7 @@ do
       local row = CreateFrame("Button", nil, t.frame)
       row:SetSize(TABLE_WIDTH, ROW_HEIGHT)
       row:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_HEIGHT)
+      row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
       row:SetHighlightTexture(HIGHLIGHT, "ADD")
       row.stripe = row:CreateTexture(nil, "BACKGROUND")
       row.stripe:SetAllPoints()
@@ -1026,6 +2343,25 @@ do
         row[column.key] = cell
       end
       row.item = NOTHING
+      -- The star and the circle: bright when the item is on that list.
+      local function mark(texture, left, list, what)
+        local b = CreateFrame("Button", nil, row)
+        b:SetSize(14, 14)
+        b:SetPoint("LEFT", left, 0)
+        b.icon = b:CreateTexture(nil, "ARTWORK")
+        b.icon:SetAllPoints()
+        b.icon:SetTexture(texture)
+        b.on = false
+        b:SetScript("OnClick", function()
+          if row.item == NOTHING then return end
+          Lists.toggle(list, row.item.key)
+          refreshWindow(true)
+        end)
+        hint(b, "ANCHOR_TOP", what)
+        return b
+      end
+      row.star = mark(STAR, 3, "fav", "Favourite: click to add or take off.")
+      row.eye = mark(CIRCLE, 19, "watch", "Watch list: after a scan, chat says if its price changed.")
       -- The item's own tooltip, which carries the three price lines.
       row:SetScript("OnEnter", function(self)
         if self.item == NOTHING then return end
@@ -1033,6 +2369,9 @@ do
         pcall(GameTooltip.SetHyperlink, GameTooltip, itemString(self.item.key))
       end)
       row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      row:SetScript("OnClick", function(self, button)
+        if button == "RightButton" then rowMenu(self) end
+      end)
       t.rows[i] = row
     end
 
@@ -1040,36 +2379,41 @@ do
     t.empty:SetPoint("TOP", 0, -40)
     t.empty:SetWidth(460)
     t.empty:Hide()
+    t.bar = makeBar(t, t.frame, 16, ROWS * ROW_HEIGHT, draw)
+  end
 
-    t.bar = CreateFrame("Slider", nil, window)
-    t.bar:SetPoint("TOPLEFT", t.frame, "TOPRIGHT", 4, 0)
-    t.bar:SetSize(16, ROWS * ROW_HEIGHT)
-    t.bar:SetOrientation("VERTICAL")
-    t.bar:EnableMouse(true)
-    t.bar:SetThumbTexture("Interface\\Buttons\\UI-ScrollBar-Knob")
-    local knob = t.bar:GetThumbTexture()
-    if type(knob) == "table" then   -- cut to the size the game's own scroll bars use
-      knob:SetSize(16, 24)
-      knob:SetTexCoord(0.2, 0.8, 0.125, 0.875)
-    end
-    t.bar:SetValueStep(1)
-    t.bar:SetObeyStepOnDrag(true)
-    local track = t.bar:CreateTexture(nil, "BACKGROUND")
-    track:SetAllPoints()
-    track:SetColorTexture(0, 0, 0, 0.35)
-    t.bar:SetScript("OnValueChanged", function(_, value)
-      if t.syncing then return end
-      t.offset = math.floor(value + 0.5)
-      draw()
-    end)
+  local function build()
+    window = CreateFrame("Frame", "TuppenceWindow", UIParent, "BasicFrameTemplateWithInset")
+    window:Hide()
+    window:SetSize(WIDTH, HEIGHT)
+    window:SetPoint("CENTER")
+    window:SetFrameStrata("DIALOG")
+    window:SetClampedToScreen(true)
+    window:SetMovable(true)
+    window:EnableMouse(true)
+    window:RegisterForDrag("LeftButton")
+    window:SetScript("OnDragStart", window.StartMoving)
+    window:SetScript("OnDragStop", window.StopMovingOrSizing)
+    if type(window.TitleText) == "table" then window.TitleText:SetText("Tuppence") end
+    tinsert(UISpecialFrames, "TuppenceWindow")  -- Escape closes it
+    window.table = t
+
+    buildTop()
+    buildSide()
+    buildTable()
 
     window.count = window:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     window.count:SetPoint("BOTTOMLEFT", LEFT, 12)
     local foot = window:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
     foot:SetPoint("BOTTOMRIGHT", -LEFT, 12)
-    foot:SetText("Prices are the lowest buyout for one. Click a heading to sort.")
+    foot:SetText("Prices are the lowest buyout for one. Click a heading to sort, right-click a row for its lists.")
 
-    window:SetScript("OnShow", refreshWindow)
+    window:SetScript("OnShow", function() refreshWindow() end)
+    window:SetScript("OnHide", function()
+      if menu then menu:Hide() end
+      if editor then editor:Hide() end
+      if prompt then prompt:Hide() end
+    end)
   end
 
   function toggleWindow()
@@ -1160,6 +2504,13 @@ end
 ---------------------------------------------------------------------------
 local HELP = {
   "/tuppence  -  open or close the price window",
+  "/tuppence filter qty<500 -herb  -  add filters to the price window; /tuppence filter clear takes them all off",
+  "/tuppence help filters  -  the words a filter can be typed with",
+  "/tuppence fav [item]  -  put a shift-clicked item among your favourites, or take it off",
+  "/tuppence watch [item]  -  the same for the watch list: after a scan, chat says which watched prices changed",
+  "/tuppence group Name [item]  -  make a group, or put an item in it or take it out",
+  "/tuppence ungroup Name  -  delete a group",
+  "/tuppence groups  -  list your groups",
   "/tuppence scan  -  read the prices of the auction house you have open (the Scan button does the same)",
   "/tuppence stop  -  stop a scan; nothing is saved",
   "/tuppence market horde, alliance, shared or auto  -  say which auction house this place is, if Tuppence has it wrong",
@@ -1170,6 +2521,84 @@ local HELP = {
   "/tuppence debug  -  print what Tuppence sees at an auction house",
   "Options > AddOns > Tuppence has the tooltip switch, the days and the debug switch.",
 }
+
+local HELP_FILTERS = {
+  "In the price window, type filters in the search box and press Enter. /tuppence filter takes the same words.",
+  "qty<500  price<2g50s  spread>5s  spread>25%  -  numbers: <, <=, >, >= and = all work, and spread>.25 is 25% too",
+  "qty@horde<500  price@shared<1g  qty@all>1000  -  at one house, or all houses added up; without @ it is any house",
+  "price:1g-50g  spread:5s-1g  -  a range",
+  "rare  quality>=rare  horde  houses>=2  fav  watch  -  a quality, where it has a price, your lists",
+  "herb  recipe  tradegoods  armor/cloth  cat:herb  -  a category of what was scanned; a group goes by its name, or group:name",
+  "-herb or not herb  -  everything but; it works on any filter",
+  "Other words search item names. A word in quotes is always part of a name, and name:word is a filter on it.",
+}
+
+-- The item a command was given: a shift-clicked link, or its number.
+local function itemGiven(text)
+  local id, suffix = itemOf(text)
+  if not id then id = tonumber(text) end
+  if id and id > 0 then return keyOf(id, suffix or 0) end
+end
+
+local function listCommand(list, text)
+  local key = itemGiven(text)
+  if not key then
+    say("say which item: /tuppence %s and a shift-clicked item.", list)
+    return
+  end
+  local on = Lists.toggle(list, key)
+  local name = Lists.nameOf(key)
+  if list == "fav" then
+    say(on and "%s is a favourite now." or "%s is no longer a favourite.", name)
+  else
+    say(on and "%s is on the watch list now." or "%s is no longer on the watch list.", name)
+  end
+  refreshWindow(true)
+end
+
+local function groupCommand(text)
+  local name, item = text, nil
+  local at = text:find("|c", 1, true) or text:find("|H", 1, true) or text:find("item:", 1, true)
+  if at then name, item = text:sub(1, at - 1), text:sub(at) end
+  name = strtrim(name)
+  if name == "" then
+    say("give the group a name: /tuppence group Alchemy mats, and a shift-clicked item to put in it.")
+    return
+  end
+  local g = Lists.group(name)
+  if not g then
+    local why
+    g, why = Lists.newGroup(name)
+    if not g then say("%s", why) return end
+    if not item then say("made the group %s.", g.name) end
+  elseif not item then
+    local n = 0
+    for _ in pairs(g.items) do n = n + 1 end
+    say("%s has %s.", g.name, n == 0 and "no items" or plural(n, "item", "items"))
+  end
+  if item then
+    local key = itemGiven(item)
+    if not key then say("that isn't an item: shift-click one after the group's name.") return end
+    local on = Lists.toggle("g:" .. g.name, key)
+    say(on and "%s is in %s now." or "%s is no longer in %s.", Lists.nameOf(key), g.name)
+  end
+  refreshWindow(true)
+end
+
+local function filterCommand(text)
+  if text:lower() == "clear" then
+    db.window.filters = {}
+  elseif text ~= "" then
+    local left, errors = Filters.apply(text)
+    for _, line in ipairs(errors) do say("%s", line) end
+    if left ~= "" and #errors == 0 then
+      say("%s isn't a filter. Words that aren't filters search names in the window's search box.", left)
+    end
+  end
+  local line = Filters.describe()
+  if line then say("filters: %s.", line) else say("no filters.") end
+  refreshWindow(true)
+end
 
 local function status()
   local now = time()
@@ -1227,8 +2656,9 @@ SlashCmdList.TUPPENCE = function(msg)
     say("didn't finish loading. Try /reload, and check for errors.")
     return
   end
-  local word, rest = strtrim(msg or ""):match("^(%S*)%s*(.-)$")
-  word, rest = word:lower(), rest:lower()
+  local word, raw = strtrim(msg or ""):match("^(%S*)%s*(.-)$")
+  local rest = raw:lower()
+  word = word:lower()
   if word == "" then
     toggleWindow()
   elseif word == "scan" then
@@ -1247,8 +2677,25 @@ SlashCmdList.TUPPENCE = function(msg)
     openSettings()
   elseif word == "debug" then
     switchDebug(not debugging)
+  elseif word == "filter" or word == "filters" then
+    filterCommand(raw)
+  elseif word == "fav" or word == "watch" then
+    listCommand(word, raw)
+  elseif word == "group" then
+    groupCommand(raw)
+  elseif word == "ungroup" then
+    local g = Lists.dropGroup(raw)
+    if g then say("the group %s is deleted.", g.name) else say("there is no group called %s.", raw) end
+    refreshWindow(true)
+  elseif word == "groups" then
+    if #db.groups == 0 then say("no groups yet. /tuppence group Name makes one.") end
+    for _, g in ipairs(db.groups) do
+      local n = 0
+      for _ in pairs(g.items) do n = n + 1 end
+      say("%s: %s", g.name, n == 0 and "no items" or plural(n, "item", "items"))
+    end
   elseif word == "help" then
-    for _, line in ipairs(HELP) do say(line) end
+    for _, line in ipairs(rest == "filters" and HELP_FILTERS or HELP) do say("%s", line) end
   else
     say("no command called %s. Type /tuppence help for commands.", word)
   end
