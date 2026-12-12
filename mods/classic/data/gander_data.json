@@ -1286,7 +1286,19 @@
      "spells": {}
     },
     "10605": {
-     "levels": {},
+     "levels": {
+      "52": {
+       "at": 1796876307,
+       "v": {
+        "class": "PALADIN",
+        "n": "Scarlet Medic",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
      "name": "Scarlet Medic",
      "spells": {
       "17175": {
@@ -2023,7 +2035,7 @@
     "10780": {
      "levels": {
       "5": {
-       "at": 1795994418,
+       "at": 1797110820,
        "v": {
         "class": "WARRIOR",
         "n": "Infected Deer",
@@ -5918,7 +5930,7 @@
     "12137": {
      "levels": {
       "45": {
-       "at": 1795830803,
+       "at": 1796875913,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -10592,7 +10604,7 @@
     "1765": {
      "levels": {
       "10": {
-       "at": 1795885782,
+       "at": 1796878309,
        "v": {
         "class": "WARRIOR",
         "fam": "Wolf",
@@ -10729,7 +10741,7 @@
        }
       },
       "11": {
-       "at": 1795908224,
+       "at": 1796878432,
        "v": {
         "class": "PALADIN",
         "n": "Moonrage Whitescalp",
@@ -11187,7 +11199,7 @@
        }
       },
       "13": {
-       "at": 1795648145,
+       "at": 1796878509,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -11204,6 +11216,30 @@
     },
     "1811": {
      "levels": {
+      "56": {
+       "at": 1796877012,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Plaguewing Vulture",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      },
+      "57": {
+       "at": 1796876821,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Plaguewing Vulture",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      },
       "58": {
        "at": 1796020183,
        "v": {
@@ -11232,8 +11268,20 @@
     },
     "1815": {
      "levels": {
+      "51": {
+       "at": 1797110737,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bear",
+        "n": "Diseased Black Bear",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      },
       "52": {
-       "at": 1796953171,
+       "at": 1797110684,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -11250,6 +11298,18 @@
     },
     "1822": {
      "levels": {
+      "50": {
+       "at": 1797110721,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Venom Mist Lurker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      },
       "51": {
        "at": 1795911347,
        "v": {
@@ -11481,7 +11541,7 @@
     "1867": {
      "levels": {
       "13": {
-       "at": 1795837881,
+       "at": 1796878515,
        "v": {
         "class": "MAGE",
         "n": "Dalaran Apprentice",
@@ -11635,7 +11695,7 @@
        }
       },
       "20": {
-       "at": 1796073896,
+       "at": 1796878624,
        "v": {
         "class": "MAGE",
         "n": "Dalaran Wizard",
@@ -12036,7 +12096,7 @@
        }
       },
       "15": {
-       "at": 1795994626,
+       "at": 1796878527,
        "v": {
         "class": "WARRIOR",
         "n": "Dalaran Protector",
@@ -12504,7 +12564,7 @@
     "1952": {
      "levels": {
       "30": {
-       "at": 1795846436,
+       "at": 1796878402,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -12957,7 +13017,7 @@
     "2050": {
      "levels": {
       "14": {
-       "at": 1796238711,
+       "at": 1796879783,
        "v": {
         "armor": 650,
         "class": "WARRIOR",
@@ -13350,7 +13410,7 @@
     "2121": {
      "levels": {
       "20": {
-       "at": 1795838177,
+       "at": 1796878415,
        "v": {
         "armor": 861,
         "class": "WARRIOR",
@@ -14412,6 +14472,18 @@
         "ty": "Humanoid",
         "z": "Alterac Mountains"
        }
+      },
+      "37": {
+       "at": 1796879033,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Crushridge Mauler",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Alterac Mountains"
+       }
       }
      },
      "name": "Crushridge Mauler",
@@ -14932,7 +15004,7 @@
     "2350": {
      "levels": {
       "20": {
-       "at": 1795740560,
+       "at": 1796878861,
        "v": {
         "class": "WARRIOR",
         "fam": "Spider",
@@ -14984,7 +15056,7 @@
        }
       },
       "22": {
-       "at": 1795915303,
+       "at": 1796879018,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -16004,7 +16076,7 @@
     "2458": {
      "levels": {
       "45": {
-       "at": 1795887575,
+       "at": 1796879803,
        "v": {
         "class": "WARRIOR",
         "n": "Randolph Montague",
@@ -29007,6 +29079,17 @@
         "ty": "Beast",
         "z": "Riverglades"
        }
+      },
+      "54": {
+       "at": 1797111448,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "run": 9,
+        "spd": 1.7,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
       }
      },
      "name": "Hawk",
@@ -33431,6 +33514,17 @@
         "z": "Orgrimmar"
        }
       },
+      "21": {
+       "at": 1796878505,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Silverpine Forest"
+       }
+      },
       "22": {
        "at": 1797085381,
        "v": {
@@ -33655,6 +33749,18 @@
     },
     "272389": {
      "levels": {
+      "34": {
+       "at": 1796879065,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bird of Prey",
+        "n": "Marsh Owl",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Alterac Mountains"
+       }
+      },
       "60": {
        "at": 1795920870,
        "v": {
@@ -40973,7 +41079,7 @@
     "3149": {
      "levels": {
       "45": {
-       "at": 1795665381,
+       "at": 1796875913,
        "v": {
         "class": "WARRIOR",
         "n": "Nez'raz",
@@ -47247,6 +47353,17 @@
         "z": "Silverpine Forest"
        }
       },
+      "19": {
+       "at": 1796878404,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Andrew Hilbert",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Silverpine Forest"
+       }
+      },
       "20": {
        "at": 1795838304,
        "v": {
@@ -47265,7 +47382,7 @@
     "3557": {
      "levels": {
       "28": {
-       "at": 1795836285,
+       "at": 1796878400,
        "v": {
         "armor": 1142,
         "class": "WARRIOR",
@@ -56147,7 +56264,7 @@
     "4570": {
      "levels": {
       "30": {
-       "at": 1796007433,
+       "at": 1796879470,
        "v": {
         "class": "WARRIOR",
         "n": "Sydney Upton",
@@ -61902,7 +62019,7 @@
     "5700": {
      "levels": {
       "20": {
-       "at": 1796171202,
+       "at": 1796879328,
        "v": {
         "class": "WARRIOR",
         "run": 8,
@@ -65336,7 +65453,7 @@
     "6176": {
      "levels": {
       "35": {
-       "at": 1795747627,
+       "at": 1797110984,
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
@@ -65924,7 +66041,7 @@
     "6389": {
      "levels": {
       "25": {
-       "at": 1795846408,
+       "at": 1796878378,
        "v": {
         "armor": 1244,
         "class": "WARRIOR",
@@ -66877,7 +66994,7 @@
     "6739": {
      "levels": {
       "30": {
-       "at": 1795838289,
+       "at": 1796878379,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -70149,6 +70266,27 @@
         "ty": "Totem",
         "z": "Desolace"
        }
+      },
+      "50": {
+       "at": 1796876428,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem V",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Western Plaguelands"
+       }
+      },
+      "51": {
+       "at": 1797110523,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem V",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem"
+       }
       }
      },
      "name": "Stoneskin Totem V",
@@ -71204,6 +71342,17 @@
         "ty": "Totem",
         "z": "Desolace"
        }
+      },
+      "51": {
+       "at": 1797110523,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem III",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Western Plaguelands"
+       }
       }
      },
      "name": "Mana Spring Totem III",
@@ -71441,6 +71590,16 @@
         "ty": "Totem",
         "z": "Desolace"
        }
+      },
+      "51": {
+       "at": 1797108462,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Windfury Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem"
+       }
       }
      },
      "name": "Windfury Totem II",
@@ -71496,6 +71655,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "Orgrimmar"
+       }
+      },
+      "51": {
+       "at": 1797110523,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Grace of Air Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Western Plaguelands"
        }
       }
      },
@@ -76888,7 +77058,7 @@
     "9979": {
      "levels": {
       "30": {
-       "at": 1795838283,
+       "at": 1796878381,
        "v": {
         "class": "WARRIOR",
         "run": 8,

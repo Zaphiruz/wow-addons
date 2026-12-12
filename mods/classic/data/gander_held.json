@@ -41,6 +41,750 @@
    "received": "2026-12-03",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "10837": {
+     "levels": {
+      "61": {
+       "at": 1797108054,
+       "v": {
+        "armor": 3622,
+        "class": "WARRIOR",
+        "dmax": 168.35,
+        "dmin": 127,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "High Executor Derrington",
+     "spells": {}
+    },
+    "10839": {
+     "levels": {
+      "60": {
+       "at": 1797105730,
+       "v": {
+        "armor": 3566,
+        "class": "WARRIOR",
+        "dmax": 165.42,
+        "dmin": 124.76,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Argent Officer Garush",
+     "spells": {}
+    },
+    "10979": {
+     "levels": {
+      "53": {
+       "at": 1796876306,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Hyena",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Scarlet Hound",
+     "spells": {}
+    },
+    "11022": {
+     "levels": {
+      "60": {
+       "at": 1796876241,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 1.6,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Alexi Barov",
+     "spells": {}
+    },
+    "11023": {
+     "levels": {
+      "60": {
+       "at": 1797110829,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Weldon Barov",
+     "spells": {}
+    },
+    "11035": {
+     "levels": {
+      "57": {
+       "at": 1796878051,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Betina Bigglezink",
+     "spells": {}
+    },
+    "11036": {
+     "levels": {
+      "60": {
+       "at": 1796878040,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Leonid Barthalomew the Revered",
+     "spells": {}
+    },
+    "11039": {
+     "levels": {
+      "60": {
+       "at": 1796878055,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Duke Nicholas Zverenhoff",
+     "spells": {}
+    },
+    "11057": {
+     "levels": {
+      "58": {
+       "at": 1797108052,
+       "v": {
+        "armor": 1763,
+        "class": "MAGE",
+        "dmax": 115.92,
+        "dmin": 87.42,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Apothecary Dithers",
+     "spells": {}
+    },
+    "11063": {
+     "levels": {
+      "58": {
+       "at": 1796878052,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Carlin Redpath",
+     "spells": {}
+    },
+    "11099": {
+     "levels": {
+      "55": {
+       "at": 1796878028,
+       "v": {
+        "class": "WARRIOR",
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Argent Guard",
+     "spells": {}
+    },
+    "11194": {
+     "levels": {
+      "55": {
+       "at": 1797105730,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Argent Defender",
+     "spells": {}
+    },
+    "11536": {
+     "levels": {
+      "58": {
+       "at": 1796878052,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Quartermaster Miranda Breechlock",
+     "spells": {}
+    },
+    "11615": {
+     "levels": {
+      "55": {
+       "at": 1797105545,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Mickey Levine",
+     "spells": {}
+    },
+    "12636": {
+     "levels": {
+      "55": {
+       "at": 1796878066,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Georgia",
+     "spells": {}
+    },
+    "12943": {
+     "levels": {
+      "55": {
+       "at": 1797108043,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Werg Thickblade",
+     "spells": {}
+    },
+    "13118": {
+     "levels": {
+      "57": {
+       "at": 1796877845,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Crimson Bodyguard",
+     "spells": {}
+    },
+    "15363": {
+     "levels": {
+      "35": {
+       "at": 1797110947,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Alterac Mountains"
+       }
+      }
+     },
+     "name": "Spirit Totem",
+     "spells": {}
+    },
+    "1784": {
+     "levels": {
+      "51": {
+       "at": 1796876477,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Skeletal Sorcerer",
+     "spells": {}
+    },
+    "1791": {
+     "levels": {
+      "52": {
+       "at": 1796876605,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 1.6,
+        "ty": "Undead",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Slavering Ghoul",
+     "spells": {}
+    },
+    "1809": {
+     "levels": {
+      "50": {
+       "at": 1797108462,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      },
+      "51": {
+       "at": 1797110678,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      },
+      "52": {
+       "at": 1797107699,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Carrion Vulture",
+     "spells": {}
+    },
+    "1835": {
+     "levels": {
+      "53": {
+       "at": 1796876307,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Scarlet Invoker",
+     "spells": {}
+    },
+    "2121": {
+     "levels": {
+      "20": {
+       "at": 1796878415,
+       "v": {
+        "dmax": 35.1,
+        "dmin": 26.47
+       }
+      }
+     },
+     "name": "Shadow Priest Allister",
+     "spells": {}
+    },
+    "261992": {
+     "levels": {
+      "60": {
+       "at": 1796877989,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Injured Soldier",
+     "spells": {}
+    },
+    "262016": {
+     "levels": {
+      "49": {
+       "at": 1796876706,
+       "v": {
+        "class": "WARRIOR",
+        "ty": "Humanoid",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Fallen Adventurer",
+     "spells": {}
+    },
+    "2691": {
+     "levels": {
+      "43": {
+       "at": 1797111520,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      },
+      "44": {
+       "at": 1797111521,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Highvale Outrunner",
+     "spells": {}
+    },
+    "2693": {
+     "levels": {
+      "45": {
+       "at": 1797111428,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Highvale Marksman",
+     "spells": {}
+    },
+    "272957": {
+     "levels": {
+      "45": {
+       "at": 1797105545,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Adelbert Edmunds",
+     "spells": {}
+    },
+    "272958": {
+     "levels": {
+      "45": {
+       "at": 1797105543,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tirisfal Glades"
+       }
+      }
+     },
+     "name": "Rickard Hardee",
+     "spells": {}
+    },
+    "2924": {
+     "levels": {
+      "44": {
+       "at": 1797111521,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Silvermane Wolf",
+     "spells": {}
+    },
+    "3539": {
+     "levels": {
+      "32": {
+       "at": 1796878985,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Hillsbrad Foothills"
+       }
+      }
+     },
+     "name": "Ott",
+     "spells": {}
+    },
+    "6176": {
+     "levels": {
+      "35": {
+       "at": 1797110984,
+       "v": {
+        "dmax": 77.32,
+        "dmin": 58.31
+       }
+      }
+     },
+     "name": "Bath'rah the Windwatcher",
+     "spells": {}
+    },
+    "7367": {
+     "levels": {
+      "51": {
+       "at": 1797110523,
+       "v": {
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Stoneskin Totem V",
+     "spells": {}
+    },
+    "7483": {
+     "levels": {
+      "51": {
+       "at": 1797108462,
+       "v": {
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Windfury Totem II",
+     "spells": {}
+    },
+    "7780": {
+     "levels": {
+      "46": {
+       "at": 1797111463,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Rin'ji",
+     "spells": {}
+    },
+    "8524": {
+     "levels": {
+      "54": {
+       "at": 1796877850,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Cursed Mage",
+     "spells": {}
+    },
+    "8530": {
+     "levels": {
+      "54": {
+       "at": 1796877785,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Cannibal Ghoul",
+     "spells": {}
+    },
+    "8543": {
+     "levels": {
+      "58": {
+       "at": 1796877633,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Stitched Horror",
+     "spells": {}
+    },
+    "8556": {
+     "levels": {
+      "55": {
+       "at": 1796877746,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Crypt Walker",
+     "spells": {}
+    },
+    "8596": {
+     "levels": {
+      "53": {
+       "at": 1796877238,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 1.5,
+        "ty": "Demon",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Plaguehound Runt",
+     "spells": {}
+    },
+    "8597": {
+     "levels": {
+      "55": {
+       "at": 1796877490,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Plaguehound",
+     "spells": {}
+    },
+    "8601": {
+     "levels": {
+      "56": {
+       "at": 1796877346,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bat",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Noxious Plaguebat",
+     "spells": {}
+    },
+    "8603": {
+     "levels": {
+      "55": {
+       "at": 1796877348,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Carrion Grub",
+     "spells": {}
+    },
+    "8605": {
+     "levels": {
+      "57": {
+       "at": 1796877548,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Eastern Plaguelands"
+       }
+      }
+     },
+     "name": "Carrion Devourer",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-12",
+   "sender": "9a52b823f7c5",
+   "spells": {}
   }
  ],
  "seen": [
@@ -136,7 +880,8 @@
   "b2356cb3dc4b1003",
   "7f7ada9cdcae90e1",
   "005aff295de3c039",
-  "cc3659bc6cfe61b3"
+  "cc3659bc6cfe61b3",
+  "62233c7be6cb36a0"
  ],
  "version": 1
 }
