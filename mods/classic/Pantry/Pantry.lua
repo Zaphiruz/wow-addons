@@ -50,6 +50,15 @@ local function itemCount(id)
   local n = get and get(id)
   return type(n) == "number" and n or 0
 end
+-- How many are in your bank, open or not: the game counts bags and bank
+-- together when asked to. On Forever that is your character's own bank, not
+-- the account's. None when the game gives no number for it.
+local function bankCount(id)
+  local get = (C_Item and C_Item.GetItemCount) or GetItemCount
+  local n = get and get(id, true)
+  if type(n) ~= "number" then return 0 end
+  return math.max(0, n - itemCount(id))
+end
 -- How many fit in one bag slot, or nil while the game doesn't know the item.
 local function itemStack(id)
   local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
@@ -311,16 +320,18 @@ local function removeItem(id)
   return format("%s is off the list.", nameOf(it.id))
 end
 
--- What is running low: { id, have, keep } for each thing you have less of
--- than the share of what you keep that the settings ask for (none at 0%).
--- A thing that moves up is counted as the version for your level.
+-- What is running low: { id, have, keep, bank } for each thing you have
+-- less of than the share of what you keep that the settings ask for (none
+-- at 0%). A thing that moves up is counted as the version for your level.
+-- have is what you carry; bank is what your bank holds besides, which
+-- doesn't make a thing less low.
 local function lowItems()
   local low, seen = {}, {}
   for _, it in ipairs(cdb.items) do
     local id = current(it)
     local have = itemCount(id)
     if not seen[id] and it.keep > 0 and have * 100 < it.keep * db.pct then
-      low[#low + 1] = { id = id, have = have, keep = it.keep }
+      low[#low + 1] = { id = id, have = have, keep = it.keep, bank = bankCount(id) }
     end
     seen[id] = true
   end
@@ -538,7 +549,8 @@ do
       if it then
         lines = i
         row.icon:SetTexture(itemIcon(it.id))
-        row.text:SetText(format("%s |cffff6050%d|r of %d", nameOf(it.id), it.have, it.keep))
+        row.text:SetText(format("%s |cffff6050%d|r of %d%s", nameOf(it.id), it.have, it.keep,
+          it.bank > 0 and format("  |cff999999%d in bank|r", it.bank) or ""))
         local wide = row.text:GetStringWidth()
         if type(wide) == "number" then width = math.max(width, 8 + 16 + 5 + wide + 8) end
       end
@@ -591,8 +603,11 @@ do
       return false
     end
     local t = {}
-    for i, it in ipairs(low) do t[i] = format("%s %d of %d", nameOf(it.id), it.have, it.keep) end
+    for i, it in ipairs(low) do
+      t[i] = format("%s %d of %d%s", nameOf(it.id), it.have, it.keep, it.bank > 0 and format(" (%d in bank)", it.bank) or "")
+    end
     say("running low: %s.", table.concat(t, ", "))
+    for _, it in ipairs(low) do dbg("%s: %d in your bags, %d in your bank", nameOf(it.id), it.have, it.bank) end
     show(low)
     return true
   end

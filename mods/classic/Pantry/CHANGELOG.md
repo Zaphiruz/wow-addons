@@ -1,5 +1,13 @@
 # Pantry changelog
 
+## 0.7.0 (2026-12-12)
+
+- The "Running low" notice says how many of an item are in your bank: "Sacred Candle 3 of 20  40 in bank". The line in chat says it too. An item with none in the bank reads as before.
+- What is in the bank doesn't make an item less low: the notice is about what you carry.
+- For a thing that moves up with your level it is the bank's count of the version for your level.
+- On World of Warcraft: Forever this is your character's own bank, not the account's.
+- /pantry debug says what the game answered for your bags and your bank, for each low item.
+
 ## 0.6.0 (2026-12-10)
 
 - The "Running low" notice now stays on screen for as long as you are in a city or an inn, instead of going after ten seconds.

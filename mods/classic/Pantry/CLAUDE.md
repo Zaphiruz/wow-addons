@@ -35,6 +35,10 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
 - That the notice stays up and follows the bags (0.6.0) is not yet seen in
   game. For a moment after logging in the bags aren't believed
   (`LOGIN_WAIT`), so the notice can't come up with wrong numbers.
+- The bank's count on the notice (0.7.0) is `C_Item.GetItemCount(id, true)`
+  less what the bags hold (the same arguments in both games'
+  documentation). That it answers with the bank closed and away from a
+  banker is from other addons' practice, not yet seen in game here.
 
 ## The macros
 

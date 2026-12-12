@@ -98,16 +98,27 @@ local function info(x)
   if not it or unloaded[id] then return nil end
   return it.name, link(id), 1, 1, it.level or 0, "Reagent", "Reagent", it.stack, "", "icon:" .. it.name
 end
-local function count(x, bank)
-  must(not bank, "counted what is in the bank")
+-- How many of an item you have. With `bank` the bank's are counted too,
+-- open or not; the other three are things Pantry has no business counting.
+-- vault is what is in the bank while a scenario hasn't packed any bags.
+vault = {}
+bankAnswer = nil  -- "none": this game gives no number when asked about the bank
+local function count(x, bank, uses, reagents, account)
+  must(bank == nil or type(bank) == "boolean", "GetItemCount: the bank is asked for with true or false")
+  must(not uses and not reagents and not account, "counted charges, the reagent bank or the account's bank")
   local id = itemID(x)
-  if not slotsOf then return bag[id] or 0 end
+  if bank and bankAnswer == "none" then return nil end
+  if not slotsOf then return (bag[id] or 0) + (bank and (vault[id] or 0) or 0) end
   local n = 0
-  for b = 0, 4 do
-    for _, it in pairs(slotsOf[b] or {}) do if it.id == id then n = n + it.n end end
+  for b, slots in pairs(slotsOf) do
+    if bank or (b >= 0 and b <= 4) then
+      for _, it in pairs(slots) do if it.id == id then n = n + it.n end end
+    end
   end
   return n
 end
+-- Something goes into the bank, or out of it (with the bags unpacked).
+function stash(id, n) vault[id] = n; fire("BAG_UPDATE_DELAYED") end
 local function instant(x) local id = itemID(x); local it = ITEMS[id]; if it then return id, "Reagent", "Reagent", "", "icon:" .. it.name, 5, 0 end end
 GetItemInfo, GetItemCount, GetItemInfoInstant = info, count, instant
 -- Whether the game lets you use an item: a bandage asks for First Aid.
@@ -1343,6 +1354,90 @@ SCENARIOS = {
   PantryNotice:Mouse("LeftButton")
   local said = cmd("move")
   ok(said:find("drag the notice", 1, true) and not said:find("stays up", 1, true), "being moved isn't staying up: " .. said)
+''',
+
+# ---- the notice says what is in the bank ----------------------------------------------------
+"the notice says how many of a low item are in your bank": r'''
+  keeping(17029, 20, 17032, 5)
+  vault[17029] = 40
+  have(17029, 3)
+  rest(true)
+  local said = printed()
+  ok(said == "Pantry: running low: Sacred Candle 3 of 20 (40 in bank), Rune of Portals 0 of 5.", said)
+  ok(card() == "Running low | Sacred Candle 3 of 20  40 in bank | Rune of Portals 0 of 5", card())
+  local raw = PantryNotice.rows[1].text:GetText()
+  ok(raw:find("|cffff60503|r of 20  |cff99999940 in bank|r", 1, true), "red for what you have, grey for the bank: " .. raw:gsub("|", "!"))
+  ok(cmd("check") == "Pantry: running low: Sacred Candle 3 of 20 (40 in bank), Rune of Portals 0 of 5.", "/pantry check says it too")
+''',
+"what is in the bank doesn't stop an item being low, and isn't what you have": r'''
+  keeping(17029, 20)
+  vault[17029] = 200
+  rest(true)
+  ok(card() == "Running low | Sacred Candle 0 of 20  200 in bank", card())
+  printed()
+  have(17029, 20)
+  rest(false); rest(true)
+  ok(card() == "" and printed() == "", "enough in your bags: nothing, whatever the bank holds")
+''',
+"in town the bank's number follows what you put in and take out": r'''
+  keeping(17029, 20)
+  advance(6)
+  rest(true); printed()
+  ok(card() == "Running low | Sacred Candle 0 of 20", "nothing in the bank: " .. card())
+  stash(17029, 12)
+  ok(card() == "Running low | Sacred Candle 0 of 20  12 in bank", card())
+  vault[17029] = 7
+  have(17029, 5)
+  ok(card() == "Running low | Sacred Candle 5 of 20  7 in bank", card())
+  stash(17029, 0)
+  ok(card() == "Running low | Sacred Candle 5 of 20", "and the words go with the last one: " .. card())
+  ok(printed() == "", printed())
+''',
+"the bank is its own slots and every bank bag": r'''
+  keeping(17029, 20)
+  atBank()
+  put(0, 1, 17029, 3)
+  put(-1, 4, 17029, 20)
+  put(5, 2, 17029, 7)
+  put(-1, 5, 17032, 9)
+  rest(true)
+  ok(card() == "Running low | Sacred Candle 3 of 20  27 in bank", card())
+''',
+"for a thing that moves up it is the bank's count of the version for your level": r'''
+  login(nil, { items = { { id = 159, keep = 20 } } })
+  level = 5
+  fire("PLAYER_LEVEL_UP", 5); printed()
+  vault[159], vault[1179] = 60, 8
+  rest(true)
+  ok(card() == "Running low | Ice Cold Milk 0 of 20  8 in bank", card())
+''',
+"on Forever the bank is counted the same way, and the account's bank is left out": r'''
+  forever()
+  keeping(17029, 20)
+  vault[17029] = 40
+  rest(true)
+  ok(card() == "Running low | Sacred Candle 0 of 20  40 in bank", card())
+''',
+"a game that gives no number for the bank shows the notice as it was": r'''
+  bankAnswer = "none"
+  keeping(17029, 20)
+  vault[17029] = 40
+  have(17029, 3)
+  rest(true)
+  local said = printed()
+  ok(said == "Pantry: running low: Sacred Candle 3 of 20." and card() == "Running low | Sacred Candle 3 of 20", said .. " / " .. card())
+''',
+"debug says what the game answered for the bags and the bank": r'''
+  login({ debug = true }, { items = { { id = 17029, keep = 20 }, { id = 17032, keep = 5 } } })
+  vault[17029] = 40
+  have(17029, 3)
+  printed()
+  rest(true)
+  local said = printed()
+  ok(said:find("Sacred Candle: 3 in your bags, 40 in your bank", 1, true), said)
+  ok(said:find("Rune of Portals: 0 in your bags, 0 in your bank", 1, true), said)
+  have(17029, 4)
+  ok(not printed():find("in your bank", 1, true), "said on walking in, not at every change in your bags")
 ''',
 
 # ---- the settings page -------------------------------------------------------------------
