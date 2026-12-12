@@ -190,6 +190,18 @@ TuppenceDB = {
 ["at"] = 1797000000,
 ["n"] = 5120,
 ["qat"] = 1797080000,
+["w"] = {
+[2589] = 26,
+[14047] = 310,
+[13463] = 2900,
+[5] = "x",
+["junk"] = 4,
+[555] = 0,
+},
+["wq"] = {
+[2589] = 7000,
+[14047] = -3,
+},
 ["g"] = {
 [14047] = 1797080000,
 ["9778:589"] = 1797070000,
@@ -241,6 +253,99 @@ TuppenceDB = {
 ["g"] = {
 [2589] = 1797085000,
 },
+["w"] = {
+[13463] = 4400,
+},
+},
+["seq"] = 7,
+["ledger"] = {
+{
+["n"] = 3,
+["at"] = 1797086000,
+["left"] = 29.5,
+["k"] = "sold",
+["m"] = "H",
+["who"] = "Horde Auction House",
+["i"] = 2589,
+["name"] = "Linen Cloth",
+["c"] = 20,
+["p"] = 500,
+["b"] = 500,
+["d"] = 30,
+["f"] = 25,
+}, -- [1]
+{
+["n"] = 4,
+["at"] = 1797086000,
+["left"] = 29.75,
+["k"] = "bought",
+["who"] = "Blackwater Auction House",
+["i"] = "9778:845",
+["name"] = "Bandit Buckler of the Bear",
+["c"] = 1,
+["p"] = 5000,
+["b"] = 6000,
+["d"] = 99,
+}, -- [2]
+{
+["n"] = 5,
+["at"] = 1797086100,
+["left"] = 31,
+["k"] = "expired",
+["m"] = "A",
+["who"] = "Alliance Auction House",
+["i"] = 13463,
+["name"] = "Dreamfoil",
+["c"] = 3,
+["p"] = 77,
+}, -- [3]
+{
+["n"] = 7,
+["at"] = 1797086200,
+["k"] = "cancelled",
+["m"] = "X",
+["name"] = "Thorium Bar",
+}, -- [4]
+{
+["n"] = 11,
+["at"] = 1797086150,
+["k"] = "stolen",
+}, -- [5]
+{
+["at"] = 1797086150,
+["k"] = "sold",
+}, -- [6]
+"junk", -- [7]
+{
+["n"] = 6,
+["at"] = 1797086150,
+["left"] = "x",
+["k"] = "expired",
+["name"] = 5,
+["c"] = -2,
+}, -- [8]
+{
+["n"] = 0,
+["at"] = 1797086150,
+["k"] = "sold",
+}, -- [9]
+{
+["n"] = 8,
+["at"] = -5,
+["k"] = "sold",
+}, -- [10]
+{
+["n"] = 9,
+["k"] = "sold",
+}, -- [11]
+{
+["n"] = 10,
+["at"] = 1797086300,
+["k"] = "bought",
+["name"] = "",
+["p"] = -4,
+["b"] = 6000,
+}, -- [12]
 },
 },
 ["forever|"] = {
@@ -262,14 +367,36 @@ TuppenceDB = {
 ["era|Empty"] = {
 ["names"] = {
 },
+["ledger"] = {
+{
+["n"] = 1,
+["at"] = 1797000500,
+["left"] = 30,
+["k"] = "sold",
+["name"] = "Runecloth",
+["p"] = 300,
+["b"] = 300,
+["d"] = 3,
+["f"] = 15,
+}, -- [1]
+},
 ["H"] = {
 ["at"] = 1797000000,
 ["n"] = 3,
 ["p"] = "none",
 },
 },
+["era|Odd"] = "x",
 ["retail|Elsewhere"] = {
 ["names"] = {
+},
+["ledger"] = {
+{
+["n"] = 1,
+["at"] = 1797000600,
+["k"] = "sold",
+["name"] = "Runecloth",
+}, -- [1]
 },
 ["H"] = {
 ["at"] = 1797000000,
@@ -280,6 +407,14 @@ TuppenceDB = {
 },
 },
 ["nobar"] = {
+["ledger"] = {
+{
+["n"] = 1,
+["at"] = 1797000600,
+["k"] = "sold",
+["name"] = "Runecloth",
+}, -- [1]
+},
 ["H"] = {
 ["at"] = 1797000000,
 ["n"] = 1,
@@ -372,6 +507,7 @@ class SchemaTest(unittest.TestCase):
             self.assertNotIn(folder.replace("\\", "/").rsplit("/", 1)[1], target.read_text(encoding="utf-8"),
                              "where the saved file was is no part of the export")
             self.assertIn("7 prices in 2 realms", said.getvalue())
+            self.assertIn("7 sales and purchases", said.getvalue())
 
     def test_the_check_itself_notices_a_broken_export(self):
         out = export()
@@ -400,10 +536,10 @@ class SchemaTest(unittest.TestCase):
 
     def test_an_export_from_before_the_later_fields_still_fits(self):
         out = export()
-        for name in ("addonVersion", "filterVersion"):
+        for name in ("addonVersion", "filterVersion", "ledger"):
             del out[name]
         for r in out["realms"]:
-            del r["categories"], r["gone"]
+            del r["categories"], r["gone"], r["earlier"]
             for i in r["items"]:
                 del i["classId"], i["subClassId"]
         check(out, SCHEMA)
@@ -507,6 +643,43 @@ class PricesTest(unittest.TestCase):
             {"classId": 15, "name": None, "subClasses": [{"subClassId": 0, "name": "Junk"}]},
         ])
 
+    def test_the_whole_scans_reading_of_what_a_quick_scan_replaced(self):
+        self.assertEqual(self.era["earlier"], [
+            {"id": 2589, "suffix": 0, "house": "H", "price": 26, "quantity": 7000, "at": 1797000000, "from": "scan"},
+            {"id": 13463, "suffix": 0, "house": "H", "price": 2900, "quantity": None, "at": 1797000000, "from": "scan"},
+            {"id": 14047, "suffix": 0, "house": "H", "price": 310, "quantity": None, "at": 1797000000, "from": "scan"},
+        ], "in order; none for a house that was never read whole, nor a price that makes no sense")
+        self.assertEqual(realm(self.out, "forever", "")["earlier"], [])
+
+    def test_the_players_own_sales_and_purchases(self):
+        rows = self.out["ledger"]
+        self.assertEqual([(r["game"], r["realm"], r["n"]) for r in rows],
+                         [("era", "Empty", 1), ("era", "Whitemane", 3), ("era", "Whitemane", 4), ("era", "Whitemane", 5),
+                          ("era", "Whitemane", 6), ("era", "Whitemane", 7), ("era", "Whitemane", 10)],
+                         "by game, realm and number; a realm with no prices still has its ledger; rows that are none are left out")
+        self.assertEqual(rows[1], {
+            "n": 3, "game": "era", "realm": "Whitemane", "kind": "sold", "house": "H", "sender": "Horde Auction House",
+            "id": 2589, "suffix": 0, "name": "Linen Cloth", "quantity": 20, "price": 500, "buyout": 500, "deposit": 30,
+            "fee": 25, "readAt": 1797086000, "daysLeft": 29.5, "sentAt": 1797086000 - 43200})
+        self.assertEqual(rows[2], {
+            "n": 4, "game": "era", "realm": "Whitemane", "kind": "bought", "house": None,
+            "sender": "Blackwater Auction House", "id": 9778, "suffix": 845, "name": "Bandit Buckler of the Bear",
+            "quantity": 1, "price": 5000, "buyout": 6000, "deposit": None, "fee": None, "readAt": 1797086000,
+            "daysLeft": 29.75, "sentAt": 1797086000 - 21600}, "a purchase has no deposit or cut, whatever was saved")
+        self.assertEqual((rows[3]["kind"], rows[3]["price"], rows[3]["buyout"], rows[3]["house"], rows[3]["sentAt"]),
+                         ("expired", None, None, "A", None), "no price for one that ran out; no guess from 31 days left")
+        self.assertEqual(rows[4], {
+            "n": 6, "game": "era", "realm": "Whitemane", "kind": "expired", "house": None, "sender": None,
+            "id": None, "suffix": None, "name": None, "quantity": None, "price": None, "buyout": None,
+            "deposit": None, "fee": None, "readAt": 1797086150, "daysLeft": None, "sentAt": None},
+            "a name, a count and days that make no sense are nothing")
+        self.assertEqual((rows[6]["name"], rows[6]["price"], rows[6]["buyout"]), (None, None, 6000), "nor a price below nothing")
+        self.assertEqual(rows[5], {
+            "n": 7, "game": "era", "realm": "Whitemane", "kind": "cancelled", "house": None, "sender": None,
+            "id": None, "suffix": None, "name": "Thorium Bar", "quantity": None, "price": None, "buyout": None,
+            "deposit": None, "fee": None, "readAt": 1797086200, "daysLeft": None, "sentAt": None})
+        self.assertEqual(rows[0]["sentAt"], 1797000500, "a letter with all 30 days left was sent just then")
+
     def test_items_a_quick_scan_looked_for_and_did_not_find(self):
         self.assertEqual(self.era["gone"], [
             {"id": 2589, "suffix": 0, "house": "S", "at": 1797085000, "name": "Linen Cloth"},
@@ -567,6 +740,7 @@ class ListsTest(unittest.TestCase):
     def test_the_lists_alone(self):
         out = export(lists_only=True)
         self.assertEqual(out["realms"], [])
+        self.assertEqual(len(out["ledger"]), 7, "the ledger is no price list: it stays")
         self.assertEqual(out["watch"], [{"id": 13463, "suffix": 0, "name": "Dreamfoil"}], "names still come from the saved file")
         self.assertEqual(len(out["queries"]), 2)
 
@@ -578,6 +752,7 @@ class ReadingTest(unittest.TestCase):
         self.assertEqual((out["realms"], out["favourites"], out["groups"], out["queries"], out["filtersInUse"], out["dataVersion"]),
                          ([], [], [], [], [], None))
         self.assertEqual((out["addonVersion"], out["filterVersion"]), (None, 1), "a file from before the version was saved")
+        self.assertEqual(out["ledger"], [])
         self.assertIsNone(export('TuppenceDB = {\n["addon"] = 5,\n}\n')["addonVersion"])
 
     def test_a_file_that_is_not_tuppences_says_so(self):
@@ -614,7 +789,7 @@ class ReadingTest(unittest.TestCase):
             self.assertEqual(written["realms"], [])
             self.assertEqual(len(written["favourites"]), 3)
             self.assertIn('\n  "format": "tuppence-export"', text, "indented as asked")
-            self.assertIn("0 prices in 0 realms, 3 favourites, 1 watched, 2 groups, 2 saved filters", said.getvalue())
+            self.assertIn("0 prices in 0 realms, 3 favourites, 1 watched, 2 groups, 2 saved filters, 7 sales", said.getvalue())
 
     def test_with_no_file_named_it_looks_in_the_game_folders(self):
         with tempfile.TemporaryDirectory() as folder:

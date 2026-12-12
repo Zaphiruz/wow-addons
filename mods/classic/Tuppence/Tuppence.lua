@@ -13,7 +13,7 @@ local scanButton, quickButton  -- our buttons on the game's auction window
 local refreshWindow, updateButton, onItemInfo, showMinimap, buildMinimap, quickMenu
 -- Filled in further down: the player's lists, the window's filters, and
 -- every priced item as the window lists it.
-local Lists, Filters, Data = {}, {}, {}
+local Lists, Filters, Data, Ledger = {}, {}, {}, {}
 
 local MARKETS = { "H", "A", "S" }
 local LABEL = { H = "Horde", A = "Alliance", S = "Shared" }
@@ -134,7 +134,10 @@ end
 -- gives each its own time in t; a market that has only had quick scans has
 -- at = 0. Scans before 0.2.0 counted nothing, so theirs has no q. A quick
 -- scan also notes in g = { [item] = <when> } each item it looked for that
--- had no price, until the item is found again or the whole house is read.
+-- had no price, until the item is found again or the whole house is read,
+-- and in w and wq the whole scan's price and count of each item it replaced.
+-- A realm also has ledger, the player's own sales and purchases as the mail
+-- told of them (see the ledger), and seq, the number of its last row.
 -- The lists, the filters in use and the saved sets of filters are for the
 -- whole account: see Lists and Filters.
 --
@@ -213,6 +216,15 @@ local function tidy()
       db.realms[key] = nil
     else
       if type(r.names) ~= "table" then r.names = {} end
+      local rows, last = {}, 0
+      for _, row in ipairs(type(r.ledger) == "table" and r.ledger or {}) do
+        if type(row) == "table" and type(row.n) == "number" then
+          rows[#rows + 1] = row
+          if row.n > last then last = row.n end
+        end
+      end
+      r.ledger = #rows > 0 and rows or nil
+      if type(r.seq) ~= "number" or r.seq < last then r.seq = last end
       for _, m in ipairs(MARKETS) do
         local s = r[m]
         if type(s) ~= "table" or type(s.p) ~= "table" or type(s.at) ~= "number" then
@@ -223,6 +235,8 @@ local function tidy()
           if type(s.t) ~= "table" then s.t = nil end
           if type(s.qat) ~= "number" then s.qat = nil end
           if type(s.g) ~= "table" then s.g = nil end
+          if type(s.w) ~= "table" then s.w = nil end
+          if type(s.wq) ~= "table" then s.wq = nil end
         end
       end
     end
@@ -573,6 +587,14 @@ do
     local onSale, gone = 0, 0
     for key in pairs(read) do
       local price = s.prices[key]
+      -- What the whole scan read of this item is kept the first time a
+      -- quick scan changes it, so nothing of that scan is lost to the export.
+      -- (A price with no time in t is the whole scan's.)
+      local whole = entry.t[key] == nil and entry.p[key]
+      if whole then
+        entry.w, entry.wq = entry.w or {}, entry.wq or {}
+        entry.w[key], entry.wq[key] = whole, entry.q[key]
+      end
       if price then
         entry.p[key], entry.q[key], entry.t[key], entry.g[key] = price, s.qty[key], now, nil
         if s.names[key] then here.names[key] = s.names[key] end
@@ -3193,6 +3215,179 @@ local function filterCommand(text)
   refreshWindow()
 end
 
+---------------------------------------------------------------------------
+-- The ledger: the player's own sales and purchases
+--
+-- Neither game tells an addon that an auction sold. The auction house's
+-- letters do: both games read them with the same calls (GetInboxHeaderInfo,
+-- GetInboxInvoiceInfo), and Blizzard's mail window shows a sale or a
+-- purchase from the invoice. So the ledger is read from the inbox while the
+-- mailbox is open, and a row is dated by when it was read, with the days
+-- the letter had left, from which its sending can be worked out.
+--
+-- here.ledger is a list of rows, oldest first:
+--   n     the row's number on this realm; here.seq is the last one given
+--   at    when the letter was read; left = the days it had left then
+--   k     "sold", "bought", "expired" or "cancelled"
+--   m     the house, "H" or "A", when the sender names a faction; who = the sender
+--   i     the item, as prices are keyed, when it is known; name = its name
+--   c     how many; p = what the lot went for; b = its buyout
+--   d, f  for a sale: the deposit that came back, and the house's cut
+-- No player's name is kept. A letter is known again by what it says and
+-- not by its money or its item, which the player takes out of it.
+-- TuppenceCharDB.mail has, for each thing a letter can say, when each such
+-- letter in this character's inbox at the last look runs out. More letters
+-- saying it than last time are new. An empty inbox may be one the game
+-- hasn't filled yet, so it changes nothing but TuppenceCharDB.emptied, and
+-- at the next look a letter is one of the old ones only if it runs out
+-- when one of them did.
+---------------------------------------------------------------------------
+do
+  local KEEP = 5000                 -- rows kept for a realm; the oldest go first
+  local SAME = 3600                 -- one letter's end, worked out twice, differs by less than this
+
+  -- Is the mailbox open? The game is asked, and its mail window: an inbox
+  -- seen at any other time may simply not be loaded.
+  local function mailboxOpen()
+    local ask = C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType
+    local kind = Enum and Enum.PlayerInteractionType and Enum.PlayerInteractionType.MailInfo
+    local answered = false
+    if type(ask) == "function" and kind ~= nil then
+      local worked, yes = pcall(ask, kind)
+      if worked and not isSecret(yes) then
+        if yes == true then return true end
+        answered = true
+      end
+    end
+    local frame = MailFrame
+    if type(frame) == "table" and type(frame.IsShown) == "function" then return frame:IsShown() == true end
+    return not answered             -- nothing to ask: the event is believed
+  end
+
+  -- "Auction expired: %s" as a pattern that gives the item's name.
+  local function words(text)
+    text = str(text)
+    if not text then return end
+    text = text:gsub("%%%d?%$?s", "\1"):gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"):gsub("\1", "(.+)")
+    return "^" .. text .. "$"
+  end
+
+  local function house(sender)
+    local horde, alliance = str(FACTION_HORDE), str(FACTION_ALLIANCE)
+    if not sender then return end
+    if horde and sender:find(horde, 1, true) then return "H" end
+    if alliance and sender:find(alliance, 1, true) then return "A" end
+  end
+
+  -- The one scanned item of that name, or nil when there is none or more.
+  local function named(name, index)
+    if not index.made then
+      index.made = true
+      for key, saved in pairs(here.names) do
+        local text = type(saved) == "string" and saved:sub(2)
+        if text then index[text] = index[text] == nil and key or false end
+      end
+    end
+    return index[name] or nil
+  end
+
+  -- One letter as a ledger row and what it is known by, or nothing for a
+  -- letter that is no sale, purchase or auction come back.
+  local function letter(i, index, expired, removed)
+    local _, _, sender, subject, _, _, daysLeft, _, _, _, _, canReply = GetInboxHeaderInfo(i)
+    local invoice, itemName, _, bid, buyout, deposit, cut, _, _, _, count = GetInboxInvoiceInfo(i)
+    invoice, subject = str(invoice), str(subject)
+    local row = { at = time(), left = num(daysLeft), who = str(sender) }
+    local sig
+    if invoice == "seller" or invoice == "buyer" then
+      row.k = invoice == "seller" and "sold" or "bought"
+      row.name, row.c, row.p, row.b = str(itemName), num(count), num(bid), num(buyout)
+      if row.k == "sold" then row.d, row.f = num(deposit), num(cut) end
+      sig = table.concat({ row.k, row.name or "", row.c or "", row.p or "", row.b or "", row.d or "", row.f or "" }, "|")
+    elseif subject and not isSecret(canReply) and canReply ~= true then
+      local name = expired and subject:match(expired)
+      if name then
+        row.k = "expired"
+      else
+        name = removed and subject:match(removed)
+        if name then row.k = "cancelled" end
+      end
+      if not row.k then return end
+      row.name = name
+      sig = row.k .. "|" .. subject
+    else
+      return
+    end
+    row.m = house(row.who)
+    -- The item itself, while it is still in the letter.
+    local id, suffix = itemOf(GetInboxItemLink and GetInboxItemLink(i, 1))
+    if id then
+      row.i = keyOf(id, suffix)
+      local _, _, _, held = GetInboxItem(i, 1)
+      row.c = row.c or num(held)
+    elseif row.name then
+      row.i = named(row.name, index)
+    end
+    return row, sig
+  end
+
+  -- Reads the inbox and notes each auction letter that wasn't there at the
+  -- last look.
+  function Ledger.read()
+    if not mailboxOpen() then return end
+    local saved = TuppenceCharDB
+    local total = num((GetInboxNumItems())) or 0
+    if total == 0 then
+      if next(saved.mail) then saved.emptied = true end
+      dbg("mail: the inbox is empty.")
+      return
+    end
+    local known, emptied = saved.mail, saved.emptied == true
+    local seen, fresh, index, letters = {}, {}, {}, 0
+    local expired, removed = words(AUCTION_EXPIRED_MAIL_SUBJECT), words(AUCTION_REMOVED_MAIL_SUBJECT)
+    for i = 1, total do
+      local row, sig = letter(i, index, expired, removed)
+      if row then
+        letters = letters + 1
+        local ends = row.left and (row.at + row.left * 86400) or 0
+        local list, old = seen[sig] or {}, known[sig] or {}
+        seen[sig] = list
+        list[#list + 1] = ends
+        local new = #list > #old
+        if emptied then
+          new = true
+          for j, was in ipairs(old) do
+            if was and (ends == 0 or was == 0 or math.abs(was - ends) < SAME) then
+              old[j], new = false, false
+              break
+            end
+          end
+        end
+        if new then fresh[#fresh + 1] = row end
+      end
+    end
+    saved.mail, saved.emptied = seen, nil
+    dbg("mail: %s, %d new%s.", plural(letters, "auction letter", "auction letters"), #fresh,
+        emptied and ", after an empty inbox" or "")
+    if #fresh == 0 then return end
+    local rows = here.ledger or {}
+    here.ledger = rows
+    for _, row in ipairs(fresh) do
+      here.seq = (here.seq or 0) + 1
+      row.n = here.seq
+      rows[#rows + 1] = row
+      dbg("%s %s x%s%s, from %s, %.1f days left.", row.k, tostring(row.name), tostring(row.c or "?"),
+          row.p and (" for " .. coins(row.p)) or "", tostring(row.who), row.left or -1)
+    end
+    local over = #rows - KEEP
+    if over > 0 then
+      for i = 1, #rows do rows[i] = rows[i + over] end
+    end
+  end
+
+  function Ledger.count() return here.ledger and #here.ledger or 0 end
+end
+
 local function status()
   local now = time()
   for _, m in ipairs(MARKETS) do
@@ -3204,6 +3399,9 @@ local function status()
     else
       say("%s: not scanned yet", LABEL[m])
     end
+  end
+  if Ledger.count() > 0 then
+    say("%s of your own sales and purchases noted from the mail.", commas(Ledger.count()))
   end
 end
 
@@ -3321,7 +3519,7 @@ local events = CreateFrame("Frame")
 for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
                      "AUCTION_ITEM_LIST_UPDATE", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
                      "AUCTION_HOUSE_BROWSE_RESULTS_ADDED", "AUCTION_HOUSE_BROWSE_FAILURE",
-                     "GET_ITEM_INFO_RECEIVED" }) do
+                     "GET_ITEM_INFO_RECEIVED", "MAIL_INBOX_UPDATE" }) do
   pcall(events.RegisterEvent, events, e)   -- each game knows only some of these
 end
 events:SetScript("OnEvent", function(self, event, arg1)
@@ -3329,6 +3527,16 @@ events:SetScript("OnEvent", function(self, event, arg1)
     if arg1 ~= ADDON then return end
     TuppenceDB = type(TuppenceDB) == "table" and TuppenceDB or {}
     db = TuppenceDB
+    -- Per character: the auction letters its inbox held at the last look.
+    TuppenceCharDB = type(TuppenceCharDB) == "table" and TuppenceCharDB or {}
+    if type(TuppenceCharDB.mail) ~= "table" then TuppenceCharDB.mail = {} end
+    for sig, ends in pairs(TuppenceCharDB.mail) do
+      local kept = {}
+      for _, at in ipairs(type(ends) == "table" and ends or {}) do
+        if type(at) == "number" then kept[#kept + 1] = at end
+      end
+      TuppenceCharDB.mail[sig] = type(sig) == "string" and #kept > 0 and kept or nil
+    end
     tidy()
     debugging = db.debug
   elseif not db then
@@ -3366,6 +3574,9 @@ events:SetScript("OnEvent", function(self, event, arg1)
     onBrowseAdded(arg1)
   elseif event == "AUCTION_HOUSE_BROWSE_FAILURE" then
     stopScan("the auction house refused the search")
+  elseif event == "MAIL_INBOX_UPDATE" then
+    local worked, err = pcall(Ledger.read)
+    if not worked then dbg("the mail couldn't be read: %s", tostring(err)) end
   elseif event == "GET_ITEM_INFO_RECEIVED" then
     onItemInfo(arg1)
   end

@@ -138,8 +138,63 @@ C_Map = { GetBestMapForUnit = function(u) return place.map end }
 function GetRealZoneText() return place.zone end
 function GetSubZoneText() return place.sub end
 function GetMinimapZoneText() return place.sub ~= "" and place.sub or place.zone end
-Enum = { TooltipDataType = { Item = 0, Spell = 1, Unit = 2 }, PlayerInteractionType = { Auctioneer = 21 } }
-C_PlayerInteractionManager = { IsInteractingWithNpcOfType = function(t) return ahOpen and t == 21 end }
+Enum = { TooltipDataType = { Item = 0, Spell = 1, Unit = 2 }, PlayerInteractionType = { Auctioneer = 21, MailInfo = 17 } }
+C_PlayerInteractionManager = { IsInteractingWithNpcOfType = function(t)
+  return (ahOpen and t == 21) or (mailOpen and t == 17) or false
+end }
+
+---------------------------------------------------------------------------
+-- Mail: the inbox as both games give it. A letter is
+--   { sender =, subject =, money =, daysLeft =, canReply =, item = { id =, suffix =, count = },
+--     invoice = { type =, item =, bid =, buyout =, deposit =, cut =, count = } }
+---------------------------------------------------------------------------
+inbox, mailOpen = {}, false
+FACTION_HORDE, FACTION_ALLIANCE = "Horde", "Alliance"
+AUCTION_SOLD_MAIL_SUBJECT, AUCTION_WON_MAIL_SUBJECT = "Auction successful: %s", "Auction won: %s"
+AUCTION_EXPIRED_MAIL_SUBJECT, AUCTION_REMOVED_MAIL_SUBJECT = "Auction expired: %s", "Auction cancelled: %s"
+function GetInboxNumItems() return #inbox, #inbox end
+function GetInboxHeaderInfo(i)
+  local m = inbox[i]
+  if not m then return end
+  return 133468, nil, m.sender, m.subject, m.money or 0, 0, m.daysLeft or 29.5, m.item and 1 or 0, false, false, false,
+         m.canReply or false, false
+end
+function GetInboxInvoiceInfo(i)
+  local v = inbox[i] and inbox[i].invoice
+  if not v then return end
+  return v.type, v.item, v.player, v.bid, v.buyout, v.deposit or 0, v.cut or 0, 0, 0, 0, v.count
+end
+function GetInboxItem(i, n)
+  local it = inbox[i] and inbox[i].item
+  if not it or n ~= 1 then return end
+  return itemName(it.id, it.suffix), it.id, 134400, it.count or 1, 1, true
+end
+function GetInboxItemLink(i, n)
+  local it = inbox[i] and inbox[i].item
+  if it and n == 1 then return link(it.id, it.suffix) end
+end
+-- Letters from the auction house.
+function soldMail(name, count, bid, deposit, cut, sender)
+  return { sender = sender or "Horde Auction House", subject = "Auction successful: " .. name,
+           money = bid + (deposit or 0) - (cut or 0),
+           invoice = { type = "seller", item = name, player = "Buyer", bid = bid, buyout = bid, deposit = deposit, cut = cut,
+                       count = count } }
+end
+function wonMail(id, count, bid, suffix, sender)
+  return { sender = sender or "Horde Auction House", subject = "Auction won: " .. itemName(id, suffix),
+           item = { id = id, suffix = suffix, count = count },
+           invoice = { type = "buyer", item = itemName(id, suffix), player = "Seller", bid = bid, buyout = bid, count = count } }
+end
+function backMail(id, count, cancelled, suffix)
+  return { sender = "Horde Auction House", item = { id = id, suffix = suffix, count = count },
+           subject = (cancelled and "Auction cancelled: " or "Auction expired: ") .. itemName(id, suffix) }
+end
+-- The mailbox is opened, or its letters change while it is open.
+function mail(letters)
+  inbox, mailOpen = letters, true
+  fire("MAIL_INBOX_UPDATE")
+end
+function ledger() return realm().ledger or {} end
 
 ---------------------------------------------------------------------------
 -- The auction house. A lot is { id, count, buyout, suffix }.
@@ -3305,6 +3360,329 @@ SCENARIOS = {
   cmd("scan watch")
   advance(30)
   ok(price("H", 2589) == nil and realm().H.g[2589] == realm().H.qat, "no buyout: no price, so gone: " .. printed())
+""",
+
+# ---- 0.5.0: the player's own sales and purchases, from the mail ----
+"a sale in the mail is noted once, with what the auction house kept": r"""
+  login(seed({ H = { [2589] = 20, ago = 3600 } }))
+  ok(#ledger() == 0, "nothing to start with")
+  local at = time()
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(#ledger() == 1, "one sale: " .. #ledger())
+  local r = ledger()[1]
+  ok(r.k == "sold" and r.name == "Linen Cloth" and r.i == 2589, "what was sold, and which item that is: " .. tostring(r.i))
+  ok(r.c == 20 and r.p == 500 and r.b == 500 and r.d == 30 and r.f == 25, "how many, the price, the deposit back and the cut")
+  ok(r.m == "H" and r.who == "Horde Auction House", "which house sent it")
+  ok(r.at == at and r.left == 29.5 and r.n == 1, "when it was read, the days the letter has left, and its number")
+  ok(r.player == nil and r.buyer == nil, "no buyer's name")
+  for _, v in pairs(r) do ok(v ~= "Buyer", "the buyer's name is nowhere in the row") end
+  fire("MAIL_INBOX_UPDATE")
+  fire("MAIL_INBOX_UPDATE")
+  ok(#ledger() == 1, "the same letter again is not another sale")
+  advance(600)
+  login(TuppenceDB)
+  mail(inbox)
+  ok(#ledger() == 1, "nor after a /reload")
+""",
+"a sale of something never scanned has its name and no item number": r"""
+  login(nil)
+  mail({ soldMail("Thorium Bar", 5, 45000, 100, 2250) })
+  local r = ledger()[1]
+  ok(r.name == "Thorium Bar" and r.i == nil and r.p == 45000, "the name is all the letter gives")
+""",
+"sales alike are a row each, and one more later is one more": r"""
+  login(nil)
+  local five = {}
+  for i = 1, 5 do five[i] = soldMail("Linen Cloth", 20, 500, 30, 25) end
+  mail(five)
+  ok(#ledger() == 5, "five letters alike: " .. #ledger())
+  five[6] = soldMail("Linen Cloth", 20, 500, 30, 25)
+  mail(five)
+  ok(#ledger() == 6 and ledger()[6].n == 6, "one more")
+  table.remove(five, 1); table.remove(five, 1)
+  mail(five)
+  ok(#ledger() == 6, "two taken: nothing new")
+  five[#five + 1] = soldMail("Linen Cloth", 20, 500, 30, 25)
+  mail(five)
+  ok(#ledger() == 7, "and one more after that is new")
+""",
+"a letter taken and another just like it later are two sales": r"""
+  login(nil)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25), { sender = "Tester", subject = "hello", canReply = true } })
+  mail({ inbox[2] })
+  ok(#ledger() == 1, "taken")
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25), inbox[1] })
+  ok(#ledger() == 2, "the same again is another sale")
+  mail({ soldMail("Linen Cloth", 20, 700, 30, 35), inbox[2] })
+  ok(#ledger() == 3 and ledger()[3].p == 700, "one sale gone and one at another price come is a new sale")
+""",
+"an empty inbox may not be filled yet: a letter that ends when an old one did is that one": r"""
+  login(nil)
+  local letter = soldMail("Linen Cloth", 20, 500, 30, 25)
+  mail({ letter })
+  mail({})
+  ok(#ledger() == 1 and TuppenceCharDB.emptied == true, "empty: what was there is still remembered")
+  advance(600)
+  letter.daysLeft = 29.5 - 600 / 86400
+  mail({ letter })
+  ok(#ledger() == 1 and TuppenceCharDB.emptied == nil, "the same letter, ten minutes on, is not another sale")
+  mail({})
+  advance(7200)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(#ledger() == 2, "one that ends two hours later is")
+  mail({})
+  advance(3599)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25), soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(#ledger() == 3, "two where one was: one is new: " .. #ledger())
+  mail({})
+  advance(3600)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(#ledger() == 4, "an hour on is another")
+  mail({})
+  local bare = soldMail("Linen Cloth", 20, 500, 30, 25)
+  bare.daysLeft = SECRET
+  mail({ bare })
+  ok(#ledger() == 4, "a letter whose days the game hides is taken for the old one")
+  TuppenceCharDB = nil
+  login(nil)
+  mail({})
+  ok(TuppenceCharDB.emptied == nil, "an empty inbox with nothing remembered is nothing")
+""",
+"taking the money from a letter doesn't make it a new one": r"""
+  login(nil)
+  local letter = soldMail("Linen Cloth", 20, 500, 30, 25)
+  mail({ letter })
+  letter.money = 0
+  mail({ letter })
+  ok(#ledger() == 1, "the same letter with its money gone")
+  local won = wonMail(9778, 1, 5000, 845)
+  mail({ letter, won })
+  ok(#ledger() == 2, "a purchase beside it")
+  won.item = nil
+  mail({ letter, won })
+  ok(#ledger() == 2, "the item taken out of the letter")
+""",
+"a purchase is noted with the item in the letter": r"""
+  login(nil)
+  mail({ wonMail(9778, 1, 5000, 845, "Alliance Auction House"), wonMail(2589, 20, 400) })
+  ok(#ledger() == 2, #ledger())
+  local r = ledger()[1]
+  ok(r.k == "bought" and r.i == "9778:845" and r.name == "Bandit Buckler of the Bear", "the item with its suffix: " .. tostring(r.i))
+  ok(r.c == 1 and r.p == 5000 and r.b == 5000 and r.d == nil and r.f == nil, "what was paid; a buyer pays no cut")
+  ok(r.m == "A", "the Alliance house")
+  ok(ledger()[2].i == 2589 and ledger()[2].c == 20 and ledger()[2].p == 400 and ledger()[2].m == "H", "and the other")
+  local late = wonMail(13463, 3, 9000)
+  late.invoice.buyout = 12000
+  mail({ inbox[1], inbox[2], late })
+  ok(ledger()[3].p == 9000 and ledger()[3].b == 12000, "won on a bid under the buyout")
+""",
+"an auction that ran out or was cancelled is noted, and other mail is not": r"""
+  issecretvalue = function(v) return rawequal(v, SECRET) end
+  login(nil)
+  mail({ backMail(2589, 20), backMail(13463, 3, true),
+         { sender = "Tester", subject = "Auction expired: Linen Cloth", canReply = true, item = { id = 2589, count = 1 } },
+         { sender = "Tester", subject = "hello", canReply = true, money = 500 },
+         { sender = "Tester", subject = "Auction expired: Linen Cloth", canReply = SECRET },
+         { sender = "Horde Auction House", subject = "Sale Pending: Linen Cloth",
+           invoice = { type = "seller_temp_invoice", item = "Linen Cloth", bid = 500, buyout = 500, deposit = 30, cut = 25 } },
+         { sender = "Horde Auction House", subject = "Outbid on Linen Cloth", money = 300 } })
+  ok(#ledger() == 2, "two of the seven: " .. #ledger())
+  local e, c = ledger()[1], ledger()[2]
+  ok(e.k == "expired" and e.i == 2589 and e.name == "Linen Cloth" and e.c == 20 and e.p == nil, "it ran out, and came back")
+  ok(c.k == "cancelled" and c.i == 13463 and c.c == 3, "it was cancelled")
+  inbox[1].item = nil
+  fire("MAIL_INBOX_UPDATE")
+  ok(#ledger() == 2, "the cloth taken out of its letter: still the same letter")
+  mail({ inbox[2], backMail(4338, 20), { sender = "Horde Auction House", subject = "FW: Auction expired: Linen Cloth" } })
+  ok(#ledger() == 3 and ledger()[3].i == 4338, "one gone and another item's come is one more: " .. #ledger())
+""",
+"the game's own words for those letters are read as plain text": r"""
+  AUCTION_EXPIRED_MAIL_SUBJECT, AUCTION_REMOVED_MAIL_SUBJECT = "Auction expired (unsold): %s", "%s - auction cancelled."
+  login(nil)
+  local a, b = backMail(2589, 20), backMail(13463, 3, true)
+  a.subject, b.subject = "Auction expired (unsold): Linen Cloth", "Dreamfoil - auction cancelled."
+  a.item, b.item = nil, nil
+  mail({ a, b, { sender = "Horde Auction House", subject = "Dreamfoil x auction cancelled." } })
+  ok(#ledger() == 2, #ledger())
+  ok(ledger()[1].k == "expired" and ledger()[1].name == "Linen Cloth", "brackets: " .. tostring(ledger()[1].name))
+  ok(ledger()[2].k == "cancelled" and ledger()[2].name == "Dreamfoil", "the name first: " .. tostring(ledger()[2].name))
+""",
+"a name two scanned items share gives no item number, and the letter's own count comes first": r"""
+  local saved = seed({ H = { [2589] = 20 } })
+  saved.realms["era|Whitemane"].names[99999] = "1Linen Cloth"
+  login(saved)
+  local won = wonMail(13463, 1, 9000)
+  won.invoice.count = 40
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25), won })
+  ok(ledger()[1].name == "Linen Cloth" and ledger()[1].i == nil, "which Linen Cloth isn't known")
+  ok(ledger()[2].c == 40, "40 bought, though one is in the letter: " .. tostring(ledger()[2].c))
+""",
+"mail that can't be read stops nothing, and odd saved letters are dropped": r"""
+  login(nil)
+  cmd("debug")
+  local real = GetInboxHeaderInfo
+  GetInboxHeaderInfo = function() error("no mail today") end
+  out = {}
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(#ledger() == 0 and printed():find("the mail couldn't be read", 1, true) and printed():find("no mail today", 1, true), printed())
+  GetInboxHeaderInfo = real
+  TuppenceCharDB = { emptied = true, mail = { ["sold|Linen Cloth|20|500|500|30|25"] = { "x", {}, time() + 29.5 * 86400 },
+                                               ["sold|Runecloth|20|6000|6000|300|300"] = 4, [7] = { 5 },
+                                               ["sold|Dreamfoil|3|9000|9000|30|450"] = { "x" } } }
+  login(TuppenceDB)
+  ok(TuppenceCharDB.mail[7] == nil and TuppenceCharDB.mail["sold|Runecloth|20|6000|6000|300|300"] == nil, "odd ones go")
+  ok(TuppenceCharDB.mail["sold|Dreamfoil|3|9000|9000|30|450"] == nil, "and one with nothing left in it")
+  ok(#TuppenceCharDB.mail["sold|Linen Cloth|20|500|500|30|25"] == 1, "the one real time is kept")
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25), soldMail("Runecloth", 20, 6000, 300, 300) })
+  ok(#ledger() == 1 and ledger()[1].name == "Runecloth", "the cloth was known, the runecloth is new: " .. #ledger())
+""",
+"a game without the words for those letters notes sales and purchases only": r"""
+  AUCTION_EXPIRED_MAIL_SUBJECT, AUCTION_REMOVED_MAIL_SUBJECT = nil
+  login(nil)
+  mail({ backMail(2589, 20), soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(#ledger() == 1 and ledger()[1].k == "sold", "the sale")
+""",
+"nothing is read from the mail unless the mailbox is open": r"""
+  login(nil)
+  inbox = { soldMail("Linen Cloth", 20, 500, 30, 25) }
+  fire("MAIL_INBOX_UPDATE")
+  ok(#ledger() == 0, "the game says no mailbox is open")
+  mail(inbox)
+  ok(#ledger() == 1, "open: read")
+  local kept = inbox
+  inbox, mailOpen = {}, false
+  fire("MAIL_INBOX_UPDATE")
+  mail(kept)
+  ok(#ledger() == 1, "an empty inbox seen with the mailbox shut isn't the letters going")
+  C_PlayerInteractionManager = nil
+  MailFrame = { IsShown = function() return false end }
+  mail({ kept[1], soldMail("Runecloth", 20, 6000, 300, 300) })
+  ok(#ledger() == 1, "a game that can't say: its mail window is asked, and it is shut")
+  MailFrame = { IsShown = function() return true end }
+  fire("MAIL_INBOX_UPDATE")
+  ok(#ledger() == 2, "and now it is up")
+  MailFrame = nil
+  mail({ kept[1], inbox[2], soldMail("Dreamfoil", 3, 9000, 30, 450) })
+  ok(#ledger() == 3, "neither to ask: the event is believed")
+  C_PlayerInteractionManager = { IsInteractingWithNpcOfType = function() return false end }
+  MailFrame = { IsShown = function() return true end }
+  mail({ kept[1], inbox[2], inbox[3], soldMail("Thorium Bar", 1, 9000, 30, 450) })
+  ok(#ledger() == 4, "the game says no, but its mail window is up: read")
+""",
+"each character's letters are its own": r"""
+  login(nil)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(type(TuppenceCharDB) == "table" and #ledger() == 1, "one character's sale")
+  TuppenceCharDB = nil
+  login(TuppenceDB)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(#ledger() == 2 and ledger()[2].n == 2, "another character's letter just like it is another sale")
+""",
+"a letter from a house Tuppence can't place keeps its sender": r"""
+  login(nil)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25, "Blackwater Auction House"), soldMail("Runecloth", 1, 300, 3, 15, SECRET) })
+  ok(#ledger() == 2, #ledger())
+  ok(ledger()[1].m == nil and ledger()[1].who == "Blackwater Auction House", "no house guessed, the sender kept")
+  ok(ledger()[2].m == nil and ledger()[2].who == nil, "a sender the game hides is nothing")
+  mail({ inbox[1], inbox[2], { sender = "Horde Auction House", subject = SECRET }, soldMail("Dreamfoil", 3, 9000, 30, 450) })
+  ok(#ledger() == 3 and ledger()[3].name == "Dreamfoil", "a letter whose subject is hidden is passed over: " .. #ledger())
+""",
+"on Forever the mail is read the same way": r"""
+  forever()
+  login(nil)
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25), wonMail(13463, 3, 9000) })
+  ok(#realm().ledger == 2 and realm().ledger[2].i == 13463, "under Forever's realm")
+""",
+"the ledger keeps its newest rows, and odd saved ones are dropped": r"""
+  local saved = seed({ H = { [2589] = 20 } })
+  local rows = {}
+  for i = 1, 5000 do rows[i] = { n = i, at = 1000 + i, k = "sold", name = "Linen Cloth", p = 500 } end
+  rows[40] = 7
+  rows[41] = { n = "x" }
+  saved.realms["era|Whitemane"].ledger, saved.realms["era|Whitemane"].seq = rows, 5000
+  TuppenceCharDB = { mail = "junk" }
+  login(saved)
+  ok(#ledger() == 4998 and ledger()[40].n == 42, "two that were no rows are gone: " .. #ledger())
+  mail({ soldMail("Runecloth", 20, 6000, 300, 300), soldMail("Dreamfoil", 3, 9000, 30, 450), soldMail("Thorium Bar", 1, 9000, 30, 450) })
+  ok(#ledger() == 5000, "three more is one too many: " .. #ledger())
+  ok(ledger()[1].n == 2 and ledger()[5000].n == 5003 and realm().seq == 5003, "the oldest went, and the numbers go on")
+  for _, odd in ipairs({ 7, {}, false }) do
+    local again = seed({ H = { [2589] = 20 } })
+    again.realms["era|Whitemane"].ledger, again.realms["era|Whitemane"].seq = odd, "x"
+    TuppenceCharDB = 5
+    login(again)
+    mail({ soldMail("Runecloth", 20, 6000, 300, 300) })
+    ok(#ledger() == 1 and ledger()[1].n == 1, "an odd ledger starts again")
+  end
+  -- The next number is one past the highest ever given, whatever was saved.
+  for _, case in ipairs({ { nil, 10 }, { 3, 10 }, { 50, 51 }, { "x", 10 } }) do
+    local again = seed({ H = { [2589] = 20 } })
+    again.realms["era|Whitemane"].ledger = { { n = 9, k = "sold" }, { n = 4, k = "sold" } }
+    again.realms["era|Whitemane"].seq = case[1]
+    TuppenceCharDB = nil
+    login(again)
+    mail({ soldMail("Runecloth", 20, 6000, 300, 300) })
+    ok(ledger()[3].n == case[2], "after " .. tostring(case[1]) .. ": " .. tostring(ledger()[3].n))
+  end
+""",
+"status counts the ledger, and debug tells of each letter": r"""
+  login(nil)
+  ok(not cmd("status"):find("sales and purchases", 1, true), "nothing to say yet")
+  out = {}
+  mail({ soldMail("Linen Cloth", 20, 500, 30, 25) })
+  ok(printed() == "", "nothing in chat without debug: " .. printed())
+  ok(cmd("status"):find("1 of your own sales and purchases noted from the mail", 1, true), cmd("status"))
+  cmd("debug")
+  out = {}
+  mail({ inbox[1], wonMail(13463, 3, 9000) })
+  ok(printed():find("mail: 2 auction letters, 1 new.", 1, true), printed())
+  mail({})
+  ok(printed():find("mail: the inbox is empty.", 1, true), printed())
+  mail({ wonMail(13463, 3, 9000) })
+  ok(printed():find("mail: 1 auction letter, 0 new, after an empty inbox.", 1, true), printed())
+  ok(printed():find("bought Dreamfoil x3 for 90s", 1, true) and printed():find("Horde Auction House", 1, true), printed())
+  ok(cmd("help"):find("ledger", 1, true) == nil, "no command for it")
+""",
+
+# ---- 0.5.0: the whole scan's price a quick scan replaced ----
+"a quick scan keeps the whole scan's price of what it replaced": r"""
+  local saved = seed({ H = { [2589] = 20, [14047] = 300, [12359] = 100, ago = 7200, qty = { [2589] = 900, [14047] = 40 } } })
+  saved.watch = { [2589] = true, [14047] = true, [13463] = true }
+  login(saved)
+  openAH("org", { lot(2589, 1, 30), lot(13463, 1, 2000) })
+  cmd("scan watch")
+  advance(30)
+  local H = realm().H
+  ok(price("H", 2589) == 30 and price("H", 14047) == nil and price("H", 13463) == 2000, "the quick scan's prices: " .. printed())
+  ok(type(H.w) == "table" and H.w[2589] == 20 and H.wq[2589] == 900, "the whole scan's price and count of what was read again")
+  ok(H.w[14047] == 300 and H.wq[14047] == 40, "and of what was no longer on sale")
+  ok(H.w[13463] == nil and H.w[12359] == nil and count(H.w) == 2, "nothing for an item the whole scan didn't price, or one not read")
+  auctions = { lot(2589, 1, 31), lot(14047, 1, 280) }
+  advance(60)
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 2589) == 31 and H.w[2589] == 20, "a second quick scan leaves the whole scan's price alone")
+  ok(price("H", 14047) == 280 and H.w[14047] == 300, "also for one that came back")
+  ok(price("H", 13463) == nil and H.w[13463] == nil and count(H.w) == 2, "a quick scan's own price is no whole scan's")
+  advance(60)
+  scan()
+  ok(realm().H.w == nil and realm().H.wq == nil, "a whole scan starts again")
+""",
+"a house that was never read whole has no earlier prices, and odd ones are dropped": r"""
+  local saved = seed({ A = { [2589] = 20, ago = 7200 } })
+  saved.realms["era|Whitemane"].A.w, saved.realms["era|Whitemane"].A.wq = "x", 5
+  saved.watch = { [2589] = true }
+  login(saved)
+  ok(realm().A.w == nil and realm().A.wq == nil, "odd saved ones")
+  openAH("org", { lot(2589, 1, 30) })
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 2589) == 30 and realm().H.at == 0, "a first scan that is a quick one")
+  advance(60)
+  auctions = { lot(2589, 1, 35) }
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 2589) == 35 and (realm().H.w == nil or count(realm().H.w) == 0), "nothing whole to keep")
 """,
 }
 

@@ -9,7 +9,8 @@ Usage: python tuppence_export.py                       every saved file found in
 
 The JSON is described by mods/classic/data/tuppence_export.schema.json: the
 latest price of every item at each auction house with the time it was read,
-each item's category in the game, and the player's lists and saved filters.
+each item's category in the game, the player's lists and saved filters, and
+the player's own sales and purchases as the addon read them from the mail.
 How the filters work is in mods/classic/data/tuppence_filters.md. The game writes its saved file at a
 /reload or a logout, so that is as new as an export can be. Needs the lupa
 package (pip install lupa).
@@ -35,6 +36,8 @@ FIELDS = {"qty": "quantity", "price": "price", "spread": "spread", "pct": "sprea
           "quality": "quality"}
 OPS = ("<", "<=", ">", ">=", "=")
 PLACES = ("any", "H", "A", "S", "sum")
+KINDS = ("sold", "bought", "expired", "cancelled")
+LETTER_DAYS = 30      # how long an auction house letter is taken to last (not checked in game)
 
 
 class NotSaved(Exception):
@@ -118,7 +121,7 @@ def realm_of(key, saved, lists_only, db):
     if not bar or game not in FOLDERS.values() or not isinstance(saved, dict):
         return None
     names = table(saved.get("names"))
-    houses, prices, gone, seen = [], [], [], set()
+    houses, prices, gone, earlier, seen = [], [], [], [], set()
     for house in HOUSES:
         entry = saved.get(house)
         at = whole(entry.get("at")) if isinstance(entry, dict) else None
@@ -142,6 +145,14 @@ def realm_of(key, saved, lists_only, db):
             seen.add((item[0], item[1], item_key))
             priced.add(item_key)
             rows += 1
+        counted = table(entry.get("wq"))
+        for item_key, copper in (table(entry.get("w")).items() if at > 0 else ()):
+            item, price = item_of(item_key), whole(copper)
+            if item and price is not None and price >= 1:
+                quantity = whole(counted.get(item_key))
+                earlier.append({"id": item[0], "suffix": item[1], "house": house, "price": price,
+                                "quantity": quantity if quantity is not None and quantity >= 0 else None,
+                                "at": at, "from": "scan"})
         for item_key, when in table(entry.get("g")).items():
             item, since = item_of(item_key), whole(when)
             if item and since is not None and since > 0 and item_key not in priced:
@@ -166,8 +177,41 @@ def realm_of(key, saved, lists_only, db):
     order = lambda row: (row["id"], row["suffix"], HOUSES.index(row["house"]))
     prices.sort(key=order)
     gone.sort(key=order)
+    earlier.sort(key=order)
     return {"game": game, "realm": name, "houses": houses, "items": items, "categories": categories,
-            "prices": prices, "gone": gone}
+            "prices": prices, "earlier": earlier, "gone": gone}
+
+
+def ledger_of(key, saved):
+    """A realm's ledger rows in the export's words: the player's own sales and purchases."""
+    game, bar, name = key.partition("|") if isinstance(key, str) else ("", "", "")
+    if not bar or game not in FOLDERS.values() or not isinstance(saved, dict):
+        return []
+    rows = []
+    for row in as_list(saved.get("ledger")):
+        if not isinstance(row, dict):
+            continue
+        number, read, kind = whole(row.get("n")), whole(row.get("at")), row.get("k")
+        if number is None or number < 1 or read is None or read < 0 or kind not in KINDS:
+            continue
+        def copper(field, kinds=("sold", "bought")):
+            value = whole(row.get(field))
+            return value if kind in kinds and value is not None and value >= 0 else None
+        item = item_of(row.get("i"))
+        left = row.get("left") if isinstance(row.get("left"), (int, float)) and not isinstance(row.get("left"), bool) else None
+        quantity = whole(row.get("c"))
+        rows.append({
+            "n": number, "game": game, "realm": name, "kind": kind,
+            "house": row.get("m") if row.get("m") in HOUSES else None,
+            "sender": row["who"] if isinstance(row.get("who"), str) and row["who"] else None,
+            "id": item[0] if item else None, "suffix": item[1] if item else None,
+            "name": row["name"] if isinstance(row.get("name"), str) and row["name"] else None,
+            "quantity": quantity if quantity is not None and quantity >= 0 else None,
+            "price": copper("p"), "buyout": copper("b"), "deposit": copper("d", ("sold",)), "fee": copper("f", ("sold",)),
+            "readAt": read, "daysLeft": left,
+            "sentAt": read - round((LETTER_DAYS - left) * 86400) if left is not None and 0 < left <= LETTER_DAYS else None,
+        })
+    return sorted(rows, key=lambda r: r["n"])
 
 
 def filter_of(f):
@@ -212,12 +256,13 @@ def filters_of(table):
 
 def export(db, now, saved_at=None, lists_only=False):
     """The export, as plain values ready for json.dump."""
-    realms, names = [], {}
+    realms, names, ledger = [], {}, []
     saved_realms = db.get("realms") if isinstance(db.get("realms"), dict) else {}
     for key in sorted(k for k in saved_realms if isinstance(k, str)):
         saved = saved_realms[key]
         for item_key, name in (saved.get("names") if isinstance(saved, dict) and isinstance(saved.get("names"), dict) else {}).items():
             names.setdefault(item_key, named(name)[0])
+        ledger.extend(ledger_of(key, saved))
         realm = realm_of(key, saved, lists_only, db)
         if realm:
             realms.append(realm)
@@ -239,7 +284,7 @@ def export(db, now, saved_at=None, lists_only=False):
         "format": "tuppence-export", "version": VERSION, "exportedAt": int(now), "savedAt": saved_at,
         "dataVersion": whole(db.get("v")),
         "addonVersion": db["addon"] if isinstance(db.get("addon"), str) and db["addon"] else None,
-        "filterVersion": FILTER_VERSION, "realms": realms,
+        "filterVersion": FILTER_VERSION, "realms": realms, "ledger": ledger,
         "favourites": items_of(db.get("fav")), "watch": items_of(db.get("watch")), "groups": groups,
         "queries": queries, "filtersInUse": filters_of(window.get("filters")),
     }
@@ -304,8 +349,8 @@ def main(argv=None, out=None, now=None):
             continue
         rows = sum(len(r["prices"]) for r in data["realms"])
         print(f"{target}: {rows} prices in {len(data['realms'])} realms, {len(data['favourites'])} favourites, "
-              f"{len(data['watch'])} watched, {len(data['groups'])} groups, {len(data['queries'])} saved filters.",
-              file=out)
+              f"{len(data['watch'])} watched, {len(data['groups'])} groups, {len(data['queries'])} saved filters, "
+              f"{len(data['ledger'])} sales and purchases.", file=out)
     return 1 if failed else 0
 
 

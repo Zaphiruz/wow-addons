@@ -1,5 +1,12 @@
 # Tuppence changelog
 
+## 0.5.0 (2026-12-12)
+
+- Tuppence now keeps a record of your own auctions: each one that sold, each one you won, and each that ran out or that you cancelled. It reads them from the auction house's letters when you open a mailbox, so open one before you empty it with another addon. No player names are kept.
+- The record isn't shown in game yet: it goes into the export for other programs. `/tuppence status` says how many it has.
+- A quick scan no longer loses what the last whole scan read: the earlier price is kept beside the new one for the export.
+- With `/tuppence debug` on, opening a mailbox says how many auction letters it found and what each new one was.
+
 ## 0.4.1 (2026-12-12)
 
 - Nothing changes in the game. Tuppence now saves a little more for programs that read its saved file, such as a price history kept outside the game.

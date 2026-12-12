@@ -31,6 +31,42 @@
       "description": "One entry for each game and realm that has prices. Empty in an export of the lists alone.",
       "items": { "$ref": "#/$defs/realm" }
     },
+    "ledger": {
+      "type": "array",
+      "description": "The player's own auctions and purchases, as the auction house's letters told of them: one row for each letter Tuppence 0.5.0 or later saw in a mailbox. In order of game, realm and n. (game, realm, n) names a row for good. The addon keeps the newest 5000 rows of a realm, so take them as they come. No player's name is in it.",
+      "items": {
+        "type": "object",
+        "required": ["n", "game", "realm", "kind", "house", "sender", "id", "suffix", "name", "quantity", "price", "buyout", "deposit", "fee", "readAt", "daysLeft", "sentAt"],
+        "properties": {
+          "n": { "type": "integer", "minimum": 1, "description": "The row's number on its realm, counting up from 1 and never used twice." },
+          "game": { "enum": ["era", "forever"] },
+          "realm": { "type": "string", "description": "As for prices: an empty string on Forever." },
+          "kind": {
+            "enum": ["sold", "bought", "expired", "cancelled"],
+            "description": "sold: an auction of the player's sold. bought: the player won one, by buyout or by bid. expired: an auction ran out and came back. cancelled: the player took it down."
+          },
+          "house": {
+            "description": "Which house, when the letter's sender names the Horde or the Alliance, otherwise null: the goblin houses' sender isn't known yet.",
+            "oneOf": [{ "$ref": "#/$defs/house" }, { "type": "null" }]
+          },
+          "sender": { "type": ["string", "null"], "description": "Who the letter was from, as the game named it (an auction house, never a player)." },
+          "id": { "type": ["integer", "null"], "minimum": 1, "description": "The item's number. For a purchase or an auction come back it is read from the item in the letter. A sale's letter has only the name, so it is the one scanned item of that name, or null." },
+          "suffix": { "type": ["integer", "null"], "description": "The item's suffix, 0 for none, null with a null id." },
+          "name": { "type": ["string", "null"], "description": "The item's name as the letter gave it." },
+          "quantity": { "type": ["integer", "null"], "minimum": 0, "description": "How many were in the lot, or null if the letter didn't say." },
+          "price": { "type": ["integer", "null"], "minimum": 0, "description": "What the whole lot went for, in copper: the winning bid or the buyout. Null for expired and cancelled." },
+          "buyout": { "type": ["integer", "null"], "minimum": 0, "description": "The lot's buyout, in copper. Equal to price when it was bought out. Null for expired and cancelled." },
+          "deposit": { "type": ["integer", "null"], "minimum": 0, "description": "For a sale: the deposit that came back, in copper. Otherwise null." },
+          "fee": { "type": ["integer", "null"], "minimum": 0, "description": "For a sale: the auction house's cut, in copper. The seller got price + deposit - fee. Otherwise null." },
+          "readAt": { "$ref": "#/$defs/time", "description": "When Tuppence read the letter, which is when the player next opened a mailbox, not when the auction ended." },
+          "daysLeft": { "type": ["number", "null"], "description": "The days the letter had left when it was read, as the game gave them." },
+          "sentAt": {
+            "description": "When the letter was sent, worked out as readAt less the days it had used up of 30. That such a letter lasts 30 days is not checked in game, so take it as a guess; null when daysLeft isn't between 0 and 30. A sale's letter comes about an hour after the sale, when the money does.",
+            "oneOf": [{ "$ref": "#/$defs/time" }, { "type": "null" }]
+          }
+        }
+      }
+    },
     "favourites": {
       "type": "array",
       "description": "The player's favourite items. For the whole account, not one realm.",
@@ -140,6 +176,23 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "earlier": {
+          "type": "array",
+          "description": "What the whole scan of a house read of an item before a quick scan read it again or found it gone (Tuppence 0.5.0 or later). The item's price row, if it has one, is the quick scan's. With these, every reading of the whole scan at the house's scannedAt is in the export.",
+          "items": {
+            "type": "object",
+            "required": ["id", "suffix", "house", "price", "quantity", "at", "from"],
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "suffix": { "$ref": "#/$defs/suffix" },
+              "house": { "$ref": "#/$defs/house" },
+              "price": { "type": "integer", "minimum": 1, "description": "The lowest buyout for one, in copper, as the whole scan read it." },
+              "quantity": { "type": ["integer", "null"], "minimum": 0 },
+              "at": { "$ref": "#/$defs/time", "description": "The house's scannedAt." },
+              "from": { "const": "scan" }
             }
           }
         },

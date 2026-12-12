@@ -266,10 +266,66 @@ why 0.4.1 saves what the export was missing.
   deliberate breakages of the script were caught; the 71st (dropping the
   float-to-whole-number step) changes nothing, because `lupa` already
   gives whole numbers. All 35 breakages of 0.4.1's saving were caught.
-- Not asked for yet, and told to the app session as possible: a log of
-  the player's own sales and purchases, a count of lots and of quantity
-  by time left for each item on Classic Era, and a deeper scan of the
-  watch list on Forever (`SendSearchQuery`, 100 a minute).
+- Not asked for yet, and told to the app session as possible: a count of
+  lots and of quantity by time left for each item on Classic Era, and a
+  deeper scan of the watch list on Forever (`SendSearchQuery`, 100 a
+  minute).
+
+## The ledger and the earlier prices (0.5.0)
+
+The app session asked for the player's own sales and purchases, as the
+one honest sign of what sells. The player was asked "Should Tuppence start
+logging your own auction sales and purchases for the app?" and said "Yes,
+build it" (12 Dec 2026). Told to them beforehand: a row when an auction
+sells, runs out or is cancelled and when they buy one, no character
+names, nothing new on screen. Reading it from the mail was my call.
+
+- Neither game tells an addon that an auction sold. The auction house's
+  letters do, and both games read them with the same calls
+  (`GetInboxHeaderInfo`, `GetInboxInvoiceInfo`, `GetInboxItemLink`, from
+  Blizzard's MailFrame.lua in both branches). `Ledger.read` runs on
+  `MAIL_INBOX_UPDATE`, only while the game says a mailbox is open
+  (`PlayerInteractionType.MailInfo`, or `MailFrame` shown).
+- A sale or a purchase is a letter with an invoice of type `seller` or
+  `buyer` (`seller_temp_invoice`, the "sale pending" note, is passed
+  over). An auction come back is a letter that can't be answered whose
+  subject fits the game's own `AUCTION_EXPIRED_MAIL_SUBJECT` or
+  `AUCTION_REMOVED_MAIL_SUBJECT`. Those two are text the game gives
+  addons, and a search of public code finds both names in use since the
+  first game, but Blizzard's UI source doesn't hold them, so that each
+  game has them isn't checked: without them only sales and purchases are
+  noted.
+- A sale's letter has the item's name only. The row gets an item number
+  when exactly one scanned item has that name. A purchase or a returned
+  auction has the item in the letter, read from its link.
+- The house is `H` or `A` when the sender's name holds the game's word for
+  Horde or Alliance. Any other sender (the goblin houses', not yet seen)
+  is kept as `who` with no house.
+- A row is dated by when the letter was read, with the days it had left.
+  The export works out `sentAt` from those, taking a letter to last 30
+  days (not checked).
+- Telling a letter already noted from a new one: `TuppenceCharDB.mail`
+  (per character; the addon's first per-character data) has, for each
+  thing a letter can say, when each such letter in the inbox runs out.
+  More letters saying it than at the last look are new. A letter's money
+  and item are left out of what it says, because the player takes them.
+  An inbox with nothing in it changes nothing and sets `emptied`: it may
+  not have been filled yet. After that a letter is an old one only if it
+  runs out within an hour of when an old one did.
+- What that misses: the same sale twice within the hour with the inbox
+  emptied between, and letters past the 50 the inbox shows that say the
+  same as ones already counted. A mail addon that empties the inbox
+  before `MAIL_INBOX_UPDATE` reaches Tuppence would hide letters too.
+- A realm keeps its newest 5,000 rows. `seq` never goes back, so
+  `(game, realm, n)` names a row for good.
+- The export's `ledger` is at the top level, one list for all realms.
+  `--lists-only` keeps it.
+- Earlier prices: the first time a quick scan changes an item the whole
+  scan priced (a price with no time in `t`), `finishQuick` copies that
+  price and count to the market's `w` and `wq`. A whole scan replaces
+  the entry, so they go. The export's `earlier` rows, dated with the
+  house's `scannedAt`. The app session asked for this so its history has
+  no holes after a quick scan.
 
 ## Seen in game
 
@@ -293,6 +349,14 @@ why 0.4.1 saves what the export was missing.
 
 `/tuppence debug` prints the auctioneer, its faction, the map number, the
 zone and what Tuppence made of them when an auction window opens.
+
+- Nothing of 0.5.0. With debug on, a mailbox prints "mail: N auction
+  letters, M new" and a line for each new one. To learn from it: whether
+  the invoice types are `seller` and `buyer` in both games, whether the
+  two subject names exist, what the sender is called at each house,
+  whether `MAIL_INBOX_UPDATE` comes with an empty inbox before the
+  letters, whether the days left are a fraction, and whether a Forever
+  letter for many of one item gives the count.
 
 - That `UnitFactionGroup("npc")` names an auctioneer's faction, and gives
   nothing for a goblin. The map and the names are there in case it doesn't.
@@ -350,7 +414,9 @@ when it finishes. Since 0.4.0 an entry can also have `t` (item to when a
 quick scan read it) and `qat` (when a quick scan last ran), and `at` is 0
 for a market that has only had quick scans. Since 0.4.1 it can have `g`,
 and the account has `addon` and `kinds`: see "The export for other
-programs".
+programs". Since 0.5.0 it can have `w` and `wq`, a realm can have
+`ledger` and `seq`, and `TuppenceCharDB` holds `mail` and `emptied`: see
+"The ledger and the earlier prices".
 
 For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 `true`), `groups` (a list of `{ name, items }`), `sets` (a list of
@@ -363,7 +429,9 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
 were all caught, 105 of 0.2.0's, 29 of the minimap button's, 18 of
 0.3.1's, 42 of 0.3.3's and 108 of the quick scan's, with 17 more of the
-whole scan as 0.4.0 rewrote it. The fake houses answer a search by name
+whole scan as 0.4.0 rewrote it, and 102 of 0.5.0's (with 35 of its part
+of the export script). The mock has an inbox: `mail(letters)` opens the
+mailbox with them, made by `soldMail`, `wonMail` and `backMail`. The fake houses answer a search by name
 (`lotMatches`: part of a name, or all of it) and by category. The mock
 counts sorts (`sorts`, `itemSorts`) and `many(n)` seeds a long list. The mock's `plain()` reads each coin picture back as its letter,
 so the scenarios still say "4s 20c".

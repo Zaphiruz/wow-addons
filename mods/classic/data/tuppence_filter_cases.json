@@ -83,9 +83,11 @@
      {"id": 60001, "suffix": 0, "house": "H", "price": 77, "quantity": null, "at": 1699992900, "from": "scan"},
      {"id": 60001, "suffix": 0, "house": "A", "price": 99, "quantity": 9, "at": 1699568100, "from": "scan"}
     ],
+    "earlier": [],
     "gone": [{"id": 19019, "suffix": 0, "house": "H", "at": 1699998300, "name": "Thunderfury"}]
    }
   ],
+  "ledger": [],
   "favourites": [
    {"id": 2589, "suffix": 0, "name": "Linen Cloth"},
    {"id": 9778, "suffix": 845, "name": "Bandit Buckler of the Bear"},
