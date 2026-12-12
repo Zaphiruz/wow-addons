@@ -1,5 +1,10 @@
 # Plunder changelog
 
+## 0.3.2 (2026-12-12)
+
+- A macro that shows an item, such as "#showtooltip" with "/use", now gets the "Plunder would roll..." line in its tooltip while you are in a group, the same as the item itself.
+- /plunder debug says what it found in a macro's tooltip when you point at one.
+
 ## 0.3.1 (2026-12-07)
 
 - Fixed: a finished trade wasn't summed up. Plunder waited for the game to say that both of you had pressed Trade, and on Forever that didn't come. Now it keeps what was in the window each time either of you presses Trade, and sums up the last of those when the trade is complete.

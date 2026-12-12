@@ -168,7 +168,7 @@ coins, cloth = function() return { kind = 2, name = "12 Copper" } end, function(
 
 -- Master loot.
 Enum = { LootMethod = { Freeforall = 0, Roundrobin = 1, Masterlooter = 2, Group = 3, Needbeforegreed = 4 },
-         TooltipDataType = { Item = 0 },
+         TooltipDataType = { Item = 0, Spell = 1, Macro = 25 },
          PlayerInteractionType = { TradePartner = 1, Merchant = 5, Banker = 8, GuildBanker = 10, MailInfo = 17, Auctioneer = 21 } }
 lootMethod, threshold = 3, 2
 C_PartyInfo = { GetLootMethod = function() return lootMethod end }
@@ -418,6 +418,29 @@ function hover(id)
   return plain(table.concat(GameTooltip.added, "\n"))
 end
 
+-- The mouse goes over a macro on a bar that shows an item. Where tooltips
+-- are added to through TooltipDataProcessor the macro's tooltip is a kind of
+-- its own ("Macro"), so the calls for items don't run and the tooltip has no
+-- item to give: what the macro shows is in the data's first line, as a kind
+-- (0 an item, 1 a spell) and a number. Older clients ran OnTooltipSetItem.
+-- `data` replaces what the game hands over, for the odd shapes; `tip` is
+-- another tooltip than the game's main one.
+macroCalls = {}
+function hoverMacro(id, kind, data, tip)
+  local kinds = Enum.TooltipDataType
+  kind = kind or kinds.Item
+  tip = tip or GameTooltip
+  tip.item, tip.added = nil, {}
+  if tocVersion >= 16000 then
+    data = data or { type = kinds.Macro, lines = { { leftText = items[id] and items[id].name, tooltipType = kind, tooltipID = id } } }
+    for _, fn in ipairs(macroCalls) do fn(tip, data) end
+  elseif kind == kinds.Item then
+    tip.item = id
+    for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetItem or {}) do fn(tip) end
+  end
+  return plain(table.concat(tip.added, "\n"))
+end
+
 -- World of Warcraft: Forever: a bag item's tooltip is read as data, tooltips
 -- are added to through TooltipDataProcessor, names have surnames.
 function forever()
@@ -432,7 +455,10 @@ function forever()
       return { lines = lines }
     end,
   }
-  TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn) assert(kind == 0, "not the item tooltip"); table.insert(postCalls, fn) end }
+  TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn)
+    must(kind == 0 or kind == 25, "asked for a kind of tooltip this game doesn't have: " .. tostring(kind))
+    table.insert(kind == 0 and postCalls or macroCalls, fn)
+  end }
 end
 
 -- The game's settings window.
@@ -1651,6 +1677,112 @@ SCENARIOS = {
   local t = hover(102)
   ok(t:find("Plunder") and t:find("Greed"), t)
   ok(#(GameTooltip.hooks.OnTooltipSetItem or {}) == 0, "used the old tooltip hook")
+''',
+"Forever: a macro that shows an item says what would be rolled too": r'''
+  forever()
+  rolling()
+  ok(#macroCalls == 1 and #postCalls == 1, "one call for macros and one for items")
+  local t = hoverMacro(102)
+  ok(t:find("Plunder") and t:find("Greed"), "the macro: " .. t)
+  ok(t == hover(102), "the same line as the item's own tooltip: " .. t .. " / " .. hover(102))
+  ok(hoverMacro(101):find("ask"), hoverMacro(101))
+  grouped = false
+  ok(hoverMacro(102) == "", "alone: " .. hoverMacro(102))
+  grouped = true
+  PlunderCharDB.rolls = false
+  ok(hoverMacro(102) == "", "switched off: " .. hoverMacro(102))
+''',
+"Forever: a macro that shows a spell, or nothing an item can be read from, gets no line": r'''
+  forever()
+  rolling()
+  local kinds = Enum.TooltipDataType
+  ok(hoverMacro(102, kinds.Spell) == "", "a spell with an item's number: " .. hoverMacro(102, kinds.Spell))
+  local odd = {
+    { type = kinds.Macro },
+    { type = kinds.Macro, lines = {} },
+    { type = kinds.Macro, lines = "Something" },
+    { type = kinds.Macro, lines = 7 },
+    { type = kinds.Macro, lines = { "Something" } },
+    { type = kinds.Macro, lines = { 7 } },
+    { type = kinds.Macro, lines = { { leftText = "Something" } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Item } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Item, tooltipID = "102" } } },
+    { type = kinds.Macro, lines = { { tooltipID = 102 } } },
+    { type = kinds.Macro, lines = { { tooltipType = SECRET, tooltipID = 102 } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Item, tooltipID = SECRET } } },
+    { type = kinds.Macro, lines = { SECRET } },
+    { type = kinds.Macro, lines = SECRET },
+    { type = kinds.Macro, lines = { { leftText = "Something" }, { tooltipType = kinds.Item, tooltipID = 102 } } },
+    SECRET, "a macro",
+  }
+  for i, data in ipairs(odd) do
+    ok(hoverMacro(102, nil, data) == "", "odd shape " .. i .. ": " .. list(GameTooltip.added))
+  end
+  macroCalls[1](GameTooltip, nil)
+  ok(#GameTooltip.added == 0, list(GameTooltip.added))
+  local other = { AddLine = function(self, t) table.insert(self.added, t) end }
+  ok(hoverMacro(102, nil, nil, other) == "", "only the game's main tooltip, as for items: " .. list(other.added))
+''',
+"a macro that shows an item gets the line by the old hook too": r'''
+  rolling()
+  local t = hoverMacro(102)
+  ok(t:find("Plunder") and t:find("Greed") and t == hover(102), t)
+  ok(hoverMacro(102, Enum.TooltipDataType.Spell) == "", "not for a spell")
+''',
+"Forever: a game with no kind of tooltip for macros still does items": r'''
+  forever()
+  Enum.TooltipDataType.Macro = nil
+  rolling()
+  ok(#postCalls == 1 and #macroCalls == 0, "asked for items only")
+  ok(hover(102):find("Greed"), hover(102))
+''',
+"Forever: a game that refuses the call for macros still does items": r'''
+  forever()
+  local add = TooltipDataProcessor.AddTooltipPostCall
+  TooltipDataProcessor.AddTooltipPostCall = function(kind, fn)
+    if kind == Enum.TooltipDataType.Macro then error("no such kind of tooltip") end
+    add(kind, fn)
+  end
+  rolling()
+  ok(hover(102):find("Greed"), hover(102))
+  ok(hoverMacro(102) == "", hoverMacro(102))
+''',
+"Forever: debug says what a macro's tooltip held, once": r'''
+  forever()
+  rolling()
+  local kinds = Enum.TooltipDataType
+  hoverMacro(102, kinds.Spell)
+  cmd("debug")
+  out = {}
+  hoverMacro(102, kinds.Spell); hoverMacro(102, kinds.Spell)
+  ok(printed() == "Plunder: a macro's tooltip shows no item (kind 1, number 102)", "what was shown with debug off isn't remembered: " .. printed())
+  out = {}
+  hoverMacro(102); hoverMacro(102)
+  ok(printed() == "Plunder: a macro's tooltip shows item 102", printed())
+  out = {}
+  hoverMacro(102, nil, { type = kinds.Macro, lines = {} })
+  ok(printed() == "Plunder: a macro's tooltip shows no item (kind none, number none)", printed())
+  out = {}
+  hoverMacro(102, nil, { type = kinds.Macro, lines = { { tooltipType = SECRET, tooltipID = SECRET } } })
+  ok(printed() == "Plunder: a macro's tooltip shows no item (kind hidden, number hidden)", printed())
+  out = {}
+  hoverMacro(102, nil, { type = kinds.Macro, lines = { { tooltipType = kinds.Item, tooltipID = "102" } } })
+  ok(printed() == "Plunder: a macro's tooltip shows no item (kind 0, number 102)", "a number written as a text: " .. printed())
+  -- What can't be read is said as nothing found, not passed over in silence.
+  for i, data in ipairs({ SECRET, 7, { lines = SECRET }, { lines = 7 }, { lines = { SECRET } }, { lines = { 7 } } }) do
+    hoverMacro(102)
+    out = {}
+    hoverMacro(102, nil, data)
+    ok(printed() == "Plunder: a macro's tooltip shows no item (kind none, number none)", "unreadable " .. i .. ": " .. printed())
+  end
+  out = {}
+  grouped = false
+  hoverMacro(101)
+  ok(printed() == "Plunder: a macro's tooltip shows item 101", "said alone too, where no line is added: " .. printed())
+  cmd("debug")
+  out = {}
+  hoverMacro(102); hoverMacro(102, kinds.Spell)
+  ok(printed() == "", "nothing with debug off: " .. printed())
 ''',
 
 # ---- the rolls page ----

@@ -855,12 +855,45 @@ do
     tip:AddLine(format("|cff7fd0ffPlunder|r would %s (%s)", roll == "ask" and "ask you" or ("roll " .. ROLL_LABEL[roll]), why))
   end
 
+  -- A macro on a bar that shows an item has a tooltip of its own kind, so
+  -- the call for items doesn't run for it: what the macro shows is in the
+  -- first line of the tooltip's data, as a kind (an item or a spell) and a
+  -- number. Returns the item's number, or nil and what was there instead.
+  local function macroItem(data)
+    local lines = not isSecret(data) and type(data) == "table" and data.lines
+    local line = not isSecret(lines) and type(lines) == "table" and lines[1]
+    local kind, id
+    if not isSecret(line) and type(line) == "table" then kind, id = line.tooltipType, line.tooltipID end
+    if not isSecret(kind) and kind == Enum.TooltipDataType.Item and number(id) then return id end
+    local function word(v) return isSecret(v) and "hidden" or v == nil and "none" or tostring(v) end
+    return nil, format("no item (kind %s, number %s)", word(kind), word(id))
+  end
+
+  local lastSaid  -- what debug last said of a macro's tooltip
+  local function onMacroTip(tip, data)
+    if tip ~= GameTooltip then return end
+    local id, other = macroItem(data)
+    if debugging then
+      local found = id and ("item " .. id) or other
+      if found ~= lastSaid then
+        lastSaid = found
+        dbg("a macro's tooltip shows %s", found)
+      end
+    end
+    if id then pcall(tooltipLine, tip, id) end
+  end
+
   function W.hookTooltip()
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
       pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Item, function(tip, data)
         if tip ~= GameTooltip or isSecret(data) or type(data) ~= "table" then return end
         pcall(tooltipLine, tip, data.hyperlink or data.id)
       end)
+      if Enum.TooltipDataType.Macro then
+        pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Macro, function(tip, data)
+          pcall(onMacroTip, tip, data)
+        end)
+      end
     elseif GameTooltip and GameTooltip.HookScript then
       pcall(GameTooltip.HookScript, GameTooltip, "OnTooltipSetItem", function(tip)
         local ok, _, link = pcall(tip.GetItem, tip)
