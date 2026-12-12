@@ -84,6 +84,27 @@ by default was my call). It starts at 150 degrees, the upper left, because
 Shipshape starts at 170, Pantry and Plunder at 200 and Gander at 225.
 Building it runs under `pcall`, like the settings page.
 
+## Coins and the tooltip heading (0.3.1)
+
+The player asked for "the coin symbols like the AH does" and "a mod header
+so i understand the tooltip" (11 Dec 2026, with a screenshot of a tooltip
+full of other addons' lines, where Tuppence's one line sat straight under
+another addon's).
+
+- `coins()` calls the game's `GetMoneyString(copper, true)` under `pcall`.
+  It is the same function in both games (Blizzard_SharedXML's
+  FormattingUtil.lua): a number and the coin's picture for each of gold,
+  silver and copper that isn't zero, and letters instead when the player
+  has the colourblind setting on. If it fails, the old coloured letters.
+- Every price shown uses it: tooltips, the window, a filter's chip and the
+  watch report. Typed filters still take letters (`price<5s`).
+- The tooltip lines start with a blank line, then "Tuppence" on the left
+  and "lowest buyout each" in grey on the right. The right-hand words were
+  my call, not asked for.
+- The window's four price columns went from 84 to 104 wide for the coin
+  pictures. That 104 is enough for a price in the thousands of gold is a
+  guess: the mock can't measure text.
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
@@ -96,6 +117,9 @@ Building it runs under `pcall`, like the settings page.
   the data's `id` is the recipe's is inferred, not seen with debug on. Since
   0.1.1 a link for another item than `id` is left alone, and with debug on
   the tooltip line names both numbers.
+- Forever, 11 Dec 2026 (a screenshot of 0.2.0 or 0.3.0): Mageweave Cloth's
+  tooltip ended with "Horde  4s 50c  x6,930  (just now)", so a scan's
+  quantities reach the tooltip there.
 
 ## Not seen in game yet
 
@@ -123,7 +147,9 @@ zone and what Tuppence made of them when an auction window opens.
   copper coins), and whether 150 degrees is clear of the game's own buttons
   in each game. On Classic Era the tracking icon sits near there when the
   player is tracking something.
-- Nothing of 0.2.0 has been seen in game: how the left list, the chips, the
+- Nothing of 0.3.1: how the coin pictures look in the tooltip, the window
+  and chat, and whether the wider columns hold a large price.
+- Little of 0.2.0 has been seen in game (only the tooltip's quantity): how the left list, the chips, the
   menu and the two forms look, whether the menu's click-catcher sits right
   above the window, the star and circle textures (the raid markers), and
   whether `GetItemInfoInstant` answers for an item the game hasn't loaded
@@ -148,4 +174,6 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 
 `mods/classic/tests/tuppence/run_tests.py` has a fake auction house for
 each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
-were all caught, 105 of 0.2.0's and 29 of the minimap button's.
+were all caught, 105 of 0.2.0's, 29 of the minimap button's and 18 of
+0.3.1's. The mock's `plain()` reads each coin picture back as its letter,
+so the scenarios still say "4s 20c".

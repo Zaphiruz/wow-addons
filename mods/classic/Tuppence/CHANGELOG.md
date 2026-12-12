@@ -1,5 +1,11 @@
 # Tuppence changelog
 
+## 0.3.1 (2026-12-11)
+
+- Prices are written with the game's coin symbols, as the auction house writes them, in tooltips, the price window, filters and the watch list's report. Filters are still typed with letters: price<5s.
+- Tuppence's lines on an item's tooltip come under a blank line and a "Tuppence" heading, so they stand apart from other addons' lines.
+- The price window is a little wider, to make room for the coins.
+
 ## 0.3.0 (2026-12-11)
 
 - A minimap button: left-click opens or closes the price window, right-click opens the settings, and its tooltip says when each auction house was last scanned. Drag it to move it round the minimap.

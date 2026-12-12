@@ -441,7 +441,42 @@ function showItem(tip, l, opts)
   if not TooltipDataProcessor or bothHooks then tip:RunHooks("OnTooltipSetItem") end
   tip:Show()
 end
-function plain(s) return (tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- The game's own way of writing money, as Blizzard's FormattingUtil.lua has
+-- it in both games: a number, then the coin's picture.
+COIN = { g = "|TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0|t", s = "|TInterface\\MoneyFrame\\UI-SilverIcon:0:0:2:0|t",
+         c = "|TInterface\\MoneyFrame\\UI-CopperIcon:0:0:2:0|t" }
+colourblind = false
+moneyAsked = {}
+function GetMoneyString(money, separateThousands)
+  must(type(money) == "number" and money == math.floor(money) and money >= 0,
+       "GetMoneyString wants a whole number of copper, got " .. tostring(money))
+  table.insert(moneyAsked, money)
+  local gold, silver, copper = math.floor(money / 10000), math.floor(money / 100) % 100, money % 100
+  local g = tostring(gold)
+  if separateThousands then g = g:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", "") end
+  local sign = colourblind and { g = "g", s = "s", c = "c" } or COIN
+  local parts = {}
+  if gold > 0 then parts[#parts + 1] = g .. sign.g end
+  if silver > 0 then parts[#parts + 1] = silver .. sign.s end
+  if copper > 0 or #parts == 0 then parts[#parts + 1] = copper .. sign.c end
+  return table.concat(parts, " ")
+end
+-- Text without colour codes, and with each coin's picture written as its letter.
+function plain(s)
+  s = tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+  for letter, picture in pairs(COIN) do
+    local from = 1
+    while true do
+      local a, b = s:find(picture, from, true)
+      if not a then break end
+      s = s:sub(1, a - 1) .. letter .. s:sub(b + 1)
+      from = a + 1
+    end
+  end
+  return s
+end
+-- What comes before the houses' lines on an item's tooltip.
+HEAD = " \nTuppence  lowest buyout each\n"
 -- A tooltip's lines after the first, without colour codes.
 function tipOf(t) local l = {} for i = 2, #t.lines do l[#l+1] = plain(t.lines[i]) end return table.concat(l, "\n") end
 -- What the tooltip says when the mouse is over a frame, its lines joined with " | ".
@@ -594,7 +629,7 @@ SCENARIOS = {
   ok(TuppenceDB.oldDays == 3 and TuppenceDB.tip == true and type(TuppenceDB.window.sort) == "table", "settings mended")
   ok(price("H", 14047) == 420, "Horde prices kept")
   ok(realm().A == nil and realm().S == nil and TuppenceDB.realms.junk == nil, "broken parts dropped")
-  ok(hoverItem(14047) == "Horde  4s 20c  (2 hours ago)", tipOf(GameTooltip))
+  ok(hoverItem(14047) == HEAD .. "Horde  4s 20c  (2 hours ago)", tipOf(GameTooltip))
 ''',
 "the addon loads in a game that doesn't know some of its events": r'''
   login(nil)
@@ -1074,65 +1109,65 @@ SCENARIOS = {
 "an item's tooltip shows the three houses on three lines": r'''
   login(seed(THREE))
   local t = hoverItem(14047)
-  ok(t == "Horde  4s 20c  (2 hours ago)\nAlliance  3s 75c  (yesterday)\nShared  9s  (6 days ago)", t)
+  ok(t == HEAD .. "Horde  4s 20c  (2 hours ago)\nAlliance  3s 75c  (yesterday)\nShared  9s  (6 days ago)", t)
   t = hoverItem(12359)
-  ok(t == "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", "a house without the item has no line: " .. t)
+  ok(t == HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", "a house without the item has no line: " .. t)
   ok(hoverItem(4338) == "", "an item never seen gets nothing")
 ''',
 "a price older than three days is grey": r'''
   login(seed(THREE))
   hoverItem(14047)
   local l = GameTooltip.lines
-  ok(l[4]:find("^|cff808080Shared") and not l[4]:find("|cffffd700") and not l[4]:find("|cffc7c7cf"), "Shared is grey all through: " .. l[4])
-  ok(not l[2]:find("^|cff808080") and not l[3]:find("^|cff808080"), "the fresh ones aren't")
+  ok(l[6]:find("^|cff808080Shared") and l[6]:find("  |cff8080809" .. COIN.s, 1, true), "Shared is grey, and its coin is a picture: " .. l[6])
+  ok(not l[4]:find("^|cff808080") and not l[5]:find("^|cff808080"), "the fresh ones aren't")
 ''',
 "the number of days before a price is grey can be changed": r'''
   login(seed(THREE))
   local o = cmd("old 1")
   ok(o:find("1 day"), o)
   hoverItem(14047)
-  ok(GameTooltip.lines[3]:find("^|cff808080Alliance"), "a day and a quarter old is grey now")
+  ok(GameTooltip.lines[5]:find("^|cff808080Alliance"), "a day and a quarter old is grey now")
   ok(TuppenceDB.oldDays == 1, "saved")
   ok(cmd("old 0"):find("1 to 60") and cmd("old lots"):find("1 to 60") and TuppenceDB.oldDays == 1, "only sensible numbers")
   cmd("old 10")
   hoverItem(14047)
-  ok(not GameTooltip.lines[4]:find("^|cff808080"), "six days isn't old at ten")
+  ok(not GameTooltip.lines[6]:find("^|cff808080"), "six days isn't old at ten")
 ''',
 "coins and ages are worded plainly": r'''
   login(seed({ H = { [2589] = 1234567, ago = 30 }, A = { [2589] = 10000, ago = 5 * 60 }, S = { [2589] = 5, ago = 3600 } }))
-  ok(hoverItem(2589) == "Horde  123g 45s 67c  (just now)\nAlliance  1g  (5 min ago)\nShared  5c  (1 hour ago)", tipOf(GameTooltip))
+  ok(hoverItem(2589) == HEAD .. "Horde  123g 45s 67c  (just now)\nAlliance  1g  (5 min ago)\nShared  5c  (1 hour ago)", tipOf(GameTooltip))
 ''',
 "a suffixed item's tooltip shows that suffix's price": r'''
   login(seed({ H = { ["9778:845"] = 5000, ["9778:589"] = 9000 } }))
-  ok(hoverItem(9778, 845) == "Horde  50s  (1 hour ago)", tipOf(GameTooltip))
-  ok(hoverItem(9778, 589) == "Horde  90s  (1 hour ago)", tipOf(GameTooltip))
+  ok(hoverItem(9778, 845) == HEAD .. "Horde  50s  (1 hour ago)", tipOf(GameTooltip))
+  ok(hoverItem(9778, 589) == HEAD .. "Horde  90s  (1 hour ago)", tipOf(GameTooltip))
   ok(hoverItem(9778) == "", "the plain item has none")
   GameTooltip.GetItem = nil          -- a tooltip that only hands over its data
-  ok(hoverItem(9778, 845) == "Horde  50s  (1 hour ago)", "the suffix is read from the data's link: " .. tipOf(GameTooltip))
+  ok(hoverItem(9778, 845) == HEAD .. "Horde  50s  (1 hour ago)", "the suffix is read from the data's link: " .. tipOf(GameTooltip))
 ''',
 "the lines are added once, and links in chat get them too": r'''
   login(seed(THREE))
   hoverItem(12359)
   for _, fn in ipairs(postCalls[Enum.TooltipDataType.Item]) do fn(GameTooltip, { id = 12359, hyperlink = link(12359) }) end
-  ok(#GameTooltip.lines == 3, "once: " .. #GameTooltip.lines)
+  ok(#GameTooltip.lines == 5, "once: " .. #GameTooltip.lines)
   showItem(ItemRefTooltip, link(12359))
-  ok(tipOf(ItemRefTooltip) == "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(ItemRefTooltip))
+  ok(tipOf(ItemRefTooltip) == HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(ItemRefTooltip))
 ''',
 "a game that tells the addon about an item twice gets the lines once": r'''
   bothHooks = true
   login(seed(THREE))
-  ok(hoverItem(12359) == "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
-  ok(hoverItem(14047):find("Shared") and #GameTooltip.lines == 4, "and again on the next item")
+  ok(hoverItem(12359) == HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
+  ok(hoverItem(14047):find("Shared") and #GameTooltip.lines == 6, "and again on the next item")
 ''',
 "a tooltip that only gives the item's number still gets its lines": r'''
   login(seed(THREE))
   GameTooltip.GetItem = nil
-  ok(hoverItem(12359, nil, { noLink = true }) == "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
+  ok(hoverItem(12359, nil, { noLink = true }) == HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
 ''',
 "a game without the tooltip data hook still gets the lines": r'''
   TooltipDataProcessor = nil
   login(seed(THREE))
-  ok(hoverItem(12359) == "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
+  ok(hoverItem(12359) == HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
 ''',
 "the tooltip lines can be switched off": r'''
   login(seed(THREE))
@@ -1156,9 +1191,9 @@ SCENARIOS = {
   item(13479, "Recipe: Elixir of Nothing", 2)
   login(seed({ H = { [13478] = 173999, [13447] = 5989 }, S = { [13447] = 59999 } }))
   local t = hoverItem(13478, nil, { makes = 13447 })
-  ok(t == "Horde  17g 39s 99c  (1 hour ago)", "the recipe's own price, and no Shared line: " .. t)
+  ok(t == HEAD .. "Horde  17g 39s 99c  (1 hour ago)", "the recipe's own price, and no Shared line: " .. t)
   t = hoverItem(13447)
-  ok(t == "Horde  59s 89c  (1 hour ago)\nShared  5g 99s 99c  (1 hour ago)", "the elixir keeps its own: " .. t)
+  ok(t == HEAD .. "Horde  59s 89c  (1 hour ago)\nShared  5g 99s 99c  (1 hour ago)", "the elixir keeps its own: " .. t)
   t = hoverItem(13479, nil, { makes = 13447 })
   ok(t == "", "a recipe nobody is selling has no line, whatever it makes: " .. t)
 ''',
@@ -1300,7 +1335,7 @@ SCENARIOS = {
   cmd("")
   TuppenceWindow.table.rows[1]:Hover()
   ok(GameTooltip.lines[1] == "Bandit Buckler of the Bear", tostring(GameTooltip.lines[1]))
-  ok(tipOf(GameTooltip) == "Horde  50s  (1 hour ago)\nAlliance  60s  (1 hour ago)", tipOf(GameTooltip))
+  ok(tipOf(GameTooltip) == HEAD .. "Horde  50s  (1 hour ago)\nAlliance  60s  (1 hour ago)", tipOf(GameTooltip))
 ''',
 "names are asked for a few at a time, not all at once": r'''
   local h, a = {}, {}
@@ -1362,7 +1397,7 @@ SCENARIOS = {
 "the tooltip says how many are on sale, once a scan has counted them": r'''
   login(seed({ H = { [2589] = 20, qty = { [2589] = 5000 }, ago = 3600 }, A = { [2589] = 30, ago = 3600 },
                S = { [2589] = 40, qty = { [2589] = 7 }, ago = 6 * 86400 } }))
-  ok(hoverItem(2589) == "Horde  20c  x5,000  (1 hour ago)\nAlliance  30c  (1 hour ago)\nShared  40c  x7  (6 days ago)", tipOf(GameTooltip))
+  ok(hoverItem(2589) == HEAD .. "Horde  20c  x5,000  (1 hour ago)\nAlliance  30c  (1 hour ago)\nShared  40c  x7  (6 days ago)", tipOf(GameTooltip))
 ''',
 "prices saved before quantities were counted still load": r'''
   local saved = seed({ H = { [2589] = 20 } })
@@ -2154,7 +2189,7 @@ SCENARIOS = {
   panel().days:Enter("1")
   ok(TuppenceDB.oldDays == 1, "set")
   hoverItem(14047)
-  ok(GameTooltip.lines[3]:find("^|cff808080Alliance"), "and used")
+  ok(GameTooltip.lines[5]:find("^|cff808080Alliance"), "and used")
   panel().days:Enter("banana")
   ok(TuppenceDB.oldDays == 1 and panel().days:GetText() == "1", "nonsense is put back")
   cmd("old 7")
@@ -2295,6 +2330,88 @@ SCENARIOS = {
   out = {}
   login(saved)
   ok(printed():find("no minimap button", 1, true) and printed():find("no room", 1, true), printed())
+''',
+# ---- 0.3.1: coin pictures, and a heading on the tooltip ----
+"the tooltip's lines come under a blank line and Tuppence's name": r'''
+  login(seed(THREE))
+  hoverItem(14047)
+  local l = GameTooltip.lines
+  ok(#l == 6 and l[2] == " ", "a blank line first, to stand apart from what is above: " .. tostring(l[2]))
+  ok(l[3] == "|cffe6b422Tuppence|r  |cff808080lowest buyout each|r", l[3])
+  ok(plain(l[4]):find("^Horde") and plain(l[5]):find("^Alliance") and plain(l[6]):find("^Shared"), tipOf(GameTooltip))
+  hoverItem(4338)
+  ok(#GameTooltip.lines == 1, "an item without a price gets no heading either: " .. tipOf(GameTooltip))
+  hoverItem(12359)
+  ok(#GameTooltip.lines == 5 and GameTooltip.lines[3]:find("Tuppence", 1, true) and not GameTooltip.lines[5]:find("Tuppence", 1, true),
+     "one heading, however many houses: " .. tipOf(GameTooltip))
+  showItem(ItemRefTooltip, link(12359))
+  ok(tipOf(ItemRefTooltip):find(HEAD, 1, true) == 1, "a link in chat has it too: " .. tipOf(ItemRefTooltip))
+  panel():Show()
+  panel().tip:Click()
+  ok(hoverItem(14047) == "", "and none with the lines switched off")
+''',
+"a tooltip's prices are written with the game's coin pictures": r'''
+  login(seed({ H = { [2589] = 12345678, ago = 30 }, A = { [2589] = 10000, ago = 5 * 60 }, S = { [2589] = 5, ago = 3600 } }))
+  hoverItem(2589)
+  local l = GameTooltip.lines
+  ok(l[4] == "|cffff5040Horde|r  1,234" .. COIN.g .. " 56" .. COIN.s .. " 78" .. COIN.c .. "  |cff808080(just now)|r", l[4])
+  ok(l[5]:find("  1" .. COIN.g .. "  |cff808080", 1, true), "no silver or copper to show: " .. l[5])
+  ok(l[6]:find("  5" .. COIN.c .. "  |cff808080", 1, true), l[6])
+  for i = 4, 6 do
+    ok(not l[i]:find("%d[gsc]|r") and not l[i]:find("%d[gsc] "), "no coin letters: " .. l[i])
+  end
+''',
+"the price window's prices and spread have coin pictures": r'''
+  login(seed(THREE))
+  cmd("")
+  local row = TuppenceWindow.table.rows[1]
+  ok(plain(row.name:GetText()) == "Runecloth", plain(row.name:GetText()))
+  ok(row.H:GetText() == "4" .. COIN.s .. " 20" .. COIN.c, row.H:GetText())
+  ok(row.S:GetText() == "9" .. COIN.s, row.S:GetText())
+  ok(row.spread:GetText() == "5" .. COIN.s .. " 25" .. COIN.c, row.spread:GetText())
+''',
+"a filter's chip and the watch report have coin pictures": r'''
+  login(seed({ H = { [14047] = 420, ago = 3600 } }))
+  cmd("")
+  cmd("filter price>1g50s")
+  local label
+  for _, c in ipairs(TuppenceWindow.chips) do if c:IsShown() then label = c.label:GetText() end end
+  ok(label == "Price > 1" .. COIN.g .. " 50" .. COIN.s, tostring(label))
+  cmd("filter clear")
+  cmd("watch 14047")
+  openAH("org", { lot(14047, 1, 390) })
+  scan()
+  local raw = table.concat(out, "\n")
+  ok(raw:find("4" .. COIN.s .. " 20" .. COIN.c .. " to 3" .. COIN.s .. " 90" .. COIN.c, 1, true), raw)
+''',
+"a price is asked of the game as a whole number of copper": r'''
+  -- GetMoneyString in the mock refuses anything that isn't a whole number.
+  login(seed({ H = { [2589] = 20.4, ago = 3600 }, A = { [2589] = 35, ago = 3600 } }))
+  moneyAsked = {}
+  cmd("")
+  ok(#moneyAsked > 0, "the window asked")
+  ok(plain(TuppenceWindow.table.rows[1].H:GetText()) == "20c", plain(TuppenceWindow.table.rows[1].H:GetText()))
+''',
+"with the game's colourblind setting, the coins are letters as the game writes them": r'''
+  colourblind = true
+  login(seed(THREE))
+  ok(hoverItem(14047) == HEAD .. "Horde  4s 20c  (2 hours ago)\nAlliance  3s 75c  (yesterday)\nShared  9s  (6 days ago)", tipOf(GameTooltip))
+  ok(not GameTooltip.lines[4]:find("|T", 1, true), GameTooltip.lines[4])
+''',
+"a game without its money text, or one that fails, gets coin letters": r'''
+  GetMoneyString = nil
+  login(seed({ H = { [2589] = 12345678, ago = 30 }, S = { [2589] = 905, ago = 6 * 86400 } }))
+  hoverItem(2589)
+  local l = GameTooltip.lines
+  ok(l[4] == "|cffff5040Horde|r  1,234|cffffd700g|r 56|cffc7c7cfs|r 78|cffeda55fc|r  |cff808080(just now)|r", l[4])
+  ok(l[5] == "|cff808080Shared|r  |cff8080809s 5c  (6 days ago)|r", "grey all through: " .. l[5])
+  cmd("")
+  ok(TuppenceWindow.table.rows[1].H:GetText() == "1,234g 56s 78c", TuppenceWindow.table.rows[1].H:GetText())
+  ok(TuppenceWindow.table.rows[1].spread:GetText() == "1,234g 47s 73c", TuppenceWindow.table.rows[1].spread:GetText())
+  function GetMoneyString() error("not today") end
+  ok(hoverItem(2589):find("Horde  1,234g 56s 78c", 1, true), tipOf(GameTooltip))
+  function GetMoneyString() return 42 end
+  ok(hoverItem(2589):find("Horde  1,234g 56s 78c", 1, true), "an answer that isn't text: " .. tipOf(GameTooltip))
 ''',
 }
 

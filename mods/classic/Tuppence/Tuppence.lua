@@ -21,7 +21,8 @@ local COLOR = { H = "|cffff5040", A = "|cff4a9eff", S = "|cffffd100" }
 local WORDS = { horde = "H", alliance = "A", shared = "S", neutral = "S", goblin = "S" }
 local GREY = "|cff808080"
 
-local function say(fmt, ...) print("|cffe6b422Tuppence|r: " .. format(fmt, ...)) end
+local GOLD = "|cffe6b422"                 -- Tuppence's own name
+local function say(fmt, ...) print(GOLD .. "Tuppence|r: " .. format(fmt, ...)) end
 local function dbg(fmt, ...) if debugging then say("|cff999999" .. fmt .. "|r", ...) end end
 
 -- Forever hides some values from addons at restricted moments ("secret
@@ -38,9 +39,14 @@ end
 
 local function plural(n, one, many) return n == 1 and ("1 " .. one) or (commas(n) .. " " .. many) end
 
--- A price in copper as "12g 34s 56c". Coloured coin letters unless bare.
+-- A price in copper, written as the game writes money: each number with its
+-- coin's picture after it (GetMoneyString, the same in both games, which
+-- gives letters instead to a player with the colourblind setting on). If
+-- the game can't say, it is "12g 34s 56c" with coloured letters unless bare.
 local function coins(copper, bare)
   copper = math.floor(copper + 0.5)
+  local worked, text = pcall(GetMoneyString, copper, true)
+  if worked and type(text) == "string" and text ~= "" then return text end
   local g, s, c = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100
   local parts = {}
   if g > 0 then parts[#parts + 1] = commas(g) .. (bare and "g" or "|cffffd700g|r") end
@@ -722,8 +728,8 @@ end
 -- Tooltips
 --
 -- An item's tooltip gets a line per market that has a price for it, with
--- how many were on sale when the scan counted them. Each tooltip gets the
--- lines once until it's cleared.
+-- how many were on sale when the scan counted them, under a blank line and
+-- a "Tuppence" heading. Each tooltip gets the lines once until it's cleared.
 ---------------------------------------------------------------------------
 local hookTooltips
 
@@ -751,10 +757,18 @@ do
       pcall(tip.HookScript, tip, "OnTooltipCleared", forget)
     end
     local now = time()
+    local headed = false
     for _, m in ipairs(MARKETS) do
       local s = here[m]
       local p = s and s.p[key]
       if p then
+        -- A blank line and our name first, so the lines stand apart from
+        -- what other addons have put above them.
+        if not headed then
+          headed = true
+          tip:AddLine(" ")
+          tip:AddDoubleLine(GOLD .. "Tuppence|r", GREY .. "lowest buyout each|r")
+        end
         local age = "(" .. ago(now - s.at) .. ")"
         local q = s.q and num(s.q[key])
         local many = q and ("  x" .. commas(q)) or ""
@@ -1410,13 +1424,13 @@ do
   -- desc = true sorts largest first on the first click.
   local COLUMNS = {
     { key = "name", label = "Item", width = 220, font = "GameFontHighlight" },
-    { key = "H", label = "Horde", width = 84, align = "RIGHT" },
-    { key = "A", label = "Alliance", width = 84, align = "RIGHT" },
-    { key = "S", label = "Shared", width = 84, align = "RIGHT" },
-    { key = "spread", label = "Spread", width = 84, align = "RIGHT", desc = true },
+    { key = "H", label = "Horde", width = 104, align = "RIGHT" },
+    { key = "A", label = "Alliance", width = 104, align = "RIGHT" },
+    { key = "S", label = "Shared", width = 104, align = "RIGHT" },
+    { key = "spread", label = "Spread", width = 104, align = "RIGHT", desc = true },
     { key = "pct", label = "%", width = 56, align = "RIGHT", desc = true },
   }
-  local TABLE_WIDTH = MARKS + 612
+  local TABLE_WIDTH = MARKS + 692   -- the columns' widths added up
   local TABLE_X = LEFT + SIDE_WIDTH + 10
   local WIDTH = TABLE_X + TABLE_WIDTH + 22 + LEFT
   local TOP = -134                  -- where the headings are
