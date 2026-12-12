@@ -130,7 +130,7 @@ def realm_of(key, saved, lists_only, db):
         counts = entry.get("q") if isinstance(entry.get("q"), dict) else {}
         own = entry.get("t") if isinstance(entry.get("t"), dict) else {}
         quick_at = whole(entry.get("qat"))
-        rows, priced = 0, set()
+        rows, priced, taken = 0, set(), set()
         for item_key, copper in entry["p"].items():
             item, price = item_of(item_key), whole(copper)
             if not item or price is None or price < 1:
@@ -144,11 +144,16 @@ def realm_of(key, saved, lists_only, db):
                            "at": read if read is not None else at, "from": "quick" if read is not None else "scan"})
             seen.add((item[0], item[1], item_key))
             priced.add(item_key)
+            taken.add((item[0], item[1], prices[-1]["at"]))
             rows += 1
         counted = table(entry.get("wq"))
-        for item_key, copper in (table(entry.get("w")).items() if at > 0 else ()):
+        # (In a fixed order, so that of two saved under one item the same one is always kept.)
+        for item_key, copper in sorted(table(entry.get("w")).items() if at > 0 else (), key=lambda pair: str(pair[0])):
             item, price = item_of(item_key), whole(copper)
-            if item and price is not None and price >= 1:
+            # A reading is named by its house, item and time: an earlier row never has a price row's name
+            # or another earlier row's, whatever the saved file holds.
+            if item and price is not None and price >= 1 and (item[0], item[1], at) not in taken:
+                taken.add((item[0], item[1], at))
                 quantity = whole(counted.get(item_key))
                 earlier.append({"id": item[0], "suffix": item[1], "house": house, "price": price,
                                 "quantity": quantity if quantity is not None and quantity >= 0 else None,

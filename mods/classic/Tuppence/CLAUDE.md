@@ -326,6 +326,11 @@ names, nothing new on screen. Reading it from the mail was my call.
   the entry, so they go. The export's `earlier` rows, dated with the
   house's `scannedAt`. The app session asked for this so its history has
   no holes after a quick scan.
+- The app keys a reading by `(game, realm, house, id, suffix, at)` and
+  relies on an `earlier` row never sharing that with a price row. The
+  addon can't make such a pair (a price a quick scan replaced has a later
+  time in `t`, or is gone), but a damaged saved file could, so the export
+  script leaves such an earlier row out, and one of two for one item.
 
 ## A macro's tooltip (0.5.1)
 

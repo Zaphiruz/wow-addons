@@ -181,7 +181,7 @@
         },
         "earlier": {
           "type": "array",
-          "description": "What the whole scan of a house read of an item before a quick scan read it again or found it gone (Tuppence 0.5.0 or later). The item's price row, if it has one, is the quick scan's. With these, every reading of the whole scan at the house's scannedAt is in the export.",
+          "description": "What the whole scan of a house read of an item before a quick scan read it again or found it gone (Tuppence 0.5.0 or later). The item's price row, if it has one, is the quick scan's. With these, every reading of the whole scan at the house's scannedAt is in the export. No earlier row has the same house, id, suffix and at as a price row or as another earlier row.",
           "items": {
             "type": "object",
             "required": ["id", "suffix", "house", "price", "quantity", "at", "from"],

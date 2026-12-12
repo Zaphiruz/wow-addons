@@ -194,6 +194,8 @@ TuppenceDB = {
 [2589] = 26,
 [14047] = 310,
 [13463] = 2900,
+["9778:845"] = 4800,
+["14047:0"] = 311,
 [5] = "x",
 ["junk"] = 4,
 [555] = 0,
@@ -646,10 +648,27 @@ class PricesTest(unittest.TestCase):
     def test_the_whole_scans_reading_of_what_a_quick_scan_replaced(self):
         self.assertEqual(self.era["earlier"], [
             {"id": 2589, "suffix": 0, "house": "H", "price": 26, "quantity": 7000, "at": 1797000000, "from": "scan"},
-            {"id": 13463, "suffix": 0, "house": "H", "price": 2900, "quantity": None, "at": 1797000000, "from": "scan"},
             {"id": 14047, "suffix": 0, "house": "H", "price": 310, "quantity": None, "at": 1797000000, "from": "scan"},
         ], "in order; none for a house that was never read whole, nor a price that makes no sense")
+        # A reading is named by (house, id, suffix, at): no earlier row has the name of a price row or of another.
+        prices = {(p["house"], p["id"], p["suffix"], p["at"]) for p in self.era["prices"]}
+        self.assertIn(("H", 13463, 0, 1797000000), prices, "a price the whole scan read, whatever the saved file says of it")
+        self.assertIn(("H", 9778, 845, 1797000000), prices)
+        names = [(e["house"], e["id"], e["suffix"], e["at"]) for e in self.era["earlier"]]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertFalse(prices & set(names))
         self.assertEqual(realm(self.out, "forever", "")["earlier"], [])
+
+    def test_an_earlier_row_never_has_a_price_rows_name(self):
+        def earlier(quick):
+            out = export('TuppenceDB = {\n["realms"] = {\n["era|Whitemane"] = {\n["H"] = {\n["at"] = 100,\n["p"] = {\n'
+                         '[2589] = 24,\n[4338] = 5,\n},\n["t"] = {\n[2589] = %d,\n},\n["w"] = {\n[2589] = 20,\n'
+                         '[4338] = 4,\n["4338:0"] = 3,\n[13463] = 7,\n["13463:0"] = 8,\n},\n},\n},\n},\n}\n' % quick)
+            check(out, SCHEMA)
+            return [(e["id"], e["price"], e["at"]) for e in out["realms"][0]["earlier"]]
+        self.assertEqual(earlier(200), [(2589, 20, 100), (13463, 7, 100)],
+                         "not the one the whole scan still prices; of two saved for one item, the same one each time")
+        self.assertEqual(earlier(100), [(13463, 7, 100)], "nor one whose quick scan was in the whole scan's own second")
 
     def test_the_players_own_sales_and_purchases(self):
         rows = self.out["ledger"]
