@@ -51,6 +51,12 @@ SECRET = setmetatable({}, { __index = function() error("read a secret value") en
                             __add = function() error("did sums with a secret value") end,
                             __div = function() error("did sums with a secret value") end })
 
+-- What the .toc says of an addon, in both games.
+TOC_VERSION = "9.8.7"
+C_AddOns = { GetAddOnMetadata = function(name, field)
+  if name == "Tuppence" and field == "Version" then return TOC_VERSION end
+end }
+
 ---------------------------------------------------------------------------
 -- Items
 ---------------------------------------------------------------------------
@@ -3159,6 +3165,143 @@ SCENARIOS = {
   ok(#browse.sent == 45 and browse.dropped == 0, #browse.sent .. " searches")
   ok(printed():find("Watch list: 45 items on sale.", 1, true), printed())
   ok(price("H", 50045) == 315, "the last of them")
+""",
+
+# ---- 0.4.1: what the export needs saved ----
+"a scan saves the category of each item it priced, by item number": r"""
+  login(nil)
+  ok(type(TuppenceDB.kinds) == "table" and TuppenceDB.kinds.era == nil, "nothing to save at login")
+  openAH("org", { lot(2589, 20, 500), lot(13463, 1, 2000), lot(9778, 1, 5000, 845), lot(19019, 1, 90000) })
+  scan()
+  local k = TuppenceDB.kinds.era
+  ok(type(k) == "table", "saved under the game")
+  ok(k.i[2589] == 7005 and k.i[13463] == 7009 and k.i[9778] == 4006 and k.i[19019] == 15000, "class * 1000 + sub-class: " .. tostring(k.i[2589]))
+  ok(k.i["9778:845"] == nil and count(k.i) == 4, "an item with a suffix is under its own number, once")
+  ok(k.c[7] == "Trade Goods" and k.c[4] == "Armor" and k.c[15] == "Miscellaneous" and count(k.c) == 3, "the categories' names")
+  ok(k.s[7005] == "Cloth" and k.s[7009] == "Herb" and k.s[4006] == "Shields" and k.s[15000] == "Junk" and count(k.s) == 4, "and their kinds'")
+  ok(TuppenceDB.kinds.forever == nil, "nothing for the other game")
+  local asks = instantAsks
+  cmd("")
+  ok(TuppenceWindow:IsShown() and instantAsks == asks, "the window asks the game nothing more")
+""",
+"on Forever the categories are saved for Forever": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(2589, 1, 30), lot(13447, 1, 420) })
+  scan()
+  local k = TuppenceDB.kinds.forever
+  ok(type(k) == "table" and k.i[2589] == 7005 and k.i[13447] == 2 and count(k.i) == 2, "by item number")
+  ok(k.c[0] == "Consumable" and k.s[2] == "Elixir" and k.s[7005] == "Cloth", "class 0 keeps its names")
+  ok(TuppenceDB.kinds.era == nil, "nothing for Classic Era")
+""",
+"a quick scan saves categories too, and so does opening the window on old prices": r"""
+  local saved = seed({ H = { [2589] = 20, [12359] = 100, ago = 3600 } })
+  saved.watch = { [13463] = true }
+  login(saved)
+  ok(TuppenceDB.kinds.era == nil, "not asked at login: " .. tostring(instantAsks))
+  cmd("")
+  local k = TuppenceDB.kinds.era
+  ok(k and k.i[2589] == 7005 and k.i[12359] == 7007 and count(k.i) == 2, "the window asked for what has a price")
+  cmd("")
+  openAH("org", { lot(13463, 1, 2000), lot(2589, 1, 30) })
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 13463) == 2000, "the quick scan read it: " .. printed())
+  ok(k.i[13463] == 7009 and k.s[7009] == "Herb", "and its category is saved")
+""",
+"a category the game doesn't give keeps what was saved, and odd saved categories are put right": r"""
+  local saved = seed({ H = { [2589] = 20, [424242] = 5, ago = 3600 } })
+  saved.kinds = { era = { i = { [424242] = 9006, [2589] = 1, [5] = "x" }, c = { [9] = "Recipe", [3] = 4, [7] = "Old name" }, s = { [9006] = "Alchemy", [7005] = "Old kind" } },
+                  forever = "junk", moon = { i = {}, c = {}, s = {} } }
+  login(saved)
+  local k = TuppenceDB.kinds
+  ok(k.forever == nil and k.moon == nil, "only the two games are kept")
+  ok(k.era.i[5] == nil and k.era.c[3] == nil, "and only numbers and names")
+  cmd("")
+  ok(k.era.i[2589] == 7005, "what the game says now replaces what was saved")
+  ok(k.era.c[7] == "Trade Goods" and k.era.s[7005] == "Cloth", "and so do the names it gives: " .. tostring(k.era.c[7]) .. ", " .. tostring(k.era.s[7005]))
+  ok(k.era.i[424242] == 9006 and k.era.c[9] == "Recipe" and k.era.s[9006] == "Alchemy", "an item the game is silent on keeps its saved category")
+  for _, odd in ipairs({ 7, { era = 3 }, { era = { i = 1, c = {}, s = {} } }, { era = { i = {}, c = "x", s = {} } },
+                         { era = { i = {}, c = {}, s = 2 } } }) do
+    TuppenceDB = seed({ H = { [2589] = 20 } })
+    TuppenceDB.kinds = odd
+    login(TuppenceDB)
+    cmd("")
+    ok(TuppenceDB.kinds.era.i[2589] == 7005 and TuppenceDB.kinds.era.c[7] == "Trade Goods", "odd saved categories start again")
+    cmd("")
+  end
+""",
+"a category with no name from the game is saved without one": r"""
+  local real = GetItemInfoInstant
+  GetItemInfoInstant = function(what)
+    local id, _, _, a, b, class, sub = real(what)
+    return id, nil, nil, a, b, class, sub
+  end
+  login(nil)
+  openAH("org", { lot(2589, 20, 500) })
+  scan()
+  local k = TuppenceDB.kinds.era
+  ok(k.i[2589] == 7005, "the numbers are saved")
+  ok(k.c[7] == nil and k.s[7005] == nil, "but no made-up name: " .. tostring(k.c[7]))
+  cmd("")
+  ok(side():find("Category 7", 1, true), "the window still calls it something: " .. side())
+  local saved = seed({ H = { [2589] = 20 } })
+  saved.kinds = { era = { i = {}, c = { [7] = "Handelswaren" }, s = { [7005] = "Stoff" } } }
+  login(saved)
+  cmd("")
+  k = TuppenceDB.kinds.era
+  ok(k.i[2589] == 7005 and k.c[7] == "Handelswaren" and k.s[7005] == "Stoff", "a name saved before stays when the game gives none")
+""",
+"the addon's version is saved for the export": r"""
+  login({ addon = "0.1.0" })
+  ok(TuppenceDB.addon == "9.8.7", "from the .toc: " .. tostring(TuppenceDB.addon))
+  C_AddOns.GetAddOnMetadata = function() error("no such addon") end
+  login({ addon = "0.1.0" })
+  ok(TuppenceDB.addon == nil, "an unknown version isn't the last one's")
+  C_AddOns = nil
+  GetAddOnMetadata = function(name, field) return name == "Tuppence" and field == "Version" and "1.2.3" or nil end
+  login(nil)
+  ok(TuppenceDB.addon == "1.2.3", "the old call, where that is all there is")
+  GetAddOnMetadata = nil
+  login({ addon = 5 })
+  ok(TuppenceDB.addon == nil, "neither call: no version")
+""",
+"a quick scan notes when an item it looked for wasn't on sale": r"""
+  local saved = seed({ H = { [2589] = 20, [14047] = 300, [12359] = 100, ago = 7200 } })
+  saved.watch = { [2589] = true, [14047] = true, [13463] = true }
+  login(saved)
+  openAH("org", { lot(2589, 1, 30), lot(12359, 1, 90) })
+  local at = time()
+  cmd("scan watch")
+  advance(30)
+  local H = realm().H
+  ok(price("H", 2589) == 30 and price("H", 14047) == nil, "found, and not found: " .. printed())
+  ok(type(H.g) == "table" and H.g[14047] and H.g[14047] >= at and H.g[14047] <= time(), "when it was looked for and not found")
+  ok(H.g[13463] and H.g[13463] == H.g[14047], "and one that never had a price here")
+  ok(H.g[2589] == nil and H.g[12359] == nil and count(H.g) == 2, "nothing for what was found or not looked for")
+  ok(H.g[14047] == H.qat, "it is the quick scan's time")
+  auctions = { lot(2589, 1, 31), lot(14047, 2, 280) }
+  advance(60)
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 14047) == 140 and H.g[14047] == nil, "back on sale (two for 280): no longer gone: " .. tostring(price("H", 14047)))
+  ok(H.g[13463] == H.qat and H.g[13463] > at, "still gone, as of the later scan")
+  auctions = { lot(2589, 1, 31) }
+  advance(60)
+  scan()
+  ok(realm().H.g == nil and price("H", 2589) == 31, "a whole scan starts again: what it didn't see wasn't on sale then")
+""",
+"an item with bids but no buyout counts as gone, and odd gone times are dropped": r"""
+  local saved = seed({ H = { [2589] = 20, ago = 7200 } })
+  saved.realms["era|Whitemane"].H.g = "soon"
+  saved.realms["era|Whitemane"].A = { at = 5, n = 0, p = {}, g = { [2589] = 7 } }
+  saved.watch = { [2589] = true }
+  login(saved)
+  ok(realm().H.g == nil and realm().A.g[2589] == 7, "a table of times is kept, anything else dropped")
+  openAH("org", { lot(2589, 1, 0) })
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 2589) == nil and realm().H.g[2589] == realm().H.qat, "no buyout: no price, so gone: " .. printed())
 """,
 }
 

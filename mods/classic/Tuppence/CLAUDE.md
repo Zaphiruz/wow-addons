@@ -192,8 +192,11 @@ were my calls.
 The player wants a web viewer with prices over time, built somewhere else
 ("lets make a schema of exported data and ill make a different app
 elseware to use it", then "also allow for exporting of favorites,
-watchlists, custom queries, and custom item categories", 12 Dec 2026). The
-addon is unchanged: a script reads the game's saved file.
+watchlists, custom queries, and custom item categories", 12 Dec 2026). A
+script reads the game's saved file. The app is being built by another
+session in `D:\code\tuppence`; the player said "Yes, add categories" and
+then "support the app session as much as needed" (12 Dec 2026), which is
+why 0.4.1 saves what the export was missing.
 
 - `mods/classic/tools/tuppence_export.py` writes JSON described by
   `mods/classic/data/tuppence_export.schema.json` (format `tuppence-export`,
@@ -209,26 +212,48 @@ addon is unchanged: a script reads the game's saved file.
   and the schema says how a set of filters picks items so another program
   can apply them. `filter_of` follows the addon's `clean`: change one,
   change the other.
-- The game's own categories are not in the export: the addon asks the game
-  for an item's class and doesn't save it. A category filter carries the
-  game's class and sub-class numbers.
+- Since 0.4.1 the addon saves three things only the export reads:
+  `TuppenceDB.addon` (its version, from `C_AddOns.GetAddOnMetadata`, which
+  both games document), `TuppenceDB.kinds[game]` and a market's `g`.
+  - `kinds[game]` is `i` (item number to class * 1000 + sub-class), `c`
+    (class to name) and `s` (class * 1000 + sub-class to name), by game
+    because the two games sort items differently. `kindOf` saves an
+    answer as it gets one, and a finished scan calls `Data.cats()` so
+    every priced item has been asked. Nothing is asked at login. The
+    export puts `classId` and `subClassId` on each item and lists the
+    realm's `categories` with their names. A name the game doesn't give
+    is saved as nothing, never as the window's "Category 7".
+  - `g` is item to when a quick scan looked for it and found no buyout
+    price. It goes when the item is found again; a whole scan replaces
+    the market's entry, `g` with it. The export's `gone` rows.
+- `filterVersion` (1) says which filters an export can hold. It goes up
+  when a kind, a field, an op or an `at` value is added, so the app can
+  tell a filter it doesn't know from a broken one. How the filters work,
+  with the typed words, is written once for both sides in
+  `mods/classic/data/tuppence_filters.md`: change the addon's filters and
+  that page, the schema and `filter_of` change with them.
+- The fields added after the first export aren't `required` in the
+  schema, so an export made before them still passes.
 - One export has one price for an item and a house. A history comes from
   taking exports over time; `(game, realm, house, id, suffix, at)` names a
   reading, so the same one twice adds nothing. Two scans between two
   `/reload`s leave only the second.
 - An item missing from a house was not on sale at that house's
-  `scannedAt`. One a quick scan looked for and didn't find leaves nothing
-  behind: the addon drops its price and keeps no "gone at" time.
+  `scannedAt`, unless a `gone` row gives a later time.
 - A new field can be added without a new version (readers are told to
   ignore what they don't know). Taking one away, or changing what one
   means, is version 2.
 - Run on the player's own Forever file (12 Dec 2026): 62,860 prices,
   38,853 items, 8.9 MB, under a second, and it passed the schema in the
   `jsonschema` package's 2020-12 validator. The tests check with a small
-  validator of their own, so they need nothing but `lupa`. 49 of 50
-  deliberate breakages of the script were caught; the 50th (dropping the
+  validator of their own, so they need nothing but `lupa`. 70 of 71
+  deliberate breakages of the script were caught; the 71st (dropping the
   float-to-whole-number step) changes nothing, because `lupa` already
-  gives whole numbers.
+  gives whole numbers. All 35 breakages of 0.4.1's saving were caught.
+- Not asked for yet, and told to the app session as possible: a log of
+  the player's own sales and purchases, a count of lots and of quantity
+  by time left for each item on Classic Era, and a deeper scan of the
+  watch list on Forever (`SendSearchQuery`, 100 a minute).
 
 ## Seen in game
 
@@ -274,6 +299,11 @@ zone and what Tuppence made of them when an auction window opens.
   copper coins), and whether 150 degrees is clear of the game's own buttons
   in each game. On Classic Era the tracking icon sits near there when the
   player is tracking something.
+- Nothing of 0.4.1: that `C_AddOns.GetAddOnMetadata` gives the version,
+  that the category names come with `GetItemInfoInstant`, and how long a
+  scan's end takes when it asks for the category of some 39,000 item
+  numbers at once (the first scan after a login; the quick scan's menu
+  already does the same asking).
 - Nothing of 0.4.0. What a quick scan rests on, none of it tried:
   that a search with no results still answers (Forever's window shows
   "no results" from `HasFullBrowseResults`, so an event must come; if
@@ -302,7 +332,9 @@ on sale). An item is its number, or `"number:suffix"` for a random suffix.
 A scan collects into its own table and replaces the market's entry only
 when it finishes. Since 0.4.0 an entry can also have `t` (item to when a
 quick scan read it) and `qat` (when a quick scan last ran), and `at` is 0
-for a market that has only had quick scans.
+for a market that has only had quick scans. Since 0.4.1 it can have `g`,
+and the account has `addon` and `kinds`: see "The export for other
+programs".
 
 For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 `true`), `groups` (a list of `{ name, items }`), `sets` (a list of

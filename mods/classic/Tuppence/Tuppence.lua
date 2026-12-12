@@ -132,12 +132,40 @@ end
 -- A market that was never scanned has no entry. A whole scan replaces a
 -- market's whole entry. A quick scan changes only the items it read and
 -- gives each its own time in t; a market that has only had quick scans has
--- at = 0. Scans before 0.2.0 counted nothing, so theirs has no q. The
--- lists, the filters in use and the saved sets of filters are for the
+-- at = 0. Scans before 0.2.0 counted nothing, so theirs has no q. A quick
+-- scan also notes in g = { [item] = <when> } each item it looked for that
+-- had no price, until the item is found again or the whole house is read.
+-- The lists, the filters in use and the saved sets of filters are for the
 -- whole account: see Lists and Filters.
+--
+-- For programs that read the saved file (tools/tuppence_export.py), and
+-- used by nothing in the game:
+--   TuppenceDB.addon = "<this addon's version>"
+--   TuppenceDB.kinds["era" or "forever"] = {
+--     i = { [item number] = <class * 1000 + sub-class> },   the game's category
+--     c = { [class] = "<its name>" }, s = { [class * 1000 + sub-class] = "<its name>" },
+--   }
 ---------------------------------------------------------------------------
 local function tidy()
   db.v = 2
+  local worked, version = pcall((C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata, ADDON, "Version")
+  db.addon = worked and str(version) or nil
+  if type(db.kinds) ~= "table" then db.kinds = {} end
+  for name, k in pairs(db.kinds) do
+    if (name ~= "era" and name ~= "forever") or type(k) ~= "table" or type(k.i) ~= "table"
+       or type(k.c) ~= "table" or type(k.s) ~= "table" then
+      db.kinds[name] = nil
+    else
+      for id, code in pairs(k.i) do
+        if type(id) ~= "number" or type(code) ~= "number" then k.i[id] = nil end
+      end
+      for _, names in ipairs({ k.c, k.s }) do
+        for code, text in pairs(names) do
+          if type(code) ~= "number" or type(text) ~= "string" then names[code] = nil end
+        end
+      end
+    end
+  end
   db.debug = db.debug == true
   if db.tip ~= false then db.tip = true end
   if type(db.minimap) ~= "table" then db.minimap = {} end
@@ -194,6 +222,7 @@ local function tidy()
           if type(s.q) ~= "table" then s.q = nil end
           if type(s.t) ~= "table" then s.t = nil end
           if type(s.qat) ~= "number" then s.qat = nil end
+          if type(s.g) ~= "table" then s.g = nil end
         end
       end
     end
@@ -536,7 +565,7 @@ do
       entry = { at = 0, n = 0, p = {}, q = {} }      -- at = 0: never read in full
       here[s.market] = entry
     end
-    entry.q, entry.t = entry.q or {}, entry.t or {}
+    entry.q, entry.t, entry.g = entry.q or {}, entry.t or {}, entry.g or {}
     local was, read = {}, {}
     for key in pairs(db.watch) do was[key] = entry.p[key] end
     for key in pairs(s.wanted) do read[key] = true end
@@ -545,10 +574,11 @@ do
     for key in pairs(read) do
       local price = s.prices[key]
       if price then
-        entry.p[key], entry.q[key], entry.t[key] = price, s.qty[key], now
+        entry.p[key], entry.q[key], entry.t[key], entry.g[key] = price, s.qty[key], now, nil
         if s.names[key] then here.names[key] = s.names[key] end
       else
-        entry.p[key], entry.q[key], entry.t[key] = nil, nil, nil
+        -- Looked for and not on sale with a buyout: the export says since when.
+        entry.p[key], entry.q[key], entry.t[key], entry.g[key] = nil, nil, nil, now
       end
       if s.wanted[key] then
         if price then onSale = onSale + 1 else gone = gone + 1 end
@@ -567,6 +597,7 @@ do
     if s.quick then finishQuick(s) else finishWhole(s) end
     updateButton()
     Data.changed()
+    Data.cats()       -- asks the game for the category of what was priced, which saves it
     if refreshWindow then refreshWindow() end
   end
 
@@ -1078,6 +1109,39 @@ do
   local base, total, unnamed, cats, byKey
   local light                           -- the categories alone, for when the list isn't wanted
 
+  local function asked(name, ...)
+    local fn = (C_Item and C_Item[name]) or _G[name]
+    if type(fn) ~= "function" then return end
+    local worked, text = pcall(fn, ...)
+    return worked and str(text) or nil
+  end
+
+  -- A category's name as the game gives it, or a sub-category's when sub is
+  -- given. Nil when the game has none; it is asked once (false = no answer).
+  local function nameOf(class, sub)
+    if sub == nil then
+      if classNames[class] == nil then classNames[class] = asked("GetItemClassInfo", class) or false end
+      return classNames[class] or nil
+    end
+    subNames[class] = subNames[class] or {}
+    if subNames[class][sub] == nil then subNames[class][sub] = asked("GetItemSubClassInfo", class, sub) or false end
+    return subNames[class][sub] or nil
+  end
+
+  -- Saves an item's category for programs that read the saved file. A name
+  -- the game doesn't give leaves the saved one alone.
+  local function keep(id, class, sub)
+    local saved = db.kinds[game]
+    if not saved then
+      saved = { i = {}, c = {}, s = {} }
+      db.kinds[game] = saved
+    end
+    local code = class * 1000 + sub
+    saved.i[id] = code
+    saved.c[class] = nameOf(class) or saved.c[class]
+    saved.s[code] = nameOf(class, sub) or saved.s[code]
+  end
+
   local function kindOf(id)
     local k = kinds[id]
     if k == nil then
@@ -1089,9 +1153,10 @@ do
         if class then
           sub = num(sub) or 0
           k = { class = class, sub = sub }
-          classNames[class] = classNames[class] or str(className)
+          if not classNames[class] then classNames[class] = str(className) end
           subNames[class] = subNames[class] or {}
-          subNames[class][sub] = subNames[class][sub] or str(subName)
+          if not subNames[class][sub] then subNames[class][sub] = str(subName) end
+          keep(id, class, sub)
         end
       end
       kinds[id] = k
@@ -1099,20 +1164,10 @@ do
     return k or nil
   end
 
-  local function asked(name, ...)
-    local fn = (C_Item and C_Item[name]) or _G[name]
-    if type(fn) ~= "function" then return end
-    local worked, text = pcall(fn, ...)
-    return worked and str(text) or nil
-  end
-
   -- A category's name, or a sub-category's when sub is given.
   function Data.catName(class, sub)
-    if sub == nil then
-      return classNames[class] or asked("GetItemClassInfo", class) or ("Category " .. class)
-    end
-    return (subNames[class] and subNames[class][sub]) or asked("GetItemSubClassInfo", class, sub)
-           or ("Kind " .. class .. "." .. sub)
+    if sub == nil then return nameOf(class) or ("Category " .. class) end
+    return nameOf(class, sub) or ("Kind " .. class .. "." .. sub)
   end
 
   function Data.changed() base, total, unnamed, cats, byKey, light = nil, nil, nil, nil, nil, nil end

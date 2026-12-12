@@ -9,7 +9,8 @@ Usage: python tuppence_export.py                       every saved file found in
 
 The JSON is described by mods/classic/data/tuppence_export.schema.json: the
 latest price of every item at each auction house with the time it was read,
-and the player's lists and saved filters. The game writes its saved file at a
+each item's category in the game, and the player's lists and saved filters.
+How the filters work is in mods/classic/data/tuppence_filters.md. The game writes its saved file at a
 /reload or a logout, so that is as new as an export can be. Needs the lupa
 package (pip install lupa).
 
@@ -28,6 +29,7 @@ GAME_DIR = pathlib.Path(r"D:\Battle.net\Games\World of Warcraft")
 # Game folder -> the name Tuppence saves that game's realms under.
 FOLDERS = {"_forever_": "forever", "_classic_era_": "era"}
 VERSION = 1
+FILTER_VERSION = 1    # goes up when a kind of filter, a field, an op or an at value is added
 HOUSES = ("H", "A", "S")
 FIELDS = {"qty": "quantity", "price": "price", "spread": "spread", "pct": "spreadPercent", "houses": "houses",
           "quality": "quality"}
@@ -95,11 +97,28 @@ def named(saved):
     return None, None
 
 
-def realm_of(key, saved, lists_only):
+def table(value):
+    return value if isinstance(value, dict) else {}
+
+
+def kinds_of(db, game):
+    """One game's saved categories: {item number: (class, sub-class)}, {class: name}
+    and {(class, sub-class): name}. The addon saves a category as class * 1000 + sub-class."""
+    saved = table(table(db.get("kinds")).get(game))
+    def number(value):
+        return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+    items = {n: divmod(code, 1000) for n, code in table(saved.get("i")).items() if number(code)}
+    classes = {c: text for c, text in table(saved.get("c")).items() if number(c) and isinstance(text, str)}
+    subs = {divmod(code, 1000): text for code, text in table(saved.get("s")).items() if number(code) and isinstance(text, str)}
+    return items, classes, subs
+
+
+def realm_of(key, saved, lists_only, db):
     game, bar, name = key.partition("|") if isinstance(key, str) else ("", "", "")
     if not bar or game not in FOLDERS.values() or not isinstance(saved, dict):
         return None
-    houses, prices, seen = [], [], set()
+    names = table(saved.get("names"))
+    houses, prices, gone, seen = [], [], [], set()
     for house in HOUSES:
         entry = saved.get(house)
         at = whole(entry.get("at")) if isinstance(entry, dict) else None
@@ -108,7 +127,7 @@ def realm_of(key, saved, lists_only):
         counts = entry.get("q") if isinstance(entry.get("q"), dict) else {}
         own = entry.get("t") if isinstance(entry.get("t"), dict) else {}
         quick_at = whole(entry.get("qat"))
-        rows = 0
+        rows, priced = 0, set()
         for item_key, copper in entry["p"].items():
             item, price = item_of(item_key), whole(copper)
             if not item or price is None or price < 1:
@@ -121,18 +140,34 @@ def realm_of(key, saved, lists_only):
                            "quantity": quantity if quantity is not None and quantity >= 0 else None,
                            "at": read if read is not None else at, "from": "quick" if read is not None else "scan"})
             seen.add((item[0], item[1], item_key))
+            priced.add(item_key)
             rows += 1
+        for item_key, when in table(entry.get("g")).items():
+            item, since = item_of(item_key), whole(when)
+            if item and since is not None and since > 0 and item_key not in priced:
+                gone.append({"id": item[0], "suffix": item[1], "house": house, "at": since,
+                             "name": named(names.get(item_key))[0]})
         houses.append({"house": house, "scannedAt": at if at > 0 else None, "quickAt": quick_at,
                        "lots": max(whole(entry.get("n")) or 0, 0), "items": rows})
     if not houses or lists_only:
         return None
-    names = saved.get("names") if isinstance(saved.get("names"), dict) else {}
-    items = []
+    kinds, class_names, sub_names = kinds_of(db, game)
+    items, used = [], {}
     for number, suffix, item_key in sorted(seen):
         name_of, quality = named(names.get(item_key))
-        items.append({"id": number, "suffix": suffix, "name": name_of, "quality": quality})
-    prices.sort(key=lambda p: (p["id"], p["suffix"], HOUSES.index(p["house"])))
-    return {"game": game, "realm": name, "houses": houses, "items": items, "prices": prices}
+        class_id, sub_id = kinds.get(number, (None, None))
+        items.append({"id": number, "suffix": suffix, "name": name_of, "quality": quality,
+                      "classId": class_id, "subClassId": sub_id})
+        if class_id is not None:
+            used.setdefault(class_id, set()).add(sub_id)
+    categories = [{"classId": c, "name": class_names.get(c),
+                   "subClasses": [{"subClassId": sub, "name": sub_names.get((c, sub))} for sub in sorted(used[c])]}
+                  for c in sorted(used)]
+    order = lambda row: (row["id"], row["suffix"], HOUSES.index(row["house"]))
+    prices.sort(key=order)
+    gone.sort(key=order)
+    return {"game": game, "realm": name, "houses": houses, "items": items, "categories": categories,
+            "prices": prices, "gone": gone}
 
 
 def filter_of(f):
@@ -183,7 +218,7 @@ def export(db, now, saved_at=None, lists_only=False):
         saved = saved_realms[key]
         for item_key, name in (saved.get("names") if isinstance(saved, dict) and isinstance(saved.get("names"), dict) else {}).items():
             names.setdefault(item_key, named(name)[0])
-        realm = realm_of(key, saved, lists_only)
+        realm = realm_of(key, saved, lists_only, db)
         if realm:
             realms.append(realm)
 
@@ -202,7 +237,9 @@ def export(db, now, saved_at=None, lists_only=False):
     window = db.get("window") if isinstance(db.get("window"), dict) else {}
     return {
         "format": "tuppence-export", "version": VERSION, "exportedAt": int(now), "savedAt": saved_at,
-        "dataVersion": whole(db.get("v")), "realms": realms,
+        "dataVersion": whole(db.get("v")),
+        "addonVersion": db["addon"] if isinstance(db.get("addon"), str) and db["addon"] else None,
+        "filterVersion": FILTER_VERSION, "realms": realms,
         "favourites": items_of(db.get("fav")), "watch": items_of(db.get("watch")), "groups": groups,
         "queries": queries, "filtersInUse": filters_of(window.get("filters")),
     }

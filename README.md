@@ -159,8 +159,11 @@ python mods/classic/tools/tuppence_export.py --lists-only              # favouri
 It reads the game's saved file (`WTF/Account/<account>/SavedVariables/Tuppence.lua`,
 written at a `/reload` or a logout) and writes one JSON file per game, described by
 [`mods/classic/data/tuppence_export.schema.json`](mods/classic/data/tuppence_export.schema.json):
-every price with the time it was read, and the player's favourites, watch
-list, groups and saved filters. No account or character name goes into it.
+every price with the time it was read, each item's category, and the
+player's favourites, watch list, groups and saved filters. How the filters
+pick items is in [`tuppence_filters.md`](mods/classic/data/tuppence_filters.md),
+so another program can give the same rows as the addon. No account or
+character name goes into it.
 
 ## Releasing
 

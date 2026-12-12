@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/Zaphiruz/wow-addons/main/mods/classic/data/tuppence_export.schema.json",
   "title": "Tuppence export",
-  "description": "What Tuppence, the World of Warcraft auction house addon, knows on one account: the latest price of every item at each auction house with the time it was read, and the player's favourites, watch list, groups and saved filters. Written by mods/classic/tools/tuppence_export.py from the game's saved file. All times are Unix seconds, UTC. All money is copper, a whole number (100 copper = 1 silver, 10000 = 1 gold). A reader should ignore fields it doesn't know: fields may be added without a new version. The version changes when a field is removed or its meaning changes.",
+  "description": "What Tuppence, the World of Warcraft auction house addon, knows on one account: the latest price of every item at each auction house with the time it was read, and the player's favourites, watch list, groups and saved filters. Written by mods/classic/tools/tuppence_export.py from the game's saved file. All times are Unix seconds, UTC. All money is copper, a whole number (100 copper = 1 silver, 10000 = 1 gold). A reader should ignore fields it doesn't know, and take a field that isn't there as null: fields may be added without a new version, and the ones not listed as required were added after the first exports. The version changes when a field is removed or its meaning changes.",
   "type": "object",
   "required": ["format", "version", "exportedAt", "savedAt", "dataVersion", "realms", "favourites", "watch", "groups", "queries", "filtersInUse"],
   "properties": {
@@ -16,6 +16,15 @@
     "dataVersion": {
       "type": ["integer", "null"],
       "description": "The addon's own number for the shape of its saved data (2 since Tuppence 0.2.0)."
+    },
+    "addonVersion": {
+      "type": ["string", "null"],
+      "description": "The version of Tuppence that last loaded the saved file, as in \"0.4.1\", or null for a file from before 0.4.1."
+    },
+    "filterVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Which set of filters this export can hold, 1 for the ones in this schema. It goes up by one whenever a kind of filter, a field, an op or an at value is added. A reader that knows a lower number should keep a filter it doesn't know as it is and mark its query as not supported, not drop it. A change to what an existing filter means is a new export version instead."
     },
     "realms": {
       "type": "array",
@@ -104,7 +113,48 @@
               "id": { "$ref": "#/$defs/itemId" },
               "suffix": { "$ref": "#/$defs/suffix" },
               "name": { "type": ["string", "null"], "description": "The item's name in the player's language, with its suffix, or null if the game hadn't given it." },
-              "quality": { "type": ["integer", "null"], "minimum": 0, "description": "0 poor, 1 common, 2 uncommon, 3 rare, 4 epic, 5 legendary. Null with a null name." }
+              "quality": { "type": ["integer", "null"], "minimum": 0, "description": "0 poor, 1 common, 2 uncommon, 3 rare, 4 epic, 5 legendary. Null with a null name." },
+              "classId": { "type": ["integer", "null"], "minimum": 0, "description": "The game's class number for the item (7 is Trade Goods), which a category filter's classId is compared with. Null until Tuppence 0.4.1 or later has asked the game: after a scan, or once its price window has been opened. The two games don't sort every item alike." },
+              "subClassId": { "type": ["integer", "null"], "minimum": 0, "description": "The game's sub-class number within that class. Null with a null classId." }
+            }
+          }
+        },
+        "categories": {
+          "type": "array",
+          "description": "The classes and sub-classes that this realm's items are in, with the names the game gave in the player's language. In order of classId.",
+          "items": {
+            "type": "object",
+            "required": ["classId", "name", "subClasses"],
+            "properties": {
+              "classId": { "type": "integer", "minimum": 0 },
+              "name": { "type": ["string", "null"], "description": "As in \"Trade Goods\", or null if the game gave none." },
+              "subClasses": {
+                "type": "array",
+                "description": "In order of subClassId.",
+                "items": {
+                  "type": "object",
+                  "required": ["subClassId", "name"],
+                  "properties": {
+                    "subClassId": { "type": "integer", "minimum": 0 },
+                    "name": { "type": ["string", "null"], "description": "As in \"Herb\", or null if the game gave none." }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gone": {
+          "type": "array",
+          "description": "Items a quick scan looked for at a house and found no buyout price for. Such an item has no price row for that house. A row stays until a quick scan finds the item again or the whole house is read: after that, an item with no price row was not on sale at the house's scannedAt.",
+          "items": {
+            "type": "object",
+            "required": ["id", "suffix", "house", "at", "name"],
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "suffix": { "$ref": "#/$defs/suffix" },
+              "house": { "$ref": "#/$defs/house" },
+              "at": { "$ref": "#/$defs/time", "description": "When the latest quick scan that looked for it ran." },
+              "name": { "type": ["string", "null"], "description": "The item's name if the saved file has it, or null." }
             }
           }
         },

@@ -20,7 +20,32 @@ NOW = 1797087600
 SAVED = r'''
 TuppenceDB = {
 ["v"] = 2,
+["addon"] = "0.4.1",
 ["debug"] = false,
+["kinds"] = {
+["era"] = {
+["i"] = {
+[2589] = 7005,
+[9778] = 4006,
+[13463] = 7009,
+[13478] = 9006,
+[77777] = -3,
+[77] = "y",
+["x"] = 5,
+},
+["c"] = {
+[7] = "Trade Goods",
+[4] = "Armor",
+[9] = "Recipe",
+},
+["s"] = {
+[7005] = "Cloth",
+[4006] = "Shields",
+[7009] = 12,
+},
+},
+["forever"] = "junk",
+},
 ["fav"] = {
 [2589] = true,
 ["9778:845"] = true,
@@ -159,11 +184,19 @@ TuppenceDB = {
 [13463] = "1Dreamfoil",
 ["9778:845"] = "2Bandit Buckler of the Bear",
 [19019] = "5Thunderfury",
+[14047] = "1Runecloth",
 },
 ["H"] = {
 ["at"] = 1797000000,
 ["n"] = 5120,
 ["qat"] = 1797080000,
+["g"] = {
+[14047] = 1797080000,
+["9778:589"] = 1797070000,
+[2589] = 1797080000,
+[5] = "soon",
+["junk"] = 1797080000,
+},
 ["p"] = {
 [2589] = 24,
 [13463] = 3000,
@@ -204,6 +237,9 @@ TuppenceDB = {
 },
 ["t"] = {
 [13463] = 1797085000,
+},
+["g"] = {
+[2589] = 1797085000,
 },
 },
 },
@@ -362,6 +398,16 @@ class SchemaTest(unittest.TestCase):
             self.assertIn(f'"#/$defs/{name}"', text, f"{name} is defined and used")
         self.assertEqual(SCHEMA["properties"]["version"]["const"], tuppence_export.VERSION)
 
+    def test_an_export_from_before_the_later_fields_still_fits(self):
+        out = export()
+        for name in ("addonVersion", "filterVersion"):
+            del out[name]
+        for r in out["realms"]:
+            del r["categories"], r["gone"]
+            for i in r["items"]:
+                del i["classId"], i["subClassId"]
+        check(out, SCHEMA)
+
 
 class PricesTest(unittest.TestCase):
     def setUp(self):
@@ -372,6 +418,7 @@ class PricesTest(unittest.TestCase):
         out = self.out
         self.assertEqual((out["format"], out["version"], out["exportedAt"], out["dataVersion"]),
                          ("tuppence-export", 1, NOW, 2))
+        self.assertEqual((out["addonVersion"], out["filterVersion"]), ("0.4.1", 1))
         self.assertIsNone(out["savedAt"], "not known without the file")
 
     def test_realms_are_split_into_game_and_name_and_ones_without_prices_are_left_out(self):
@@ -426,11 +473,46 @@ class PricesTest(unittest.TestCase):
 
     def test_priced_items_are_listed_once_with_their_names(self):
         self.assertEqual(self.era["items"], [
-            {"id": 2589, "suffix": 0, "name": "Linen Cloth", "quality": 1},
-            {"id": 9778, "suffix": 845, "name": "Bandit Buckler of the Bear", "quality": 2},
-            {"id": 13463, "suffix": 0, "name": "Dreamfoil", "quality": 1},
-            {"id": 77777, "suffix": 0, "name": None, "quality": None},
+            {"id": 2589, "suffix": 0, "name": "Linen Cloth", "quality": 1, "classId": 7, "subClassId": 5},
+            {"id": 9778, "suffix": 845, "name": "Bandit Buckler of the Bear", "quality": 2, "classId": 4, "subClassId": 6},
+            {"id": 13463, "suffix": 0, "name": "Dreamfoil", "quality": 1, "classId": 7, "subClassId": 9},
+            {"id": 77777, "suffix": 0, "name": None, "quality": None, "classId": None, "subClassId": None},
         ])
+
+    def test_the_categories_of_the_priced_items_come_with_their_names(self):
+        self.assertEqual(self.era["categories"], [
+            {"classId": 4, "name": "Armor", "subClasses": [{"subClassId": 6, "name": "Shields"}]},
+            {"classId": 7, "name": "Trade Goods", "subClasses": [{"subClassId": 5, "name": "Cloth"},
+                                                                 {"subClassId": 9, "name": None}]},
+        ], "not the category of an item with no price, and no name that isn't text")
+
+    def test_a_game_with_no_saved_categories_has_none(self):
+        forever = realm(self.out, "forever", "")
+        self.assertEqual(forever["categories"], [])
+        self.assertEqual(forever["items"], [{"id": 2589, "suffix": 0, "name": "Linen Cloth", "quality": 1,
+                                             "classId": None, "subClassId": None}],
+                         "Classic Era's categories aren't Forever's")
+        self.assertEqual(forever["gone"], [])
+
+    def test_class_zero_and_sub_class_zero_are_categories_too(self):
+        out = export('TuppenceDB = {\n["kinds"] = {\n["forever"] = {\n["i"] = {\n[13447] = 2,\n[6948] = 15000,\n[5] = 1.5,\n},\n'
+                     '["c"] = {\n[0] = "Consumable",\n[15] = 3,\n},\n["s"] = {\n[2] = "Elixir",\n[15000] = "Junk",\n},\n},\n},\n'
+                     '["realms"] = {\n["forever|"] = {\n["H"] = {\n["at"] = 100,\n["p"] = {\n[13447] = 9,\n[6948] = 1,\n[5] = 1,\n},\n},\n},\n},\n}\n')
+        check(out, SCHEMA)
+        r = out["realms"][0]
+        self.assertEqual([(i["id"], i["classId"], i["subClassId"]) for i in r["items"]],
+                         [(5, None, None), (6948, 15, 0), (13447, 0, 2)])
+        self.assertEqual(r["categories"], [
+            {"classId": 0, "name": "Consumable", "subClasses": [{"subClassId": 2, "name": "Elixir"}]},
+            {"classId": 15, "name": None, "subClasses": [{"subClassId": 0, "name": "Junk"}]},
+        ])
+
+    def test_items_a_quick_scan_looked_for_and_did_not_find(self):
+        self.assertEqual(self.era["gone"], [
+            {"id": 2589, "suffix": 0, "house": "S", "at": 1797085000, "name": "Linen Cloth"},
+            {"id": 9778, "suffix": 589, "house": "H", "at": 1797070000, "name": None},
+            {"id": 14047, "suffix": 0, "house": "H", "at": 1797080000, "name": "Runecloth"},
+        ], "in order, and not an item that has a price at that house")
 
 
 class ListsTest(unittest.TestCase):
@@ -495,6 +577,8 @@ class ReadingTest(unittest.TestCase):
         check(out, SCHEMA)
         self.assertEqual((out["realms"], out["favourites"], out["groups"], out["queries"], out["filtersInUse"], out["dataVersion"]),
                          ([], [], [], [], [], None))
+        self.assertEqual((out["addonVersion"], out["filterVersion"]), (None, 1), "a file from before the version was saved")
+        self.assertIsNone(export('TuppenceDB = {\n["addon"] = 5,\n}\n')["addonVersion"])
 
     def test_a_file_that_is_not_tuppences_says_so(self):
         with self.assertRaises(tuppence_export.NotSaved):

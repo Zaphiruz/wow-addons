@@ -1,5 +1,12 @@
 # Tuppence changelog
 
+## 0.4.1 (2026-12-12)
+
+- Nothing changes in the game. Tuppence now saves a little more for programs that read its saved file, such as a price history kept outside the game.
+- The game's category of each item (Trade Goods, Herb...) is saved after a scan, or when the price window is opened.
+- When a quick scan looks for an item and finds none on sale, the time is saved. A whole scan of that house clears those notes.
+- The addon's version is saved with the prices.
+
 ## 0.4.0 (2026-12-12)
 
 - A quick scan: read only some prices instead of the whole auction house. A "Quick scan" button beside the Scan button opens a menu of your watch list, your favourites, your groups and the game's categories. Pick one and only those prices are read, which takes seconds for a short list.
