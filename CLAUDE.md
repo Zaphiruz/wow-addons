@@ -174,6 +174,16 @@ confirmations (`ConfirmBindOnUse`) and Logout in Downcast and Hawker 0.2.0.
   (in both games) shows its grey hint and clear button from `OnTextChanged`,
   so add to it with `HookScript`. The bestiary's dropdowns are Gander's own
   frames: Blizzard's dropdown templates differ between the two games.
+- An addon that adds to item or spell tooltips also hooks macros. A macro on
+  a bar has a tooltip of its own kind, `Enum.TooltipDataType.Macro` (in both
+  games' documentation), so a `TooltipDataProcessor` call for `Item` or
+  `Spell` never runs for it (a friend of the player saw no ranks from
+  Shipshape on a "#showtooltip Wrath" macro, 12 Dec 2026). What the macro
+  shows is in the data's first line: `data.lines[1].tooltipType` (0 an item,
+  1 a spell) and `tooltipID`. Those two names are from other public addons,
+  not Blizzard's documentation, and not yet seen in game. That tooltip has
+  no item link to give. Shipshape, Plunder and Storied do this, with a debug
+  line that says what the tooltip held.
 
 ### Classic Era behaviour we verified in game
 
