@@ -4480,6 +4480,26 @@ end
 ---------------------------------------------------------------------------
 -- Settings page (Options > AddOns > Tuppence)
 ---------------------------------------------------------------------------
+-- The website that keeps the prices of every scan sent to it. The game lets
+-- an addon neither write a file of its own nor open a web page, so the page
+-- and /tuppence export say how, and Save now has the game write its file.
+local SITE = "https://tuppence.wispy-nook.casa"
+local GUIDE = SITE .. "/docs/importing/"
+
+-- From a click only. The game writes the saved files as it reloads.
+local function saveNow()
+  if scanning() then
+    say("a scan is running, and its prices are only kept once it ends. Press Save now after it, or stop it first.")
+    return
+  end
+  local reload = (type(C_UI) == "table" and C_UI.Reload) or ReloadUI
+  if type(reload) ~= "function" then
+    say("type /reload to save: the button can't do it here.")
+    return
+  end
+  reload()
+end
+
 local function buildPanel()
   local page = CreateFrame("Frame", "TuppencePanel")
 
@@ -4536,6 +4556,55 @@ local function buildPanel()
                    "Print what Tuppence sees at an auction house, in grey, in your chat window. Same as "
                    .. "/tuppence debug. Stays on until you switch it off.",
                    function(on) switchDebug(on) end)
+
+  -- Sending the prices to the website.
+  local heading = page:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  heading:SetPoint("TOPLEFT", 16, -284)
+  heading:SetText("Send your prices to the website")
+
+  -- An address to copy: a click picks all of it, and typing puts it back.
+  local function address(y, text)
+    local b = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
+    b:SetSize(340, 20)
+    b:SetPoint("TOPLEFT", 24, y)
+    b:SetAutoFocus(false)
+    b:SetText(text)
+    b:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    b:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+    b:SetScript("OnTextChanged", function(self, typed)
+      if not typed then return end
+      self:SetText(text)
+      self:HighlightText()
+    end)
+    b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    b:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    local copy = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    copy:SetPoint("LEFT", b, "RIGHT", 8, 0)
+    copy:SetText("click, then Ctrl+C")
+    return b
+  end
+
+  page.site = address(-304, SITE)
+  page.steps = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  page.steps:SetPoint("TOPLEFT", 20, -334)
+  page.steps:SetJustifyH("LEFT")
+  page.steps:SetSpacing(3)
+  page.steps:SetText("1. Scan an auction house.\n"
+                     .. "2. Press Save now (or type /reload, or log out): the game then writes Tuppence's file.\n"
+                     .. "3. Run the export script, tuppence_export.py, on your computer.\n"
+                     .. "4. Upload the file it makes on the website's Imports page (the website asks you to sign in).")
+  page.save = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+  page.save:SetSize(100, 22)
+  page.save:SetPoint("TOPLEFT", 18, -402)
+  page.save:SetText("Save now")
+  page.save:SetScript("OnClick", saveNow)
+  local saves = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+  saves:SetPoint("LEFT", page.save, "RIGHT", 8, 0)
+  saves:SetText("Reloads the game's windows, as /reload does.")
+  local guide = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  guide:SetPoint("TOPLEFT", 20, -436)
+  guide:SetText("The steps in full, and where the script is:")
+  page.guide = address(-452, GUIDE)
 
   page:SetScript("OnShow", function()
     page.tip:SetChecked(db.tip)
@@ -4676,6 +4745,7 @@ local HELP = {
   "/tuppence old 3  -  how many days before a price turns grey",
   "/tuppence forget horde, alliance, shared or all  -  drop this realm's prices",
   "/tuppence minimap  -  hide the minimap button, or show it again",
+  "/tuppence export  -  how to send your prices to the website, where every scan is kept",
   "/tuppence settings  -  open the settings page",
   "/tuppence debug  -  print what Tuppence sees at an auction house",
   "Options > AddOns > Tuppence has the tooltip switch, the days, the minimap button and the debug switch.",
@@ -5056,6 +5126,11 @@ SlashCmdList.TUPPENCE = function(msg)
     setOldDays(rest)
   elseif word == "forget" then
     forget(rest)
+  elseif word == "export" then
+    say("the website keeps the prices of every scan you send it: %s", SITE)
+    say("scan, then /reload so the game writes Tuppence's file, then run the export script (tuppence_export.py) and "
+        .. "upload the file it makes on the Imports page.")
+    say("the steps in full: %s. /tuppence settings has both addresses to copy.", GUIDE)
   elseif word == "settings" or word == "options" then
     openSettings()
   elseif word == "debug" then

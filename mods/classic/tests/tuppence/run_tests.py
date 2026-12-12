@@ -564,6 +564,7 @@ function widget(kind, name, parent)
   function w:SetFocus() self.focused = true end
   function w:ClearFocus() self.focused = false end
   function w:HasFocus() return self.focused end
+  function w:HighlightText(a, b) self.lit = not (a == 0 and b == 0) end
   function w:HookScript(s, fn) self.hooks[s] = self.hooks[s] or {}; table.insert(self.hooks[s], fn) end
   function w:RunHooks(s, ...) for _, fn in ipairs(self.hooks[s] or {}) do fn(self, ...) end end
   -- The player types into an edit box.
@@ -633,6 +634,12 @@ function widget(kind, name, parent)
   return w
 end
 keys = { shift = false, ctrl = false }
+-- Writing the saved files: the game does it as it reloads. Only a click may ask.
+reloads = 0
+C_UI = { Reload = function()
+  must(clicking, "the UI was reloaded without a click")
+  reloads = reloads + 1
+end }
 -- A shift-clicked item's link is handed to the chat box by ChatEdit_InsertLink,
 -- which an addon may hook (after the fact) but not replace.
 secureHooks = {}
@@ -4960,6 +4967,78 @@ SCENARIOS = {
   lotsOf("Bandit Buckler of the Bear")
   ok(shopRows() == "1 lot of 1 | 50s | 50s" and shopNote() == "1 lot is your own: not listed.", shopRows() .. " / " .. shopNote())
 """,
+# ---- 0.7.0: sending the prices to the website ----
+"the settings page has the website's address to copy, the steps and Save now": r'''
+  login(seed(THREE))
+  panel():Show()
+  local p = panel()
+  ok(p.site:GetText() == "https://tuppence.wispy-nook.casa", p.site:GetText())
+  ok(p.guide:GetText() == "https://tuppence.wispy-nook.casa/docs/importing/", p.guide:GetText())
+  local steps = p.steps:GetText()
+  for _, w in ipairs({ "Scan", "Save now", "/reload", "tuppence_export.py", "Imports page" }) do
+    ok(steps:find(w, 1, true), w .. " is in the steps: " .. steps)
+  end
+  ok(p.save:GetText() == "Save now", p.save:GetText())
+  out = {}
+  p.save:Click()
+  ok(reloads == 1, "it reloads, which writes the file")
+''',
+"a click in an address box picks all of it, and typing doesn't change it": r'''
+  login(nil)
+  panel():Show()
+  for _, b in ipairs({ panel().site, panel().guide }) do
+    local was = b:GetText()
+    b.lit = false
+    b.scripts.OnEditFocusGained(b)
+    ok(b.lit == true, "all of it is picked, ready for Ctrl+C")
+    b.lit = false
+    b:Type("x")
+    ok(b:GetText() == was and b.lit == true, "typing over it puts the address back: " .. b:GetText())
+    b:SetFocus()
+    b.scripts.OnEscapePressed(b)
+    ok(b:HasFocus() == false, "Escape leaves the box")
+    b.scripts.OnEditFocusLost(b)
+    ok(b.lit == false, "and nothing stays picked")
+  end
+''',
+"Save now doesn't cut off a scan": r'''
+  login(nil)
+  openAH("org", { lot(2589, 20, 400) })
+  cmd("scan")
+  ok(scanningNow(), "scanning")
+  panel():Show()
+  out = {}
+  panel().save:Click()
+  ok(reloads == 0 and scanningNow(), "the scan goes on")
+  ok(printed() == "Tuppence: a scan is running, and its prices are only kept once it ends. Press Save now after it, or stop it first.", printed())
+  advance(30)
+  panel().save:Click()
+  ok(reloads == 1, "after it, it saves")
+''',
+"Save now falls back on the older reload call, and says so when there is none": r'''
+  login(nil)
+  panel():Show()
+  C_UI = nil
+  local old = 0
+  ReloadUI = function() old = old + 1 end
+  panel().save:Click()
+  ok(old == 1, "ReloadUI")
+  ReloadUI = nil
+  out = {}
+  panel().save:Click()
+  ok(printed() == "Tuppence: type /reload to save: the button can't do it here.", printed())
+''',
+"/tuppence export says how to send the prices to the website": r'''
+  login(nil)
+  local o = cmd("export")
+  for _, w in ipairs({ "https://tuppence.wispy-nook.casa", "https://tuppence.wispy-nook.casa/docs/importing/", "/reload",
+                       "tuppence_export.py", "Imports page", "/tuppence settings" }) do
+    ok(o:find(w, 1, true), w .. " is said: " .. o)
+  end
+  for _, l in ipairs(out) do ok(#l <= 255, "fits a chat line") end
+  ok(reloads == 0, "it only tells")
+  ok(cmd("help"):find("/tuppence export  -  ", 1, true), "help lists it")
+''',
 }
 
 def run_all():

@@ -1,5 +1,11 @@
 # Tuppence changelog
 
+## 0.7.0 (2026-12-12)
+
+- Send your prices to the website. Tuppence's page in Options > AddOns now has the website's address to copy (https://tuppence.wispy-nook.casa, which asks you to sign in), the four steps from a scan to an upload, and a "Save now" button that reloads the game's windows so the game writes Tuppence's file.
+- The game doesn't let an addon send anything itself, so the file still goes through the export script on your computer. The page also has the address of the full instructions.
+- `/tuppence export` says the same in chat.
+
 ## 0.6.0 (2026-12-12)
 
 - A shopping page on the auction window. A "Shopping" tab after the game's own tabs opens it, and so does `/tuppence shop`. It lies over the auction window and shuts when you pick one of the game's tabs.
