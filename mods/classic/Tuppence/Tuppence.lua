@@ -4483,7 +4483,8 @@ end
 -- The website that keeps the prices of every scan sent to it. The game lets
 -- an addon neither write a file of its own nor open a web page, so the page
 -- and /tuppence export say how, and Save now has the game write its file.
-local SITE = "https://tuppence.wispy-nook.casa"
+local SITE = "https://tuppence.wispy-nook.casa"     -- asks for a sign-in; its docs pages don't
+local ABOUT = SITE .. "/docs/"
 local GUIDE = SITE .. "/docs/importing/"
 
 -- From a click only. The game writes the saved files as it reloads.
@@ -4563,7 +4564,7 @@ local function buildPanel()
   heading:SetText("Send your prices to the website")
 
   -- An address to copy: a click picks all of it, and typing puts it back.
-  local function address(y, text)
+  local function address(y, text, about)
     local b = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
     b:SetSize(340, 20)
     b:SetPoint("TOPLEFT", 24, y)
@@ -4578,33 +4579,34 @@ local function buildPanel()
     end)
     b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     b:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-    local copy = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
-    copy:SetPoint("LEFT", b, "RIGHT", 8, 0)
-    copy:SetText("click, then Ctrl+C")
+    local note = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    note:SetPoint("LEFT", b, "RIGHT", 8, 0)
+    note:SetText(about)
     return b
   end
 
-  page.site = address(-304, SITE)
   page.steps = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  page.steps:SetPoint("TOPLEFT", 20, -334)
+  page.steps:SetPoint("TOPLEFT", 20, -306)
   page.steps:SetJustifyH("LEFT")
   page.steps:SetSpacing(3)
   page.steps:SetText("1. Scan an auction house.\n"
                      .. "2. Press Save now (or type /reload, or log out): the game then writes Tuppence's file.\n"
                      .. "3. Run the export script, tuppence_export.py, on your computer.\n"
-                     .. "4. Upload the file it makes on the website's Imports page (the website asks you to sign in).")
+                     .. "4. Sign in to the website and upload the file it makes on the Imports page.")
   page.save = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
   page.save:SetSize(100, 22)
-  page.save:SetPoint("TOPLEFT", 18, -402)
+  page.save:SetPoint("TOPLEFT", 18, -376)
   page.save:SetText("Save now")
   page.save:SetScript("OnClick", saveNow)
   local saves = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   saves:SetPoint("LEFT", page.save, "RIGHT", 8, 0)
   saves:SetText("Reloads the game's windows, as /reload does.")
   local guide = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  guide:SetPoint("TOPLEFT", 20, -436)
-  guide:SetText("The steps in full, and where the script is:")
-  page.guide = address(-452, GUIDE)
+  guide:SetPoint("TOPLEFT", 20, -412)
+  guide:SetText("To copy an address, click it and press Ctrl+C:")
+  page.about = address(-430, ABOUT, "What the website is")
+  page.guide = address(-454, GUIDE, "The steps in full, and where the script is")
+  page.site = address(-478, SITE, "Where to upload (asks you to sign in)")
 
   page:SetScript("OnShow", function()
     page.tip:SetChecked(db.tip)
@@ -5127,10 +5129,10 @@ SlashCmdList.TUPPENCE = function(msg)
   elseif word == "forget" then
     forget(rest)
   elseif word == "export" then
-    say("the website keeps the prices of every scan you send it: %s", SITE)
-    say("scan, then /reload so the game writes Tuppence's file, then run the export script (tuppence_export.py) and "
-        .. "upload the file it makes on the Imports page.")
-    say("the steps in full: %s. /tuppence settings has both addresses to copy.", GUIDE)
+    say("the website keeps the prices of every scan you send it: %s", ABOUT)
+    say("scan, then /reload so the game writes Tuppence's file, then run the export script (tuppence_export.py), "
+        .. "sign in at %s and upload the file it makes on the Imports page.", SITE)
+    say("the steps in full: %s  /tuppence settings has the addresses to copy.", GUIDE)
   elseif word == "settings" or word == "options" then
     openSettings()
   elseif word == "debug" then

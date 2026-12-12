@@ -442,13 +442,16 @@ a setting for exporting the data /w website link". The owner was shown
 three versions and picked "Link, steps, Save now" (12 Dec 2026).
 
 - An addon can't write a file of its own or open a web page, so the
-  settings page has the site's address and its guide's
-  (`/docs/importing/`) in boxes to copy from, the steps, and Save now,
+  settings page has the site's addresses in boxes to copy from, the steps, and Save now,
   which reloads (`C_UI.Reload`, else `ReloadUI`) so the game writes the
   saved file. It doesn't while a scan runs: the scan would be lost.
   `/tuppence export` says the same in chat.
 - The site is a shared pool behind a sign-in the owner runs, while the
-  addon is public, so step 4 says the website asks you to sign in.
+  addon is public. Its `/docs/` pages need no sign-in (`/docs/`,
+  `importing/`, `export-file/`, `on-sale-now/`, checked 12 Dec 2026), so
+  since 0.7.1 the links are `/docs/` and `/docs/importing/`, and the bare
+  address is marked as the place to upload that asks you to sign in. The
+  other two pages are linked from `/docs/`.
 - The site refuses a file timed over 15 minutes ahead of its clock. The
   addon's times are `time()`, the player's own computer clock.
 - A link to the site's help page on filters is to follow: the app session
@@ -478,7 +481,7 @@ three versions and picked "Link, steps, Save now" (12 Dec 2026).
 zone and what Tuppence made of them when an auction window opens.
 
 - Nothing of 0.7.0: how the settings page looks with the new section
-  (worked out to end 472 down a window some 569 high), whether a click in
+  (worked out to end 498 down a window some 569 high), whether a click in
   an address box leaves the address picked (a mouse click may move the
   cursor after `OnEditFocusGained`), and that Save now reloads in both
   games.

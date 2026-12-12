@@ -4972,7 +4972,8 @@ SCENARIOS = {
   login(seed(THREE))
   panel():Show()
   local p = panel()
-  ok(p.site:GetText() == "https://tuppence.wispy-nook.casa", p.site:GetText())
+  ok(p.about:GetText() == "https://tuppence.wispy-nook.casa/docs/", "a page anyone can open: " .. p.about:GetText())
+  ok(p.site:GetText() == "https://tuppence.wispy-nook.casa", "where to upload: " .. p.site:GetText())
   ok(p.guide:GetText() == "https://tuppence.wispy-nook.casa/docs/importing/", p.guide:GetText())
   local steps = p.steps:GetText()
   for _, w in ipairs({ "Scan", "Save now", "/reload", "tuppence_export.py", "Imports page" }) do
@@ -4986,7 +4987,7 @@ SCENARIOS = {
 "a click in an address box picks all of it, and typing doesn't change it": r'''
   login(nil)
   panel():Show()
-  for _, b in ipairs({ panel().site, panel().guide }) do
+  for _, b in ipairs({ panel().about, panel().guide, panel().site }) do
     local was = b:GetText()
     b.lit = false
     b.scripts.OnEditFocusGained(b)
@@ -5031,7 +5032,8 @@ SCENARIOS = {
 "/tuppence export says how to send the prices to the website": r'''
   login(nil)
   local o = cmd("export")
-  for _, w in ipairs({ "https://tuppence.wispy-nook.casa", "https://tuppence.wispy-nook.casa/docs/importing/", "/reload",
+  for _, w in ipairs({ "https://tuppence.wispy-nook.casa/docs/\n", "https://tuppence.wispy-nook.casa/docs/importing/", "/reload",
+                       "sign in at https://tuppence.wispy-nook.casa and",
                        "tuppence_export.py", "Imports page", "/tuppence settings" }) do
     ok(o:find(w, 1, true), w .. " is said: " .. o)
   end

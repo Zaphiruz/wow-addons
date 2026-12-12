@@ -1,5 +1,9 @@
 # Tuppence changelog
 
+## 0.7.1 (2026-12-12)
+
+- The website links on Tuppence's page in Options > AddOns, and in `/tuppence export`, now go to pages anyone can open: what the website is, and the steps in full. The address to upload at is still there, marked as the one that asks you to sign in.
+
 ## 0.7.0 (2026-12-12)
 
 - Send your prices to the website. Tuppence's page in Options > AddOns now has the website's address to copy (https://tuppence.wispy-nook.casa, which asks you to sign in), the four steps from a scan to an upload, and a "Save now" button that reloads the game's windows so the game writes Tuppence's file.
