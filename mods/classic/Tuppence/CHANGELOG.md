@@ -1,5 +1,17 @@
 # Tuppence changelog
 
+## 0.6.0 (2026-12-12)
+
+- A shopping page on the auction window. A "Shopping" tab after the game's own tabs opens it, and so does `/tuppence shop`. It lies over the auction window and shuts when you pick one of the game's tabs.
+- Shopping lists: make as many as you like and give each a name. A line is some words ("fine thread") or one exact item. Type words in the box under the list, or click in that box and shift-click an item. A right-click on a row of the price window puts that item on a list too, and `/tuppence shop Name` with a shift-clicked item does it from chat. A list holds 60 lines.
+- Your favourites, your watch list and your groups are on the page as ready-made lists.
+- "Search the list" looks for every line of the list you picked. A click on one line looks for that line only. The box at the top looks for whatever you type, once.
+- Each result shows how many are on sale and the lowest buyout at this house, beside the prices you saved at the other two houses (grey when they are old). A search saves what it finds, as a quick scan does.
+- Click a result to see its lots, cheapest first, with lots of the same size and price on one line. Your own lots and lots with no buyout are left out, and the page says how many.
+- Pick a line and press Buy. Every purchase asks once, with the price, before any gold moves. It is always a buyout, never a bid.
+- On Classic Era a click buys one whole lot, and Tuppence checks the lot is still there before it asks. On Forever, goods sold by the piece have a "How many" box and the house gives the full price before you say yes.
+- With `/tuppence debug` on, the page says in chat what it sends to the auction house and what comes back.
+
 ## 0.5.1 (2026-12-12)
 
 - A macro on your bars that shows an item (a food or trinket macro, say) now has Tuppence's prices in its tooltip, as the item itself does.

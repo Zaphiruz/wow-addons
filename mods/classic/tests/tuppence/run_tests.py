@@ -70,7 +70,8 @@ CLASSES = { [0] = { "Consumable", { [2] = "Elixir" } }, [4] = { "Armor", { [1] =
             [7] = { "Trade Goods", { [5] = "Cloth", [7] = "Metal & Stone", [9] = "Herb" } },
             [9] = { "Recipe", { [6] = "Alchemy" } }, [15] = { "Miscellaneous", { [0] = "Junk" } } }
 function item(id, name, quality, cached, class, sub)
-  ITEMS[id] = { name = name, quality = quality or 1, cached = cached ~= false, class = class or 15, sub = sub or 0 }
+  ITEMS[id] = { name = name, quality = quality or 1, cached = cached ~= false, class = class or 15, sub = sub or 0,
+                commodity = class == 7 }      -- on Forever, trade goods are sold by the piece
 end
 item(2589, "Linen Cloth", 1, true, 7, 5); item(14047, "Runecloth", 1, true, 7, 5); item(4338, "Mageweave Cloth", 1, true, 7, 5)
 item(12359, "Thorium Bar", 1, true, 7, 7); item(12360, "Arcanite Bar", 2, true, 7, 7); item(9778, "Bandit Buckler", 2, true, 4, 6)
@@ -275,11 +276,31 @@ function GetAuctionItemInfo(kind, i)
   local it = ITEMS[a.id]
   local known = it and it.cached or false
   return known and itemName(a.id, a.suffix) or nil, 134400, a.count or 1, known and it.quality or -1, true, 1, "REQ_LEVEL_ABBR",
-         a.bid or 1, 0, a.buyout or 0, 0, nil, nil, "Seller", nil, 0, a.id, known
+         a.bid or 1, 0, a.buyout or 0, 0, nil, nil, a.mine and player.name or "Seller", nil, 0, a.id, known
 end
 function GetAuctionItemLink(kind, i)
   local a = listed[i]
   if a and ITEMS[a.id] and ITEMS[a.id].cached then return link(a.id, a.suffix) end
+end
+
+-- Buying. The game wants a key or a mouse button behind a purchase, so the
+-- mock refuses one that doesn't come from a click (clicking is set by Click).
+money, bought, clicking = 1000000, {}, false
+function GetMoney() return money end
+function PlaceAuctionBid(kind, i, amount)
+  must(kind == "list", "bid on the " .. tostring(kind) .. " list")
+  must(clicking, "bought without a click")
+  local a = listed[i]
+  must(a, "bid on a lot that isn't in the list the game holds")
+  must(amount == a.buyout and amount > 0, "a buyout pays the lot's buyout")
+  must(not a.mine, "bid on the player's own auction")
+  must(money >= amount, "bid more than the player has")
+  money = money - amount
+  table.insert(bought, a)
+  table.remove(listed, i)
+  listTotal = listTotal - 1
+  for n, x in ipairs(auctions) do if x == a then table.remove(auctions, n) break end end
+  fire("AUCTION_ITEM_LIST_UPDATE")
 end
 
 -- Forever: the browse list gives one line per item with its lowest price,
@@ -304,9 +325,70 @@ local function aggregate(q)
   end
   return list
 end
+-- Forever: a search for one item gives its lots. Goods sold by the piece
+-- come as a line per price; anything else as a line per auction.
+found = nil          -- what the house last answered: { key =, goods =, rows =, given = }
+searches, searchBatch, quoteAsks, cancels, placed, quote = {}, 500, 0, 0, {}, nil
+refuse, noQuote = false, false
+aidSeq = 0
+function aidOf(a)
+  if not a.aid then aidSeq = aidSeq + 1; a.aid = 1000 + aidSeq end
+  return a.aid
+end
+local function sameItem(a, key)
+  return a.id == key.itemID and (a.suffix or 0) == (key.itemSuffix or 0) and (a.level or 0) == (key.itemLevel or 0)
+end
+local function rowsOf(key)
+  local goods = ITEMS[key.itemID] and ITEMS[key.itemID].commodity or false
+  local rows = {}
+  if goods then
+    local byUnit = {}
+    for _, a in ipairs(auctions) do
+      if sameItem(a, key) and (a.buyout or 0) > 0 then
+        local unit = math.floor(a.buyout / (a.count or 1))
+        local r = byUnit[unit]
+        if not r then
+          r = { itemID = a.id, quantity = 0, unitPrice = a.secret and SECRET or unit, auctionID = aidOf(a), numOwnerItems = 0,
+                containsOwnerItem = false, unit = unit }
+          byUnit[unit] = r
+          rows[#rows + 1] = r
+        end
+        r.quantity = r.quantity + (a.count or 1)
+        if a.mine then r.numOwnerItems, r.containsOwnerItem = r.numOwnerItems + (a.count or 1), true end
+      end
+    end
+    table.sort(rows, function(x, y) return x.unit < y.unit end)
+  else
+    for _, a in ipairs(auctions) do
+      if sameItem(a, key) then
+        local has = (a.buyout or 0) > 0
+        rows[#rows + 1] = { itemKey = key, auctionID = aidOf(a), quantity = a.count or 1, containsOwnerItem = a.mine or false,
+                            containsAccountItem = a.account or false,
+                            buyoutAmount = has and (a.secret and SECRET or a.buyout) or nil, order = has and a.buyout or math.huge }
+      end
+    end
+    table.sort(rows, function(x, y)
+      if x.order ~= y.order then return x.order < y.order end
+      return x.auctionID < y.auctionID
+    end)
+  end
+  return goods, rows
+end
+-- The lots of some goods a purchase would take, cheapest first and never the player's own.
+local function cheapest(id)
+  local lots = {}
+  for _, a in ipairs(auctions) do
+    if a.id == id and (a.buyout or 0) > 0 and not a.mine then lots[#lots + 1] = a end
+  end
+  table.sort(lots, function(x, y) return x.buyout / x.count < y.buyout / y.count end)
+  return lots
+end
+
 function forever()
   modern = true
   QueryAuctionItems, CanSendAuctionQuery, GetNumAuctionItems, GetAuctionItemInfo, GetAuctionItemLink = nil
+  PlaceAuctionBid = nil
+  ChatEdit_InsertLink = nil       -- not known to be in Forever: the addon must do without it
   C_Item = { GetItemInfo = GetItemInfo, GetItemInfoInstant = GetItemInfoInstant }
   GetItemInfo, GetItemInfoInstant = nil
   player.realm = ""
@@ -355,9 +437,118 @@ function forever()
     GetItemKeyInfo = function(key)
       local it = ITEMS[key.itemID]
       if it and it.cached then
-        return { itemID = key.itemID, itemName = itemName(key.itemID, key.itemSuffix), quality = it.quality, isCommodity = false }
+        return { itemID = key.itemID, itemName = itemName(key.itemID, key.itemSuffix), quality = it.quality,
+                 isCommodity = it.commodity }
       end
     end,
+    SendSearchQuery = function(key, sorts, separateOwnerItems)
+      must(type(key) == "table" and type(key.itemID) == "number", "a search for an item needs its key")
+      must(type(sorts) == "table" and type(separateOwnerItems) == "boolean", "a search needs sorts, and true or false")
+      table.insert(searches, key)
+      if not ready() then browse.dropped = browse.dropped + 1; return end
+      browse.readyAt = now + 1
+      if not answering then return end
+      C_Timer.After(lag, function()
+        if not ahOpen then return end
+        local goods, rows = rowsOf(key)
+        found = { key = key, goods = goods, rows = rows, given = math.min(#rows, searchBatch) }
+        if goods then fire("COMMODITY_SEARCH_RESULTS_UPDATED", key.itemID) else fire("ITEM_SEARCH_RESULTS_UPDATED", key) end
+      end)
+    end,
+    GetNumCommoditySearchResults = function(id)
+      must(found and found.goods and found.key.itemID == id, "asked for goods the house didn't just list")
+      return found.given
+    end,
+    GetCommoditySearchResultInfo = function(id, i)
+      must(found and found.goods and found.key.itemID == id, "asked for goods the house didn't just list")
+      if i <= found.given then return found.rows[i] end
+    end,
+    HasFullCommoditySearchResults = function(id) return found ~= nil and found.given >= #found.rows end,
+    RequestMoreCommoditySearchResults = function(id)
+      must(ready(), "asked for more before the house was ready")
+      browse.readyAt = now + 1
+      C_Timer.After(lag, function()
+        found.given = math.min(#found.rows, found.given + searchBatch)
+        fire("COMMODITY_SEARCH_RESULTS_ADDED", id)
+      end)
+    end,
+    GetNumItemSearchResults = function(key)
+      must(found and not found.goods and found.key == key, "asked for an item the house didn't just list")
+      return found.given
+    end,
+    GetItemSearchResultInfo = function(key, i)
+      must(found and not found.goods and found.key == key, "asked for an item the house didn't just list")
+      if i <= found.given then return found.rows[i] end
+    end,
+    HasFullItemSearchResults = function(key) return found ~= nil and found.given >= #found.rows end,
+    RequestMoreItemSearchResults = function(key)
+      must(ready(), "asked for more before the house was ready")
+      browse.readyAt = now + 1
+      C_Timer.After(lag, function()
+        found.given = math.min(#found.rows, found.given + searchBatch)
+        fire("ITEM_SEARCH_RESULTS_ADDED", key)
+      end)
+    end,
+    -- One auction, by its number.
+    PlaceBid = function(aid, amount)
+      must(clicking, "bought without a click")
+      must(type(aid) == "number" and type(amount) == "number", "a bid is an auction's number and an amount")
+      table.insert(placed, { aid = aid, amount = amount })
+      C_Timer.After(lag, function()
+        local at, a
+        for n, x in ipairs(auctions) do if x.aid == aid then at, a = n, x end end
+        if refuse or not a or a.mine or amount ~= a.buyout or money < amount then
+          fire("AUCTION_HOUSE_SHOW_ERROR", 3)
+          return
+        end
+        money = money - amount
+        table.remove(auctions, at)
+        table.insert(bought, a)
+        fire("AUCTION_HOUSE_PURCHASE_COMPLETED", aid)
+      end)
+    end,
+    -- Goods: the house quotes a price for so many, then the purchase is confirmed.
+    StartCommoditiesPurchase = function(id, qty)
+      must(clicking, "bought without a click")
+      must(type(id) == "number" and type(qty) == "number" and qty >= 1 and qty == math.floor(qty), "goods are bought by a whole number")
+      quoteAsks = quoteAsks + 1
+      C_Timer.After(lag, function()
+        local total, left = 0, qty
+        for _, a in ipairs(cheapest(id)) do
+          local take = math.min(left, a.count)
+          total, left = total + take * (a.buyout / a.count), left - take
+          if left == 0 then break end
+        end
+        if left > 0 or noQuote then
+          quote = nil
+          fire("COMMODITY_PRICE_UNAVAILABLE")
+          return
+        end
+        quote = { id = id, qty = qty, total = total }
+        fire("COMMODITY_PRICE_UPDATED", math.floor(total / qty), total)
+      end)
+    end,
+    ConfirmCommoditiesPurchase = function(id, qty)
+      must(quote and quote.id == id and quote.qty == qty, "confirmed a purchase the house never quoted")
+      local q = quote
+      quote = nil
+      C_Timer.After(lag, function()
+        if refuse or money < q.total then fire("COMMODITY_PURCHASE_FAILED") return end
+        money = money - q.total
+        local left = qty
+        for _, a in ipairs(cheapest(id)) do
+          local take = math.min(left, a.count)
+          a.buyout, a.count, left = a.buyout - take * (a.buyout / a.count), a.count - take, left - take
+          if a.count == 0 then
+            for n, x in ipairs(auctions) do if x == a then table.remove(auctions, n) break end end
+          end
+          if left == 0 then break end
+        end
+        table.insert(bought, { id = id, count = qty, buyout = q.total })
+        fire("COMMODITY_PURCHASE_SUCCEEDED")
+      end)
+    end,
+    CancelCommoditiesPurchase = function() cancels = cancels + 1; quote = nil end,
   }
 end
 
@@ -369,7 +560,10 @@ local widgetMT = { __index = function() return noop end }
 function widget(kind, name, parent)
   local w = setmetatable({ kind = kind, name = name, parent = parent, scripts = {}, hooks = {}, shown = true,
                            enabled = true, text = "", points = {}, moving = false, checked = false,
-                           value = 0, low = 0, high = 0, color = false }, widgetMT)
+                           value = 0, low = 0, high = 0, color = false, focused = false }, widgetMT)
+  function w:SetFocus() self.focused = true end
+  function w:ClearFocus() self.focused = false end
+  function w:HasFocus() return self.focused end
   function w:HookScript(s, fn) self.hooks[s] = self.hooks[s] or {}; table.insert(self.hooks[s], fn) end
   function w:RunHooks(s, ...) for _, fn in ipairs(self.hooks[s] or {}) do fn(self, ...) end end
   -- The player types into an edit box.
@@ -414,7 +608,9 @@ function widget(kind, name, parent)
   function w:SetChecked(v) self.checked = not not v end
   function w:GetChecked() return self.checked end
   function w:RegisterEvent(e)
-    if (modern and e == "AUCTION_ITEM_LIST_UPDATE") or (not modern and e:find("^AUCTION_HOUSE_BROWSE")) then
+    if (modern and e == "AUCTION_ITEM_LIST_UPDATE")
+       or (not modern and (e:find("^AUCTION_HOUSE_BROWSE") or e:find("^COMMODITY_") or e:find("^ITEM_SEARCH_")
+                           or e == "AUCTION_HOUSE_PURCHASE_COMPLETED" or e == "AUCTION_HOUSE_SHOW_ERROR")) then
       error("Attempt to register unknown event \"" .. e .. "\"")
     end
     events[e] = self
@@ -428,12 +624,27 @@ function widget(kind, name, parent)
     if not self.enabled then return end
     if self.kind == "CheckButton" then self.checked = not self.checked end
     if held then keys[held] = true end
+    clicking = true
     if self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end
+    for _, fn in ipairs(self.hooks.OnClick or {}) do fn(self, button or "LeftButton") end
+    clicking = false
     keys = { shift = false, ctrl = false }
   end
   return w
 end
 keys = { shift = false, ctrl = false }
+-- A shift-clicked item's link is handed to the chat box by ChatEdit_InsertLink,
+-- which an addon may hook (after the fact) but not replace.
+secureHooks = {}
+function hooksecurefunc(name, fn)
+  must(type(_G[name]) == "function", "hooked " .. tostring(name) .. ", which the game doesn't have")
+  secureHooks[name] = secureHooks[name] or {}
+  table.insert(secureHooks[name], fn)
+end
+function ChatEdit_InsertLink(text)
+  for _, fn in ipairs(secureHooks.ChatEdit_InsertLink or {}) do fn(text) end
+  return false
+end
 function IsShiftKeyDown() return keys.shift end
 function IsControlKeyDown() return keys.ctrl end
 UIParent = widget("Frame", "UIParent")
@@ -443,8 +654,20 @@ function Minimap:GetWidth() return 140 end
 function Minimap:GetEffectiveScale() return 1 end
 cursorX, cursorY = 0, 0
 function GetCursorPosition() return cursorX, cursorY end
+-- The game's tab templates, and the three calls that draw a tab as picked
+-- or not. badTemplates names templates this game doesn't have.
+TAB_TEMPLATES = { CharacterFrameTabButtonTemplate = true, AuctionTabTemplate = true, PanelTabButtonTemplate = true,
+                  AuctionHouseFrameTabTemplate = true }
+badTemplates = {}
+function PanelTemplates_GetSelectedTab(frame) return frame.selectedTab end
+function PanelTemplates_SelectTab(tab) must(tab.isTab == true, "that isn't a tab"); tab.selected, tab.enabled = true, false end
+function PanelTemplates_DeselectTab(tab) must(tab.isTab == true, "that isn't a tab"); tab.selected, tab.enabled = false, true end
+function PanelTemplates_TabResize(tab) must(tab.isTab == true, "that isn't a tab") end
 function CreateFrame(kind, name, parent, template)
+  if template and badTemplates[template] then error("Couldn't find inherited node: " .. template) end
   local w = widget(kind, name, parent)
+  w.isTab = template ~= nil and TAB_TEMPLATES[template] == true
+  w.selected = false
   if template and template:find("BasicFrameTemplate") then
     w.TitleText = widget("FontString", nil, w)
     w.CloseButton = widget("Button", nil, w)
@@ -471,7 +694,35 @@ function openAH(where, lots)
   place = PLACES[where] or place
   if lots then auctions = lots end
   local name = modern and "AuctionHouseFrame" or "AuctionFrame"
-  if not _G[name] then setGlobal(name, widget("Frame", name)) end
+  if not _G[name] then
+    -- The window and its three tabs, the first one picked. How many tabs it
+    -- has and which is picked are the game's to write: an addon that writes
+    -- them taints the window.
+    local f = widget("Frame", name)
+    local tabs = {}
+    for i = 1, 3 do
+      local t = widget("Button", name .. "Tab" .. i, f)
+      t.isTab, t.selected, t.enabled = true, i == 1, i ~= 1
+      t.scripts.OnClick = function()
+        -- Forever's window does nothing when asked for the page it is on.
+        if modern and rawget(f, "selectedTab") == i then return end
+        rawset(f, "selectedTab", i)
+        for n, other in ipairs(tabs) do
+          if n == i then PanelTemplates_SelectTab(other) else PanelTemplates_DeselectTab(other) end
+        end
+      end
+      tabs[i] = t
+      if not modern then setGlobal(name .. "Tab" .. i, t) end
+    end
+    rawset(f, "selectedTab", 1)
+    if modern then rawset(f, "Tabs", tabs) else rawset(f, "numTabs", 3) end
+    local mt = getmetatable(f)
+    setmetatable(f, { __index = mt.__index, __newindex = function(t, k, v)
+      must(k ~= "selectedTab" and k ~= "numTabs" and k ~= "Tabs" and k ~= "displayMode", "wrote the auction window's " .. tostring(k))
+      rawset(t, k, v)
+    end })
+    setGlobal(name, f)
+  end
   _G[name].shown = true
   ahOpen = true
   fire("AUCTION_HOUSE_SHOW")
@@ -724,6 +975,57 @@ function rowOf(name)
   error("no row for " .. name .. " among: " .. names(), 2)
 end
 function everything() TuppenceWindow.clear:Click() end
+-- The shopping page: the rows it shows, a line each with its cells joined by
+-- " | " (empty ones left out), a row by how it starts, the list at its left,
+-- and its two lines of words.
+function shopRows()
+  local l = {}
+  for _, row in ipairs(TuppenceShopping.rows) do
+    if row.shown then
+      local c = {}
+      for i = 1, 5 do
+        local text = plain(row.cells[i]:GetText())
+        if text ~= "" then c[#c + 1] = text end
+      end
+      l[#l + 1] = table.concat(c, " | ")
+    end
+  end
+  return table.concat(l, "\n")
+end
+function shopRow(text)
+  for _, row in ipairs(TuppenceShopping.rows) do
+    if row.shown and plain(row.cells[1]:GetText()):sub(1, #text) == text then return row end
+  end
+  error("no row of the shopping page starts with " .. text .. ":\n" .. shopRows(), 2)
+end
+function shopSide()
+  local l = {}
+  for _, row in ipairs(TuppenceShopping.side.rows) do
+    if row.shown then l[#l + 1] = plain(row.label:GetText()) .. (row.on == true and " <" or "") end
+  end
+  return table.concat(l, "\n")
+end
+function shopSideRow(text)
+  for _, row in ipairs(TuppenceShopping.side.rows) do
+    if row.shown and plain(row.label:GetText()) == text then return row end
+  end
+  error("no \"" .. text .. "\" at the left of the shopping page:\n" .. shopSide(), 2)
+end
+function shopStatus() return plain(TuppenceShopping.status:GetText()) end
+function shopNote() return plain(TuppenceShopping.note:GetText()) end
+function buyText() return plain(TuppenceShopping.buy:GetText()) end
+function asking() return TuppenceBuy ~= nil and TuppenceBuy:IsShown() and plain(TuppenceBuy.text:GetText()) or nil end
+-- Open the page, search for words, and let the house answer.
+function shopFor(words)
+  if not (TuppenceShopping and TuppenceShopping:IsShown()) then TuppenceShoppingTab:Click() end
+  TuppenceShopping.search:Enter(words)
+  advance(30)
+end
+-- Click a result and let its lots be read.
+function lotsOf(name)
+  shopRow(name):Click()
+  advance(30)
+end
 -- The rows the window shows, a line each: name | Horde | Alliance | Shared | spread | percent.
 function rows()
   local t = {}
@@ -3758,6 +4060,905 @@ SCENARIOS = {
   cmd("scan watch")
   advance(30)
   ok(price("H", 2589) == 35 and (realm().H.w == nil or count(realm().H.w) == 0), "nothing whole to keep")
+""",
+# ---- 0.6.0: the shopping page ----
+"the auction window gets a Shopping tab after the game's own": r"""
+  login(nil)
+  openAH("org", {})
+  local tab = TuppenceShoppingTab
+  ok(tab and tab:GetText() == "Shopping" and tab.isTab == true, "a tab of the game's kind")
+  ok(tab.points[1][2] == AuctionFrameTab3, "after the game's last tab")
+  ok(TuppenceShopping == nil, "the page isn't made until it is wanted")
+  ok(tab.selected == false and tab:IsEnabled(), "not picked to start with")
+  tab:Click()
+  ok(TuppenceShopping:IsShown() and tab.selected == true and AuctionFrameTab1.selected == false, "the page is up and its tab is the picked one")
+  ok(TuppenceShopping.parent == AuctionFrame, "inside the auction window")
+  AuctionFrameTab2:Click()
+  ok(not TuppenceShopping:IsShown() and tab.selected == false and AuctionFrameTab2.selected == true, "a tab of the game's shuts it")
+  tab:Click()
+  ok(AuctionFrameTab2.selected == false and AuctionFrameTab1.selected == false, "the game's tab stops looking picked")
+  AuctionFrameTab2:Click()     -- the one the game still has as its page
+  ok(not TuppenceShopping:IsShown() and AuctionFrameTab2.selected == true and tab.selected == false, "and so does the tab of the page underneath")
+  ok(AuctionFrame.selectedTab == 2 and AuctionFrame.numTabs == 3, "the game's own count of tabs is left alone")
+  closeAH()
+  openAH("org", {})
+  ok(TuppenceShoppingTab == tab, "made once")
+""",
+"on Forever the tab of the page underneath shuts the shopping page and looks picked again": r"""
+  forever()
+  login(nil)
+  openAH("org", {})
+  local tab, tabs = TuppenceShoppingTab, AuctionHouseFrame.Tabs
+  ok(tab and tab.isTab == true and tab.points[1][2] == tabs[3], "after the game's last tab")
+  tab:Click()
+  ok(TuppenceShopping:IsShown() and TuppenceShopping.parent == AuctionHouseFrame, "the page is up")
+  ok(tab.selected == true and tabs[1].selected == false, "its tab is the picked one")
+  ok(#TuppenceShopping.rows == 17 and #TuppenceShopping.side.rows == 21, "Forever's taller window has more rows")
+  tabs[1]:Click()     -- the window is on that page already, so the game does nothing
+  ok(not TuppenceShopping:IsShown() and tabs[1].selected == true and tab.selected == false, "shut, and the game's tab is picked again")
+  ok(#tabs == 3 and AuctionHouseFrame.selectedTab == 1, "the game's tabs are as they were")
+""",
+"without the game's tab template the Shopping button is a plain one beside Quick scan": r"""
+  badTemplates = { CharacterFrameTabButtonTemplate = true }
+  login(nil)
+  cmd("debug")
+  openAH("org", {})
+  local b = TuppenceShoppingTab
+  ok(b and b.isTab == false and b:GetText() == "Shopping" and b.points[1][2] == TuppenceQuickButton, "beside Quick scan")
+  ok(printed():find("no tab from CharacterFrameTabButtonTemplate", 1, true), printed())
+  ok(not printed():find("the tab is made from", 1, true), "and doesn't say it made one")
+  b:Click()
+  ok(TuppenceShopping:IsShown(), "it opens the page")
+  ok(AuctionFrameTab1.selected == true, "the game's tabs are left as they are")
+  b:Click()
+  ok(not TuppenceShopping:IsShown() and AuctionFrameTab1.selected == true, "and shuts it")
+""",
+"/tuppence shop opens the page at an auction house, and help lists it": r"""
+  login(nil)
+  local o = cmd("shop")
+  ok(o == "Tuppence: open an auction house first.", o)
+  openAH("org", {})
+  cmd("shop")
+  ok(TuppenceShopping:IsShown() and TuppenceShoppingTab.selected == true, "open")
+  ok(shopStatus() == "Pick a list at the left, or type what you are after.", shopStatus())
+  cmd("shop")
+  ok(not TuppenceShopping:IsShown(), "and shut")
+  o = cmd("help")
+  ok(o:find("/tuppence shop  -  ", 1, true) and o:find("/tuppence shop Name [item]", 1, true), o)
+  for line in (o .. "\n"):gmatch("(.-)\n") do ok(#line <= 255, "a chat line fits: " .. #line) end
+""",
+"a shopping list is made, filled and emptied": r"""
+  login(seed(THREE))
+  local o = cmd("shop Tailoring mats")
+  ok(o == "Tuppence: made the shopping list Tailoring mats.", o)
+  o = cmd("shop tailoring MATS " .. link(2589))
+  ok(o == "Tuppence: Linen Cloth is on Tailoring mats now.", o)
+  o = cmd("shop Tailoring mats")
+  ok(o == "Tuppence: Tailoring mats has 1 line.", o)
+  o = cmd("shop New one " .. link(12359))
+  ok(o == "Tuppence: Thorium Bar is on New one now.", o)
+  o = cmd("shop New one " .. link(12359))
+  ok(o == "Tuppence: Thorium Bar is no longer on New one.", o)
+  o = cmd("shop New one item:x")
+  ok(o == "Tuppence: that isn't an item: shift-click one after the list's name.", o)
+  o = cmd('shop Bad"name')
+  ok(o == "Tuppence: a shopping list's name can't have quotes or | in it.", o)
+  openAH("org", {})
+  TuppenceShoppingTab:Click()
+  ok(shopSide() == "Shopping lists\nTailoring mats\nNew one\n+ New list...\nYour item lists\nFavourites\nWatch list", shopSide())
+  local page = TuppenceShopping
+  page.add:Enter("fine thread")
+  ok(shopStatus() == "Pick one of your shopping lists first, or make one.", shopStatus())
+  shopSideRow("Tailoring mats"):Click()
+  ok(shopSide() == "Shopping lists\nTailoring mats <\nNew one\n+ New list...\nYour item lists\nFavourites\nWatch list\nIn Tailoring mats\nLinen Cloth", shopSide())
+  page.add:Enter("  fine thread ")
+  ok(shopStatus() == "fine thread is on Tailoring mats now.", shopStatus())
+  ok(page.add:GetText() == "", "the box is emptied")
+  page.add:Enter("Fine Thread")
+  ok(shopStatus() == "Fine Thread is already on Tailoring mats.", shopStatus())
+  page.add:Enter(link(2589))
+  ok(shopStatus() == "Linen Cloth is already on Tailoring mats.", shopStatus())
+  page.add:Enter(string.rep("x", 64))
+  ok(shopStatus() == "A search takes 63 letters at most.", shopStatus())
+  page.add:Enter("pipe|d")
+  ok(shopStatus() == "A search can't have | in it.", shopStatus())
+  page.add:Enter("")
+  ok(shopStatus() == "Type some words to add, or use /tuppence shop with a shift-clicked item.", shopStatus())
+  page.add:Enter(link(12359))
+  local list = TuppenceDB.shop[1]
+  ok(#list.lines == 3 and list.lines[1].i == 2589 and list.lines[2].w == "fine thread" and list.lines[3].i == 12359, "saved")
+  ok(shopSide():find("In Tailoring mats\nLinen Cloth\nfine thread\nThorium Bar", 1, true), shopSide())
+  shopSideRow("fine thread"):Click("RightButton")
+  ok(menu() == "fine thread\nTake off the list", menu())
+  pick("Take off the list")
+  ok(#list.lines == 2 and list.lines[2].i == 12359, "a line taken off")
+  shopSideRow("Tailoring mats"):Click("RightButton")
+  ok(menu() == "Tailoring mats\nDelete this list", menu())
+  pick("Delete this list")
+  ok(#TuppenceDB.shop == 1 and TuppenceDB.shop[1].name == "New one", "deleted")
+  ok(shopSide() == "Shopping lists\nNew one\n+ New list...\nYour item lists\nFavourites\nWatch list", shopSide())
+  shopSideRow("+ New list..."):Click()
+  ok(TuppencePrompt:IsShown(), "asks for a name")
+  TuppencePrompt.box:Enter("new ONE")
+  ok(TuppencePrompt:IsShown() and TuppencePrompt.error:GetText() == "there is already a shopping list called New one.", TuppencePrompt.error:GetText())
+  TuppencePrompt.box:Enter("Raid night")
+  ok(not TuppencePrompt:IsShown() and #TuppenceDB.shop == 2, "made")
+  ok(shopSide():find("Raid night <", 1, true), "and picked: " .. shopSide())
+""",
+"a shopping list holds 60 lines, and saved lists of an odd shape are mended": r"""
+  local lines = {}
+  for i = 1, 59 do lines[i] = { w = "word " .. i } end
+  local saved = seed(THREE)
+  saved.shop = { { name = "Full", lines = lines },
+                 { name = "Good", lines = { { w = "linen" }, { i = 2589 }, { i = "9778:845" }, { w = 5 }, "x", { i = {} }, { w = "" },
+                                            { w = string.rep("y", 64) }, { i = "junk" } } },
+                 { name = "", lines = {} }, "junk", { name = "No lines" }, { name = 7, lines = {} } }
+  login(saved)
+  local shop = TuppenceDB.shop
+  ok(#shop == 3 and shop[2].name == "Good" and #shop[2].lines == 3 and shop[3].name == "No lines" and #shop[3].lines == 0, "kept what is sound")
+  ok(shop[2].lines[3].i == "9778:845", "an item with a suffix is kept")
+  openAH("org", {})
+  TuppenceShoppingTab:Click()
+  shopSideRow("Full"):Click()
+  TuppenceShopping.add:Enter("one more")
+  ok(#shop[1].lines == 60, "the sixtieth goes on")
+  TuppenceShopping.add:Enter("and another")
+  ok(#shop[1].lines == 60 and shopStatus() == "A shopping list holds 60 lines at most.", shopStatus())
+  local o = cmd("shop Full " .. link(2589))
+  ok(o == "Tuppence: a shopping list holds 60 lines at most.", o)
+  login(nil)
+  ok(type(TuppenceDB.shop) == "table" and #TuppenceDB.shop == 0, "none to start with")
+""",
+"searching a shopping list shows what is on sale beside the other houses' prices": r"""
+  local saved = seed(MARKET)
+  saved.shop = { { name = "Mats", lines = { { i = 2589 }, { w = "bar" }, { i = 13463 }, { w = "zzz" } } } }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(2589, 10, 300), lot(12359, 1, 6000), lot(12360, 2, 90000), lot(14047, 20, 9000) })
+  TuppenceShoppingTab:Click()
+  TuppenceShopping.goList:Click()
+  ok(shopStatus() == "Pick a list at the left first.", shopStatus())
+  shopSideRow("Mats"):Click()
+  out = {}
+  TuppenceShopping.goList:Click()
+  ok(shopStatus() == "Searching the Horde house: 0 of 4...", shopStatus())
+  advance(30)
+  ok(shopStatus() == "Mats at the Horde house: 3 items on sale, 2 not.", shopStatus())
+  ok(shopRows() == table.concat({
+    "Arcanite Bar | 2 | 4g 50s | - | -",
+    "Dreamfoil | none | - | 45s | -",
+    "Linen Cloth | 30 | 25c | - | -",
+    "Thorium Bar | 1 | 60s | 64s 50c | -",
+    "zzz | none",
+  }, "\n"), shopRows())
+  ok(printed() == "", "the page says it, not chat: " .. printed())
+  ok(#queries == 4 and queries[1].text == "Dreamfoil" and queries[1].exact == true and queries[3].text == "bar" and queries[3].exact == false,
+     "an item by its whole name, words as part of one")
+  ok(price("H", 2589) == 25 and price("H", 12360) == 45000 and price("H", 13463) == nil and price("H", 14047) == 420,
+     "saved as a quick scan saves")
+  ok(realm().H.g[13463] ~= nil and realm().H.t[2589] ~= nil, "with what is gone and when each was read")
+  local row = shopRow("Thorium Bar")
+  ok(colorOf(row.cells[3]) == "1,1,1" and colorOf(row.cells[4]) == "1,1,1", "prices read lately are white")
+  ok(colorOf(shopRow("Dreamfoil").cells[1]) == "1,1,1" and colorOf(shopRow("Arcanite Bar").cells[1]) == "0.12,1,0", "names in their quality's colour")
+  ok(colorOf(shopRow("zzz").cells[1]) == "0.5,0.5,0.5", "words that found nothing are grey")
+  ok(tip(shopRow("Thorium Bar")):find("Thorium Bar", 1, true), "a row has its item's tooltip")
+""",
+"an old price of another house is grey on the shopping page": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(14047, 20, 9000) })
+  shopFor("rune")
+  ok(shopRows() == "Runecloth | 20 | 4s 50c | 3s 75c | 9s", shopRows())
+  local row = shopRow("Runecloth")
+  ok(colorOf(row.cells[3]) == "1,1,1" and colorOf(row.cells[4]) == "1,1,1" and colorOf(row.cells[5]) == "0.5,0.5,0.5",
+     "six days old is grey: " .. colorOf(row.cells[5]))
+  cmd("forget horde")
+  TuppenceShopping.table:Wheel(1)
+  ok(shopRows() == "Runecloth | 20 | 4s 50c | 3s 75c | 9s", "this house's column is what the search read: " .. shopRows())
+""",
+"the search box looks for words once, with Enter or the button": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 500), lot(14047, 20, 9000), lot(4338, 5, 1000) })
+  TuppenceShoppingTab:Click()
+  local page = TuppenceShopping
+  page.search:Enter("cloth")
+  ok(shopStatus() == "Searching the Horde house...", shopStatus())
+  advance(30)
+  ok(shopStatus() == '"cloth" at the Horde house: 3 items on sale.', shopStatus())
+  ok(shopRows() == "Linen Cloth | 20 | 25c | - | -\nMageweave Cloth | 5 | 2s | - | -\nRunecloth | 20 | 4s 50c | 3s 75c | 9s", shopRows())
+  page.search:SetText(" rune ")
+  page.go:Click()
+  advance(30)
+  ok(shopRows() == "Runecloth | 20 | 4s 50c | 3s 75c | 9s", shopRows())
+  ok(queries[#queries].text == "rune" and queries[#queries].exact == false, "the words, trimmed")
+  local n = #queries
+  page.search:SetText("   ")
+  page.go:Click()
+  ok(shopStatus() == "Type what to search for first.", shopStatus())
+  page.search:SetText(string.rep("x", 64))
+  page.go:Click()
+  ok(shopStatus() == "A search takes 63 letters at most.", shopStatus())
+  ok(#queries == n, "nothing sent for either")
+  page.search:Enter("nothing like it")
+  advance(30)
+  ok(shopStatus() == '"nothing like it" at the Horde house: nothing on sale.', shopStatus())
+  ok(shopRows() == "nothing like it | none", shopRows())
+""",
+"your favourites, watch list and groups can be searched as they are": r"""
+  local saved = seed(MARKET)
+  saved.fav = { [2589] = true, [13463] = true }
+  saved.groups = { { name = "Bars", items = { [12359] = true } } }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(12359, 1, 6000) })
+  TuppenceShoppingTab:Click()
+  ok(shopSide() == "Shopping lists\n+ New list...\nYour item lists\nFavourites\nWatch list\nBars", shopSide())
+  shopSideRow("Favourites"):Click()
+  out = {}
+  TuppenceShopping.goList:Click()
+  advance(30)
+  ok(shopStatus() == "Favourites at the Horde house: 1 item on sale, 1 not.", shopStatus())
+  ok(shopRows() == "Dreamfoil | none | - | 45s | -\nLinen Cloth | 20 | 25c | - | -", shopRows())
+  ok(printed() == "", printed())
+  shopSideRow("Bars"):Click()
+  ok(shopSide():find("Bars <", 1, true) and not shopSide():find("Favourites <", 1, true), shopSide())
+  TuppenceShopping.goList:Click()
+  advance(30)
+  ok(shopRows() == "Thorium Bar | 1 | 60s | 64s 50c | -", shopRows())
+  shopSideRow("Watch list"):Click()
+  out = {}
+  TuppenceShopping.goList:Click()
+  ok(shopStatus() == "Watch list has nothing in it to search for.", shopStatus())
+  ok(printed() == "", printed())
+""",
+"a line of a shopping list can be searched by itself": r"""
+  local saved = seed(MARKET)
+  saved.shop = { { name = "Mats", lines = { { i = 2589 }, { w = "bar" } } } }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(12359, 1, 6000) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Mats"):Click()
+  shopSideRow("bar"):Click()
+  advance(30)
+  ok(shopStatus() == '"bar" at the Horde house: 1 item on sale.', shopStatus())
+  ok(shopRows() == "Thorium Bar | 1 | 60s | 64s 50c | -", shopRows())
+  shopSideRow("Linen Cloth"):Click()
+  advance(30)
+  ok(shopStatus() == "Linen Cloth at the Horde house: 1 item on sale.", shopStatus())
+  ok(shopRows() == "Linen Cloth | 20 | 25c | - | -", shopRows())
+""",
+"a long list of results moves with the mouse wheel": r"""
+  local lots = {}
+  for i = 1, 30 do
+    item(50000 + i, format("Widget %02d", i), 1, true, 15, 0)
+    lots[i] = lot(50000 + i, 1, 100 * i)
+  end
+  login(nil)
+  openAH("org", lots)
+  shopFor("widget")
+  local page = TuppenceShopping
+  ok(#page.rows == 12 and #page.side.rows == 14, "twelve rows: " .. #page.rows)
+  ok(shopRows():match("^(.-)\n") == "Widget 01 | 1 | 1s | - | -" and shopNote() == "1 to 12 of 30. Click an item for its lots.", shopNote())
+  page.table:Wheel(-1)
+  ok(shopRows():match("^(.-)\n") == "Widget 04 | 1 | 4s | - | -", shopRows())
+  for _ = 1, 20 do page.table:Wheel(-1) end
+  ok(shopRows():match("^(.-)\n") == "Widget 19 | 1 | 19s | - | -" and shopNote() == "19 to 30 of 30. Click an item for its lots.", shopNote())
+  page.table:Wheel(1)
+  ok(shopRows():match("^(.-)\n") == "Widget 16 | 1 | 16s | - | -", shopRows())
+  shopFor("widget 07")
+  ok(shopRows() == "Widget 07 | 1 | 7s | - | -" and shopNote() == "Click an item for its lots.", shopNote())
+""",
+"clicking a result lists its lots, cheapest first, with the same lots on one line": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 500), lot(2589, 20, 400), lot(2589, 20, 400), lot(2589, 7, 210), lot(2589, 20, 0),
+                  { id = 2589, count = 20, buyout = 100, mine = true }, lot(14047, 20, 9000) })
+  shopFor("linen")
+  local page = TuppenceShopping
+  ok(page.back:IsShown() == false and page.buy:IsShown() == false, "no buying among the results")
+  shopRow("Linen Cloth"):Click()
+  ok(shopStatus() == "Reading the lots of Linen Cloth...", shopStatus())
+  ok(shopRows() == "", "nothing to show yet: " .. shopRows())
+  out = {}
+  advance(30)
+  ok(shopStatus() == "Linen Cloth at the Horde house: 4 lots to buy.", shopStatus())
+  ok(shopRows() == "2 lots of 20 | 20c | 4s\n1 lot of 20 | 25c | 5s\n1 lot of 7 | 30c | 2s 10c", shopRows())
+  ok(shopNote() == "1 lot has no buyout and 1 is your own: not listed.", shopNote())
+  ok(queries[#queries].text == "Linen Cloth" and queries[#queries].exact == true, "searched by its whole name")
+  ok(printed() == "", printed())
+  ok(page.back:IsShown() and page.buy:IsShown() and page.buy:IsEnabled() == false and buyText() == "Buy", "nothing picked yet")
+  ok(plain(page.headers[1]:GetText()) == "Lots" and plain(page.headers[3]:GetText()) == "Each"
+     and plain(page.headers[4]:GetText()) == "For the lot", "the lots' headings")
+  page.back:Click()
+  ok(shopRows() == "Linen Cloth | 107 | 5c | - | -", shopRows())
+  ok(plain(page.headers[1]:GetText()) == "Item" and plain(page.headers[2]:GetText()) == "On sale"
+     and plain(page.headers[3]:GetText()) == "Horde" and plain(page.headers[5]:GetText()) == "Shared", "the results' headings")
+  ok(shopStatus() == '"linen" at the Horde house: 1 item on sale.', shopStatus())
+""",
+"an item with only lots of your own, or none with a buyout, says so": r"""
+  login(nil)
+  openAH("org", { { id = 2589, count = 20, buyout = 100, mine = true }, { id = 2589, count = 5, buyout = 50, mine = true }, lot(13463, 1, 0), lot(13463, 1, 0) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  ok(shopStatus() == "Linen Cloth at the Horde house: no lots to buy." and shopRows() == "", shopStatus())
+  ok(shopNote() == "2 lots are your own: not listed.", shopNote())
+  shopFor("dream")
+  ok(shopRows() == "Dreamfoil | 2 | - | - | -", shopRows())
+  lotsOf("Dreamfoil")
+  ok(shopNote() == "2 lots have no buyout: not listed.", shopNote())
+  TuppenceShopping.back:Click()
+  ok(shopRows() == "Dreamfoil | 2 | - | - | -", shopRows())
+""",
+"words that found nothing have no lots to click for": r"""
+  login(seed(MARKET))
+  openAH("org", {})
+  shopFor("zzz")
+  local n = #queries
+  shopRow("zzz"):Click()
+  ok(#queries == n and TuppenceShopping.back:IsShown() == false, "nothing happens")
+  ok(tip(shopRow("zzz")) == "", "and it has no tooltip: " .. tip(shopRow("zzz")))
+""",
+"buying a lot asks once, then pays its buyout": r"""
+  login(seed(MARKET))
+  money = 10000
+  openAH("org", { lot(2589, 20, 500), lot(2589, 20, 400), lot(2589, 7, 210), lot(14047, 20, 9000) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  local page = TuppenceShopping
+  shopRow("1 lot of 20"):Click()
+  ok(page.buy:IsEnabled() and buyText() == "Buy 20 for 4s", buyText())
+  ok(shopRow("1 lot of 20").on == true and shopRow("1 lot of 7").on == false, "the picked line is marked")
+  ok(asking() == nil, "nothing asked yet")
+  page.buy:Click()
+  ok(asking() == "Buy 20 Linen Cloth for 4s?", tostring(asking()))
+  ok(#bought == 0 and money == 10000, "nothing bought before the answer")
+  out = {}
+  TuppenceBuy.ok:Click()
+  ok(#bought == 1 and bought[1].buyout == 400 and money == 9600, "the 4s lot is bought")
+  ok(asking() == nil, "the question goes")
+  ok(printed() == "Tuppence: buyout sent for 20 Linen Cloth: 4s.", printed())
+  ok(page.buy:IsEnabled() == false, "no second purchase until the lots are read again")
+  advance(30)
+  ok(shopRows() == "1 lot of 20 | 25c | 5s\n1 lot of 7 | 30c | 2s 10c", shopRows())
+  ok(shopStatus() == "Linen Cloth at the Horde house: 2 lots to buy.", shopStatus())
+  ok(buyText() == "Buy" and page.buy:IsEnabled() == false, "nothing is picked after that")
+  ok(price("H", 2589) == 25, "and the saved price follows")
+  page.back:Click()
+  ok(shopRows() == "Linen Cloth | 27 | 25c | - | -", "and so does its line among the results: " .. shopRows())
+""",
+"Cancel, Escape, another line and leaving the lots all buy nothing": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 500), lot(2589, 20, 400), lot(2589, 7, 210) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  local page = TuppenceShopping
+  shopRow("1 lot of 20"):Click()
+  page.buy:Click()
+  TuppenceBuy.cancel:Click()
+  ok(asking() == nil and #bought == 0, "Cancel")
+  page.buy:Click()
+  TuppenceBuy:Hide()            -- Escape
+  ok(#bought == 0, "Escape")
+  page.buy:Click()
+  shopRow("1 lot of 7"):Click()
+  ok(asking() == nil and buyText() == "Buy 7 for 2s 10c", "another line takes the question away: " .. buyText())
+  page.buy:Click()
+  ok(asking() == "Buy 7 Linen Cloth for 2s 10c?", tostring(asking()))
+  page.back:Click()
+  ok(asking() == nil and #bought == 0, "Back")
+  lotsOf("Linen Cloth")
+  shopRow("1 lot of 7"):Click()
+  page.buy:Click()
+  AuctionFrameTab1:Click()
+  ok(asking() == nil and #bought == 0 and money == 1000000, "leaving the page")
+""",
+"a lot on another page of the house is fetched before the question": r"""
+  local lots = {}
+  for i = 1, 120 do lots[i] = lot(2589, 20, 1000) end
+  lots[65] = lot(2589, 20, 400)
+  login(seed(MARKET))
+  openAH("org", lots)
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  ok(shopRows() == "1 lot of 20 | 20c | 4s\n119 lots of 20 | 50c | 10s", shopRows())
+  local page, n, qat = TuppenceShopping, #queries, realm().H.qat
+  shopRow("1 lot of 20"):Click()
+  out = {}
+  page.buy:Click()       -- the game holds the last page read: lots 101 to 120
+  ok(asking() == nil and shopStatus() == "Checking that lot is still there...", shopStatus())
+  ok(page.buy:IsEnabled() == false, "one thing at a time")
+  advance(30)
+  ok(#queries == n + 1 and queries[#queries].page == 1 and queries[#queries].text == "Linen Cloth", "its page is asked for again")
+  ok(asking() == "Buy 20 Linen Cloth for 4s?", tostring(asking()))
+  ok(realm().H.qat == qat and printed() == "", "one page isn't saved as a scan: " .. printed())
+  TuppenceBuy.ok:Click()
+  ok(#bought == 1 and bought[1].buyout == 400, "and that lot is the one bought")
+""",
+"a lot that has gone says so, buys nothing and reads the lots again": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 500), lot(2589, 20, 400), lot(2589, 7, 210) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  local page = TuppenceShopping
+  shopRow("1 lot of 20"):Click()
+  -- Someone else buys the 4s lot, and the game's own page searches for something else.
+  table.remove(auctions, 2)
+  listed, listTotal = {}, 0
+  page.buy:Click()
+  advance(30)
+  ok(asking() == nil and #bought == 0, "nothing asked, nothing bought")
+  ok(shopStatus() == "That lot has gone. Linen Cloth at the Horde house: 2 lots to buy.", shopStatus())
+  ok(shopRows() == "1 lot of 20 | 25c | 5s\n1 lot of 7 | 30c | 2s 10c", shopRows())
+  -- And one that goes while the question is up.
+  shopRow("1 lot of 20"):Click()
+  page.buy:Click()
+  ok(asking() == "Buy 20 Linen Cloth for 5s?", tostring(asking()))
+  table.remove(auctions, 1)
+  listed, listTotal = {}, 0
+  TuppenceBuy.ok:Click()
+  ok(#bought == 0 and asking() == nil, "nothing bought")
+  advance(30)
+  ok(shopStatus() == "That lot has gone. Linen Cloth at the Horde house: 1 lot to buy.", shopStatus())
+""",
+"a lot you can't pay for is said before anything is asked": r"""
+  login(seed(MARKET))
+  money = 399
+  openAH("org", { lot(2589, 20, 400) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  shopRow("1 lot of 20"):Click()
+  local n = #queries
+  TuppenceShopping.buy:Click()
+  ok(asking() == nil and shopStatus() == "You don't have 4s.", shopStatus())
+  ok(#queries == n and #bought == 0, "nothing sent")
+  money = 400
+  TuppenceShopping.buy:Click()
+  ok(asking() == "Buy 20 Linen Cloth for 4s?", "enough is enough")
+""",
+"the shopping page shuts with the auction window, and its search stops": r"""
+  local saved = seed(MARKET)
+  saved.shop = { { name = "Mats", lines = { { i = 2589 }, { w = "bar" } } } }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(12359, 1, 6000) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Mats"):Click()
+  TuppenceShopping.goList:Click()
+  out = {}
+  closeAH()
+  ok(not TuppenceShopping:IsShown() and TuppenceShoppingTab.selected == false, "shut")
+  ok(printed() == "", "the page's own search stops without a word in chat: " .. printed())
+  advance(30)
+  openAH("org")
+  ok(not TuppenceShopping:IsShown(), "and not up again by itself")
+  TuppenceShoppingTab:Click()
+  ok(shopRows() == "" and shopStatus() == "Pick a list at the left, or type what you are after.", shopStatus())
+  -- With lots on show and a question up.
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  shopRow("1 lot of 20"):Click()
+  TuppenceShopping.buy:Click()
+  closeAH()
+  ok(asking() == nil, "the question goes with the window")
+  openAH("org")
+  TuppenceShoppingTab:Click()
+  ok(shopRows() == "" and TuppenceShopping.back:IsShown() == false, "and the lots are forgotten: " .. shopRows())
+  ok(shopStatus() == "Pick a list at the left, or type what you are after.", shopStatus())
+""",
+"a scan and a shopping search take turns": r"""
+  local lots = {}
+  for i = 1, 120 do lots[i] = lot(2589, 20, 1000) end
+  login(seed(MARKET))
+  allAt = math.huge                      -- the whole house isn't allowed, so the scan goes by pages
+  openAH("org", lots)
+  TuppenceShoppingTab:Click()
+  cmd("scan")
+  ok(scanningNow(), "a scan is under way")
+  local n = #queries
+  TuppenceShopping.search:Enter("linen")
+  ok(shopStatus() == "A scan is running: wait for it, or stop it with its button.", shopStatus())
+  ok(#queries == n, "nothing sent")
+  advance(60)
+  ok(not scanningNow(), "the scan ends")
+  TuppenceShopping.search:Enter("linen")
+  ok(scanningNow() and TuppenceQuickButton:IsEnabled() == false, "a shopping search holds the scan buttons")
+  TuppenceShopping.go:Click()
+  ok(shopStatus() == "A scan is running: wait for it, or stop it with its button.", "its own search too: " .. shopStatus())
+  TuppenceScanButton:Click()             -- Stop
+  ok(shopStatus() == "The search stopped.", shopStatus())
+""",
+"a silent house ends a shopping search and the reading of lots": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 400) })
+  TuppenceShoppingTab:Click()
+  answering = false
+  TuppenceShopping.search:Enter("linen")
+  advance(60)
+  ok(shopStatus() == "The search stopped: the auction house stopped answering.", shopStatus())
+  answering, busyUntil = true, 0
+  shopFor("linen")
+  answering = false
+  shopRow("Linen Cloth"):Click()
+  advance(60)
+  ok(shopStatus() == "The lots couldn't be read: the auction house stopped answering.", shopStatus())
+  ok(TuppenceShopping.back:IsShown(), "Back still leads to the results")
+  TuppenceShopping.back:Click()
+  ok(shopRows() == "Linen Cloth | 20 | 20c | - | -", shopRows())
+""",
+"the price window's row menu puts an item on a shopping list": r"""
+  local saved = seed(MARKET)
+  saved.shop = { { name = "Mats", lines = { { w = "bar" } } } }
+  login(saved)
+  cmd("")
+  everything()
+  rowOf("Dreamfoil"):Click("RightButton")
+  ok(menu() == "Dreamfoil\nFavourite\nWatch\nGroups\nNew group with this...\nShopping lists\nAdd to Mats", menu())
+  pick("Add to Mats")
+  ok(#TuppenceDB.shop[1].lines == 2 and TuppenceDB.shop[1].lines[2].i == 13463, "added")
+  rowOf("Dreamfoil"):Click("RightButton")
+  ok(menu():find("Take off Mats", 1, true), menu())
+  pick("Take off Mats")
+  ok(#TuppenceDB.shop[1].lines == 1, "and taken off")
+""",
+"with debug on, the shopping page says what it sends": r"""
+  login(seed(MARKET))
+  cmd("debug")
+  openAH("org", { lot(2589, 20, 500), lot(2589, 20, 400) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  ok(printed():find("shopping: the tab is made from CharacterFrameTabButtonTemplate and put after the game's 3.", 1, true), printed())
+  ok(printed():find("shopping: the page is on a window ? wide and ? high, 18 and 72 in from its top left.", 1, true), printed())
+  ok(printed():find("shopping: 2 lots of Linen Cloth read", 1, true), printed())
+  shopRow("1 lot of 20"):Click()
+  TuppenceShopping.buy:Click()
+  out = {}
+  TuppenceBuy.ok:Click()
+  ok(printed():find("shopping: PlaceAuctionBid(list, 2, 400).", 1, true), printed())
+""",
+"on Forever a result's lots come from a search for that item, and one is bought by its number": r"""
+  forever()
+  login(nil)
+  money = 100000
+  openAH("org", { lot(9778, 1, 7000, 845), lot(9778, 1, 5000, 845), lot(9778, 1, 5000, 845), lot(9778, 1, 0, 845), lot(9778, 1, 4000, 589),
+                  { id = 9778, count = 1, buyout = 100, suffix = 845, mine = true } })
+  shopFor("bandit")
+  ok(shopRows() == "Bandit Buckler of the Bear | 4 | 1s | - | -\nBandit Buckler of the Monkey | 1 | 40s | - | -", shopRows())
+  shopRow("Bandit Buckler of the Bear"):Click()
+  ok(shopStatus() == "Reading the lots of Bandit Buckler of the Bear...", shopStatus())
+  advance(5)
+  ok(#searches == 1 and searches[1].itemID == 9778 and searches[1].itemSuffix == 845, "one search, for that item")
+  ok(shopStatus() == "Bandit Buckler of the Bear at the Horde house: 3 lots to buy.", shopStatus())
+  ok(shopRows() == "2 lots of 1 | 50s | 50s\n1 lot of 1 | 70s | 70s", shopRows())
+  ok(shopNote() == "1 lot has no buyout and 1 is your own: not listed.", shopNote())
+  local page = TuppenceShopping
+  shopRow("2 lots of 1"):Click()
+  ok(buyText() == "Buy 1 for 50s", buyText())
+  page.buy:Click()
+  ok(asking() == "Buy 1 Bandit Buckler of the Bear for 50s?", tostring(asking()))
+  ok(#placed == 0, "nothing sent before the answer")
+  out = {}
+  TuppenceBuy.ok:Click()
+  ok(#placed == 1 and placed[1].amount == 5000 and placed[1].aid == auctions[2].aid, "that auction, at its buyout")
+  ok(shopStatus() == "Buying 1 Bandit Buckler of the Bear...", shopStatus())
+  ok(page.buy:IsEnabled() == false, "one at a time")
+  advance(2)
+  ok(printed() == "Tuppence: bought 1 Bandit Buckler of the Bear for 50s.", printed())
+  ok(money == 95000 and #bought == 1, "paid")
+  ok(shopRows() == "1 lot of 1 | 50s | 50s\n1 lot of 1 | 70s | 70s", shopRows())
+  ok(shopStatus() == "Bandit Buckler of the Bear at the Horde house: 2 lots to buy.", shopStatus())
+  -- The other lot at that price is the next one bought.
+  shopRow("1 lot of 1"):Click()
+  page.buy:Click()
+  TuppenceBuy.ok:Click()
+  ok(#placed == 2 and placed[2].aid ~= placed[1].aid and placed[2].amount == 5000, "the other one")
+""",
+"on Forever a house that refuses a purchase is said, and the lots are read again": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(9778, 1, 5000, 845), lot(9778, 1, 7000, 845) })
+  shopFor("bandit")
+  lotsOf("Bandit Buckler of the Bear")
+  shopRow("1 lot of 1"):Click()
+  TuppenceShopping.buy:Click()
+  refuse = true
+  out = {}
+  TuppenceBuy.ok:Click()
+  advance(10)
+  ok(#bought == 0 and money == 1000000, "nothing bought")
+  ok(shopStatus() == "The auction house refused that. Bandit Buckler of the Bear at the Horde house: 2 lots to buy.", shopStatus())
+  ok(#searches == 2, "read again")
+  -- No answer at all.
+  refuse = false
+  shopRow("1 lot of 1"):Click()
+  TuppenceShopping.buy:Click()
+  C_AuctionHouse.PlaceBid = function() end
+  TuppenceBuy.ok:Click()
+  advance(60)
+  ok(shopStatus() == "The auction house didn't answer. Bandit Buckler of the Bear at the Horde house: 2 lots to buy.", shopStatus())
+""",
+"on Forever goods sold by the piece are bought by how many you want": r"""
+  forever()
+  login(nil)
+  money = 100000
+  openAH("org", { lot(2589, 20, 400), lot(2589, 200, 5000), lot(2589, 10, 300), lot(2589, 50, 1000),
+                  { id = 2589, count = 5, buyout = 50, mine = true } })
+  shopFor("linen")
+  ok(shopRows() == "Linen Cloth | 285 | 10c | - | -", shopRows())
+  lotsOf("Linen Cloth")
+  local page = TuppenceShopping
+  ok(shopStatus() == "Linen Cloth at the Horde house: 280 to buy.", shopStatus())
+  ok(shopRows() == "70 | 20c | 14s\n200 | 25c | 64s\n10 | 30c | 67s", shopRows())
+  ok(shopNote() == "5 are your own: not counted.", shopNote())
+  ok(plain(page.headers[1]:GetText()) == "On sale" and plain(page.headers[4]:GetText()) == "To buy this far", "the goods' headings")
+  ok(page.many:IsShown() and page.many:GetText() == "" and buyText() == "Buy", "how many is asked")
+  shopRow("200"):Click()
+  ok(page.many:GetText() == "270" and buyText() == "Buy 270 for about 64s", buyText())
+  page.many:Type("100")
+  ok(buyText() == "Buy 100 for about 21s 50c" and page.buy:IsEnabled(), buyText())
+  page.buy:Click()
+  ok(quoteAsks == 1 and shopStatus() == "Asking the house what 100 cost...", shopStatus())
+  ok(asking() == nil and page.buy:IsEnabled() == false, "not asked before the house has said")
+  advance(1)
+  ok(asking() == "Buy 100 Linen Cloth for 21s 50c?", tostring(asking()))
+  out = {}
+  TuppenceBuy.ok:Click()
+  ok(shopStatus() == "Buying 100 Linen Cloth...", shopStatus())
+  advance(1)
+  ok(printed() == "Tuppence: bought 100 Linen Cloth for 21s 50c.", printed())
+  ok(money == 100000 - 2150 and bought[1].count == 100, "paid what the house said")
+  advance(10)
+  ok(shopRows() == "170 | 25c | 42s 50c\n10 | 30c | 45s 50c", shopRows())
+  ok(shopStatus() == "Linen Cloth at the Horde house: 180 to buy.", shopStatus())
+  ok(cancels == 0, "nothing to call off")
+  page.back:Click()
+  ok(shopRows() == "Linen Cloth | 185 | 10c | - | -", "its line among the results is brought up to date: " .. shopRows())
+""",
+"on Forever goods are not bought when the answer is no": r"""
+  forever()
+  login(nil)
+  money = 100000
+  openAH("org", { lot(2589, 20, 400), lot(2589, 200, 5000) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  local page = TuppenceShopping
+  page.buy:Click()
+  ok(quoteAsks == 0, "no number, no purchase")
+  page.many:Type("0")
+  page.buy:Click()
+  ok(shopStatus() == "Say how many to buy." and quoteAsks == 0, shopStatus())
+  page.many:Type("lots")
+  page.buy:Click()
+  ok(quoteAsks == 0, "nor is a word")
+  page.many:Type("221")
+  page.buy:Click()
+  ok(shopStatus() == "Only 220 are on sale." and quoteAsks == 0, shopStatus())
+  page.many:Type("30")
+  page.buy:Click()
+  advance(1)
+  ok(asking() == "Buy 30 Linen Cloth for 6s 50c?", tostring(asking()))
+  TuppenceBuy.cancel:Click()
+  ok(cancels == 1 and asking() == nil and #bought == 0, "Cancel calls the purchase off")
+  ok(page.buy:IsEnabled(), "and another can be asked for")
+  page.buy:Click()
+  advance(1)
+  TuppenceBuy:Hide()             -- Escape
+  ok(cancels == 2 and #bought == 0, "so does Escape")
+  -- The house can't quote.
+  noQuote = true
+  page.buy:Click()
+  advance(1)
+  ok(asking() == nil and shopStatus() == "The house can't sell that many right now.", shopStatus())
+  noQuote = false
+  -- The house refuses at the end.
+  page.buy:Click()
+  advance(1)
+  refuse = true
+  TuppenceBuy.ok:Click()
+  advance(10)
+  ok(#bought == 0 and money == 100000, "nothing bought")
+  ok(shopStatus() == "The auction house refused that. Linen Cloth at the Horde house: 220 to buy.", shopStatus())
+  -- Not enough gold, going by the lots listed.
+  refuse, money = false, 100
+  page.many:Type("30")
+  local n = quoteAsks
+  page.buy:Click()
+  ok(shopStatus() == "You don't have 6s 50c." and quoteAsks == n, shopStatus())
+""",
+"on Forever lots that come a few at a time are all read": r"""
+  forever()
+  login(nil)
+  searchBatch = 2
+  openAH("org", { lot(9778, 1, 5000, 845), lot(9778, 1, 6000, 845), lot(9778, 1, 7000, 845), lot(9778, 1, 8000, 845), lot(9778, 1, 9000, 845) })
+  shopFor("bandit")
+  lotsOf("Bandit Buckler of the Bear")
+  ok(shopStatus() == "Bandit Buckler of the Bear at the Horde house: 5 lots to buy.", shopStatus())
+  ok(shopRows():find("1 lot of 1 | 90s | 90s", 1, true), shopRows())
+""",
+"on Forever a hidden price among the lots is passed over": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(9778, 1, 5000, 845), { id = 9778, count = 1, buyout = 6000, suffix = 845, secret = true },
+                  lot(2589, 20, 400), { id = 2589, count = 10, buyout = 300, secret = true } })
+  shopFor("bandit")
+  lotsOf("Bandit Buckler of the Bear")
+  ok(shopRows() == "1 lot of 1 | 50s | 50s", shopRows())
+  ok(shopNote() == "1 lot has no buyout: not listed.", shopNote())
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  ok(shopRows() == "20 | 20c | 4s", shopRows())
+""",
+"on Forever a silent house ends the reading of lots": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(9778, 1, 5000, 845) })
+  shopFor("bandit")
+  answering = false
+  shopRow("Bandit Buckler of the Bear"):Click()
+  advance(60)
+  ok(shopStatus() == "The lots couldn't be read: the auction house stopped answering.", shopStatus())
+  answering = true
+  TuppenceShopping.back:Click()
+  lotsOf("Bandit Buckler of the Bear")
+  ok(shopRows() == "1 lot of 1 | 50s | 50s", shopRows())
+""",
+"with debug on, Forever's shopping page says what it sends and hears": r"""
+  forever()
+  login(nil)
+  cmd("debug")
+  openAH("org", { lot(9778, 1, 5000, 845), lot(2589, 20, 400) })
+  shopFor("bandit")
+  out = {}
+  lotsOf("Bandit Buckler of the Bear")
+  ok(printed():find("shopping: SendSearchQuery for item 9778, suffix 845, level 0.", 1, true), printed())
+  ok(printed():find("shopping: ITEM_SEARCH_RESULTS_UPDATED: 1 auction of Bandit Buckler of the Bear.", 1, true), printed())
+  shopRow("1 lot of 1"):Click()
+  TuppenceShopping.buy:Click()
+  out = {}
+  TuppenceBuy.ok:Click()
+  ok(printed():find("shopping: PlaceBid(" .. auctions[1].aid .. ", 5000).", 1, true), printed())
+  advance(2)
+  ok(printed():find("shopping: AUCTION_HOUSE_PURCHASE_COMPLETED", 1, true), printed())
+  shopFor("linen")
+  out = {}
+  lotsOf("Linen Cloth")
+  ok(printed():find("shopping: COMMODITY_SEARCH_RESULTS_UPDATED: 1 price of Linen Cloth.", 1, true), printed())
+  TuppenceShopping.many:Type("5")
+  TuppenceShopping.buy:Click()
+  ok(printed():find("shopping: StartCommoditiesPurchase(2589, 5).", 1, true), printed())
+  advance(1)
+  ok(printed():find("shopping: COMMODITY_PRICE_UPDATED", 1, true), printed())
+  TuppenceBuy.ok:Click()
+  ok(printed():find("shopping: ConfirmCommoditiesPurchase(2589, 5).", 1, true), printed())
+""",
+"a shift-clicked item goes onto the picked list while the box under it has the cursor": r"""
+  login(seed(THREE))
+  cmd("shop Mats")
+  openAH("org", {})
+  TuppenceShoppingTab:Click()
+  shopSideRow("Mats"):Click()
+  local page = TuppenceShopping
+  ChatEdit_InsertLink(link(2589))
+  ok(#TuppenceDB.shop[1].lines == 0, "not while the cursor is somewhere else")
+  page.add:SetFocus()
+  ChatEdit_InsertLink(link(2589))
+  ok(#TuppenceDB.shop[1].lines == 1 and TuppenceDB.shop[1].lines[1].i == 2589, "added")
+  ok(shopStatus() == "Linen Cloth is on Mats now." and shopSide():find("In Mats\nLinen Cloth", 1, true), shopStatus())
+  ChatEdit_InsertLink("|cff71d5ff|Hspell:133|h[Fireball]|h|r")
+  ok(#TuppenceDB.shop[1].lines == 1 and shopStatus() == "Linen Cloth is on Mats now.", "a spell's link is left alone: " .. shopStatus())
+  -- With the cursor in the search box, the item's name goes there.
+  page.add:ClearFocus()
+  page.search:SetFocus()
+  ChatEdit_InsertLink(link(12359))
+  ok(page.search:GetText() == "Thorium Bar" and #TuppenceDB.shop[1].lines == 1, page.search:GetText())
+  page.search:ClearFocus()
+  page.add:SetFocus()
+  AuctionFrameTab1:Click()
+  ChatEdit_InsertLink(link(12359))
+  ok(#TuppenceDB.shop[1].lines == 1, "nor anything once the page is shut")
+""",
+"on Forever, where the game has no ChatEdit_InsertLink, the page still opens": r"""
+  forever()
+  login(nil)
+  cmd("debug")
+  openAH("org", {})
+  out = {}
+  TuppenceShoppingTab:Click()
+  ok(TuppenceShopping:IsShown(), "open")
+  ok(printed():find("shift-clicked items can't be caught here", 1, true), printed())
+""",
+"the player's own lot of the same size and price is never the one bought": r"""
+  login(seed(MARKET))
+  openAH("org", { { id = 2589, count = 20, buyout = 400, mine = true }, lot(2589, 20, 400) })
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  ok(shopRows() == "1 lot of 20 | 20c | 4s" and shopNote() == "1 lot is your own: not listed.", shopRows() .. " / " .. shopNote())
+  shopRow("1 lot of 20"):Click()
+  TuppenceShopping.buy:Click()
+  TuppenceBuy.ok:Click()
+  ok(#bought == 1 and bought[1].mine ~= true, "the other seller's lot")
+""",
+"shutting the shopping page stops its search": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 400) })
+  TuppenceShoppingTab:Click()
+  TuppenceShopping.search:Enter("linen")
+  ok(scanningNow(), "searching")
+  out = {}
+  AuctionFrameTab1:Click()
+  ok(not scanningNow() and printed() == "", "stopped, without a word in chat: " .. printed())
+  advance(30)
+  ok(realm().H.qat == nil, "and nothing saved")
+  TuppenceShoppingTab:Click()
+  ok(shopStatus() == "The search stopped." and shopRows() == "", shopStatus())
+""",
+"a shopping search tells of a watched price only when it changed": r"""
+  local saved = seed(MARKET)
+  saved.watch = { [2589] = true }
+  login(saved)
+  openAH("org", { lot(2589, 20, 400) })
+  TuppenceShoppingTab:Click()
+  out = {}
+  TuppenceShopping.search:Enter("linen")
+  advance(30)
+  ok(printed() == "", "the same price as before: " .. printed())
+  auctions = { lot(2589, 20, 500) }
+  out = {}
+  TuppenceShopping.search:Enter("linen")
+  advance(30)
+  ok(printed():find("watch list, Horde: 1 price changed.", 1, true) and printed():find("Linen Cloth: 20c to 25c", 1, true), printed())
+""",
+"on Forever a search for lots waits until the house will take it": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(9778, 1, 5000, 845) })
+  shopFor("bandit")
+  browse.readyAt = now + 5
+  shopRow("Bandit Buckler of the Bear"):Click()
+  advance(2)
+  ok(#searches == 0, "not sent while the house isn't ready")
+  advance(10)
+  ok(#searches == 1 and browse.dropped == 0 and shopRows() == "1 lot of 1 | 50s | 50s", shopRows())
+""",
+"on Forever a new search takes over from lots being read, but not from a purchase under way": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(9778, 1, 5000, 845), lot(2589, 20, 400) })
+  shopFor("bandit")
+  shopRow("Bandit Buckler of the Bear"):Click()
+  TuppenceShopping.search:Enter("linen")       -- before the lots have come
+  advance(30)
+  ok(shopRows() == "Linen Cloth | 20 | 20c | - | -" and TuppenceShopping.back:IsShown() == false, shopRows())
+  ok(shopStatus() == '"linen" at the Horde house: 1 item on sale.', shopStatus())
+  -- A purchase the house hasn't answered yet holds everything else.
+  shopFor("bandit")
+  lotsOf("Bandit Buckler of the Bear")
+  shopRow("1 lot of 1"):Click()
+  TuppenceShopping.buy:Click()
+  C_AuctionHouse.PlaceBid = function() end
+  TuppenceBuy.ok:Click()
+  local n = #browse.sent
+  TuppenceShopping.search:Enter("linen")
+  ok(shopStatus() == "Wait for the auction house to answer first." and #browse.sent == n, shopStatus())
+  -- Someone else's purchase isn't taken for it.
+  out = {}
+  fire("AUCTION_HOUSE_PURCHASE_COMPLETED", 999)
+  ok(printed() == "" and TuppenceShopping.buy:IsEnabled() == false, "still waiting: " .. printed())
+  fire("AUCTION_HOUSE_PURCHASE_COMPLETED", auctions[1].aid)
+  ok(printed() == "Tuppence: bought 1 Bandit Buckler of the Bear for 50s.", printed())
+""",
+"on Classic Era a new search takes over from lots being read": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 400), lot(14047, 20, 9000) })
+  shopFor("linen")
+  shopRow("Linen Cloth"):Click()
+  out = {}
+  TuppenceShopping.search:Enter("rune")
+  advance(30)
+  ok(shopRows() == "Runecloth | 20 | 4s 50c | 3s 75c | 9s" and TuppenceShopping.back:IsShown() == false, shopRows())
+  ok(printed() == "", printed())
+""",
+"on Forever a lot put up by another of the account's characters is not for buying": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(9778, 1, 5000, 845), { id = 9778, count = 1, buyout = 4000, suffix = 845, account = true } })
+  shopFor("bandit")
+  lotsOf("Bandit Buckler of the Bear")
+  ok(shopRows() == "1 lot of 1 | 50s | 50s" and shopNote() == "1 lot is your own: not listed.", shopRows() .. " / " .. shopNote())
 """,
 }
 

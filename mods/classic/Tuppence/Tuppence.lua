@@ -13,7 +13,7 @@ local scanButton, quickButton  -- our buttons on the game's auction window
 local refreshWindow, updateButton, onItemInfo, showMinimap, buildMinimap, quickMenu
 -- Filled in further down: the player's lists, the window's filters, and
 -- every priced item as the window lists it.
-local Lists, Filters, Data, Ledger = {}, {}, {}, {}
+local Lists, Filters, Data, Ledger, Shop = {}, {}, {}, {}, {}
 
 local MARKETS = { "H", "A", "S" }
 local LABEL = { H = "Horde", A = "Alliance", S = "Shared" }
@@ -205,6 +205,7 @@ local function tidy()
     end
   end
   db.sets = sets
+  db.shop = Shop.clean(db.shop)
   if type(db.places) ~= "table" then db.places = {} end
   for key, market in pairs(db.places) do
     if not LABEL[market] then db.places[key] = nil end
@@ -333,8 +334,9 @@ do
   -- After a scan: the watched items whose price at that house changed. old
   -- is the house's prices before the scan (nil for its first), new after.
   -- only is the items a quick scan read: nothing is said of the others,
-  -- and nothing at all when none of them is watched.
-  function Lists.report(market, old, new, only)
+  -- and nothing at all when none of them is watched. A quiet report (the
+  -- shopping page's searches) speaks only when a price did change.
+  function Lists.report(market, old, new, only, quiet)
     if not old or next(db.watch) == nil then return end
     local lines, read = {}, 0
     for key in pairs(db.watch) do
@@ -358,7 +360,7 @@ do
     end
     if read == 0 then return end
     if #lines == 0 then
-      say("watch list: nothing changed at the %s house.", LABEL[market])
+      if not quiet then say("watch list: nothing changed at the %s house.", LABEL[market]) end
       return
     end
     table.sort(lines)
@@ -490,6 +492,18 @@ end
 -- scan replaces the entry. A quick scan changes the items it read: what it
 -- found gets its price and its own time, and what it looked for and didn't
 -- find is no longer on sale.
+--
+-- The shopping page searches with quick scans of its own. What it asks for
+-- comes in opts:
+--   quiet     nothing is said in chat: the page says it
+--   progress  called with the scan each time the Scan button is brought up to date
+--   done      called with the scan once it has finished and saved
+--   stopped   called with why (or nothing) when it is stopped
+--   lots      Classic Era: every lot read is kept too, in the scan's list
+--   peek      Classic Era: read only this page of each search and save
+--             nothing; it is there to put that page in the game's hands
+-- and a pick of its own kind, { k = "shop", label =, lines = }, each line
+-- an item ({ i = }) or words to search names for ({ w = }).
 ---------------------------------------------------------------------------
 local startScan, stopScan, scanning
 local onListUpdate, onBrowseUpdated, onBrowseAdded
@@ -540,18 +554,23 @@ do
       local market = marketHere()
       scanButton:SetText("Scan (" .. (market and LABEL[market] or "?") .. ")")
     end
+    if scan and scan.opts.progress then scan.opts.progress(scan) end
   end
 
   function stopScan(why)
     if not scan then return false end
-    if scan.quick then dbg("it was on search %d of %d.", scan.at, #scan.searches) end
+    local s = scan
+    if s.quick then dbg("it was on search %d of %d.", s.at, #s.searches) end
     scan = nil
-    if why then
+    if s.opts.quiet then
+      dbg("a search for the shopping page stopped%s.", why and (": " .. why) or "")
+    elseif why then
       say("scan stopped: %s. Nothing was saved.", why)
     else
       say("scan stopped. Nothing was saved.")
     end
     updateButton()
+    if s.opts.stopped then s.opts.stopped(why) end
     return true
   end
 
@@ -607,25 +626,35 @@ do
       end
     end
     entry.qat = now
-    say("%s quick scan done, %s: %s on sale%s.", LABEL[s.market], s.label, plural(onSale, "item", "items"),
-        gone > 0 and format(", %d not", gone) or "")
+    if not s.opts.quiet then
+      say("%s quick scan done, %s: %s on sale%s.", LABEL[s.market], s.label, plural(onSale, "item", "items"),
+          gone > 0 and format(", %d not", gone) or "")
+    end
     dbg("that took %d seconds (%s).", GetTime() - s.started, plural(#s.searches, "search", "searches"))
-    Lists.report(s.market, not first and was or nil, entry.p, read)
+    Lists.report(s.market, not first and was or nil, entry.p, read, s.opts.quiet)
   end
 
   local function finishScan()
     local s = scan
     scan = nil
-    if s.quick then finishQuick(s) else finishWhole(s) end
-    updateButton()
-    Data.changed()
-    Data.cats()       -- asks the game for the category of what was priced, which saves it
-    if refreshWindow then refreshWindow() end
+    if s.opts.peek then
+      updateButton()  -- a look at one page: nothing to save
+    else
+      if s.quick then finishQuick(s) else finishWhole(s) end
+      updateButton()
+      Data.changed()
+      Data.cats()       -- asks the game for the category of what was priced, which saves it
+      if refreshWindow then refreshWindow() end
+    end
+    if s.opts.done then s.opts.done(s) end
   end
 
   -- What one search has found so far. It is put with the rest of the scan
-  -- when the search is done.
-  local function newPart() return { prices = {}, names = {}, qty = {}, lots = 0, count = 0 } end
+  -- when the search is done. keys is Forever's own key of each item's
+  -- cheapest line, and list (only when lots are wanted) every lot read.
+  local function newPart(lots)
+    return { prices = {}, names = {}, qty = {}, keys = {}, lots = 0, count = 0, list = lots and {} or nil }
+  end
 
   -- The search in hand is done: its finds go into the scan, and the next
   -- search starts, or the scan is finished. An item a later search finds
@@ -636,8 +665,12 @@ do
       found = found + 1
       s.qty[key], s.prices[key] = n, part.prices[key]
       if part.names[key] then s.names[key] = part.names[key] end
+      if part.keys[key] then s.keys[key] = part.keys[key] end
       if search.covers then s.wanted[key] = true end
+      if search.words then s.byWords[key] = true end
     end
+    search.found = found
+    for _, lot in ipairs(part.list or NOTHING) do s.list[#s.list + 1] = lot end
     s.lots = s.lots + part.lots
     if s.quick then
       dbg("search %d of %d (%s): %s.", s.at, #s.searches, search.text ~= "" and ('"' .. search.text .. '"') or "a category",
@@ -645,8 +678,8 @@ do
     end
     s.at = s.at + 1
     if s.at > #s.searches then return finishScan() end
-    s.part = newPart()
-    s.state, s.sentAt, s.heardAt, s.got, s.asked, s.page, s.pages = "send", now, now, false, false, 0, nil
+    s.part = newPart(s.opts.lots)
+    s.state, s.sentAt, s.heardAt, s.got, s.asked, s.page, s.pages = "send", now, now, false, false, s.opts.peek or 0, nil
   end
 
   local function add(part, id, suffix, unit, name, quality)
@@ -658,9 +691,10 @@ do
   end
 
   -- Classic Era ----------------------------------------------------------
-  local function readLots(part, first, last)
+  local function readLots(part, first, last, page)
+    local me = part.list and str(UnitName("player"))
     for i = first, last do
-      local name, _, count, quality, _, _, _, _, _, buyout, _, _, _, _, _, _, id = GetAuctionItemInfo("list", i)
+      local name, _, count, quality, _, _, _, _, _, buyout, _, _, _, owner, _, _, id = GetAuctionItemInfo("list", i)
       if type(id) == "number" then
         if type(count) ~= "number" or count < 1 then count = 1 end
         local _, suffix = itemOf(GetAuctionItemLink("list", i))
@@ -668,8 +702,13 @@ do
         -- buyout has a price.
         local key = keyOf(id, suffix or 0)
         part.qty[key] = (part.qty[key] or 0) + count
-        if type(buyout) == "number" and buyout > 0 then
+        local priced = type(buyout) == "number" and buyout > 0
+        if priced then
           add(part, id, suffix or 0, math.floor(buyout / count), str(name), quality)
+        end
+        if part.list then
+          part.list[#part.list + 1] = { key = key, count = count, buyout = priced and buyout or nil, page = page,
+                                        mine = me ~= nil and owner == me }
         end
       end
     end
@@ -681,7 +720,7 @@ do
       if can then
         if not s.mode then
           -- Only the whole house can be had in one go: a quick scan goes by pages.
-          s.mode, s.page = (canAll and not s.quick) and "all" or "pages", 0
+          s.mode, s.page = (canAll and not s.quick) and "all" or "pages", s.opts.peek or 0
           if not s.quick then
             dbg(canAll and "reading the whole house in one go." or "the whole house isn't allowed yet: going page by page.")
           end
@@ -703,12 +742,12 @@ do
           s.state, s.index, s.total, s.part.lots = "read", 1, batch, batch
           dbg("the house answered with %d lots (it says %d in all).", batch, total)
         else
-          readLots(s.part, 1, batch)
+          readLots(s.part, 1, batch, s.page)
           s.part.lots, s.pages, s.page = total, math.ceil(total / PAGE), s.page + 1
           if s.page == 1 and not s.quick then
             dbg("first page in: %d lots on it, %d in all, %d pages.", batch, total, s.pages)
           end
-          if s.page >= s.pages then return nextSearch(s, now) end
+          if s.opts.peek or s.page >= s.pages then return nextSearch(s, now) end
           s.state, s.sentAt = "send", now
         end
       elseif now - s.sentAt > (s.mode == "all" and QUIET_ALL or QUIET) then
@@ -761,8 +800,9 @@ do
         local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
         if type(info) == "table" then name, quality = str(info.itemName), info.quality end
         local suffix = num(key.itemSuffix) or 0
-        add(part, id, suffix, unit, name, quality)
         local ours = keyOf(id, suffix)
+        if not part.prices[ours] or unit < part.prices[ours] then part.keys[ours] = key end
+        add(part, id, suffix, unit, name, quality)
         part.qty[ours] = (part.qty[ours] or 0) + (num(r.totalQuantity) or 0)
         part.lots = part.lots + (num(r.totalQuantity) or 0)
         part.count = part.count + 1
@@ -792,7 +832,7 @@ do
 
   function onBrowseUpdated()
     if not scan or scan.state ~= "wait" or game ~= "forever" then return end
-    scan.part = newPart()   -- the list starts over
+    scan.part = newPart(scan.opts.lots)   -- the list starts over
     addResults(scan.part, C_AuctionHouse.GetBrowseResults())
     dbg("the browse list arrived: %d items so far.", scan.part.count)
     -- A request for more that is still on its way stays asked for.
@@ -856,9 +896,34 @@ do
   local function plan(market, picks)
     local searches, names, byName, wanted, labels, skipped, given = {}, {}, {}, {}, {}, 0, 0
     local saved = here[market] and here[market].p or NOTHING
+    -- A search by name, once however many lines ask for it. One for words
+    -- shows everything it finds; one for an item only that item.
+    local function byWords(text, exact, words)
+      local id = (exact and "=" or "~") .. text:lower()
+      if not byName[id] then
+        byName[id] = { text = text, exact = exact }
+        names[#names + 1] = byName[id]
+      end
+      if words then byName[id].words = true end
+    end
     for _, f in ipairs(picks) do
-      labels[#labels + 1] = Filters.label(f)
-      if f.k == "cat" then
+      labels[#labels + 1] = f.k == "shop" and f.label or Filters.label(f)
+      if f.k == "shop" then
+        for _, line in ipairs(f.lines) do
+          given = given + 1
+          if line.i then
+            local text, exact = searchFor(line.i)
+            if text then
+              wanted[line.i] = true
+              byWords(text, exact)
+            else
+              skipped = skipped + 1
+            end
+          else
+            byWords(line.w, false, true)
+          end
+        end
+      elseif f.k == "cat" then
         given = given + 1
         searches[#searches + 1] = { text = "", exact = false, covers = true,
                                     filter = { { classID = f.class, subClassID = f.sub } } }
@@ -872,11 +937,7 @@ do
           local text, exact = searchFor(key)
           if text then
             wanted[key] = true
-            local id = (exact and "=" or "~") .. text:lower()
-            if not byName[id] then
-              byName[id] = true
-              names[#names + 1] = { text = text, exact = exact }
-            end
+            byWords(text, exact)
           else
             skipped = skipped + 1
           end
@@ -893,34 +954,42 @@ do
   end
 
   -- picks: nothing for the whole house, or what a quick scan is to read.
-  function startScan(picks)
-    if scan then say("already scanning. /tuppence stop ends it.") return end
-    if not canScan() then say("this game's auction house is one Tuppence can't read.") return end
-    if not atAuctionHouse() then say("open an auction house first.") return end
+  -- opts: what the shopping page asks of its searches (see the top of this
+  -- section). True once a scan has started; otherwise false, a word for why
+  -- not, and the name of what was to be read.
+  function startScan(picks, opts)
+    opts = opts or NOTHING
+    local function no(why, label, fmt, ...)
+      if not opts.quiet then say(fmt, ...) end
+      return false, why, label
+    end
+    if scan then return no("busy", nil, "already scanning. /tuppence stop ends it.") end
+    if not canScan() then return no("unreadable", nil, "this game's auction house is one Tuppence can't read.") end
+    if not atAuctionHouse() then return no("shut", nil, "open an auction house first.") end
     local market = marketHere()
     if not market then
-      say("can't tell which auction house this is. Type /tuppence market horde, alliance or shared, and it will "
-          .. "be remembered for this place.")
-      return
+      return no("market", nil, "can't tell which auction house this is. Type /tuppence market horde, alliance or "
+                .. "shared, and it will be remembered for this place.")
     end
     local searches, wanted, label, skipped = WHOLE, nil, nil, 0
     if picks then
       local given
       searches, wanted, label, skipped, given = plan(market, picks)
       if given == 0 then
-        say("%s has nothing in it to scan.", label)
-        return
+        return no("empty", label, "%s has nothing in it to scan.", label)
       elseif #searches == 0 then
-        say("none of the items in %s has a name to search the house for. If the game is still loading them, "
-            .. "try again in a moment.", label)
-        return
+        return no("nameless", label, "none of the items in %s has a name to search the house for. If the game is "
+                  .. "still loading them, try again in a moment.", label)
       end
     end
     local now = GetTime()
     scan = { market = market, state = "send", started = now, sentAt = now, heardAt = now, gotAt = now, askedAt = now,
-             got = false, asked = false, prices = {}, names = {}, qty = {}, lots = 0, index = 1, total = 0, page = 0,
-             searches = searches, at = 1, part = newPart(), quick = picks ~= nil, wanted = wanted, label = label }
-    if picks then
+             got = false, asked = false, prices = {}, names = {}, qty = {}, lots = 0, index = 1, total = 0,
+             page = opts.peek or 0, searches = searches, at = 1, part = newPart(opts.lots), quick = picks ~= nil,
+             wanted = wanted, label = label, opts = opts, keys = {}, byWords = {}, list = {}, skipped = skipped }
+    if opts.quiet then
+      dbg("a search for the shopping page: %s, %s.", label or "everything", plural(#searches, "search", "searches"))
+    elseif picks then
       say("quick scan of the %s auction house: %s. Keep its window open.", LABEL[market], label)
       if skipped == 1 then
         say("1 item skipped: it has no name to search the house for.")
@@ -935,6 +1004,7 @@ do
       ticking = true
       C_Timer.After(TICK, tick)
     end
+    return true
   end
 end
 
@@ -1767,6 +1837,7 @@ end
 -- between Classic Era and Forever.
 ---------------------------------------------------------------------------
 local toggleWindow
+local showMenu, askName     -- the window's menu and its box for a name, which the shopping page uses too
 
 do
   local ROWS, ROW_HEIGHT, LEFT = 16, 20, 14
@@ -2269,7 +2340,7 @@ do
 
   -- The menu, and the two small forms ----------------------------------------
   -- entries: { text =, fn = } to click, or { text =, title = true }.
-  local function showMenu(anchor, entries)
+  function showMenu(anchor, entries)
     if not menu then
       menu = CreateFrame("Frame", "TuppenceMenu", UIParent)
       menu:Hide()
@@ -2350,8 +2421,9 @@ do
   end
 
   -- Asks for a name. onAccept gets what was typed and returns why it won't
-  -- do, or nothing when it will.
-  local function ask(title, onAccept)
+  -- do, or nothing when it will. The box sits over the price window, or
+  -- over the frame given.
+  local function ask(title, onAccept, over)
     if not prompt then
       prompt = form("TuppencePrompt", 280, 120)
       prompt.box = box(prompt, 230)
@@ -2370,10 +2442,11 @@ do
     prompt.box:SetText("")
     prompt.error:SetText("")
     prompt:ClearAllPoints()
-    prompt:SetPoint("CENTER", window, "CENTER", 0, 40)
+    prompt:SetPoint("CENTER", over or window, "CENTER", 0, 40)
     prompt:Show()
     prompt.box:SetFocus()
   end
+  askName = ask
 
   -- A new group, with an item in it when key is given.
   local function askGroup(key)
@@ -2609,6 +2682,19 @@ do
                                 fn = toggles("g:" .. g.name) }
     end
     entries[#entries + 1] = { text = "New group with this...", fn = function() askGroup(key) end }
+    if #db.shop > 0 then entries[#entries + 1] = { text = "Shopping lists", title = true } end
+    for _, list in ipairs(db.shop) do
+      local at = Shop.has(list, { i = key })
+      entries[#entries + 1] = { text = (at and "Take off " or "Add to ") .. list.name, fn = function()
+        if at then
+          tremove(list.lines, at)
+        else
+          local added, why = Shop.add(list, { i = key })
+          if not added then say("%s", why) end
+        end
+        Shop.refresh()
+      end }
+    end
     showMenu(row.name, entries)
   end
 
@@ -2964,6 +3050,1434 @@ do
 end
 
 ---------------------------------------------------------------------------
+-- The shopping page
+--
+-- A page of Tuppence's own laid over the inside of the game's auction
+-- window, opened from a tab-shaped button after the game's tabs. Nothing of
+-- the game's window is written to: its tabs are only told to look picked or
+-- not (PanelTemplates_SelectTab and _DeselectTab, which call the tab's own
+-- widget methods), and each gets a hook that shuts the page when clicked.
+--
+-- TuppenceDB.shop = { { name = "Tailoring", lines = { { w = "fine thread" }, { i = <item> } } } }
+-- for the whole account. A line is words to search names for, or one item
+-- as prices are keyed. Favourites, the watch list and the groups can be
+-- searched as they are.
+--
+-- A search is a quiet quick scan (see Scanning): it saves prices as one
+-- does and hands the page what it found. Clicking a result reads that
+-- item's lots. On Classic Era that is the same kind of search for its
+-- name, keeping every lot. On Forever it is C_AuctionHouse.SendSearchQuery
+-- for the item, which gives goods sold by the piece a line per price and
+-- anything else a line per auction; nothing is saved from it.
+--
+-- Buying is a buyout, never a bid, and always asks first (TuppenceBuy). The
+-- call that spends the gold is made from the click on that question's Buy
+-- button, since both games want a key or a mouse button behind it:
+--   Classic Era   PlaceAuctionBid("list", index, buyout), the index being
+--                 where the lot is in the list the game holds at that
+--                 moment. If it isn't there, its page is asked for again.
+--   Forever       C_AuctionHouse.PlaceBid(auctionID, buyout) for an item.
+--                 For goods StartCommoditiesPurchase(item, how many) from
+--                 the page's Buy button, the house's quote, and then
+--                 ConfirmCommoditiesPurchase from the question's.
+---------------------------------------------------------------------------
+do
+  -- Rows of the table and of the list at its left. Forever's auction window
+  -- is the taller one and gets more of each (set when the page is made).
+  local ROWS, ROW_HEIGHT = 12, 20
+  local SIDE_ROWS, SIDE_HEIGHT, SIDE_WIDTH = 14, 16, 170
+  local WHEEL_STEP = 3              -- rows per notch of the mouse wheel
+  local MOST_LINES, WORDS_MAX = 60, 63
+  local QUIET, WAIT, TICK = 30, 10, 0.1   -- seconds: a silent search, a silent purchase, between looks
+  local HIGHLIGHT = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
+  local WHITE, DIM = { 1, 1, 1 }, { 0.5, 0.5, 0.5 }
+  local NOTHING = {}
+  local START = "Pick a list at the left, or type what you are after."
+  local SCAN_RUNNING = "A scan is running: wait for it, or stop it with its button."
+  local HOUSE_BUSY = "Wait for the auction house to answer first."
+  local TABLE_X, TABLE_WIDTH = 6 + SIDE_WIDTH + 10, 590
+  local COLUMNS = { { x = 0, width = 226 }, { x = 226, width = 76, align = "RIGHT" }, { x = 302, width = 96, align = "RIGHT" },
+                    { x = 398, width = 96, align = "RIGHT" }, { x = 494, width = 96, align = "RIGHT" } }
+  local HEADS = { lots = { "Lots", "", "Each", "For the lot", "" },
+                  goods = { "On sale", "", "Each", "To buy this far", "" } }
+  -- Where the page sits in each game's auction window: inside its border,
+  -- under a band beside the portrait that holds the search box. Worked out
+  -- from Blizzard's layout files, not yet seen in game.
+  local INSETS = { era = { left = 18, top = -72, right = -8, bottom = 38, bandX = 74, bandY = -34 },
+                   forever = { left = 4, top = -62, right = -4, bottom = 28, bandX = 62, bandY = -24 } }
+  -- Tab templates to try, the game's own first. Without one the button is a
+  -- plain one beside Quick scan.
+  local TEMPLATES = { era = { "CharacterFrameTabButtonTemplate" },
+                      forever = { "AuctionHouseFrameTabTemplate", "PanelTabButtonTemplate" } }
+
+  local page, tab, confirm
+  local tabbed = false              -- our button is a tab among the game's
+  local hooked = setmetatable({}, { __mode = "k" })   -- the game's tabs that shut the page
+  -- What the page is doing: view is "results", "lots" or "goods"; busy is
+  -- what it waits for ("search", "lots", "check", "quote", "buying");
+  -- picked is the list picked at the left; pending is the purchase the
+  -- question is about; reading, quoting and buying are Forever's waits.
+  local st = { view = "results", fresh = true }
+  local results = { rows = {}, offset = 0, note = "" }
+  local lots = { rows = {}, offset = 0, note = "", total = 0 }
+  local side = { rows = {}, entries = {}, offset = 0 }
+  local draw, drawSide, drawBuy, readLots, shut, letGo   -- set further down
+
+  local function capital(text) return text:sub(1, 1):upper() .. text:sub(2) end
+
+  local function setStatus(text)
+    st.status = text
+    if page then page.status:SetText(text) end
+  end
+
+  -- Shopping lists ---------------------------------------------------------
+  function Shop.list(name)
+    local lower = tostring(name):lower()
+    for i, list in ipairs(db.shop) do
+      if list.name:lower() == lower then return list, i end
+    end
+  end
+
+  -- The new list, or nil and why not.
+  function Shop.newList(name)
+    name = strtrim(tostring(name or ""))
+    local bad = Lists.badName(name, "shopping list")
+    if bad then return nil, bad end
+    local there = Shop.list(name)
+    if there then return nil, format("there is already a shopping list called %s.", there.name) end
+    local list = { name = name, lines = {} }
+    tinsert(db.shop, list)
+    return list
+  end
+
+  function Shop.dropList(list)
+    for i, other in ipairs(db.shop) do
+      if other == list then tremove(db.shop, i) break end
+    end
+    if st.picked and st.picked.shop == list then st.picked = nil end
+  end
+
+  -- Where a line is on a list: an item by its number, words in any case.
+  function Shop.has(list, line)
+    for i, other in ipairs(list.lines) do
+      if line.i and other.i == line.i then return i end
+      if line.w and other.w and other.w:lower() == line.w:lower() then return i end
+    end
+  end
+
+  -- True, or nil and why not.
+  function Shop.add(list, line)
+    if #list.lines >= MOST_LINES then return nil, format("a shopping list holds %d lines at most.", MOST_LINES) end
+    tinsert(list.lines, line)
+    return true
+  end
+
+  -- Words as a search takes them, or nil and (unless there are none) why not.
+  function Shop.words(text)
+    text = strtrim(tostring(text or ""))
+    if text == "" then return nil end
+    if #text > WORDS_MAX then return nil, format("A search takes %d letters at most.", WORDS_MAX) end
+    if text:find("|", 1, true) then return nil, "A search can't have | in it." end
+    return text
+  end
+
+  local function goodKey(key)
+    if type(key) == "number" then return key > 0 and key == math.floor(key) end
+    return type(key) == "string" and key:find("^%d+:%-?%d+$") ~= nil
+  end
+
+  -- The saved lists with everything that isn't sound left out.
+  function Shop.clean(saved)
+    local kept = {}
+    for _, list in ipairs(type(saved) == "table" and saved or NOTHING) do
+      if type(list) == "table" and type(list.name) == "string" and list.name ~= "" then
+        local lines = {}
+        for _, line in ipairs(type(list.lines) == "table" and list.lines or NOTHING) do
+          if type(line) == "table" and #lines < MOST_LINES then
+            if goodKey(line.i) then
+              lines[#lines + 1] = { i = line.i }
+            elseif type(line.w) == "string" and Shop.words(line.w) == line.w then
+              lines[#lines + 1] = { w = line.w }
+            end
+          end
+        end
+        kept[#kept + 1] = { name = list.name, lines = lines }
+      end
+    end
+    return kept
+  end
+
+  -- The lists changed somewhere else (a command, the price window's menu).
+  function Shop.refresh()
+    if page and page:IsShown() then drawSide() end
+  end
+
+  -- Searching --------------------------------------------------------------
+  local function whyNot(why, label)
+    if why == "busy" then return SCAN_RUNNING end
+    if why == "unreadable" then return "This game's auction house is one Tuppence can't read." end
+    if why == "shut" then return "Open an auction house first." end
+    if why == "market" then
+      return "Tuppence can't tell which auction house this is. Type /tuppence market horde, alliance or shared."
+    end
+    if why == "empty" then return format("%s has nothing in it to search for.", label) end
+    return format("Nothing in %s has a name to search for yet. Try again in a moment.", label)
+  end
+
+  -- Starts a quiet quick scan for the page. what is what the page is busy
+  -- with until it ends: "search", "lots" or "check".
+  local function begin(pick, what, opts)
+    opts.quiet = true
+    st.busy = what
+    local started, why, label = startScan({ pick }, opts)
+    if not started then
+      st.busy = nil
+      setStatus(whyNot(why, label))
+    end
+    return started
+  end
+
+  local function nameOf(key, s)
+    local saved = (s and s.names[key]) or here.names[key]
+    if saved then return saved:sub(2), tonumber(saved:sub(1, 1)) or 1 end
+    local name, _, quality = itemInfo(itemString(key))
+    return str(name) or ("item " .. tostring(key)), num(quality) or 1
+  end
+
+  -- A finished search: a row for each item it was sent for, each item its
+  -- words turned up, and each lot of words that found nothing.
+  local function showResults(s)
+    local rows, seen, onSale, gone = {}, {}, 0, 0
+    local function add(key)
+      if seen[key] then return end
+      seen[key] = true
+      local name, quality = nameOf(key, s)
+      rows[#rows + 1] = { key = key, name = name, quality = quality, qty = s.qty[key], price = s.prices[key],
+                          itemKey = s.keys[key] }
+      if s.qty[key] then onSale = onSale + 1 else gone = gone + 1 end
+    end
+    for key in pairs(s.wanted) do add(key) end
+    for key in pairs(s.byWords) do add(key) end
+    for _, search in ipairs(s.searches) do
+      if search.words and search.found == 0 then
+        rows[#rows + 1] = { words = search.text, name = search.text }
+        gone = gone + 1
+      end
+    end
+    table.sort(rows, function(a, b)
+      local an, bn = a.name:lower(), b.name:lower()
+      if an ~= bn then return an < bn end
+      return tostring(a.key) < tostring(b.key)
+    end)
+    local found = "nothing on sale"
+    if onSale > 0 then
+      found = plural(onSale, "item", "items") .. " on sale" .. (gone > 0 and format(", %d not", gone) or "")
+    end
+    results.rows, results.offset, results.market = rows, 0, s.market
+    results.note = onSale > 0 and "Click an item for its lots." or ""
+    results.status = format("%s at the %s house: %s.", s.label, LABEL[s.market], found)
+    if s.skipped > 0 then
+      results.status = results.status .. format(" %s no name to search for yet.",
+                                                s.skipped == 1 and "1 item has" or (s.skipped .. " items have"))
+    end
+    st.view = "results"
+    setStatus(results.status)
+    draw()
+  end
+
+  local function runSearch(pick)
+    letGo()        -- a new search takes the place of lots still being read
+    if st.busy or scanning() then
+      setStatus(scanning() and SCAN_RUNNING or HOUSE_BUSY)
+      return
+    end
+    local started = begin(pick, "search", {
+      progress = function(s)
+        if #s.searches > 1 then
+          setStatus(format("Searching the %s house: %d of %d...", LABEL[s.market], s.at - 1, #s.searches))
+        else
+          setStatus(format("Searching the %s house...", LABEL[s.market]))
+        end
+      end,
+      done = function(s)
+        st.busy = nil
+        showResults(s)
+      end,
+      stopped = function(why)
+        st.busy = nil
+        results.status = why and format("The search stopped: %s.", why) or "The search stopped."
+        setStatus(results.status)
+        draw()
+      end,
+    })
+    if started then
+      st.view, results.rows, results.offset, results.note = "results", {}, 0, ""
+      lots.rows, lots.chosen = {}, nil
+      draw()
+    end
+  end
+
+  local function searchWords()
+    local words, why = Shop.words(page.search:GetText())
+    if not words then
+      setStatus(why or "Type what to search for first.")
+      return
+    end
+    runSearch({ k = "shop", label = '"' .. words .. '"', lines = { { w = words } } })
+  end
+
+  local function searchList()
+    local picked = st.picked
+    if not picked then
+      setStatus("Pick a list at the left first.")
+    elseif picked.shop then
+      runSearch({ k = "shop", label = picked.shop.name, lines = picked.shop.lines })
+    else
+      runSearch({ k = "list", list = picked.list })
+    end
+  end
+
+  -- Lots -------------------------------------------------------------------
+  local function leftOut(bare, own)
+    local parts = {}
+    if bare > 0 then parts[1] = bare == 1 and "1 lot has no buyout" or (commas(bare) .. " lots have no buyout") end
+    if own > 0 and #parts > 0 then
+      parts[2] = own == 1 and "1 is your own" or (commas(own) .. " are your own")
+    elseif own > 0 then
+      parts[1] = own == 1 and "1 lot is your own" or (commas(own) .. " lots are your own")
+    end
+    return table.concat(parts, " and ") .. ": not listed."
+  end
+
+  -- The lots just read say how things stand now, so the item's line among
+  -- the results is brought up to date for when the player goes back to them.
+  local function freshen(qty, price)
+    for _, rec in ipairs(results.rows) do
+      if rec.key == lots.key then rec.qty, rec.price = qty, price end
+    end
+  end
+
+  -- all: the item's lots, each { count =, buyout = or nil, mine = } and
+  -- where to find it again (page on Classic Era, aid on Forever). Lots of
+  -- the same size at the same price share a line.
+  local function showLots(all, prefix)
+    local groups, byId, own, bare, n = {}, {}, 0, 0, 0
+    for _, lot in ipairs(all) do
+      if lot.mine then
+        own = own + 1
+      elseif not lot.buyout then
+        bare = bare + 1
+      else
+        n = n + 1
+        local id = lot.count .. "x" .. lot.buyout
+        local g = byId[id]
+        if not g then
+          g = { count = lot.count, buyout = lot.buyout, members = {} }
+          byId[id], groups[#groups + 1] = g, g
+        end
+        g.members[#g.members + 1] = lot
+      end
+    end
+    table.sort(groups, function(a, b)
+      local ua, ub = a.buyout / a.count, b.buyout / b.count
+      if ua ~= ub then return ua < ub end
+      return a.buyout < b.buyout
+    end)
+    lots.rows, lots.offset, lots.chosen, lots.total, lots.goods = groups, 0, nil, n, false
+    lots.note = (own > 0 or bare > 0) and leftOut(bare, own) or (n > 0 and "Click a line, then Buy." or "")
+    lots.status = format("%s at the %s house: %s to buy.", lots.name, LABEL[lots.market] or "?",
+                         n == 0 and "no lots" or plural(n, "lot", "lots"))
+    st.view = "lots"
+    dbg("shopping: %s of %s read (%d your own, %d with no buyout).", plural(#all, "lot", "lots"), lots.name, own, bare)
+    setStatus((prefix or "") .. lots.status)
+    draw()
+  end
+
+  -- Reads the lots on show once more. keep leaves "How many" as it is.
+  local function again(prefix, keep)
+    readLots({ key = lots.key, name = lots.name, itemKey = lots.itemKey }, prefix, keep)
+  end
+
+  local function readLegacy(prefix)
+    begin({ k = "shop", label = lots.name, lines = { { i = lots.key } } }, "lots", {
+      lots = true,
+      done = function(s)
+        st.busy = nil
+        local all = {}
+        for _, lot in ipairs(s.list) do
+          if lot.key == lots.key then all[#all + 1] = lot end
+        end
+        freshen(s.qty[lots.key], s.prices[lots.key])
+        showLots(all, prefix)
+      end,
+      stopped = function(why)
+        st.busy = nil
+        setStatus(why and format("The lots couldn't be read: %s.", why) or "The lots weren't read: the search was stopped.")
+        draw()
+      end,
+    })
+  end
+
+  -- Forever: one search for the item, and more of its answer asked for
+  -- until the house says that is all.
+  local function ready()
+    local isReady = C_AuctionHouse.IsThrottledMessageSystemReady
+    return type(isReady) ~= "function" or isReady() == true
+  end
+
+  local function sameKey(a, b)
+    return type(a) == "table" and num(a.itemID) == b.itemID
+           and (num(a.itemSuffix) or 0) == (num(b.itemSuffix) or 0)
+           and (num(a.itemLevel) or 0) == (num(b.itemLevel) or 0)
+  end
+
+  local function sortsFor(goods)
+    local order, sorts = Enum and Enum.AuctionHouseSortOrder, {}
+    if type(order) == "table" then
+      for _, name in ipairs(goods and { "Price" } or { "Buyout", "Bid" }) do
+        if order[name] then sorts[#sorts + 1] = { sortOrder = order[name], reverseSort = false } end
+      end
+    end
+    return sorts
+  end
+
+  -- The player's own, or another of the account's characters': neither can be bought.
+  local function mineIn(row)
+    return (not isSecret(row.containsOwnerItem) and row.containsOwnerItem == true)
+           or (not isSecret(row.containsAccountItem) and row.containsAccountItem == true)
+  end
+
+  -- Goods come a line per price. A purchase takes the cheapest first, so
+  -- each line says what everything down to it would cost.
+  local function showGoods(prefix)
+    local id, rows, own, hidden, all, low = lots.itemKey.itemID, {}, 0, false, 0, nil
+    for i = 1, num(C_AuctionHouse.GetNumCommoditySearchResults(id)) or 0 do
+      local r = C_AuctionHouse.GetCommoditySearchResultInfo(id, i)
+      local qty, unit = type(r) == "table" and num(r.quantity), type(r) == "table" and num(r.unitPrice)
+      if not qty or not unit then
+        hidden = true      -- a price the game won't show: what lies beyond it can't be added up
+        break
+      end
+      local mine = math.min(qty, num(r.numOwnerItems) or (mineIn(r) and qty or 0))
+      own, all = own + mine, all + qty
+      if not low or unit < low then low = unit end
+      if qty > mine then rows[#rows + 1] = { qty = qty - mine, unit = unit } end
+    end
+    table.sort(rows, function(a, b) return a.unit < b.unit end)
+    local total, cost = 0, 0
+    for _, row in ipairs(rows) do
+      total, cost = total + row.qty, cost + row.qty * row.unit
+      row.upTo, row.cost = total, cost
+    end
+    if not hidden then freshen(all > 0 and all or nil, low) end
+    local notes = {}
+    if own > 0 then notes[1] = (own == 1 and "1 is" or (commas(own) .. " are")) .. " your own: not counted." end
+    if hidden then notes[#notes + 1] = "Some prices are hidden just now." end
+    if #notes == 0 and total > 0 then notes[1] = "Type how many, or click a line for everything down to it." end
+    lots.rows, lots.offset, lots.chosen, lots.total, lots.goods = rows, 0, nil, total, true
+    lots.note = table.concat(notes, " ")
+    lots.status = format("%s at the %s house: %s to buy.", lots.name, LABEL[lots.market] or "?",
+                         total == 0 and "none" or commas(total))
+    st.view = "goods"
+    setStatus((prefix or "") .. lots.status)
+    draw()
+  end
+
+  local function showModern(prefix)
+    st.reading, st.busy = nil, nil
+    if lots.goods then return showGoods(prefix) end
+    local key, all, qty, low = lots.itemKey, {}, 0, nil
+    for i = 1, num(C_AuctionHouse.GetNumItemSearchResults(key)) or 0 do
+      local r = C_AuctionHouse.GetItemSearchResultInfo(key, i)
+      if type(r) == "table" then
+        local aid, buyout = num(r.auctionID), num(r.buyoutAmount)
+        local lot = { count = num(r.quantity) or 1, buyout = aid and buyout and buyout > 0 and buyout or nil,
+                      aid = aid, mine = mineIn(r) }
+        all[#all + 1] = lot
+        qty = qty + lot.count
+        if lot.buyout and (not low or lot.buyout / lot.count < low) then low = math.floor(lot.buyout / lot.count) end
+      end
+    end
+    freshen(qty > 0 and qty or nil, low)
+    showLots(all, prefix)
+  end
+
+  local function stepLots(r)
+    local now, key, house = GetTime(), lots.itemKey, C_AuctionHouse
+    local quiet = now - r.heardAt > QUIET
+    if r.state == "send" then
+      if ready() then
+        dbg("shopping: SendSearchQuery for item %d, suffix %d, level %d.", key.itemID, num(key.itemSuffix) or 0,
+            num(key.itemLevel) or 0)
+        r.state, r.heardAt, quiet = "wait", now, false
+        house.SendSearchQuery(key, sortsFor(lots.goods), false)
+      end
+    elseif r.got then
+      local full
+      if lots.goods then full = house.HasFullCommoditySearchResults(key.itemID) else full = house.HasFullItemSearchResults(key) end
+      if full == true then return showModern(r.prefix) end
+      if r.asked and now - r.askedAt > WAIT then r.asked = false end   -- that one got lost
+      if not r.asked and ready() then
+        r.asked, r.askedAt = true, now
+        if lots.goods then house.RequestMoreCommoditySearchResults(key.itemID) else house.RequestMoreItemSearchResults(key) end
+      end
+    end
+    if quiet then
+      st.reading, st.busy = nil, nil
+      setStatus("The lots couldn't be read: the auction house stopped answering.")
+      draw()
+    end
+  end
+
+  local function tickLots(r)
+    if st.reading ~= r then return end
+    stepLots(r)
+    if st.reading == r then C_Timer.After(TICK, function() tickLots(r) end) end
+  end
+
+  local function readModern(prefix)
+    local key = lots.itemKey
+    if type(key) ~= "table" or type(C_AuctionHouse.SendSearchQuery) ~= "function" then
+      setStatus(format("Search for %s again first: its lots can't be asked for just now.", lots.name))
+      return
+    end
+    local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
+    lots.goods = type(info) == "table" and not isSecret(info.isCommodity) and info.isCommodity == true
+    st.view = lots.goods and "goods" or "lots"
+    local now = GetTime()
+    local r = { state = "send", heardAt = now, askedAt = now, got = false, asked = false, prefix = prefix }
+    st.reading, st.busy = r, "lots"
+    tickLots(r)
+  end
+
+  -- The house has answered a search for one item. Which kind of answer it
+  -- is says whether the item is goods.
+  local function heard(goods, what, event)
+    local r, key = st.reading, lots.itemKey
+    if not r or r.state ~= "wait" then return end
+    if goods then
+      if num(what) ~= key.itemID then return end
+    elseif not sameKey(what, key) then
+      return
+    end
+    lots.goods = goods
+    r.got, r.heardAt = true, GetTime()
+    if event:find("ADDED$") then
+      r.asked = false
+    elseif debugging then
+      local n
+      if goods then n = C_AuctionHouse.GetNumCommoditySearchResults(key.itemID) else n = C_AuctionHouse.GetNumItemSearchResults(key) end
+      n = num(n) or 0
+      dbg("shopping: %s: %s of %s.", event, goods and plural(n, "price", "prices") or plural(n, "auction", "auctions"),
+          lots.name)
+    end
+  end
+
+  function readLots(rec, prefix, keep)
+    if scanning() then
+      setStatus(SCAN_RUNNING)
+      return
+    end
+    if confirm then confirm:Hide() end
+    lots.key, lots.name, lots.itemKey, lots.market = rec.key, rec.name, rec.itemKey, results.market
+    lots.rows, lots.offset, lots.chosen, lots.total, lots.note = {}, 0, nil, 0, ""
+    if not keep then page.many:SetText("") end
+    if st.view == "results" then st.view = "lots" end
+    setStatus(format("Reading the lots of %s...", rec.name))
+    if game == "forever" then readModern(prefix) else readLegacy(prefix) end
+    draw()
+  end
+
+  -- Buying -----------------------------------------------------------------
+  local function canPay(cost)
+    local money = type(GetMoney) == "function" and num(GetMoney())
+    if money and money < cost then
+      setStatus(format("You don't have %s.", coins(cost, true)))
+      return false
+    end
+    return true
+  end
+
+  -- Classic Era: where a lot like this one is in the list the game holds
+  -- now, which is the only place a bid can be made from.
+  local function held(g)
+    if type(GetNumAuctionItems) ~= "function" then return end
+    local me = str(UnitName("player"))
+    for i = 1, num((GetNumAuctionItems("list"))) or 0 do
+      local _, _, count, _, _, _, _, _, _, buyout, _, _, _, owner, _, _, id = GetAuctionItemInfo("list", i)
+      if type(id) == "number" and count == g.count and buyout == g.buyout and not (me and owner == me) then
+        local _, suffix = itemOf(GetAuctionItemLink("list", i))
+        if keyOf(id, suffix or 0) == lots.key then return i end
+      end
+    end
+  end
+
+  local function cancelGoods()
+    if type(C_AuctionHouse) == "table" and type(C_AuctionHouse.CancelCommoditiesPurchase) == "function" then
+      dbg("shopping: CancelCommoditiesPurchase().")
+      pcall(C_AuctionHouse.CancelCommoditiesPurchase)
+    end
+  end
+
+  -- Whatever the lots on show were waiting for is dropped, but for a
+  -- purchase already sent: a question, a quote, a reading of lots.
+  function letGo()
+    if confirm then confirm:Hide() end
+    if st.quoting then
+      st.quoting, st.busy = nil, nil
+      cancelGoods()
+    end
+    if st.reading then st.reading, st.busy = nil, nil end
+    if st.busy == "lots" or st.busy == "check" then stopScan() end
+  end
+
+  -- A purchase has been sent to Forever's house, which answers with an event.
+  local function startBuying(b)
+    b.key = lots.key
+    st.buying, st.busy = b, "buying"
+    setStatus(format("Buying %s %s...", commas(b.n), b.name))
+    drawBuy()
+    C_Timer.After(WAIT, function()
+      if st.buying == b then Shop.bought("The auction house didn't answer. ") end
+    end)
+  end
+
+  -- The answer: nothing for bought, or what went wrong. The lots are read
+  -- again either way.
+  function Shop.bought(wrong)
+    local b = st.buying
+    st.buying = nil
+    if st.busy == "buying" then st.busy = nil end
+    if not wrong then say("bought %s %s for %s.", commas(b.n), b.name, coins(b.cost)) end
+    if not page or not page:IsShown() then return end
+    if st.view ~= "results" and b.key == lots.key and not st.busy then
+      again(wrong, wrong ~= nil)
+    else
+      if wrong then setStatus(wrong) end
+      drawBuy()
+    end
+  end
+
+  local function ask(p)
+    if not confirm then
+      confirm = CreateFrame("Frame", "TuppenceBuy", UIParent, "BasicFrameTemplateWithInset")
+      confirm:Hide()
+      confirm:SetSize(340, 120)
+      confirm:SetFrameStrata("FULLSCREEN_DIALOG")
+      confirm:SetClampedToScreen(true)
+      confirm:EnableMouse(true)
+      tinsert(UISpecialFrames, "TuppenceBuy")   -- Escape says no
+      if type(confirm.TitleText) == "table" then confirm.TitleText:SetText("Tuppence") end
+      confirm.text = confirm:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+      confirm.text:SetPoint("TOP", 0, -40)
+      confirm.text:SetWidth(310)
+      confirm.ok = CreateFrame("Button", nil, confirm, "UIPanelButtonTemplate")
+      confirm.ok:SetSize(100, 22)
+      confirm.ok:SetPoint("BOTTOMRIGHT", confirm, "BOTTOM", -6, 14)
+      confirm.ok:SetText("Buy")
+      confirm.cancel = CreateFrame("Button", nil, confirm, "UIPanelButtonTemplate")
+      confirm.cancel:SetSize(100, 22)
+      confirm.cancel:SetPoint("BOTTOMLEFT", confirm, "BOTTOM", 6, 14)
+      confirm.cancel:SetText("Cancel")
+      confirm.cancel:SetScript("OnClick", function() confirm:Hide() end)
+      -- Shut any other way than by Buy, the purchase is off.
+      confirm:SetScript("OnHide", function()
+        local was = st.pending
+        st.pending = nil
+        if was and was.goods then cancelGoods() end
+        if page then drawBuy() end
+      end)
+      confirm.ok:SetScript("OnClick", function()
+        local was = st.pending
+        st.pending = nil
+        confirm:Hide()
+        if was then Shop.pay(was) end
+      end)
+    end
+    st.pending = p
+    confirm.text:SetText(format("Buy %s %s for %s?", commas(p.n), lots.name, coins(p.cost, true)))
+    confirm:ClearAllPoints()
+    confirm:SetPoint("CENTER", page, "CENTER", 0, 30)
+    confirm:Show()
+  end
+
+  -- Called from the click on the question's Buy button.
+  function Shop.pay(p)
+    if p.goods then
+      local id = lots.itemKey.itemID
+      dbg("shopping: ConfirmCommoditiesPurchase(%d, %d).", id, p.n)
+      startBuying({ goods = true, n = p.n, cost = p.cost, name = lots.name })
+      C_AuctionHouse.ConfirmCommoditiesPurchase(id, p.n)
+    elseif game == "forever" then
+      local aid = p.g.members[1].aid
+      dbg("shopping: PlaceBid(%d, %d).", aid, p.cost)
+      startBuying({ aid = aid, n = p.n, cost = p.cost, name = lots.name })
+      C_AuctionHouse.PlaceBid(aid, p.cost)
+    else
+      local i = held(p.g)
+      if not i then return again("That lot has gone. ") end
+      if not canPay(p.cost) then return end
+      dbg("shopping: PlaceAuctionBid(list, %d, %d).", i, p.cost)
+      PlaceAuctionBid("list", i, p.cost)
+      say("buyout sent for %s %s: %s.", commas(p.n), lots.name, coins(p.cost))
+      again()
+    end
+  end
+
+  -- How many the player typed, when that is a whole number of one or more.
+  local function howMany()
+    local n = tonumber(strtrim(page.many:GetText() or ""))
+    if n and n >= 1 and n == math.floor(n) then return n end
+  end
+
+  -- What so many would cost going by the lines listed, cheapest first.
+  local function estimate(n)
+    local cost = 0
+    for _, row in ipairs(lots.rows) do
+      local take = math.min(n, row.qty)
+      cost, n = cost + take * row.unit, n - take
+      if n == 0 then break end
+    end
+    return cost
+  end
+
+  local function buyGoods()
+    local n = howMany()
+    if not n then
+      setStatus("Say how many to buy.")
+    elseif lots.total == 0 then
+      setStatus("None are on sale to buy.")
+    elseif n > lots.total then
+      setStatus(lots.total == 1 and "Only 1 is on sale." or format("Only %s are on sale.", commas(lots.total)))
+    elseif canPay(estimate(n)) then
+      local id = lots.itemKey.itemID
+      local q = { n = n }
+      st.quoting, st.busy = q, "quote"
+      setStatus(format("Asking the house what %s cost...", commas(n)))
+      drawBuy()
+      dbg("shopping: StartCommoditiesPurchase(%d, %d).", id, n)
+      C_AuctionHouse.StartCommoditiesPurchase(id, n)
+      C_Timer.After(WAIT, function()
+        if st.quoting ~= q then return end
+        st.quoting, st.busy = nil, nil
+        cancelGoods()
+        setStatus("The auction house didn't answer.")
+        drawBuy()
+      end)
+    end
+  end
+
+  -- The house's price for the goods asked for: now the question can be put.
+  local function quoted(total)
+    total = num(total)
+    local q = st.quoting
+    if q then
+      st.quoting, st.busy = nil, nil
+      dbg("shopping: COMMODITY_PRICE_UPDATED: %s for %d.", total and coins(total, true) or "a hidden price", q.n)
+      if not total then
+        cancelGoods()
+        setStatus("The house can't say what that many cost just now.")
+        drawBuy()
+        return
+      end
+      setStatus(lots.status or "")
+      drawBuy()
+      ask({ goods = true, n = q.n, cost = total })
+    elseif st.pending and st.pending.goods and total then
+      st.pending.cost = total     -- the price moved while the question was up
+      confirm.text:SetText(format("Buy %s %s for %s?", commas(st.pending.n), lots.name, coins(total, true)))
+    end
+  end
+
+  local function unquoted()
+    if st.quoting then
+      st.quoting, st.busy = nil, nil
+    elseif st.pending and st.pending.goods then
+      st.pending = nil
+      confirm:Hide()
+    else
+      return
+    end
+    dbg("shopping: COMMODITY_PRICE_UNAVAILABLE.")
+    cancelGoods()
+    setStatus("The house can't sell that many right now.")
+    drawBuy()
+  end
+
+  local function buyClick()
+    if st.busy then return end
+    if confirm then confirm:Hide() end
+    if st.view == "goods" then return buyGoods() end
+    local g = lots.chosen
+    if st.view ~= "lots" or not g or not canPay(g.buyout) then return end
+    local p = { g = g, n = g.count, cost = g.buyout }
+    if game == "forever" or held(g) then return ask(p) end
+    -- The game holds another page now: ask for the lot's own again.
+    setStatus("Checking that lot is still there...")
+    begin({ k = "shop", label = lots.name, lines = { { i = lots.key } } }, "check", {
+      peek = g.members[1].page or 0,
+      done = function()
+        st.busy = nil
+        if not held(g) then return again("That lot has gone. ") end
+        setStatus(lots.status or "")
+        drawBuy()
+        ask(p)
+      end,
+      stopped = function(why)
+        st.busy = nil
+        setStatus(why and format("That lot couldn't be checked: %s.", why) or "The check was stopped.")
+        draw()
+      end,
+    })
+    drawBuy()
+  end
+
+  Shop.EVENTS = { "ITEM_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_ADDED", "COMMODITY_SEARCH_RESULTS_UPDATED",
+                  "COMMODITY_SEARCH_RESULTS_ADDED", "COMMODITY_PRICE_UPDATED", "COMMODITY_PRICE_UNAVAILABLE",
+                  "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED", "AUCTION_HOUSE_PURCHASE_COMPLETED",
+                  "AUCTION_HOUSE_SHOW_ERROR" }
+  for _, e in ipairs(Shop.EVENTS) do Shop.EVENTS[e] = true end
+
+  -- Forever's answers. The game's own pages get the same events, so each is
+  -- heeded only while the page waits for it.
+  function Shop.event(event, a, b)
+    local buy = st.buying
+    if event == "ITEM_SEARCH_RESULTS_UPDATED" or event == "ITEM_SEARCH_RESULTS_ADDED" then
+      heard(false, a, event)
+    elseif event == "COMMODITY_SEARCH_RESULTS_UPDATED" or event == "COMMODITY_SEARCH_RESULTS_ADDED" then
+      heard(true, a, event)
+    elseif event == "COMMODITY_PRICE_UPDATED" then
+      quoted(b)
+    elseif event == "COMMODITY_PRICE_UNAVAILABLE" then
+      unquoted()
+    elseif not buy then
+      return
+    elseif event == "AUCTION_HOUSE_PURCHASE_COMPLETED" then
+      if buy.aid and (num(a) == nil or num(a) == buy.aid) then
+        dbg("shopping: AUCTION_HOUSE_PURCHASE_COMPLETED for auction %s.", tostring(num(a) or "?"))
+        Shop.bought()
+      end
+    elseif event == "COMMODITY_PURCHASE_SUCCEEDED" then
+      if buy.goods then
+        dbg("shopping: COMMODITY_PURCHASE_SUCCEEDED.")
+        Shop.bought()
+      end
+    elseif event == "COMMODITY_PURCHASE_FAILED" then
+      if buy.goods then
+        dbg("shopping: COMMODITY_PURCHASE_FAILED.")
+        Shop.bought("The auction house refused that. ")
+      end
+    elseif event == "AUCTION_HOUSE_SHOW_ERROR" then
+      dbg("shopping: AUCTION_HOUSE_SHOW_ERROR %s.", tostring(num(a) or "?"))
+      Shop.bought("The auction house refused that. ")
+    end
+  end
+
+  -- Drawing ----------------------------------------------------------------
+  local function paint(cell, text, colour)
+    cell:SetText(text or "")
+    cell:SetTextColor(colour[1], colour[2], colour[3])
+  end
+
+  -- A result: its name, how many are on sale here, and a price for each
+  -- house. This house's is what the search just read; the others' are the
+  -- saved ones, grey when old.
+  local function drawResult(row, rec)
+    local cells = row.cells
+    if rec.words then
+      paint(cells[1], rec.name, DIM)
+      paint(cells[2], "none", DIM)
+      for i = 3, 5 do paint(cells[i], "", DIM) end
+      return
+    end
+    local c = type(ITEM_QUALITY_COLORS) == "table" and ITEM_QUALITY_COLORS[rec.quality]
+    cells[1]:SetText(rec.name)
+    if c then cells[1]:SetTextColor(c.r, c.g, c.b) else cells[1]:SetTextColor(1, 1, 1) end
+    paint(cells[2], rec.qty and commas(rec.qty) or "none", rec.qty and WHITE or DIM)
+    for i, m in ipairs(MARKETS) do
+      local price, old = nil, false
+      if m == results.market then
+        price = rec.qty and rec.price
+      elseif here[m] then
+        price = here[m].p[rec.key]
+        old = isOld(num(here[m].t and here[m].t[rec.key]) or here[m].at)
+      end
+      paint(cells[i + 2], price and coins(price, true) or "-", (not price or old) and DIM or WHITE)
+    end
+  end
+
+  function drawBuy()
+    if not page then return end
+    local text, can = "Buy", false
+    if st.view == "lots" then
+      local g = lots.chosen
+      if g then text, can = format("Buy %s for %s", commas(g.count), coins(g.buyout, true)), true end
+    elseif st.view == "goods" then
+      local n = howMany()
+      if n and n <= lots.total then text = format("Buy %s for about %s", commas(n), coins(estimate(n), true)) end
+      can = true
+    end
+    page.buy:SetText(text)
+    page.buy:SetEnabled(can and st.busy == nil)
+  end
+
+  local function drawTable()
+    local view = st.view
+    local list = view == "results" and results or lots
+    local items = list.rows
+    list.offset = math.max(0, math.min(list.offset, #items - ROWS))
+    for i, head in ipairs(page.headers) do
+      if view ~= "results" then
+        head:SetText(HEADS[view][i])
+      elseif i > 2 then
+        head:SetText(COLOR[MARKETS[i - 2]] .. LABEL[MARKETS[i - 2]] .. "|r")
+      else
+        head:SetText(i == 1 and "Item" or "On sale")
+      end
+    end
+    local many = view == "goods" and howMany() or 0
+    for i, row in ipairs(page.rows) do
+      local rec = items[list.offset + i]
+      row.rec, row.on = rec or NOTHING, false
+      if not rec then
+        row:Hide()
+      else
+        if view == "results" then
+          drawResult(row, rec)
+        elseif view == "lots" then
+          paint(row.cells[1], format("%s of %s", plural(#rec.members, "lot", "lots"), commas(rec.count)), WHITE)
+          paint(row.cells[2], "", WHITE)
+          paint(row.cells[3], coins(math.max(1, math.floor(rec.buyout / rec.count)), true), WHITE)
+          paint(row.cells[4], coins(rec.buyout, true), WHITE)
+          paint(row.cells[5], "", WHITE)
+          row.on = rec == lots.chosen
+        else
+          paint(row.cells[1], commas(rec.qty), WHITE)
+          paint(row.cells[2], "", WHITE)
+          paint(row.cells[3], coins(rec.unit, true), WHITE)
+          paint(row.cells[4], coins(rec.cost, true), WHITE)
+          paint(row.cells[5], "", WHITE)
+          row.on = rec.upTo - rec.qty < many   -- a line the purchase would take from
+        end
+        row.mark:SetShown(row.on)
+        row:Show()
+      end
+    end
+    local range = ""
+    if #items > ROWS then
+      range = format("%d to %d of %d. ", list.offset + 1, math.min(#items, list.offset + ROWS), #items)
+    end
+    page.note:SetText(range .. list.note)
+    page.back:SetShown(view ~= "results")
+    page.buy:SetShown(view ~= "results")
+    page.many:SetShown(view == "goods")
+    page.manyLabel:SetShown(view == "goods")
+    drawBuy()
+  end
+
+  -- The list at the left: the shopping lists, the player's item lists, and
+  -- under them what the picked one holds.
+  function drawSide()
+    local picked, e = st.picked, { { text = "Shopping lists", header = true } }
+    for _, list in ipairs(db.shop) do e[#e + 1] = { text = list.name, shop = list } end
+    e[#e + 1] = { text = "+ New list...", new = true }
+    e[#e + 1] = { text = "Your item lists", header = true }
+    e[#e + 1] = { text = Lists.label("fav"), list = "fav" }
+    e[#e + 1] = { text = Lists.label("watch"), list = "watch" }
+    for _, g in ipairs(db.groups) do e[#e + 1] = { text = g.name, list = "g:" .. g.name } end
+    if picked and picked.list and not Lists.items(picked.list) then
+      st.picked, picked = nil, nil       -- a group that was deleted since
+    end
+    if picked and picked.shop then
+      e[#e + 1] = { text = "In " .. picked.shop.name, header = true }
+      for i, line in ipairs(picked.shop.lines) do
+        e[#e + 1] = { text = line.w or Lists.nameOf(line.i), line = line, at = i }
+      end
+    elseif picked then
+      local lines = {}
+      for key in pairs(Lists.items(picked.list)) do lines[#lines + 1] = { text = Lists.nameOf(key), line = { i = key } } end
+      table.sort(lines, function(a, b)
+        if a.text ~= b.text then return a.text < b.text end
+        return tostring(a.line.i) < tostring(b.line.i)
+      end)
+      e[#e + 1] = { text = "In " .. Lists.label(picked.list), header = true }
+      for _, line in ipairs(lines) do e[#e + 1] = line end
+    end
+    side.entries = e
+    side.offset = math.max(0, math.min(side.offset, #e - SIDE_ROWS))
+    for i, row in ipairs(side.rows) do
+      local entry = e[side.offset + i]
+      row.entry, row.on = entry or NOTHING, false
+      if not entry then
+        row:Hide()
+      else
+        row.label:SetText(entry.header and ("|cffffd100" .. entry.text .. "|r") or entry.text)
+        row.label:ClearAllPoints()
+        row.label:SetPoint("LEFT", entry.line and 14 or 4, 0)
+        row.on = picked ~= nil and ((entry.shop ~= nil and entry.shop == picked.shop)
+                                    or (entry.list ~= nil and entry.list == picked.list))
+        row.mark:SetShown(row.on)
+        row:SetEnabled(not entry.header)
+        row:Show()
+      end
+    end
+    page.more:SetShown(side.offset + SIDE_ROWS < #e)
+  end
+
+  function draw()
+    if not page then return end
+    drawSide()
+    drawTable()
+  end
+
+  -- Clicks -----------------------------------------------------------------
+  local function lineLabel(line)
+    if line.w then return '"' .. line.w .. '"' end
+    return Lists.nameOf(line.i)
+  end
+
+  local function sideClick(row, button)
+    local e = row.entry
+    if e == NOTHING or e.header then return end
+    if e.new then
+      askName("A name for the shopping list", function(name)
+        local list, why = Shop.newList(name)
+        if not list then return why end
+        st.picked = { shop = list }
+        drawSide()
+      end, page)
+    elseif e.line then
+      if button ~= "RightButton" then
+        runSearch({ k = "shop", label = lineLabel(e.line), lines = { e.line } })
+      elseif e.at and st.picked and st.picked.shop then
+        local list = st.picked.shop
+        showMenu(row, { { text = e.text, title = true },
+                        { text = "Take off the list", fn = function()
+                          if list.lines[e.at] == e.line then tremove(list.lines, e.at) end
+                          drawSide()
+                        end } })
+      end
+    elseif button == "RightButton" then
+      if e.shop then
+        showMenu(row, { { text = e.text, title = true },
+                        { text = "Delete this list", fn = function()
+                          Shop.dropList(e.shop)
+                          drawSide()
+                        end } })
+      end
+    else
+      st.picked = e.shop and { shop = e.shop } or { list = e.list }
+      side.offset = 0
+      drawSide()
+    end
+  end
+
+  -- Words typed into the box under the list, or an item's link put there.
+  local function addLine(text)
+    local list = st.picked and st.picked.shop
+    if not list then
+      setStatus("Pick one of your shopping lists first, or make one.")
+      return false
+    end
+    local line, label
+    local id, suffix = itemOf(text)
+    if id then
+      line = { i = keyOf(id, suffix or 0) }
+      label = Lists.nameOf(line.i)
+    else
+      local words, why = Shop.words(text)
+      if not words then
+        setStatus(why or "Type some words to add, or use /tuppence shop with a shift-clicked item.")
+        return false
+      end
+      line, label = { w = words }, words
+    end
+    if Shop.has(list, line) then
+      setStatus(format("%s is already on %s.", label, list.name))
+      return false
+    end
+    local added, why = Shop.add(list, line)
+    if not added then
+      setStatus(capital(why))
+      return false
+    end
+    setStatus(format("%s is on %s now.", label, list.name))
+    drawSide()
+    return true
+  end
+
+  local function rowClick(row)
+    local rec = row.rec
+    if rec == NOTHING or st.busy then return end
+    if st.view == "results" then
+      if rec.words then return end
+      if not rec.qty then
+        setStatus(format("%s isn't on sale here.", rec.name))
+        return
+      end
+      readLots(rec)
+    elseif st.view == "lots" then
+      if confirm then confirm:Hide() end
+      lots.chosen = rec
+      setStatus(lots.status or "")
+      drawTable()
+    else
+      if confirm then confirm:Hide() end
+      page.many:SetText(tostring(rec.upTo))
+      drawTable()
+    end
+  end
+
+  local function goBack()
+    letGo()
+    st.view, lots.rows, lots.chosen = "results", {}, nil
+    setStatus(results.status or START)
+    draw()
+  end
+
+  -- The page ---------------------------------------------------------------
+  local function hint(frame, ...)
+    local lines = { ... }
+    frame:HookScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      for i, line in ipairs(lines) do
+        if i == 1 then GameTooltip:AddLine(line) else GameTooltip:AddLine(line, 1, 1, 1, true) end
+      end
+      GameTooltip:Show()
+    end)
+    frame:HookScript("OnLeave", function() GameTooltip:Hide() end)
+  end
+
+  local function backdrop(frame)
+    local bg = frame:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(0.05, 0.05, 0.06, 1)
+  end
+
+  local function button(parent, text, width)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetSize(width, 22)
+    b:SetText(text)
+    return b
+  end
+
+  local function editBox(parent, width, letters)
+    local b = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
+    b:SetSize(width, 20)
+    b:SetAutoFocus(false)
+    b:SetMaxLetters(letters)
+    b:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    return b
+  end
+
+  local function buildBand(inset)
+    local band = CreateFrame("Frame", nil, page)
+    band:SetPoint("BOTTOMLEFT", page, "TOPLEFT", inset.bandX - inset.left, 0)
+    band:SetPoint("BOTTOMRIGHT", page, "TOPRIGHT", 0, 0)
+    band:SetHeight(inset.bandY - inset.top)
+    band:EnableMouse(true)
+    backdrop(band)
+    page.search = editBox(band, 240, 120)
+    page.search:SetPoint("LEFT", 14, 0)
+    page.search:SetScript("OnEnterPressed", function(self)
+      self:ClearFocus()
+      searchWords()
+    end)
+    hint(page.search, "Search", "Type part of a name and press Enter. Every item with it in its name is listed.")
+    page.go = button(band, "Search", 80)
+    page.go:SetPoint("LEFT", page.search, "RIGHT", 8, 0)
+    page.go:SetScript("OnClick", searchWords)
+    page.goList = button(band, "Search the list", 130)
+    page.goList:SetPoint("LEFT", page.go, "RIGHT", 8, 0)
+    page.goList:SetScript("OnClick", searchList)
+    hint(page.goList, "Search the list", "Looks for every line of the list picked at the left, one after another.")
+  end
+
+  local function buildSide()
+    local frame = CreateFrame("Frame", nil, page)
+    frame:SetPoint("TOPLEFT", 6, -8)
+    frame:SetSize(SIDE_WIDTH, SIDE_ROWS * SIDE_HEIGHT)
+    frame:EnableMouseWheel(true)
+    frame:SetScript("OnMouseWheel", function(_, delta)
+      side.offset = side.offset - delta * WHEEL_STEP
+      drawSide()
+    end)
+    page.side = side
+    for i = 1, SIDE_ROWS do
+      local row = CreateFrame("Button", nil, frame)
+      row:SetSize(SIDE_WIDTH, SIDE_HEIGHT)
+      row:SetPoint("TOPLEFT", 0, -(i - 1) * SIDE_HEIGHT)
+      row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+      row:SetHighlightTexture(HIGHLIGHT, "ADD")
+      row.mark = row:CreateTexture(nil, "BACKGROUND")
+      row.mark:SetAllPoints()
+      row.mark:SetColorTexture(1, 0.82, 0, 0.18)
+      row.label = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      row.label:SetWidth(SIDE_WIDTH - 18)
+      row.label:SetJustifyH("LEFT")
+      row.label:SetWordWrap(false)
+      row.entry, row.on = NOTHING, false
+      row:SetScript("OnClick", sideClick)
+      row:Hide()
+      side.rows[i] = row
+    end
+    page.more = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    page.more:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 4, -2)
+    page.more:SetText("More below: turn the mouse wheel.")
+    page.more:Hide()
+    local label = page:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    label:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 4, -18)
+    label:SetText("Add to the picked list")
+    page.add = editBox(page, SIDE_WIDTH - 10, 200)
+    page.add:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 4, -4)
+    page.add:SetScript("OnEnterPressed", function(self)
+      if addLine(self:GetText() or "") then self:SetText("") end
+    end)
+    hint(page.add, "Add to the picked list",
+         "Type words to search names for and press Enter.",
+         "For one exact item, click here and then shift-click the item, or use /tuppence shop with the list's name "
+         .. "and a shift-clicked item.")
+  end
+
+  local function buildTable()
+    page.status = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    page.status:SetPoint("TOPLEFT", TABLE_X, -6)
+    page.status:SetSize(TABLE_WIDTH, 26)       -- two lines at the most
+    page.status:SetJustifyH("LEFT")
+    page.status:SetJustifyV("TOP")
+    page.headers = {}
+    for i, column in ipairs(COLUMNS) do
+      local head = page:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+      head:SetPoint("TOPLEFT", TABLE_X + column.x + 4, -36)
+      head:SetWidth(column.width - 8)
+      head:SetJustifyH(column.align or "LEFT")
+      page.headers[i] = head
+    end
+    local frame = CreateFrame("Frame", nil, page)
+    frame:SetPoint("TOPLEFT", TABLE_X, -52)
+    frame:SetSize(TABLE_WIDTH, ROWS * ROW_HEIGHT)
+    frame:EnableMouseWheel(true)
+    frame:SetScript("OnMouseWheel", function(_, delta)
+      local list = st.view == "results" and results or lots
+      list.offset = list.offset - delta * WHEEL_STEP
+      drawTable()
+    end)
+    page.table, page.rows = frame, {}
+    for i = 1, ROWS do
+      local row = CreateFrame("Button", nil, frame)
+      row:SetSize(TABLE_WIDTH, ROW_HEIGHT)
+      row:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_HEIGHT)
+      row:SetHighlightTexture(HIGHLIGHT, "ADD")
+      if i % 2 == 0 then
+        local stripe = row:CreateTexture(nil, "BACKGROUND")
+        stripe:SetAllPoints()
+        stripe:SetColorTexture(1, 1, 1, 0.04)
+      end
+      row.mark = row:CreateTexture(nil, "BORDER")
+      row.mark:SetAllPoints()
+      row.mark:SetColorTexture(1, 0.82, 0, 0.18)
+      row.cells = {}
+      for n, column in ipairs(COLUMNS) do
+        local cell = row:CreateFontString(nil, "ARTWORK", n == 1 and "GameFontHighlight" or "GameFontHighlightSmall")
+        cell:SetPoint("LEFT", column.x + 4, 0)
+        cell:SetWidth(column.width - 8)
+        cell:SetJustifyH(column.align or "LEFT")
+        cell:SetWordWrap(false)
+        row.cells[n] = cell
+      end
+      row.rec, row.on = NOTHING, false
+      row:SetScript("OnClick", rowClick)
+      -- A result has its item's own tooltip, which carries the three price lines.
+      row:SetScript("OnEnter", function(self)
+        if st.view ~= "results" or self.rec == NOTHING or not self.rec.key then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        pcall(GameTooltip.SetHyperlink, GameTooltip, itemString(self.rec.key))
+      end)
+      row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+      row:Hide()
+      page.rows[i] = row
+    end
+    page.note = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+    page.note:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 4, -12)
+    page.note:SetWidth(TABLE_WIDTH - 330)
+    page.note:SetJustifyH("LEFT")
+    page.buy = button(page, "Buy", 190)
+    page.buy:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -8)
+    page.buy:SetScript("OnClick", buyClick)
+    page.many = editBox(page, 56, 7)
+    page.many:SetPoint("RIGHT", page.buy, "LEFT", -8, 0)
+    page.many:SetScript("OnTextChanged", function()
+      if confirm and st.pending then confirm:Hide() end
+      drawTable()
+    end)
+    page.many:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    page.manyLabel = page:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    page.manyLabel:SetPoint("RIGHT", page.many, "LEFT", -10, 0)
+    page.manyLabel:SetText("How many")
+    page.back = button(page, "Back", 60)
+    page.back:SetPoint("RIGHT", page.buy, "LEFT", -140, 0)
+    page.back:SetScript("OnClick", goBack)
+  end
+
+  local function build(parent)
+    local inset = INSETS[game]
+    if game == "forever" then ROWS, SIDE_ROWS = 17, 21 end
+    page = CreateFrame("Frame", "TuppenceShopping", parent)
+    page:Hide()
+    page:SetPoint("TOPLEFT", parent, "TOPLEFT", inset.left, inset.top)
+    page:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", inset.right, inset.bottom)
+    -- Over everything of the game's inside its window, whatever level that is on.
+    page:SetFrameLevel((num(parent:GetFrameLevel()) or 1) + 100)
+    page:EnableMouse(true)
+    backdrop(page)
+    buildBand(inset)
+    buildSide()
+    buildTable()
+    dbg("shopping: the page is on a window %s wide and %s high, %d and %d in from its top left.",
+        tostring(num(parent:GetWidth()) or "?"), tostring(num(parent:GetHeight()) or "?"), inset.left, -inset.top)
+    -- A shift-clicked item goes onto the picked list while the box under it
+    -- has the cursor, and its name into the search box while that has it
+    -- (the game hands links to the chat box otherwise).
+    local hooks, why = pcall(hooksecurefunc, "ChatEdit_InsertLink", function(link)
+      if not page:IsShown() or not itemOf(link) then return end
+      if page.add:HasFocus() == true then
+        addLine(link)
+      elseif page.search:HasFocus() == true then
+        local name = str(link:match("%[(.-)%]"))
+        if name then page.search:SetText(name) end
+      end
+    end)
+    if not hooks then dbg("shopping: shift-clicked items can't be caught here: %s", tostring(why)) end
+  end
+
+  -- The tab ----------------------------------------------------------------
+  -- The game's own tabs on its auction window, in order.
+  local function gameTabs(parent)
+    local tabs = {}
+    if game == "forever" then
+      for _, t in ipairs(type(parent.Tabs) == "table" and parent.Tabs or NOTHING) do tabs[#tabs + 1] = t end
+    else
+      while type(_G["AuctionFrameTab" .. (#tabs + 1)]) == "table" do tabs[#tabs + 1] = _G["AuctionFrameTab" .. (#tabs + 1)] end
+    end
+    return tabs
+  end
+
+  -- The tab of the page the game is on: the one it says, or the one that
+  -- can't be clicked (a picked tab is switched off).
+  local function pickedTab(parent)
+    local tabs = gameTabs(parent)
+    local asked, i = pcall(PanelTemplates_GetSelectedTab, parent)
+    if asked and num(i) and tabs[i] then return tabs[i] end
+    for _, t in ipairs(tabs) do
+      if t ~= tab and t:IsEnabled() == false then return t end
+    end
+  end
+
+  function shut()
+    if not page or not page:IsShown() then return end
+    if TuppenceMenu then TuppenceMenu:Hide() end
+    letGo()
+    if st.busy == "search" then stopScan() end
+    page:Hide()
+    if tabbed then
+      pcall(PanelTemplates_DeselectTab, tab)
+      local at = pickedTab(page:GetParent())
+      if at then pcall(PanelTemplates_SelectTab, at) end
+    end
+  end
+
+  local function open()
+    local parent = auctionWindow()
+    if type(parent) ~= "table" then
+      say("the game's auction window isn't there to put the shopping page on.")
+      return
+    end
+    if not page then build(parent) end
+    -- Any tab of the game's shuts the page, the one it is on included.
+    for _, t in ipairs(gameTabs(parent)) do
+      if t ~= tab and not hooked[t] then
+        hooked[t] = true
+        pcall(t.HookScript, t, "OnClick", shut)
+      end
+    end
+    if tabbed then
+      local at = pickedTab(parent)
+      if at then pcall(PanelTemplates_DeselectTab, at) end
+      pcall(PanelTemplates_SelectTab, tab)
+    end
+    if st.fresh then st.fresh, st.status = false, START end
+    setStatus(st.status)
+    page:Show()
+    draw()
+  end
+
+  function Shop.toggle()
+    if not atAuctionHouse() then
+      say("open an auction house first.")
+    elseif page and page:IsShown() then
+      shut()
+    else
+      open()
+    end
+  end
+
+  -- Our button on the auction window, made the first time the window is there.
+  function Shop.ensureTab()
+    if tab then return end
+    local parent = auctionWindow()
+    if type(parent) ~= "table" then return end
+    local tabs = gameTabs(parent)
+    local last = tabs[#tabs]
+    for _, template in ipairs(last and TEMPLATES[game] or NOTHING) do
+      local made, b = pcall(CreateFrame, "Button", "TuppenceShoppingTab", parent, template)
+      if made and type(b) == "table" then
+        tab, tabbed = b, true
+        dbg("shopping: the tab is made from %s and put after the game's %d.", template, #tabs)
+        break
+      end
+      dbg("no tab from %s: %s", template, tostring(b))
+    end
+    if tabbed then
+      tab:SetText("Shopping")
+      tab:ClearAllPoints()
+      if game == "forever" then
+        tab:SetPoint("LEFT", last, "RIGHT", -15, 0)
+      else
+        tab:SetPoint("TOPLEFT", last, "TOPRIGHT", -8, 0)
+      end
+      pcall(PanelTemplates_TabResize, tab, 0)
+      pcall(PanelTemplates_DeselectTab, tab)
+      tab:SetScript("OnClick", open)
+    else
+      local made, b = pcall(CreateFrame, "Button", "TuppenceShoppingTab", parent, "UIPanelButtonTemplate")
+      if not made or type(b) ~= "table" then
+        dbg("couldn't make the Shopping button: %s. /tuppence shop still works.", tostring(b))
+        return
+      end
+      tab = b
+      tab:SetSize(90, 22)
+      tab:SetText("Shopping")
+      if quickButton or scanButton then
+        tab:SetPoint("RIGHT", quickButton or scanButton, "LEFT", -4, 0)
+      else
+        tab:SetPoint("BOTTOMRIGHT", parent, "TOPRIGHT", -4, 2)
+      end
+      tab:SetScript("OnClick", Shop.toggle)
+    end
+    hint(tab, "Tuppence", "Shopping lists: search this auction house for what is on one, see each item's lots "
+                          .. "beside the other houses' prices, and buy.")
+  end
+
+  -- The auction window has closed: the page with it, and what it showed.
+  function Shop.closed()
+    shut()
+    st.view, st.busy, st.pending, st.reading, st.quoting, st.fresh = "results", nil, nil, nil, nil, true
+    results.rows, results.offset, results.note, results.status = {}, 0, "", nil
+    lots.rows, lots.offset, lots.note, lots.chosen, lots.status = {}, 0, "", nil, nil
+  end
+end
+
+---------------------------------------------------------------------------
 -- Settings page (Options > AddOns > Tuppence)
 ---------------------------------------------------------------------------
 local function buildPanel()
@@ -3155,6 +4669,8 @@ local HELP = {
   "/tuppence scan watch, fav, a group's name or a category  -  a quick scan: only those prices are read, and the "
     .. "rest keep what they had (the Quick scan button has them in a menu)",
   "/tuppence stop  -  stop a scan; nothing is saved",
+  "/tuppence shop  -  open or close the shopping page on the auction window (its Shopping tab does the same)",
+  "/tuppence shop Name [item]  -  make a shopping list, or put a shift-clicked item on it or take it off",
   "/tuppence market horde, alliance, shared or auto  -  say which auction house this place is, if Tuppence has it wrong",
   "/tuppence status  -  what has been scanned on this realm, and when",
   "/tuppence old 3  -  how many days before a price turns grey",
@@ -3226,6 +4742,41 @@ local function groupCommand(text)
     say(on and "%s is in %s now." or "%s is no longer in %s.", Lists.nameOf(key), g.name)
   end
   refreshWindow()
+end
+
+-- /tuppence shop Name [item]: a shopping list is made, told about, or given
+-- an item (or has it taken off).
+local function shopCommand(text)
+  local name, item = text, nil
+  local at = text:find("|c", 1, true) or text:find("|H", 1, true) or text:find("item:", 1, true)
+  if at then name, item = text:sub(1, at - 1), text:sub(at) end
+  name = strtrim(name)
+  if name == "" then
+    say("give the shopping list a name: /tuppence shop Tailoring, and a shift-clicked item to put on it.")
+    return
+  end
+  local list = Shop.list(name)
+  if not list then
+    local why
+    list, why = Shop.newList(name)
+    if not list then say("%s", why) return end
+    if not item then say("made the shopping list %s.", list.name) end
+  elseif not item then
+    say("%s has %s.", list.name, #list.lines == 0 and "no lines" or plural(#list.lines, "line", "lines"))
+  end
+  if item then
+    local key = itemGiven(item)
+    if not key then say("that isn't an item: shift-click one after the list's name.") return end
+    local on = Shop.has(list, { i = key })
+    if on then
+      tremove(list.lines, on)
+      say("%s is no longer on %s.", Lists.nameOf(key), list.name)
+    else
+      local added, why = Shop.add(list, { i = key })
+      if added then say("%s is on %s now.", Lists.nameOf(key), list.name) else say("%s", why) end
+    end
+  end
+  Shop.refresh()
 end
 
 local function filterCommand(text)
@@ -3495,6 +5046,8 @@ SlashCmdList.TUPPENCE = function(msg)
     end
   elseif word == "stop" then
     if not stopScan() then say("no scan is running.") end
+  elseif word == "shop" then
+    if raw == "" then Shop.toggle() else shopCommand(raw) end
   elseif word == "market" then
     setMarket(rest)
   elseif word == "status" then
@@ -3550,7 +5103,8 @@ for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "AUCTION_HOUSE_SHOW", "AUCT
                      "GET_ITEM_INFO_RECEIVED", "MAIL_INBOX_UPDATE" }) do
   pcall(events.RegisterEvent, events, e)   -- each game knows only some of these
 end
-events:SetScript("OnEvent", function(self, event, arg1)
+for _, e in ipairs(Shop.EVENTS) do pcall(events.RegisterEvent, events, e) end   -- Forever's, for the shopping page
+events:SetScript("OnEvent", function(self, event, arg1, arg2)
   if event == "ADDON_LOADED" then
     if arg1 ~= ADDON then return end
     TuppenceDB = type(TuppenceDB) == "table" and TuppenceDB or {}
@@ -3590,10 +5144,15 @@ events:SetScript("OnEvent", function(self, event, arg1)
     shownByEvent = true
     ensureButton()
     updateButton()
+    local made, err = pcall(Shop.ensureTab)     -- an extra: /tuppence shop works without it
+    if not made then dbg("no Shopping tab: %s", tostring(err)) end
     if debugging then tellWhere() end
   elseif event == "AUCTION_HOUSE_CLOSED" then
     shownByEvent = false
     stopScan("the auction window closed")
+    Shop.closed()
+  elseif Shop.EVENTS[event] then
+    Shop.event(event, arg1, arg2)
   elseif event == "AUCTION_ITEM_LIST_UPDATE" then
     onListUpdate()
   elseif event == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then

@@ -349,6 +349,92 @@ bar that shows an item got no prices.
 - With debug on, a macro's tooltip that gave no item says what it held:
   "a macro's tooltip with no item (kind 1, number 6074)".
 
+## The shopping page (0.6.0)
+
+The player asked for "a shopping-list AH page" like another auction
+addon's, said "Search and buy" when asked what they do on it, was shown a
+sketch and said "Yes, build it" (12 Dec 2026). Agreed: a page over the
+auction window opened from a tab after the game's own, named lists whose
+lines are words or one exact item, favourites, the watch list and groups
+as ready-made lists, results beside the other houses' saved prices, a
+click for an item's lots, and Buy with one question per purchase. My
+calls, told beforehand: buyout only, no limits on a line (level, price,
+category), searches save prices as a quick scan does, and Tuppence's own
+layout and wording. Nothing of the other addon was read.
+
+- The page (`TuppenceShopping`) is a child of the auction window, 100
+  frame levels up, with an opaque background, so nothing of Blizzard's
+  window is moved or hidden. A second small frame beside the portrait
+  holds the search box. Where both sit (`INSETS`) is a guess for each
+  game. Forever's taller window gets 17 rows and 21 at the left; Classic
+  Era's 12 and 14.
+- The tab (`TuppenceShoppingTab`) is made from the game's tab template
+  under `pcall`: `CharacterFrameTabButtonTemplate` on Classic Era (what
+  `AuctionTabTemplate` inherits), `AuctionHouseFrameTabTemplate` then
+  `PanelTabButtonTemplate` on Forever (the first wasn't in the fetched
+  source; it is taken to be the base of
+  `AuctionHouseFrameDisplayModeTabTemplate`). It goes after the last of
+  `AuctionFrameTab1..N` or `AuctionHouseFrame.Tabs`, so another addon's
+  tab made later may sit on it. The window's own tab count is not
+  touched. With no template the button is a plain one left of Quick scan.
+- Opening the page draws the game's picked tab as not picked
+  (`PanelTemplates_DeselectTab`) and ours as picked. A click on any of
+  the game's tabs shuts the page (`HookScript` on each) and picks that
+  tab again by hand, because Forever's `SetDisplayMode` does nothing for
+  the mode it is already in.
+- A search is a quick scan with `opts.quiet`: `startScan({ { k = "shop",
+  label, lines } }, opts)`. `opts` also carries `progress`, `done`,
+  `stopped`, `lots` (keep every lot read, with its page and whether it
+  is the player's) and `peek` (read one page only and save nothing). A
+  quiet scan says nothing in chat but a changed watched price; the page's
+  status line has the rest. `startScan` returns `false` and a reason
+  instead of talking when it is quiet.
+- Results are the items the search was sent for, the items a words line
+  found (`scan.byWords`), and a line for each words search that found
+  nothing. A words line is a search for part of a name in both games.
+- Lots on Classic Era are a quiet quick scan of that one item with
+  `opts.lots`, so reading them saves its price. Lots on Forever come from
+  `C_AuctionHouse.SendSearchQuery(itemKey, sorts, false)` (sorts: buyout
+  then bid, as Blizzard's buy page) and `ITEM_SEARCH_RESULTS_UPDATED`, or
+  for goods `SendSearchQuery` and `COMMODITY_SEARCH_RESULTS_UPDATED`;
+  more are asked for with `RequestMoreItemSearchResults` /
+  `RequestMoreCommoditySearchResults` until the game says it has all.
+  **Forever's lots save nothing to the price data**: only the result's
+  line on the page is brought up to date (`freshen`). The item key is the
+  one the browse result gave (`scan.keys`), so its item level is the
+  house's own.
+- Buying on Classic Era: `PlaceAuctionBid("list", index, buyout)`, where
+  the index must be in the page of results the game holds now. `held`
+  looks there for a lot of the same item, size and buyout that isn't the
+  player's. If it isn't there, a `peek` scan fetches the page the lot was
+  read on and looks again; not found means "That lot has gone." and the
+  lots are read again. It is looked for once more when Buy is pressed on
+  the question. The game gives no answer to a bid, so chat says "buyout
+  sent" and the lots are read again.
+- Buying on Forever: an item is `PlaceBid(auctionID, buyout)` and waits
+  for `AUCTION_HOUSE_PURCHASE_COMPLETED` (with that auction's number) or
+  `AUCTION_HOUSE_SHOW_ERROR`. Goods are `StartCommoditiesPurchase(item,
+  n)`, then the house's `COMMODITY_PRICE_UPDATED(unit, total)` fills the
+  question, and Buy there is `ConfirmCommoditiesPurchase(item, n)`,
+  answered by `COMMODITY_PURCHASE_SUCCEEDED` or `_FAILED`. No, Escape,
+  another line or leaving the lots calls `CancelCommoditiesPurchase`. Ten
+  seconds without an answer ends the wait.
+- Every purchase is sent from a click on Tuppence's own button
+  (`TuppenceBuy`'s Buy), never from a timer or an event. The tests' fake
+  game refuses a purchase outside a click.
+- A lot is left out when it is the player's (`owner` on Classic Era,
+  `containsOwnerItem` or `containsAccountItem` on Forever) or has no
+  buyout; the note under the lots says how many.
+- A shift-clicked item goes onto the picked list while the box under it
+  has the cursor, and its name into the search box while that has it,
+  through `hooksecurefunc("ChatEdit_InsertLink", ...)` under `pcall`. If
+  the game has no such function the page still opens and debug says so.
+- `Shop.EVENTS` (Forever's ten) are registered on the main event frame
+  under `pcall`; `Shop.event` ignores them unless the page asked.
+- The block is one `do ... end` after the price window's; `Shop` is the
+  only name outside it (`showMenu` and `askName` were lifted out of the
+  price window's block for it).
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
@@ -372,6 +458,20 @@ bar that shows an item got no prices.
 `/tuppence debug` prints the auctioneer, its faction, the map number, the
 zone and what Tuppence made of them when an auction window opens.
 
+- Nothing of 0.6.0, the shopping page. `/tuppence debug` says which tab
+  template was used, the auction window's size and where the page was
+  put, and every call sent and event heard. To learn: where the page and
+  the search box sit in each game and whether they cover what they
+  should; whether the Shopping tab lands on another addon's tab; whether
+  each game takes a purchase from an addon's button (`PlaceAuctionBid`,
+  `PlaceBid`, `ConfirmCommoditiesPurchase`) or blocks it; whether
+  `PanelTemplates_SelectTab` on Blizzard's tabs upsets the window;
+  whether Forever's `SendSearchQuery` wants the browse result's item key
+  as is; whether `ITEM_SEARCH_RESULTS_UPDATED` comes for an item with no
+  lots; whether `ChatEdit_InsertLink` exists on Forever; and whether a
+  shift-click with the cursor in one of the page's boxes also writes
+  into chat. If a game refuses purchases, the plan told to the player is
+  to open the game's own buy page for the item instead.
 - Nothing of 0.5.1: that a macro's tooltip data has those two fields in
   each game, and whether Classic Era's `OnTooltipSetItem` already ran for
   such a macro (then the fix matters on Forever only).
@@ -445,7 +545,10 @@ programs". Since 0.5.0 it can have `w` and `wq`, a realm can have
 
 For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 `true`), `groups` (a list of `{ name, items }`), `sets` (a list of
-`{ name, filters }`) and `window.filters`. Loading 0.1's data turns its
+`{ name, filters }`), `window.filters` and, since 0.6.0, `shop`: a list
+of `{ name, lines }` where a line is `{ w = "words" }` or `{ i = item }`
+(60 lines at most; `Shop.clean` mends an odd shape on load). The export
+doesn't write `shop` yet. Loading 0.1's data turns its
 `window.both` tick box into the "two houses or more" filter.
 
 ## Tests
@@ -455,8 +558,18 @@ each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
 were all caught, 105 of 0.2.0's, 29 of the minimap button's, 18 of
 0.3.1's, 42 of 0.3.3's and 108 of the quick scan's, with 17 more of the
 whole scan as 0.4.0 rewrote it, 102 of 0.5.0's (with 35 of its part
-of the export script) and 21 of the macro tooltip's (`hoverMacro`). The mock has an inbox: `mail(letters)` opens the
+of the export script), 21 of the macro tooltip's (`hoverMacro`) and 54 of
+the shopping page's (42 scenarios). The mock has an inbox: `mail(letters)` opens the
 mailbox with them, made by `soldMail`, `wonMail` and `backMail`. The fake houses answer a search by name
 (`lotMatches`: part of a name, or all of it) and by category. The mock
 counts sorts (`sorts`, `itemSorts`) and `many(n)` seeds a long list. The mock's `plain()` reads each coin picture back as its letter,
 so the scenarios still say "4s 20c".
+
+For the shopping page the mock has the buying calls of both games (a
+purchase outside a widget's `Click` fails the scenario), the auction
+window's tabs with `PanelTemplates_*`, edit boxes that know whether they
+have the cursor, and `hooksecurefunc` with a `ChatEdit_InsertLink` (taken
+away by `forever()`, to check the page does without it). `shopFor(words)`
+searches from the page, `lotsOf(name)` clicks a result and waits, and
+`shopRows()`, `shopSide()`, `shopStatus()`, `shopNote()`, `buyText()` and
+`asking()` read the page back.
