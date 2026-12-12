@@ -187,6 +187,49 @@ were my calls.
   item level, which Tuppence doesn't save, and whether a key with level 0
   matches isn't known. It is the thing to try if lists are slow there.
 
+## The export for other programs
+
+The player wants a web viewer with prices over time, built somewhere else
+("lets make a schema of exported data and ill make a different app
+elseware to use it", then "also allow for exporting of favorites,
+watchlists, custom queries, and custom item categories", 12 Dec 2026). The
+addon is unchanged: a script reads the game's saved file.
+
+- `mods/classic/tools/tuppence_export.py` writes JSON described by
+  `mods/classic/data/tuppence_export.schema.json` (format `tuppence-export`,
+  version 1). With no arguments it reads every account's `Tuppence.lua`
+  under the two game folders and writes
+  `mods/classic/dist/tuppence-export-<era|forever>.json` (`dist/` isn't in
+  git). A second account of one game is `-2`: the account's name is never
+  written or printed.
+- "Custom queries" are the saved sets of filters (`sets`), exported as
+  `queries`, with the filters in use as `filtersInUse`. "Custom item
+  categories" are the groups. A filter is written in full words
+  (`category`, `number`, `spreadPercent`...), not the addon's short ones,
+  and the schema says how a set of filters picks items so another program
+  can apply them. `filter_of` follows the addon's `clean`: change one,
+  change the other.
+- The game's own categories are not in the export: the addon asks the game
+  for an item's class and doesn't save it. A category filter carries the
+  game's class and sub-class numbers.
+- One export has one price for an item and a house. A history comes from
+  taking exports over time; `(game, realm, house, id, suffix, at)` names a
+  reading, so the same one twice adds nothing. Two scans between two
+  `/reload`s leave only the second.
+- An item missing from a house was not on sale at that house's
+  `scannedAt`. One a quick scan looked for and didn't find leaves nothing
+  behind: the addon drops its price and keeps no "gone at" time.
+- A new field can be added without a new version (readers are told to
+  ignore what they don't know). Taking one away, or changing what one
+  means, is version 2.
+- Run on the player's own Forever file (12 Dec 2026): 62,860 prices,
+  38,853 items, 8.9 MB, under a second, and it passed the schema in the
+  `jsonschema` package's 2020-12 validator. The tests check with a small
+  validator of their own, so they need nothing but `lupa`. 49 of 50
+  deliberate breakages of the script were caught; the 50th (dropping the
+  float-to-whole-number step) changes nothing, because `lupa` already
+  gives whole numbers.
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan

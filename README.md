@@ -145,6 +145,23 @@ game's version and nothing about the player.
 - Until the Worker's address is in `site/config.js`, the page hands the player
   blocks to paste into the issue form instead. That way stays as the fallback.
 
+## Tuppence: prices for other programs
+
+Tuppence keeps only the latest price of each item. A program outside the game
+that wants more (a history, a web page) can read an export:
+
+```
+python mods/classic/tools/tuppence_export.py                           # every saved file in the game folders, to mods/classic/dist/
+python mods/classic/tools/tuppence_export.py Tuppence.lua -o out.json  # one saved file
+python mods/classic/tools/tuppence_export.py --lists-only              # favourites, watch list, groups and saved filters, no prices
+```
+
+It reads the game's saved file (`WTF/Account/<account>/SavedVariables/Tuppence.lua`,
+written at a `/reload` or a logout) and writes one JSON file per game, described by
+[`mods/classic/data/tuppence_export.schema.json`](mods/classic/data/tuppence_export.schema.json):
+every price with the time it was read, and the player's favourites, watch
+list, groups and saved filters. No account or character name goes into it.
+
 ## Releasing
 
 1. Bump `## Version:` in the addon's `.toc`.

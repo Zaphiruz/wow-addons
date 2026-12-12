@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Zaphiruz/wow-addons/main/mods/classic/data/tuppence_export.schema.json",
+  "title": "Tuppence export",
+  "description": "What Tuppence, the World of Warcraft auction house addon, knows on one account: the latest price of every item at each auction house with the time it was read, and the player's favourites, watch list, groups and saved filters. Written by mods/classic/tools/tuppence_export.py from the game's saved file. All times are Unix seconds, UTC. All money is copper, a whole number (100 copper = 1 silver, 10000 = 1 gold). A reader should ignore fields it doesn't know: fields may be added without a new version. The version changes when a field is removed or its meaning changes.",
+  "type": "object",
+  "required": ["format", "version", "exportedAt", "savedAt", "dataVersion", "realms", "favourites", "watch", "groups", "queries", "filtersInUse"],
+  "properties": {
+    "format": { "const": "tuppence-export" },
+    "version": { "const": 1 },
+    "exportedAt": { "$ref": "#/$defs/time", "description": "When this file was written." },
+    "savedAt": {
+      "description": "When the game last wrote the saved file this was made from (at a /reload or a logout), or null when that isn't known. Nothing in the export is newer than this.",
+      "oneOf": [{ "$ref": "#/$defs/time" }, { "type": "null" }]
+    },
+    "dataVersion": {
+      "type": ["integer", "null"],
+      "description": "The addon's own number for the shape of its saved data (2 since Tuppence 0.2.0)."
+    },
+    "realms": {
+      "type": "array",
+      "description": "One entry for each game and realm that has prices. Empty in an export of the lists alone.",
+      "items": { "$ref": "#/$defs/realm" }
+    },
+    "favourites": {
+      "type": "array",
+      "description": "The player's favourite items. For the whole account, not one realm.",
+      "items": { "$ref": "#/$defs/listItem" }
+    },
+    "watch": {
+      "type": "array",
+      "description": "The player's watch list: the items whose price changes the addon reports after a scan. For the whole account.",
+      "items": { "$ref": "#/$defs/listItem" }
+    },
+    "groups": {
+      "type": "array",
+      "description": "The player's own item categories (the addon calls them groups), in the order they were made. For the whole account.",
+      "items": {
+        "type": "object",
+        "required": ["name", "items"],
+        "properties": {
+          "name": { "type": "string", "description": "The group's name, as the player typed it. No two groups have the same name, whatever the case of the letters." },
+          "items": { "type": "array", "items": { "$ref": "#/$defs/listItem" } }
+        }
+      }
+    },
+    "queries": {
+      "type": "array",
+      "description": "The player's saved sets of filters, in the order they were saved.",
+      "items": {
+        "type": "object",
+        "required": ["name", "filters"],
+        "properties": {
+          "name": { "type": "string" },
+          "filters": { "$ref": "#/$defs/filters" }
+        }
+      }
+    },
+    "filtersInUse": {
+      "$ref": "#/$defs/filters",
+      "description": "The filters on the addon's price window when the game saved."
+    }
+  },
+  "$defs": {
+    "time": { "type": "integer", "minimum": 0, "description": "Unix seconds, UTC." },
+    "house": {
+      "enum": ["H", "A", "S"],
+      "description": "An auction house's market: H is the Horde's, A the Alliance's, S the goblin one both sides share."
+    },
+    "realm": {
+      "type": "object",
+      "required": ["game", "realm", "houses", "items", "prices"],
+      "properties": {
+        "game": { "enum": ["era", "forever"], "description": "Classic Era, or World of Warcraft: Forever." },
+        "realm": { "type": "string", "description": "The realm's name. Forever gives addons none, so it is an empty string there." },
+        "houses": {
+          "type": "array",
+          "description": "The houses that have been read on this realm. A house that was never read has no entry.",
+          "items": {
+            "type": "object",
+            "required": ["house", "scannedAt", "quickAt", "lots", "items"],
+            "properties": {
+              "house": { "$ref": "#/$defs/house" },
+              "scannedAt": {
+                "description": "When the whole house was last read, or null if it has only had quick scans. An item with no price row for this house was not on sale with a buyout at that time.",
+                "oneOf": [{ "$ref": "#/$defs/time" }, { "type": "null" }]
+              },
+              "quickAt": {
+                "description": "When a quick scan (some items only) last ran here since the whole scan, or null.",
+                "oneOf": [{ "$ref": "#/$defs/time" }, { "type": "null" }]
+              },
+              "lots": { "type": "integer", "minimum": 0, "description": "How much the last whole scan saw on sale: auctions on Classic Era, single items on Forever." },
+              "items": { "type": "integer", "minimum": 0, "description": "How many price rows this house has." }
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "description": "Every item that has a price row on this realm, once each.",
+          "items": {
+            "type": "object",
+            "required": ["id", "suffix", "name", "quality"],
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "suffix": { "$ref": "#/$defs/suffix" },
+              "name": { "type": ["string", "null"], "description": "The item's name in the player's language, with its suffix, or null if the game hadn't given it." },
+              "quality": { "type": ["integer", "null"], "minimum": 0, "description": "0 poor, 1 common, 2 uncommon, 3 rare, 4 epic, 5 legendary. Null with a null name." }
+            }
+          }
+        },
+        "prices": {
+          "type": "array",
+          "description": "The latest price of each item at each house. One row for an item and a house; (game, realm, house, id, suffix, at) names one reading, so a history can take the same export twice and add nothing.",
+          "items": {
+            "type": "object",
+            "required": ["id", "suffix", "house", "price", "quantity", "at", "from"],
+            "properties": {
+              "id": { "$ref": "#/$defs/itemId" },
+              "suffix": { "$ref": "#/$defs/suffix" },
+              "house": { "$ref": "#/$defs/house" },
+              "price": { "type": "integer", "minimum": 1, "description": "The lowest buyout for one of the item, in copper. A stack of 20 for 4 gold is 2000." },
+              "quantity": { "type": ["integer", "null"], "minimum": 0, "description": "How many were on sale, or null for a price read before the addon counted them." },
+              "at": { "$ref": "#/$defs/time", "description": "When this price was read: the quick scan that read it, or else the house's whole scan." },
+              "from": { "enum": ["scan", "quick"], "description": "scan: the whole house was read. quick: a quick scan read this item since." }
+            }
+          }
+        }
+      }
+    },
+    "itemId": { "type": "integer", "minimum": 1, "description": "The game's number for the item." },
+    "suffix": { "type": "integer", "description": "The number of the item's random suffix (\"of the Bear\"), or 0 for none. Each suffix of an item has its own price." },
+    "listItem": {
+      "type": "object",
+      "required": ["id", "suffix", "name"],
+      "properties": {
+        "id": { "$ref": "#/$defs/itemId" },
+        "suffix": { "$ref": "#/$defs/suffix" },
+        "name": { "type": ["string", "null"], "description": "The item's name if any realm in the saved file has it, or null." }
+      }
+    },
+    "filters": {
+      "type": "array",
+      "description": "A set of filters picks the items that pass them all, with one exception: among the category filters that aren't turned round, one is enough, and the same goes for the list filters and for the quality filters with op \"=\". A filter with not = true is turned round: it holds for the items the plain filter leaves out, and always has to hold.",
+      "items": { "$ref": "#/$defs/filter" }
+    },
+    "filter": {
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "The item is in one of the game's own categories.",
+          "required": ["kind", "classId", "subClassId", "not"],
+          "properties": {
+            "kind": { "const": "category" },
+            "classId": { "type": "integer", "description": "The game's item class number (7 is Trade Goods)." },
+            "subClassId": { "type": ["integer", "null"], "description": "The game's sub-class number within that class, or null for the whole class." },
+            "not": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "description": "The item is on one of the player's lists.",
+          "required": ["kind", "list", "group", "not"],
+          "properties": {
+            "kind": { "const": "list" },
+            "list": { "enum": ["favourites", "watch", "group"] },
+            "group": { "type": ["string", "null"], "description": "The group's name when list is \"group\" (match it whatever the case of the letters), otherwise null." },
+            "not": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "description": "The item has a price at that house.",
+          "required": ["kind", "house", "not"],
+          "properties": {
+            "kind": { "const": "house" },
+            "house": { "$ref": "#/$defs/house" },
+            "not": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "description": "The item's name has this text in it.",
+          "required": ["kind", "text", "not"],
+          "properties": {
+            "kind": { "const": "name" },
+            "text": { "type": "string", "description": "In lower case; compare it with the name in lower case." },
+            "not": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object",
+          "description": "A number about the item compares as asked.",
+          "required": ["kind", "field", "op", "value", "to", "at", "not"],
+          "properties": {
+            "kind": { "const": "number" },
+            "field": {
+              "enum": ["quantity", "price", "spread", "spreadPercent", "houses", "quality"],
+              "description": "quantity: how many are on sale. price: copper for one. spread: the dearest house's price minus the cheapest's, in copper; an item priced at one house has none and fails. spreadPercent: the spread as a percentage of the cheapest price, rounded to a whole number. houses: at how many houses the item has a price, 1 to 3. quality: 0 poor to 5 legendary."
+            },
+            "op": { "enum": ["<", "<=", ">", ">=", "=", "range"], "description": "range holds from value to to, both included. An item that has no such number (no quantity counted, no spread, no quality known) fails the plain filter." },
+            "value": { "type": "number" },
+            "to": { "type": ["number", "null"], "description": "The upper end when op is \"range\", otherwise null." },
+            "at": {
+              "enum": ["any", "H", "A", "S", "sum", null],
+              "description": "For quantity and price, where: any (it holds at one house or more; a range must hold whole at one house), one house, or sum (quantity only: the houses added up). Null for the other fields."
+            },
+            "not": { "type": "boolean" }
+          }
+        }
+      ]
+    }
+  }
+}
