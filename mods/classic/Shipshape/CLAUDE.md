@@ -32,3 +32,12 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
   tooltip in the talent window gets the list too, is not yet seen in game.
   What the list says came from the other addon's public notes ("lists that
   spell's ranks in the tooltip"), not its code.
+- A macro on a bar has a tooltip of its own kind, `Enum.TooltipDataType.Macro`
+  (25, in both games' documentation), so the call for spells doesn't run for
+  it: a player's friend saw no ranks on a "#showtooltip Wrath" macro
+  (0.10.0, 12 Dec 2026). What the macro shows is in the data's first line:
+  `data.lines[1].tooltipType` (0 an item, 1 a spell) and `tooltipID`. Those
+  two names are not in Blizzard's documentation; they are how other public
+  addons read it (ElvUI, NDui, ShestakUI and its Classic version). 0.10.1
+  reads them that way, not yet seen in game. `/shipshape debug` says "spell
+  N in a macro" or "a macro's tooltip shows no spell (kind, number)".

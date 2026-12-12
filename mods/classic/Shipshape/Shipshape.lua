@@ -756,8 +756,9 @@ do
     return #steps
   end
 
-  -- The game's tooltip of a spell, in the spellbook or on a bar.
-  local function onSpellTip(tip, id)
+  -- The game's tooltip of a spell, in the spellbook or on a bar. `from` is
+  -- " in a macro" for a macro that shows the spell, for debug.
+  local function onSpellTip(tip, id, from)
     if isSecret(id) or type(id) ~= "number" or type(tip) ~= "table" then return end
     if tip.IsForbidden and tip:IsForbidden() then return end
     if not db or not tip.AddLine then return end
@@ -771,10 +772,31 @@ do
         said = W.trainTip(tip, id)
       end
     end
-    if debugging and id ~= lastSaid then
-      lastSaid = id
-      dbg("spell %d: %s", id, said or (not db.trainTip and "the list of ranks is switched off")
+    from = from or ""
+    if debugging and id .. from ~= lastSaid then
+      lastSaid = id .. from
+      dbg("spell %d%s: %s", id, from, said or (not db.trainTip and "the list of ranks is switched off")
         or (ladderFor(id) and "nothing more to buy") or "not on your trainer's list")
+    end
+  end
+
+  -- The game's tooltip of a macro on a bar. It is a kind of its own, so the
+  -- call for spells doesn't run for it: what the macro shows is in the first
+  -- line of the tooltip's data, as a kind (an item or a spell) and a number.
+  local function onMacroTip(tip, data)
+    local lines = not isSecret(data) and type(data) == "table" and data.lines
+    local line = not isSecret(lines) and type(lines) == "table" and lines[1]
+    local kind, id
+    if not isSecret(line) and type(line) == "table" then kind, id = line.tooltipType, line.tooltipID end
+    if not isSecret(kind) and not isSecret(id) and kind == Enum.TooltipDataType.Spell and type(id) == "number" then
+      return onSpellTip(tip, id, " in a macro")
+    end
+    if not debugging then return end
+    local function word(v) return isSecret(v) and "hidden" or v == nil and "none" or tostring(v) end
+    local found = format("kind %s, number %s", word(kind), word(id))
+    if found ~= lastSaid then
+      lastSaid = found
+      dbg("a macro's tooltip shows no spell (%s)", found)
     end
   end
 
@@ -782,23 +804,30 @@ do
   -- TooltipDataHandler.lua is the same file in each); the script hook is
   -- for a client that doesn't have it.
   local hooked = false
+  local macros = "this game gave no way to add to them"
   if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType
     and Enum.TooltipDataType.Spell then
     hooked = pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Spell, function(tip, data)
       if type(data) == "table" then onSpellTip(tip, data.id) end
     end)
+    if hooked and Enum.TooltipDataType.Macro
+      and pcall(TooltipDataProcessor.AddTooltipPostCall, Enum.TooltipDataType.Macro, onMacroTip) then
+      macros = "hooked"
+    end
   end
   if not hooked and GameTooltip and GameTooltip.HookScript and GameTooltip.GetSpell then
+    -- This script runs for a macro that shows a spell as well.
     hooked = pcall(GameTooltip.HookScript, GameTooltip, "OnTooltipSetSpell", function(tip)
       local _, id = tip:GetSpell()
       onSpellTip(tip, id)
     end)
+    if hooked then macros = "the same hook" end
   end
 
   -- For /shipshape debug.
   function W.trainState()
-    return format("Trainer's list: %d spells for your class (%s). Spell tooltips: %s.", #read(),
-      onForever and "Forever" or "Classic Era", hooked and "hooked" or "this game gave no way to add to them")
+    return format("Trainer's list: %d spells for your class (%s). Spell tooltips: %s. Macro tooltips: %s.", #read(),
+      onForever and "Forever" or "Classic Era", hooked and "hooked" or "this game gave no way to add to them", macros)
   end
 
   on("PLAYER_LEVEL_UP", function(newLevel)

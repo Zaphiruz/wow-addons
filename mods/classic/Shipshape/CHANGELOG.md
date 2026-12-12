@@ -1,5 +1,10 @@
 # Shipshape changelog
 
+## 0.10.1 (2026-12-12)
+
+- A macro that shows a spell, such as "#showtooltip Wrath" with "/cast Wrath", now lists the spell's ranks in its tooltip, the same as the spell itself. Before, only the spell's own button and the spellbook did.
+- /shipshape debug says whether the game let Shipshape add to macros' tooltips, and what it found in one when you point at it.
+
 ## 0.10.0 (2026-12-06)
 
 - A spell's tooltip, in the spellbook and on your bars, now lists every rank of the spell with the level it is learned at. The ranks you have say "learned" in green, the one you can buy says "at your trainer now" in gold, and the ranks still to come are grey.

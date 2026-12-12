@@ -506,7 +506,7 @@ end
 -- The game's own tooltip of a spell. Both games run every addon's "post
 -- call" for spells once the tooltip is filled; older clients ran the
 -- tooltip's OnTooltipSetSpell script instead.
-Enum = { TooltipDataType = { Item = 0, Spell = 1 } }
+Enum = { TooltipDataType = { Item = 0, Spell = 1, Macro = 25 } }
 tipCalls = {}
 TooltipDataProcessor = {
   AddTooltipPostCall = function(kind, fn)
@@ -528,6 +528,29 @@ function spellTip(id)
   GameTooltip.spellName, GameTooltip.spellID = sp and sp.name, id
   for _, fn in ipairs(tipCalls[Enum.TooltipDataType.Spell] or {}) do fn(GameTooltip, { type = Enum.TooltipDataType.Spell, id = id }) end
   for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetSpell or {}) do fn(GameTooltip) end
+  local t = {}
+  for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
+  return list(t)
+end
+-- The mouse goes over a macro on a bar. Its tooltip is a kind of its own
+-- ("Macro"), so the calls for spells don't run: what the macro shows is in
+-- the data's first line, as a kind (item or spell) and a number. Older
+-- clients ran OnTooltipSetSpell for a macro that shows a spell. `data`
+-- replaces what the game hands over, for the odd shapes.
+function macroTip(id, kind, data)
+  local kinds = Enum.TooltipDataType
+  kind = kind or kinds.Spell
+  local sp = SPELLS[id]
+  local name = sp and sp.name or ("spell " .. tostring(id))
+  local spell = kind == kinds.Spell
+  GameTooltip.owner, GameTooltip.shown, GameTooltip.colour = "a macro", true, nil
+  GameTooltip.lines, GameTooltip.colours = { name }, {}
+  GameTooltip.spellName, GameTooltip.spellID = spell and name or nil, spell and id or nil
+  data = data or { type = kinds.Macro, lines = { { leftText = name, tooltipType = kind, tooltipID = id } } }
+  for _, fn in ipairs(tipCalls[kinds.Macro or "none"] or {}) do fn(GameTooltip, data) end
+  if spell then
+    for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetSpell or {}) do fn(GameTooltip) end
+  end
   local t = {}
   for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
   return list(t)
@@ -557,6 +580,14 @@ function rankLine(id, n)
 end
 -- How many lines a spell's tooltip has under its name.
 function rankCount(id) spellTip(id); return #GameTooltip.lines - 1 end
+-- The same two for a macro that shows the spell.
+function macroLine(id, n)
+  macroTip(id)
+  local text = GameTooltip.lines[n + 1]
+  if not text then return "no line " .. n end
+  return plain(text) .. " [" .. colourName(GameTooltip.colours[n + 1]) .. "]"
+end
+function macroCount(id, kind) macroTip(id, kind); return #GameTooltip.lines - 1 end
 
 -- Your level. At a level-up the event comes first and UnitLevel moves after.
 level = 60
@@ -3471,6 +3502,7 @@ SCENARIOS = {
   me("PRIEST"); level = 18; learn(139, 6074)
   login()
   ok(#tipCalls[Enum.TooltipDataType.Spell] == 1 and tipCalls[Enum.TooltipDataType.Item] == nil, "one call, for spells")
+  ok(#tipCalls[Enum.TooltipDataType.Macro] == 1, "and one for macros")
   ok(GameTooltip.hooks.OnTooltipSetSpell == nil, "and no second way")
 ''',
 "a client without the new tooltip calls is hooked the old way": r'''
@@ -3494,6 +3526,144 @@ SCENARIOS = {
                  AddDoubleLine = function() error("touched a tooltip addons may not touch") end }
   call(shut, { id = 1243 })
   call(nil, { id = 1243 })
+''',
+"a macro that shows a spell lists its ranks too": r'''
+  me("PRIEST"); level = 20; learn(139, 6074)
+  login()
+  local spell = spellTip(6074)
+  ok(macroTip(6074) == spell, "the macro: " .. macroTip(6074) .. " / the spell: " .. spell)
+  ok(macroCount(6074) == 10, "every rank: " .. macroTip(6074))
+  ok(macroLine(6074, 1) == "Rank 1 (level 8) - learned [green]", macroLine(6074, 1))
+  ok(macroLine(6074, 3) == "Rank 3 (level 20) - at your trainer now [gold]", macroLine(6074, 3))
+  ok(macroTip(1706) == "Levitate | Learn at level 34", "a spell without ranks keeps its one line: " .. macroTip(1706))
+  ok(macroTip(1459) == "Arcane Intellect", "another class's spell: " .. macroTip(1459))
+  panel().trainTip:Click()
+  ok(macroTip(6074) == "Renew", "and nothing with the box unticked: " .. macroTip(6074))
+''',
+"a macro that shows an item, or nothing a spell can be read from, gets no ranks": r'''
+  me("PRIEST"); level = 20; learn(139, 6074)
+  login()
+  local kinds = Enum.TooltipDataType
+  ok(macroTip(6074, kinds.Item) == "Renew", "an item with a spell's number: " .. macroTip(6074, kinds.Item))
+  local call = tipCalls[kinds.Macro][1]
+  local odd = {
+    { type = kinds.Macro },
+    { type = kinds.Macro, lines = {} },
+    { type = kinds.Macro, lines = "Renew" },
+    { type = kinds.Macro, lines = 7 },
+    { type = kinds.Macro, lines = { "Renew" } },
+    { type = kinds.Macro, lines = { 7 } },
+    { type = kinds.Macro, lines = { { leftText = "Renew" } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Spell } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Spell, tooltipID = "6074" } } },
+    { type = kinds.Macro, lines = { { tooltipID = 6074 } } },
+    { type = kinds.Macro, lines = { { tooltipType = SECRET, tooltipID = 6074 } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Spell, tooltipID = SECRET } } },
+    { type = kinds.Macro, lines = { SECRET } },
+    { type = kinds.Macro, lines = SECRET },
+    { type = kinds.Macro, lines = { { leftText = "Something" }, { tooltipType = kinds.Spell, tooltipID = 6074 } } },
+  }
+  for i, data in ipairs(odd) do
+    ok(macroTip(6074, nil, data) == "Renew", "odd shape " .. i .. ": " .. list(GameTooltip.lines))
+  end
+  GameTooltip.lines = { "Something" }
+  call(GameTooltip, nil)
+  call(GameTooltip, "a macro")
+  call(GameTooltip, SECRET)
+  ok(#GameTooltip.lines == 1, list(GameTooltip.lines))
+  local good = { type = kinds.Macro, lines = { { tooltipType = kinds.Spell, tooltipID = 6074 } } }
+  local shut = { IsForbidden = function() return true end, AddLine = function() error("touched a tooltip addons may not touch") end,
+                 AddDoubleLine = function() error("touched a tooltip addons may not touch") end }
+  call(shut, good)
+  call(nil, good)
+''',
+"a client without the new tooltip calls lists a macro's ranks by its old hook": r'''
+  TooltipDataProcessor = nil
+  me("PRIEST"); level = 20; learn(139, 6074)
+  login()
+  ok(macroCount(6074) == 10 and macroLine(6074, 3) == "Rank 3 (level 20) - at your trainer now [gold]", macroTip(6074))
+  ok(macroCount(6074, Enum.TooltipDataType.Item) == 0, "not for an item: " .. macroTip(6074, Enum.TooltipDataType.Item))
+  local text = cmd("debug")
+  ok(text:find("Spell tooltips: hooked. Macro tooltips: the same hook.", 1, true), text)
+''',
+"a game with no kind of tooltip for macros still lists a spell's ranks": r'''
+  Enum.TooltipDataType.Macro = nil
+  local add, asked = TooltipDataProcessor.AddTooltipPostCall, 0
+  TooltipDataProcessor.AddTooltipPostCall = function(kind, fn)
+    asked = asked + 1
+    must(kind ~= nil, "asked the game for a kind of tooltip it doesn't have")
+    add(kind, fn)
+  end
+  me("PRIEST"); level = 20; learn(139, 6074)
+  login()
+  ok(asked == 1, "asked for spells only: " .. asked)
+  ok(rankCount(6074) == 10, spellTip(6074))
+  ok(macroTip(6074) == "Renew", macroTip(6074))
+  local text = cmd("debug")
+  ok(text:find("Spell tooltips: hooked. Macro tooltips: this game gave no way to add to them.", 1, true), text)
+''',
+"a game that refuses the call for macros still lists a spell's ranks": r'''
+  local add = TooltipDataProcessor.AddTooltipPostCall
+  TooltipDataProcessor.AddTooltipPostCall = function(kind, fn)
+    if kind == Enum.TooltipDataType.Macro then error("no such kind of tooltip") end
+    add(kind, fn)
+  end
+  me("PRIEST"); level = 20; learn(139, 6074)
+  login()
+  ok(rankCount(6074) == 10, spellTip(6074))
+  ok(GameTooltip.hooks.OnTooltipSetSpell == nil, "and the old hook isn't added beside the new one")
+  local text = cmd("debug")
+  ok(text:find("Spell tooltips: hooked. Macro tooltips: this game gave no way to add to them.", 1, true), text)
+''',
+"a game that gives no way to add to tooltips says so for both": r'''
+  TooltipDataProcessor = nil
+  function GameTooltip:HookScript() error("no such script") end
+  me("PRIEST"); level = 20; learn(139, 6074)
+  login()
+  ok(spellTip(6074) == "Renew" and macroTip(6074) == "Renew", spellTip(6074))
+  local text = cmd("debug")
+  ok(text:find("Spell tooltips: this game gave no way to add to them. Macro tooltips: this game gave no way to add to them.", 1, true), text)
+''',
+"debug says what a macro's tooltip held, once": r'''
+  me("PRIEST"); level = 18; learn(139, 6074)
+  login()
+  local kinds = Enum.TooltipDataType
+  macroTip(6074, kinds.Item)
+  cmd("debug")
+  out = {}
+  macroTip(6074, kinds.Item)
+  ok(printed() == "Shipshape: a macro's tooltip shows no spell (kind 0, number 6074)", "what was shown with debug off isn't remembered: " .. printed())
+  out = {}
+  macroTip(6074, nil, { type = kinds.Macro, lines = { { tooltipType = kinds.Spell, tooltipID = "6074" } } })
+  ok(printed() == "Shipshape: a macro's tooltip shows no spell (kind 1, number 6074)", "a number written as a text: " .. printed())
+  out = {}
+  macroTip(6074, nil, { type = kinds.Macro, lines = { { tooltipType = kinds.Spell } } })
+  ok(printed() == "Shipshape: a macro's tooltip shows no spell (kind 1, number none)", printed())
+  out = {}
+  macroTip(6074); macroTip(6074)
+  ok(printed() == "Shipshape: spell 6074 in a macro: 10 ranks listed, Rank 3 at level 20", printed())
+  out = {}
+  spellTip(6074)
+  ok(printed() == "Shipshape: spell 6074: 10 ranks listed, Rank 3 at level 20", "the spell by itself is said apart: " .. printed())
+  out = {}
+  macroTip(6074, kinds.Item); macroTip(6074, kinds.Item)
+  ok(printed() == "Shipshape: a macro's tooltip shows no spell (kind 0, number 6074)", printed())
+  out = {}
+  macroTip(6074, nil, { type = kinds.Macro, lines = {} })
+  ok(printed() == "Shipshape: a macro's tooltip shows no spell (kind none, number none)", printed())
+  out = {}
+  macroTip(6074, nil, { type = kinds.Macro, lines = { { tooltipType = SECRET, tooltipID = SECRET } } })
+  ok(printed() == "Shipshape: a macro's tooltip shows no spell (kind hidden, number hidden)", printed())
+  out = {}
+  macroTip(6074, nil, { type = kinds.Macro, lines = { { tooltipType = kinds.Spell, tooltipID = SECRET } } })
+  ok(printed() == "Shipshape: a macro's tooltip shows no spell (kind 1, number hidden)", printed())
+  out = {}
+  macroTip(1459)
+  ok(printed() == "Shipshape: spell 1459 in a macro: not on your trainer's list", printed())
+  cmd("debug")
+  out = {}
+  macroTip(6074); macroTip(6074, kinds.Item)
+  ok(printed() == "", "nothing with debug off: " .. printed())
 ''',
 "at a level-up one line says what the trainer has now": r'''
   me("PRIEST"); level = 11
@@ -3612,7 +3782,7 @@ SCENARIOS = {
   me("PRIEST"); level = 18; learn(139, 6074)
   login()
   local text = cmd("debug")
-  ok(text:find("Trainer's list: %d+ spells for your class %(Classic Era%). Spell tooltips: hooked."), text)
+  ok(text:find("Trainer's list: %d+ spells for your class %(Classic Era%). Spell tooltips: hooked. Macro tooltips: hooked."), text)
   out = {}
   spellTip(6074); spellTip(6074)
   ok(printed() == "Shipshape: spell 6074: 10 ranks listed, Rank 3 at level 20", printed())
