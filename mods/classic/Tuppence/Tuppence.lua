@@ -727,9 +727,10 @@ end
 ---------------------------------------------------------------------------
 -- Tooltips
 --
--- An item's tooltip gets a line per market that has a price for it, with
--- how many were on sale when the scan counted them, under a blank line and
--- a "Tuppence" heading. Each tooltip gets the lines once until it's cleared.
+-- An item's tooltip gets a line per market that has a price for it, under a
+-- blank line and a "Tuppence" heading: the price and the scan's age, not
+-- how many were on sale (the player asked for the price alone). Each
+-- tooltip gets the lines once until it's cleared.
 ---------------------------------------------------------------------------
 local hookTooltips
 
@@ -770,12 +771,10 @@ do
           tip:AddDoubleLine(GOLD .. "Tuppence|r", GREY .. "lowest buyout each|r")
         end
         local age = "(" .. ago(now - s.at) .. ")"
-        local q = s.q and num(s.q[key])
-        local many = q and ("  x" .. commas(q)) or ""
         if isOld(s.at) then
-          tip:AddDoubleLine(GREY .. LABEL[m] .. "|r", GREY .. coins(p, true) .. many .. "  " .. age .. "|r")
+          tip:AddDoubleLine(GREY .. LABEL[m] .. "|r", GREY .. coins(p, true) .. "  " .. age .. "|r")
         else
-          tip:AddDoubleLine(COLOR[m] .. LABEL[m] .. "|r", coins(p) .. many .. "  " .. GREY .. age .. "|r")
+          tip:AddDoubleLine(COLOR[m] .. LABEL[m] .. "|r", coins(p) .. "  " .. GREY .. age .. "|r")
         end
       end
     end

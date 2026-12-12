@@ -1,5 +1,9 @@
 # Tuppence changelog
 
+## 0.3.2 (2026-12-12)
+
+- The tooltip shows the price alone: the number on sale is gone from it. Quantities are still counted, and you can still filter on them in the price window.
+
 ## 0.3.1 (2026-12-11)
 
 - Prices are written with the game's coin symbols, as the auction house writes them, in tooltips, the price window, filters and the watch list's report. Filters are still typed with letters: price<5s.

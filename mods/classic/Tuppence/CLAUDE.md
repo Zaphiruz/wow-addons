@@ -64,7 +64,7 @@ turned round ("not"), by buttons and by typing, and saved sets of filters.
 - Quantity: a scan saves `q` beside `p`. On Classic Era every lot of an item
   counts, with or without a buyout, but only items that have a price are
   kept. On Forever it is the browse result's `totalQuantity`, added up over
-  the lines of one item.
+  the lines of one item. Since 0.3.2 the tooltip doesn't show it.
 - The watch report compares the market's prices before and after the scan,
   so a house's first scan reports nothing. It stops at 10 lines.
 - The menu (`TuppenceMenu`), the number form (`TuppenceEditor`) and the name
@@ -119,7 +119,9 @@ another addon's).
   the tooltip line names both numbers.
 - Forever, 11 Dec 2026 (a screenshot of 0.2.0 or 0.3.0): Mageweave Cloth's
   tooltip ended with "Horde  4s 50c  x6,930  (just now)", so a scan's
-  quantities reach the tooltip there.
+  quantities reach the tooltip there. The player then asked for "just the
+  price" (12 Dec 2026), so 0.3.2 took the count off the tooltip. Quantities
+  are still saved and still filter the window.
 
 ## Not seen in game yet
 

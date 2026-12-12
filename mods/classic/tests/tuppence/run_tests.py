@@ -1394,10 +1394,13 @@ SCENARIOS = {
   advance(30)
   ok(realm().H.q[2589] == 20 and realm().H.q[14047] == 10, tostring(realm().H.q[2589]))
 ''',
-"the tooltip says how many are on sale, once a scan has counted them": r'''
+"the tooltip has the price alone, not how many are on sale": r'''
   login(seed({ H = { [2589] = 20, qty = { [2589] = 5000 }, ago = 3600 }, A = { [2589] = 30, ago = 3600 },
                S = { [2589] = 40, qty = { [2589] = 7 }, ago = 6 * 86400 } }))
-  ok(hoverItem(2589) == HEAD .. "Horde  20c  x5,000  (1 hour ago)\nAlliance  30c  (1 hour ago)\nShared  40c  x7  (6 days ago)", tipOf(GameTooltip))
+  ok(hoverItem(2589) == HEAD .. "Horde  20c  (1 hour ago)\nAlliance  30c  (1 hour ago)\nShared  40c  (6 days ago)", tipOf(GameTooltip))
+  cmd("")
+  cmd("filter qty@horde>=5000")
+  ok(names() == "Linen Cloth", "the count is still there to filter on: " .. names())
 ''',
 "prices saved before quantities were counted still load": r'''
   local saved = seed({ H = { [2589] = 20 } })
