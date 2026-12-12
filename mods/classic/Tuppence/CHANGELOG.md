@@ -1,5 +1,11 @@
 # Tuppence changelog
 
+## 0.3.3 (2026-12-12)
+
+- The price window no longer makes the game stutter when a big auction house has been scanned. It used to go through every item again on each click, and twice a second while item names were still loading. Now it keeps its list and only redraws the rows you can see.
+- Opening the window can still take a moment with tens of thousands of items: after a scan, or once it has been shut for a minute.
+- Items with the same price or spread are listed by item number.
+
 ## 0.3.2 (2026-12-12)
 
 - The tooltip shows the price alone: the number on sale is gone from it. Quantities are still counted, and you can still filter on them in the price window.

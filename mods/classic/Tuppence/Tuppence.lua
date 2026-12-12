@@ -491,6 +491,7 @@ do
     dbg("that took %d seconds (%s).", GetTime() - s.started, s.mode or "?")
     Lists.report(s.market, before and before.p, s.prices)
     updateButton()
+    Data.changed()
     if refreshWindow then refreshWindow() end
   end
 
@@ -849,7 +850,9 @@ end
 ---------------------------------------------------------------------------
 -- Every priced item on this realm, as the window and the filters see it
 --
--- Built once and kept until something changes (Data.changed). An item has
+-- Built once and kept until the prices change (Data.changed: a scan
+-- finished, or a house was forgotten). A name the game gives later goes
+-- onto its item where it stands (Data.named). An item has
 -- its prices and quantities by market, its lowest and highest price, the
 -- spread between them, and its kind: the game's own category and
 -- sub-category, which both games give at once for any item
@@ -860,7 +863,7 @@ do
   local NOTHING = {}
   local kinds = {}                      -- item number -> { class =, sub = }, or false
   local classNames, subNames = {}, {}   -- as the game named them
-  local base, total, unnamed, cats
+  local base, total, unnamed, cats, byKey
 
   local function kindOf(id)
     local k = kinds[id]
@@ -899,19 +902,26 @@ do
            or ("Kind " .. class .. "." .. sub)
   end
 
-  function Data.changed() base = nil end
+  function Data.changed() base, total, unnamed, cats, byKey = nil, nil, nil, nil, nil end
+
+  -- The name saved for an item since the list was made.
+  function Data.named(key)
+    local rec, saved = base and byKey[key], here.names[key]
+    if not rec or type(saved) ~= "string" then return end
+    rec.quality, rec.name = tonumber(saved:sub(1, 1)), saved:sub(2)
+    rec.lower = rec.name:lower()
+  end
 
   -- The items, how many there are, the ones the saved data has no name for,
   -- and the categories they fall in: { [class] = { [sub] = true } }.
   function Data.base()
     if base then return base, total, unnamed, cats end
-    base, total, unnamed, cats = {}, 0, {}, {}
-    local seen = {}
+    base, total, unnamed, cats, byKey = {}, 0, {}, {}, {}
     for _, market in ipairs(MARKETS) do
       for key in pairs(here[market] and here[market].p or NOTHING) do
-        if not seen[key] then
-          seen[key] = true
+        if not byKey[key] then
           total = total + 1
+          local id, suffix = splitKey(key)
           local saved, name, quality = here.names[key]
           if saved then
             quality, name = tonumber(saved:sub(1, 1)), saved:sub(2)
@@ -919,8 +929,10 @@ do
             name = "Item " .. tostring(key)
             unnamed[#unnamed + 1] = key
           end
-          local rec = { key = key, tie = tostring(key), name = name, lower = name:lower(), quality = quality,
-                        price = {}, qty = {}, n = 0 }
+          -- tie puts items that are otherwise equal in order: by item
+          -- number, then suffix (a number of its own for each).
+          local rec = { key = key, tie = id * 2097152 + suffix + 1048576, name = name, lower = name:lower(),
+                        quality = quality, price = {}, qty = {}, n = 0 }
           for _, m in ipairs(MARKETS) do
             local s = here[m]
             local p = s and s.p[key]
@@ -936,12 +948,13 @@ do
             rec.spread = rec.high - rec.low
             rec.pct = math.floor(rec.spread / rec.low * 100 + 0.5)
           end
-          rec.kind = kindOf((splitKey(key)))
+          rec.kind = kindOf(id)
           if rec.kind then
             cats[rec.kind.class] = cats[rec.kind.class] or {}
             cats[rec.kind.class][rec.kind.sub] = true
           end
           base[#base + 1] = rec
+          byKey[key] = rec
         end
       end
     end
@@ -1437,21 +1450,57 @@ do
   local CHIP_ROOM = WIDTH - 2 * LEFT - 70   -- "+3 more" sits at the right of the chips
 
   local t = { items = {}, offset = 0, syncing = false, headers = {}, rows = {} }
-  local side = { entries = {}, offset = 0, syncing = false, rows = {}, open = {} }
+  local side = { entries = {}, offset = 0, syncing = false, rows = {}, open = {}, cats = {}, catsOf = nil }
   local chips = {}
   local search = ""
   local menu, editor, prompt        -- made the first time each is wanted
 
+  -- The window works from things made once and kept, so that a click or a
+  -- turn of the wheel never goes through a whole auction house again:
+  --   the items                 Data.base, until the prices change
+  --   each order asked for      orders, until the prices change
+  --   the categories' names     side.cats, until the prices change
+  --   a row's coins as text     on the item, until the window is next opened
+  -- Only the rows on screen are ever drawn (ROWS of them). The items and
+  -- their orders are a lot to hold for a big house, so they are let go once
+  -- the window has been shut for a minute (KEEP), and made again when it is
+  -- next opened.
+  local KEEP = 60
+  local draw
+  local orders, ordersOf = {}, nil  -- "H+", "name-"... -> every item in that order, and the items they are of
+  local showing = 0                 -- goes up each time the window is opened
+  local namesAskedFor               -- the nameless items already handed to wantNames
+
   -- Names the saved data doesn't have are asked of the game a few at a time.
   local asked, waiting, queue = {}, {}, {}
   local filling, refreshDue = false, false
+  local nameStamp, settling = 0, false
 
+  -- What a name changes besides its own row (the order by name, a search)
+  -- is put right once no name has come for two seconds: names come in
+  -- hundreds, and each sort of a big house is a pause.
+  local function settle()
+    local stamp = nameStamp
+    C_Timer.After(2, function()
+      if stamp ~= nameStamp then return settle() end
+      settling = false
+      orders["name+"], orders["name-"] = nil, nil
+      refreshWindow()
+    end)
+  end
+
+  -- A name shows on its row within half a second.
   local function laterRefresh()
+    nameStamp = nameStamp + 1
+    if not settling then
+      settling = true
+      settle()
+    end
     if refreshDue then return end
     refreshDue = true
     C_Timer.After(0.5, function()
       refreshDue = false
-      refreshWindow()
+      if window and window:IsShown() then draw() end
     end)
   end
 
@@ -1459,6 +1508,7 @@ do
     local name, _, quality = itemInfo(itemString(key))
     if str(name) then
       here.names[key] = named(name, quality)
+      Data.named(key)
       return true
     end
     return false
@@ -1516,44 +1566,90 @@ do
     return s
   end
 
-  -- The items that pass the filters and the search box, how many items
-  -- there are in all, and the ones without a name yet.
-  local function listItems()
-    local all, total, unnamed = Data.base()
-    local pass = Filters.compile(db.window.filters)
-    local list = {}
-    for i = 1, #all do
-      local rec = all[i]
-      if (search == "" or rec.lower:find(search, 1, true)) and pass(rec) then list[#list + 1] = rec end
-    end
-    return list, total, unnamed
+  local function byTie(a, b) return a.tie < b.tie end
+  local function upwards(a, b)
+    local x, y = a.by, b.by
+    if x ~= y then return x < y end
+    return a.tie < b.tie
+  end
+  local function downwards(a, b)
+    local x, y = a.by, b.by
+    if x ~= y then return x > y end
+    return a.tie < b.tie
   end
 
-  -- An item with no value for the column ("none") sorts last either way.
-  local function sortItems()
+  -- Every item in the order the headings ask for. Each order is made once
+  -- and kept until the prices change. An item with no value for the column
+  -- comes last either way.
+  local function ordered()
+    local all = Data.base()
+    if ordersOf ~= all then orders, ordersOf = {}, all end
     local s = sortOf()
     local key, desc = s.key, false
     for _, column in ipairs(COLUMNS) do
       if column.key == key then desc = (column.desc or false) ~= s.reverse end
     end
-    local function value(rec)
-      if key == "name" then return rec.lower end
-      if key == "spread" or key == "pct" then return rec[key] end
-      return rec.price[key]
-    end
-    table.sort(t.items, function(a, b)
-      local x, y = value(a), value(b)
-      if x ~= y then
-        if x == nil then return false end
-        if y == nil then return true end
-        if desc then return x > y end
-        return x < y
+    local id = key .. (desc and "-" or "+")
+    local order = orders[id]
+    if order then return order end
+    local none = {}
+    order = {}
+    for i = 1, #all do
+      local rec = all[i]
+      local value
+      if key == "name" then
+        value = rec.lower
+      elseif key == "spread" or key == "pct" then
+        value = rec[key]
+      else
+        value = rec.price[key]
       end
-      return a.tie < b.tie
-    end)
+      rec.by = value                -- what this sort compares
+      if value == nil then none[#none + 1] = rec else order[#order + 1] = rec end
+    end
+    table.sort(order, desc and downwards or upwards)
+    if #none > 0 then
+      table.sort(none, byTie)
+      local n = #order
+      for i = 1, #none do order[n + i] = none[i] end
+    end
+    orders[id] = order
+    return order
   end
 
-  local function draw()
+  -- The items that pass the filters and the search box, in order; how many
+  -- items there are in all; and the ones without a name yet.
+  local function listItems()
+    local _, total, unnamed = Data.base()
+    local order = ordered()
+    local filters = db.window.filters
+    if search == "" and #filters == 0 then return order, total, unnamed end
+    local pass = Filters.compile(filters)
+    local list = {}
+    for i = 1, #order do
+      local rec = order[i]
+      if (search == "" or rec.lower:find(search, 1, true)) and pass(rec) then list[#list + 1] = rec end
+    end
+    return list, total, unnamed
+  end
+
+  -- A row's prices as text, made the first time the item is drawn after the
+  -- window is opened. Opening makes them again, since the game's own
+  -- settings change how money is written.
+  local function texts(rec)
+    local text = rec.text
+    if text and text.at == showing then return text end
+    text = { at = showing, spread = rec.spread and coins(rec.spread, true) or "",
+             pct = rec.pct and format("+%d%%", rec.pct) or "" }
+    for _, m in ipairs(MARKETS) do
+      local p = rec.price[m]
+      text[m] = p and coins(p, true) or "-"
+    end
+    rec.text = text
+    return text
+  end
+
+  function draw()
     local list = t.items
     local last = math.max(0, #list - ROWS)
     t.offset = math.max(0, math.min(t.offset, last))
@@ -1563,15 +1659,16 @@ do
       local rec = list[t.offset + i]
       row.item = rec or NOTHING
       if rec then
+        local text = texts(rec)
         row.name:SetText(rec.name)
-        row.spread:SetText(rec.spread and coins(rec.spread, true) or "")
-        row.pct:SetText(rec.pct and format("+%d%%", rec.pct) or "")
+        row.spread:SetText(text.spread)
+        row.pct:SetText(text.pct)
         local c = type(ITEM_QUALITY_COLORS) == "table" and rec.quality and ITEM_QUALITY_COLORS[rec.quality]
         if c then row.name:SetTextColor(c.r, c.g, c.b) else row.name:SetTextColor(0.6, 0.6, 0.6) end
         local wide = rec.spread and rec.spread > 0
         for _, m in ipairs(MARKETS) do
           local p = rec.price[m]
-          row[m]:SetText(p and coins(p, true) or "-")
+          row[m]:SetText(text[m])
           local colour = WHITE
           if old[m] then
             colour = DIM
@@ -1607,18 +1704,36 @@ do
   end
 
   -- The list on the left ---------------------------------------------------
-  -- "on", "not" or false: whether a pick is among the filters in use.
-  local function pickState(pick)
-    local id = Filters.id(pick)
-    for _, f in ipairs(db.window.filters) do
-      if Filters.id(f) == id then return f.no and "not" or "on" end
+  -- The categories of what is scanned and the kinds in each, by name. Made
+  -- once for a list of items.
+  local function categoryList()
+    local all, _, _, cats = Data.base()
+    if side.catsOf == all then return side.cats end
+    local classes = {}
+    for class in pairs(cats) do
+      local pick = { k = "cat", class = class }
+      local entry = { class = class, text = Data.catName(class), pick = pick, id = Filters.id(pick), subs = {} }
+      for sub in pairs(cats[class]) do
+        local subPick = { k = "cat", class = class, sub = sub }
+        entry.subs[#entry.subs + 1] = { text = Data.catName(class, sub), pick = subPick, id = Filters.id(subPick) }
+      end
+      table.sort(entry.subs, function(a, b) return a.text < b.text end)
+      classes[#classes + 1] = entry
     end
-    return false
+    table.sort(classes, function(a, b) return a.text < b.text end)
+    side.cats, side.catsOf = classes, all
+    return classes
   end
 
   local function sideEntries()
     local list, picked = {}, false
-    for _, f in ipairs(db.window.filters) do picked = picked or f.k == "cat" or f.k == "list" end
+    -- "on" or "not" for each filter in use, by what it picks.
+    local states = {}
+    for _, f in ipairs(db.window.filters) do
+      picked = picked or f.k == "cat" or f.k == "list"
+      local id = Filters.id(f)
+      if states[id] == nil then states[id] = f.no and "not" or "on" end
+    end
     list[1] = { text = "Everything", all = true, state = not picked and "on" or false }
     list[2] = { text = "Favourites", icon = STAR, pick = { k = "list", list = "fav" } }
     list[3] = { text = "Watch list", icon = CIRCLE, pick = { k = "list", list = "watch" } }
@@ -1628,31 +1743,23 @@ do
     end
     list[#list + 1] = { text = "+ New group", indent = true, newGroup = true }
     list[#list + 1] = { text = "Categories", header = true }
-    local _, _, _, cats = Data.base()
-    local classes = {}
-    for class in pairs(cats) do classes[#classes + 1] = class end
-    table.sort(classes, function(a, b) return Data.catName(a) < Data.catName(b) end)
-    for _, class in ipairs(classes) do
-      local entry = { text = Data.catName(class), class = class, pick = { k = "cat", class = class }, expand = false }
+    for _, c in ipairs(categoryList()) do
+      local entry = { text = c.text, class = c.class, pick = c.pick, state = states[c.id] or false, expand = false }
       list[#list + 1] = entry
-      local subs, inUse = {}, false
-      for sub in pairs(cats[class]) do
-        local e = { text = Data.catName(class, sub), indent = true, pick = { k = "cat", class = class, sub = sub } }
-        e.state = pickState(e.pick)
-        inUse = inUse or e.state ~= false
-        subs[#subs + 1] = e
-      end
-      table.sort(subs, function(a, b) return a.text < b.text end)
       -- A category with one kind in it is nothing to open.
-      if #subs > 1 then
-        entry.expand = (side.open[class] or inUse) and "open" or "shut"
+      if #c.subs > 1 then
+        local inUse = false
+        for _, sub in ipairs(c.subs) do inUse = inUse or states[sub.id] ~= nil end
+        entry.expand = (side.open[c.class] or inUse) and "open" or "shut"
         if entry.expand == "open" then
-          for _, e in ipairs(subs) do list[#list + 1] = e end
+          for _, sub in ipairs(c.subs) do
+            list[#list + 1] = { text = sub.text, indent = true, pick = sub.pick, state = states[sub.id] or false }
+          end
         end
       end
     end
     for _, e in ipairs(list) do
-      if e.pick and e.state == nil then e.state = pickState(e.pick) end
+      if e.pick and e.state == nil then e.state = states[Filters.id(e.pick)] or false end
     end
     return list
   end
@@ -1719,12 +1826,12 @@ do
       if not f then return end
       f.no = not f.no or nil
       t.offset = 0
-      refreshWindow(true)
+      refreshWindow()
     end)
     chip.x:SetScript("OnClick", function()
       tremove(db.window.filters, chip.index)
       t.offset = 0
-      refreshWindow(true)
+      refreshWindow()
     end)
     chip:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -1760,12 +1867,12 @@ do
     window.clear:SetShown(#filters > 0)
   end
 
-  function refreshWindow(keep)
-    if keep ~= true then Data.changed() end   -- anything but a change of filters: the prices or names moved
+  -- Shows what is so now: the filters, the lists, the order. It works from
+  -- what is kept; whoever changes the prices says so with Data.changed.
+  function refreshWindow()
     if not window or not window:IsShown() or not here then return end
     local list, total, unnamed = listItems()
     t.items = list
-    sortItems()
     draw()
     drawSide()
     drawChips()
@@ -1795,12 +1902,15 @@ do
       end
       t.empty:Show()
     end
-    if #unnamed > 0 then wantNames(unnamed) end
+    if unnamed ~= namesAskedFor then
+      namesAskedFor = unnamed
+      wantNames(unnamed)
+    end
   end
 
   local function filtersChanged()
     t.offset = 0
-    refreshWindow(true)
+    refreshWindow()
   end
 
   -- The menu, and the two small forms ----------------------------------------
@@ -1917,7 +2027,7 @@ do
       local g, why = Lists.newGroup(name)
       if not g then return why end
       if key then g.items[key] = true end
-      refreshWindow(true)
+      refreshWindow()
     end)
   end
 
@@ -2083,7 +2193,7 @@ do
     local function toggles(list)
       return function()
         Lists.toggle(list, key)
-        refreshWindow(true)
+        refreshWindow()
       end
     end
     local entries = {
@@ -2372,7 +2482,7 @@ do
         b:SetScript("OnClick", function()
           if row.item == NOTHING then return end
           Lists.toggle(list, row.item.key)
-          refreshWindow(true)
+          refreshWindow()
         end)
         hint(b, "ANCHOR_TOP", what)
         return b
@@ -2425,11 +2535,23 @@ do
     foot:SetPoint("BOTTOMRIGHT", -LEFT, 12)
     foot:SetText("Prices are the lowest buyout for one. Click a heading to sort, right-click a row for its lists.")
 
-    window:SetScript("OnShow", function() refreshWindow() end)
+    window:SetScript("OnShow", function()
+      showing = showing + 1
+      refreshWindow()
+    end)
     window:SetScript("OnHide", function()
       if menu then menu:Hide() end
       if editor then editor:Hide() end
       if prompt then prompt:Hide() end
+      local shut = showing
+      C_Timer.After(KEEP, function()
+        if showing ~= shut or window:IsShown() then return end   -- opened since
+        Data.changed()
+        orders, ordersOf = {}, nil
+        t.items = {}
+        side.entries, side.cats, side.catsOf = {}, {}, nil
+        for _, row in ipairs(t.rows) do row.item = NOTHING end
+      end)
     end)
   end
 
@@ -2670,7 +2792,7 @@ local function listCommand(list, text)
   else
     say(on and "%s is on the watch list now." or "%s is no longer on the watch list.", name)
   end
-  refreshWindow(true)
+  refreshWindow()
 end
 
 local function groupCommand(text)
@@ -2699,7 +2821,7 @@ local function groupCommand(text)
     local on = Lists.toggle("g:" .. g.name, key)
     say(on and "%s is in %s now." or "%s is no longer in %s.", Lists.nameOf(key), g.name)
   end
-  refreshWindow(true)
+  refreshWindow()
 end
 
 local function filterCommand(text)
@@ -2714,7 +2836,7 @@ local function filterCommand(text)
   end
   local line = Filters.describe()
   if line then say("filters: %s.", line) else say("no filters.") end
-  refreshWindow(true)
+  refreshWindow()
 end
 
 local function status()
@@ -2763,6 +2885,7 @@ local function forget(word)
     say("say which: /tuppence forget horde, alliance, shared or all.")
     return
   end
+  Data.changed()
   if refreshWindow then refreshWindow() end
 end
 
@@ -2803,7 +2926,7 @@ SlashCmdList.TUPPENCE = function(msg)
   elseif word == "ungroup" then
     local g = Lists.dropGroup(raw)
     if g then say("the group %s is deleted.", g.name) else say("there is no group called %s.", raw) end
-    refreshWindow(true)
+    refreshWindow()
   elseif word == "groups" then
     if #db.groups == 0 then say("no groups yet. /tuppence group Name makes one.") end
     for _, g in ipairs(db.groups) do

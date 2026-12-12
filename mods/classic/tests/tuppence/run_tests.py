@@ -475,6 +475,29 @@ function plain(s)
   end
   return s
 end
+-- Sorting is the dearest thing the window does with a long list, so the
+-- mock counts it: every sort, and the sorts of the window's items.
+sorts, itemSorts = 0, 0
+do
+  local real = table.sort
+  table.sort = function(list, less)
+    sorts = sorts + 1
+    if type(list[1]) == "table" and list[1].tie then itemSorts = itemSorts + 1 end
+    return real(list, less)
+  end
+end
+-- Saved prices for a long list: n items at the Horde house, every third at
+-- the Alliance one too.
+function many(n)
+  local H, A = { ago = 3600 }, { ago = 7200 }
+  for i = 1, n do
+    local id = 50000 + i
+    item(id, string.format("Thing %03d", i), 1, true, 7, 5)
+    H[id] = 100 * i
+    if i % 3 == 0 then A[id] = 100 * i + 50 end
+  end
+  return seed({ H = H, A = A })
+end
 -- What comes before the houses' lines on an item's tooltip.
 HEAD = " \nTuppence  lowest buyout each\n"
 -- A tooltip's lines after the first, without colour codes.
@@ -603,7 +626,8 @@ MARKET = { H = { [14047] = 420, [12359] = 6100, [2589] = 20, [13463] = 3000, ["9
            A = { [14047] = 375, [12359] = 6450, [13463] = 4500, qty = { [14047] = 200, [12359] = 90, [13463] = 40 },
                  ago = 30 * 3600 },
            S = { [14047] = 900, qty = { [14047] = 10 }, ago = 6 * 86400 } }
-ALL = "Dreamfoil, Runecloth, Thorium Bar, Recipe: Elixir of the Sages, Linen Cloth, Bandit Buckler of the Bear"
+-- Dreamfoil, Runecloth and Thorium Bar have a spread; the rest have none and go by item number.
+ALL = "Dreamfoil, Runecloth, Thorium Bar, Linen Cloth, Bandit Buckler of the Bear, Recipe: Elixir of the Sages"
 THREE = { H = { [14047] = 420, [12359] = 6100, [2589] = 20, ago = 2 * 3600 },
           A = { [14047] = 375, [12359] = 6450, ago = 30 * 3600 },
           S = { [14047] = 900, ago = 6 * 86400 } }
@@ -1449,7 +1473,7 @@ SCENARIOS = {
   ok(chips() == "Trade Goods", "Shift-click again takes the not off: " .. chips())
   sideRow("Recipe"):Click(nil, "ctrl")
   ok(chips() == "Trade Goods | Recipe", chips())
-  ok(names() == "Dreamfoil, Runecloth, Thorium Bar, Recipe: Elixir of the Sages, Linen Cloth", "either of two categories: " .. names())
+  ok(names() == "Dreamfoil, Runecloth, Thorium Bar, Linen Cloth, Recipe: Elixir of the Sages", "either of two categories: " .. names())
   sideRow("Recipe"):Click(nil, "ctrl")
   ok(chips() == "Trade Goods", "Ctrl-click again takes it off: " .. chips())
   sideRow("Recipe"):Click(nil, "ctrl")
@@ -1469,7 +1493,7 @@ SCENARIOS = {
   sideRow("Trade Goods"):Click("RightButton")
   ok(chips() == "" and side():find("   Herb", 1, true), "open, nothing picked: " .. side())
   sideRow("Herb"):Click(nil, "shift")
-  ok(chips() == "not Herb" and names() == "Runecloth, Thorium Bar, Recipe: Elixir of the Sages, Linen Cloth, Bandit Buckler of the Bear", names())
+  ok(chips() == "not Herb" and names() == "Runecloth, Thorium Bar, Linen Cloth, Bandit Buckler of the Bear, Recipe: Elixir of the Sages", names())
   sideRow("Trade Goods"):Click("RightButton")
   ok(side():find("   Herb (not)", 1, true), "it stays open while one of its kinds is in use")
   chip("not Herb").x:Click()
@@ -1482,7 +1506,7 @@ SCENARIOS = {
   sideRow("Trade Goods"):Click()
   chip("Trade Goods"):Click()
   ok(chips() == "not Trade Goods", chips())
-  ok(names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", names())
+  ok(names() == "Bandit Buckler of the Bear, Recipe: Elixir of the Sages", names())
   ok(TuppenceDB.window.filters[1].no == true, "saved")
   chip("not Trade Goods"):Click()
   ok(chips() == "Trade Goods", "and back: " .. chips())
@@ -1529,6 +1553,13 @@ SCENARIOS = {
   cmd("")
   cmd("")
   ok(instantAsks == asked, "and not again, even when the window is opened anew: " .. instantAsks)
+  -- The list of items is made again after a scan, and after the window has been shut a minute.
+  openAH("org", { lot(14047, 1, 390), lot(2589, 1, 20) })
+  scan()
+  cmd("")
+  advance(61)
+  cmd("")
+  ok(names() ~= "" and instantAsks == asked, "nor when the list is made again: " .. instantAsks)
 ''',
 
 # ---- 0.2.0: filters ----
@@ -1550,7 +1581,7 @@ SCENARIOS = {
   everything()
   cmd("filter qty@horde<500")
   ok(chips() == "Qty at Horde < 500", chips())
-  ok(names() == "Dreamfoil, Thorium Bar, Recipe: Elixir of the Sages, Bandit Buckler of the Bear", names())
+  ok(names() == "Dreamfoil, Thorium Bar, Bandit Buckler of the Bear, Recipe: Elixir of the Sages", names())
   everything()
   cmd("filter qty@all>=1010")
   ok(chips() == "Qty in all >= 1,010" and names() == "Runecloth, Linen Cloth", chips() .. " / " .. names())
@@ -1620,12 +1651,12 @@ SCENARIOS = {
   cmd("")
   everything()
   cmd("filter uncommon")
-  ok(chips() == "Uncommon" and names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", chips() .. " / " .. names())
+  ok(chips() == "Uncommon" and names() == "Bandit Buckler of the Bear, Recipe: Elixir of the Sages", chips() .. " / " .. names())
   cmd("filter -green")
   ok(chips() == "not Uncommon" and names() == "Dreamfoil, Runecloth, Thorium Bar, Linen Cloth", "the same filter, turned round: " .. chips())
   everything()
   cmd("filter quality>=uncommon")
-  ok(chips() == "Quality >= Uncommon" and names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", chips())
+  ok(chips() == "Quality >= Uncommon" and names() == "Bandit Buckler of the Bear, Recipe: Elixir of the Sages", chips())
   everything()
   cmd("filter q:common")
   ok(chips() == "Common", chips())
@@ -1644,7 +1675,7 @@ SCENARIOS = {
   ok(chips() == "At Alliance | not At Shared" and names() == "Dreamfoil, Thorium Bar", chips() .. " / " .. names())
   everything()
   cmd("filter houses=1")
-  ok(chips() == "Houses = 1" and names() == "Recipe: Elixir of the Sages, Linen Cloth, Bandit Buckler of the Bear", chips() .. " / " .. names())
+  ok(chips() == "Houses = 1" and names() == "Linen Cloth, Bandit Buckler of the Bear, Recipe: Elixir of the Sages", chips() .. " / " .. names())
   everything()
   cmd("filter houses>=2")
   ok(chips() == "Two houses or more", chips())
@@ -1659,13 +1690,13 @@ SCENARIOS = {
   ok(chips() == "not Qty < 500" and names() == "Linen Cloth", chips() .. " / " .. names())
   everything()
   cmd("filter !tradegoods")
-  ok(chips() == "not Trade Goods" and names() == "Recipe: Elixir of the Sages, Bandit Buckler of the Bear", chips() .. " / " .. names())
+  ok(chips() == "not Trade Goods" and names() == "Bandit Buckler of the Bear, Recipe: Elixir of the Sages", chips() .. " / " .. names())
   everything()
   cmd("filter -price:30s-1g")
-  ok(chips() == "not Price 30s to 1g" and names() == "Runecloth, Recipe: Elixir of the Sages, Linen Cloth", chips() .. " / " .. names())
+  ok(chips() == "not Price 30s to 1g" and names() == "Runecloth, Linen Cloth, Recipe: Elixir of the Sages", chips() .. " / " .. names())
   everything()
   cmd("filter -cloth")
-  ok(names() == "Dreamfoil, Thorium Bar, Recipe: Elixir of the Sages, Bandit Buckler of the Bear", "a sub-category by name: " .. chips() .. " / " .. names())
+  ok(names() == "Dreamfoil, Thorium Bar, Bandit Buckler of the Bear, Recipe: Elixir of the Sages", "a sub-category by name: " .. chips() .. " / " .. names())
   everything()
   cmd("filter herbs -recipes")
   ok(chips() == "Herb | not Recipe", "one or many, the same word: " .. chips())
@@ -2415,6 +2446,236 @@ SCENARIOS = {
   ok(hoverItem(2589):find("Horde  1,234g 56s 78c", 1, true), tipOf(GameTooltip))
   function GetMoneyString() return 42 end
   ok(hoverItem(2589):find("Horde  1,234g 56s 78c", 1, true), "an answer that isn't text: " .. tipOf(GameTooltip))
+''',
+# ---- 0.3.3: the window keeps its list instead of making it again ----
+"scrolling, starring, filters and the search box don't sort the items again": r'''
+  login(many(60))
+  TuppenceDB.window.filters = {}
+  cmd("")
+  local w = TuppenceWindow
+  ok(itemSorts > 0, "sorted when first shown")
+  local first = plain(w.table.rows[1].name:GetText())
+  itemSorts = 0
+  w.table.frame:Wheel(-1)
+  ok(plain(w.table.rows[1].name:GetText()) ~= first, "scrolled: " .. plain(w.table.rows[1].name:GetText()))
+  w.table.frame:Wheel(1)
+  w.table.rows[1].star:Click()
+  w.table.rows[2].eye:Click()
+  cmd("filter houses>=2")
+  ok(names():find("^Thing 003, Thing 006, Thing 009"), "filtered, in the same order: " .. names())
+  cmd("filter clear")
+  w.search:SetText("thing 01"); w.search:RunHooks("OnTextChanged")
+  ok(names() == "Thing 012, Thing 015, Thing 018, Thing 010, Thing 011, Thing 013, Thing 014, Thing 016, Thing 017, Thing 019", names())
+  w.search:SetText(""); w.search:RunHooks("OnTextChanged")
+  cmd("fav 50001")
+  cmd("old 5")
+  ok(itemSorts == 0, "none of that sorted the items again: " .. itemSorts)
+  ok(plain(w.table.rows[1].name:GetText()) == first and w.table.rows[1].star.on == true, "and the list is as it was, with its star")
+''',
+"a heading sorts the items once, and an order already made is kept": r'''
+  login(many(60))
+  TuppenceDB.window.filters = {}
+  cmd("")
+  local w = TuppenceWindow
+  itemSorts = 0
+  w.table.headers.H:Click()
+  local once = itemSorts
+  ok(once >= 1 and plain(w.table.rows[1].name:GetText()) == "Thing 001", once .. " " .. plain(w.table.rows[1].name:GetText()))
+  w.table.headers.H:Click()
+  local twice = itemSorts
+  ok(twice > once and plain(w.table.rows[1].name:GetText()) == "Thing 060", "the other way round is its own order")
+  w.table.headers.H:Click()
+  w.table.headers.H:Click()
+  w.table.headers.name:Click()
+  local third = itemSorts
+  w.table.headers.H:Click()
+  ok(itemSorts == third and plain(w.table.rows[1].name:GetText()) == "Thing 001", "an order made before isn't made again: " .. itemSorts .. " " .. third)
+  cmd(""); cmd("")
+  ok(itemSorts == third and plain(w.table.rows[1].name:GetText()) == "Thing 001", "nor by shutting and opening the window")
+''',
+"the list is made again only when the prices change": r'''
+  login(many(60))
+  TuppenceDB.window.filters = {}
+  cmd("")
+  local w = TuppenceWindow
+  local rec = w.table.rows[1].item
+  cmd(""); cmd("")
+  cmd("filter houses>=2"); cmd("filter clear")
+  w.table.headers.H:Click(); w.table.headers.spread:Click()
+  ok(w.table.rows[1].item == rec, "the same list after opening, filtering and sorting")
+  openAH("org", { lot(50060, 1, 77) })
+  scan()
+  ok(names():find("^Thing 060, Thing 003, Thing 006") and rows():find("Thing 060 | 77c | 60s 50c", 1, true), "a scan's prices show at once: " .. rows())
+  ok(w.table.rows[1].item ~= rec, "from a list made anew")
+  cmd("forget horde")
+  ok(names():find("^Thing 003, Thing 006, Thing 009") and rows():find("Thing 060 | - | 60s 50c", 1, true) == nil and #w.table.items == 20,
+     "forgetting a house shows at once: " .. names())
+  ok(not rows():find("77c", 1, true), rows())
+''',
+"a name that arrives late goes onto its row, and the list isn't made again": r'''
+  item(7777, "Mystery Meat", 3, false)
+  local saved = many(60)
+  saved.realms["era|Whitemane"].H.p[7777] = 5
+  login(saved)
+  TuppenceDB.window.filters = {}
+  cmd("")
+  local w = TuppenceWindow
+  w.table.headers.H:Click()
+  local row = w.table.rows[1]
+  local rec = row.item
+  ok(plain(row.name:GetText()) == "Item 7777", plain(row.name:GetText()))
+  itemSorts = 0
+  advance(1.5)
+  ok(plain(row.name:GetText()) == "Mystery Meat", "named on its row: " .. plain(row.name:GetText()))
+  ok(row.item == rec and itemSorts == 0, "the same list, and nothing sorted: " .. itemSorts)
+  ok(row.name.color[1] == ITEM_QUALITY_COLORS[3].r and row.name.color[3] == ITEM_QUALITY_COLORS[3].b, "in its quality's colour")
+  w.search:SetText("mystery"); w.search:RunHooks("OnTextChanged")
+  ok(names() == "Mystery Meat", "and it is found by its name: " .. names())
+''',
+"sorted by name, late names fall into place once they have stopped arriving": r'''
+  item(7777, "Aardvark Steak", 1, false)
+  item(7778, "Zebra Chop", 1, false)
+  local saved = many(20)
+  saved.realms["era|Whitemane"].H.p[7777] = 5
+  saved.realms["era|Whitemane"].H.p[7778] = 6
+  login(saved)
+  TuppenceDB.window.filters = {}
+  cmd("")
+  local w = TuppenceWindow
+  w.table.headers.name:Click()
+  ok(names():find("^Item 7777, Item 7778, Thing 001"), names())
+  itemSorts = 0
+  advance(1.5)
+  ok(names():find("^Aardvark Steak, Zebra Chop, Thing 001") and itemSorts == 0, "named where they stand at first: " .. names())
+  advance(5)
+  ok(names():find("^Aardvark Steak, Thing 001") and not names():find("Zebra", 1, true), "then put in order: " .. names())
+  ok(itemSorts >= 1 and itemSorts <= 2, "by sorting once: " .. itemSorts)
+  w.search:SetText("zebra"); w.search:RunHooks("OnTextChanged")
+  ok(names() == "Zebra Chop", names())
+''',
+"a row's coins are asked of the game once, not on every scroll": r'''
+  login(many(60))
+  TuppenceDB.window.filters = {}
+  cmd("")
+  local w = TuppenceWindow
+  w.table.headers.H:Click()
+  ok(#moneyAsked > 0, "asked when first drawn")
+  moneyAsked = {}
+  w.table.frame:Wheel(-1)
+  local down = #moneyAsked
+  -- Three rows came into view. Thing 018 was drawn when the window opened (sorted by spread), so it isn't asked about.
+  ok(down == 2, "only the rows not drawn before: " .. down)
+  w.table.frame:Wheel(1)
+  w.table.frame:Wheel(-1)
+  w.table.rows[1].star:Click()
+  cmd("filter houses>=1")
+  ok(#moneyAsked == down, "rows drawn before aren't asked about again: " .. #moneyAsked)
+  ok(rows():find("Thing 004 | 4s | - | - |  | ", 1, true), rows())
+  -- The game's colourblind setting changes how money is written: opening the window asks afresh.
+  colourblind = true
+  cmd(""); cmd("")
+  ok(#moneyAsked > down and not w.table.rows[1].H:GetText():find("|T", 1, true), w.table.rows[1].H:GetText())
+''',
+"the list on the left is put together when something changes, not when it scrolls": r'''
+  login(seed(THREE))
+  cmd("")
+  local w = TuppenceWindow
+  local before = side()
+  sorts = 0
+  w.side.frame:Wheel(-1)
+  w.side.frame:Wheel(1)
+  ok(sorts == 0 and side() == before, "scrolling sorts nothing: " .. sorts)
+  cmd("group Herbs")
+  ok(side():find("Herbs", 1, true), "a new group shows: " .. side())
+  sideRow("Trade Goods"):Click()
+  ok(side():find("Trade Goods <", 1, true), "and a pick is marked: " .. side())
+  sideRow("Favourites"):Click()
+  ok(side():find("Favourites <", 1, true) and not side():find("Watch list <", 1, true), "a list too: " .. side())
+  openAH("org", { lot(13447, 1, 900) })
+  scan()
+  ok(side():find("Consumable", 1, true) and side():find("Trade Goods", 1, true), "a scan's new category shows: " .. side():gsub("\n", " / "))
+''',
+"a minute after the window is shut, the kept list is let go": r'''
+  login(many(60))
+  TuppenceDB.window.filters = {}
+  cmd("")
+  local w = TuppenceWindow
+  local rec = w.table.rows[1].item
+  cmd("")
+  advance(40)
+  cmd("")
+  ok(w.table.rows[1].item == rec, "opened again within the minute: the same list")
+  cmd("")
+  advance(40)
+  cmd("")
+  ok(w.table.rows[1].item == rec, "the minute starts over each time it is shut")
+  advance(120)
+  ok(w.table.rows[1].item == rec, "and nothing is let go while the window is open")
+  cmd("")
+  advance(61)
+  itemSorts = 0
+  cmd("")
+  ok(w.table.rows[1].item ~= rec and itemSorts > 0, "shut for a minute: made again when next opened")
+  ok(names():find("^Thing 003, Thing 006, Thing 009"), "and the same to look at: " .. names())
+''',
+"items with the same value go by their item number": r'''
+  login(seed({ H = { [14047] = 500, [2589] = 500, [12359] = 500, ["9778:845"] = 500, ["9778:589"] = 500, ago = 3600 } }))
+  TuppenceDB.window.filters = {}
+  cmd("")
+  TuppenceWindow.table.headers.H:Click()
+  ok(names() == "Linen Cloth, Bandit Buckler of the Monkey, Bandit Buckler of the Bear, Thorium Bar, Runecloth", names())
+  TuppenceWindow.table.headers.H:Click()
+  ok(names() == "Linen Cloth, Bandit Buckler of the Monkey, Bandit Buckler of the Bear, Thorium Bar, Runecloth", "either way round: " .. names())
+  TuppenceWindow.table.headers.spread:Click()
+  ok(names() == "Linen Cloth, Bandit Buckler of the Monkey, Bandit Buckler of the Bear, Thorium Bar, Runecloth", "and with nothing to sort by: " .. names())
+''',
+"a stream of late names is sorted once at its end, not every half second": r'''
+  local saved = many(20)
+  for i = 1, 1200 do
+    item(70000 + i, string.format("Late %04d", 1201 - i), 1, false)
+    saved.realms["era|Whitemane"].H.p[70000 + i] = 5
+  end
+  login(saved)
+  TuppenceDB.window.filters = {}
+  cmd("")
+  TuppenceWindow.table.headers.name:Click()
+  ok(names():find("^Item 70001, Item 70002"), names())
+  itemSorts = 0
+  advance(2)
+  ok(names():find("Late 1", 1, true) and names():find("^Item 70001") and itemSorts == 0, "names show as they come, unsorted: " .. itemSorts .. " " .. names())
+  advance(30)
+  ok(names():find("^Late 0001, Late 0002, Late 0003"), "in order at the end: " .. names())
+  ok(itemSorts == 1, "sorted once for the lot, though they took seconds to come: " .. itemSorts)
+  -- Names that come later still are put in order too.
+  item(7777, "Zebra Chop", 1, false)
+  openAH("org", { lot(7777, 1, 500), lot(2589, 1, 30) })
+  scan()         -- which takes long enough for the name to come and settle
+  ok(names() == "Linen Cloth, Thing 003, Thing 006, Thing 009, Thing 012, Thing 015, Thing 018, Zebra Chop",
+     "the next lot of names as well: " .. names())
+''',
+"the categories on the left are in the order of their names": r'''
+  -- Numbered so that the order of the numbers is the reverse of the order of the names.
+  local H = { ago = 3600 }
+  for i = 1, 8 do
+    CLASSES[20 + i] = { "Class " .. string.char(73 - i), { [0] = "Only" } }
+    item(60000 + i, "Odd " .. i, 1, true, 20 + i, 0)
+    H[60000 + i] = 100
+  end
+  CLASSES[40] = { "Zoo", {} }
+  for i = 1, 8 do
+    CLASSES[40][2][i] = "Kind " .. string.char(73 - i)
+    item(61000 + i, "Beast " .. i, 1, true, 40, i)
+    H[61000 + i] = 100
+  end
+  login(seed({ H = H }))
+  cmd("")
+  sideRow("Zoo"):Click("RightButton")
+  local got = side():gsub(" <", "")
+  local want = { "Everything", "Favourites", "Watch list", "My groups", "   + New group", "Categories" }
+  for _, letter in ipairs({ "A", "B", "C", "D", "E", "F", "G", "H" }) do want[#want + 1] = "Class " .. letter end
+  want[#want + 1] = "Zoo"
+  for _, letter in ipairs({ "A", "B", "C", "D", "E", "F", "G", "H" }) do want[#want + 1] = "   Kind " .. letter end
+  ok(got == table.concat(want, "\n"):sub(1, #got) and got:find("Kind A", 1, true), got)
 ''',
 }
 

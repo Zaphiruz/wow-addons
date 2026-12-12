@@ -105,6 +105,43 @@ another addon's).
   pictures. That 104 is enough for a price in the thousands of gold is a
   guess: the mock can't measure text.
 
+## The window keeps its list (0.3.3)
+
+The player asked why the window made the game lag (12 Dec 2026). Their
+Forever data held 42,005 items (two houses), 1,478 of them without a saved
+name. Only 16 rows are ever drawn; the cost was that every click filtered
+and sorted the whole list again, and each batch of late names made the
+whole list again twice a second.
+
+- `Data.base()` is kept until the prices change. Whoever changes them calls
+  `Data.changed()` (a finished scan, `/tuppence forget`). `refreshWindow()`
+  no longer does, and takes no argument.
+- A late name goes onto its item in place (`Data.named`) and shows on its
+  row half a second later. The order by name and a search are put right
+  once no name has come for two seconds (`settle`), so a stream of names
+  costs one sort.
+- Each order asked for is made once (`orders["H+"]`, `"name-"`...) and
+  kept until the prices change. A filter or a search is one pass over the
+  order in use, with no sort. With no filter and no search the list is the
+  order itself.
+- An item with no value for the column comes last, and items of equal
+  value go by item number then suffix (`tie` is a number; it used to be
+  the key as text, so "13478" came before "2589").
+- A row's coins are made into text the first time it is drawn after the
+  window is opened (`rec.text`); opening makes them again because the
+  colourblind setting changes them.
+- The categories' names and order are made once for a list of items
+  (`side.cats`).
+- The kept list is large: about 55 MB for 42,000 items in the mock (a
+  record is a table of some 14 named fields plus two small ones). It is
+  let go once the window has been shut for a minute (`KEEP`). Records as
+  plain arrays would roughly halve that; not done.
+- Timed in the mock with 42,000 items (not in game), before and after:
+  a filter 28 to 106 ms, now 17; a star 155 ms, now 1; a heading 178 ms,
+  now about 50 the first time and nothing after; names loading 6 s of
+  work in 10, now none; scrolling 0.1 ms both. Opening is still 150 to
+  200 ms when the list has to be made.
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
@@ -149,6 +186,8 @@ zone and what Tuppence made of them when an auction window opens.
   copper coins), and whether 150 degrees is clear of the game's own buttons
   in each game. On Classic Era the tracking icon sits near there when the
   player is tracking something.
+- Nothing of 0.3.3: that the window is smooth with the player's 42,005
+  items, and how long opening it takes there.
 - Nothing of 0.3.1: how the coin pictures look in the tooltip, the window
   and chat, and whether the wider columns hold a large price.
 - Little of 0.2.0 has been seen in game (only the tooltip's quantity): how the left list, the chips, the
@@ -176,6 +215,7 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 
 `mods/classic/tests/tuppence/run_tests.py` has a fake auction house for
 each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
-were all caught, 105 of 0.2.0's, 29 of the minimap button's and 18 of
-0.3.1's. The mock's `plain()` reads each coin picture back as its letter,
+were all caught, 105 of 0.2.0's, 29 of the minimap button's, 18 of
+0.3.1's and 42 of 0.3.3's. The mock counts sorts (`sorts`, `itemSorts`)
+and `many(n)` seeds a long list. The mock's `plain()` reads each coin picture back as its letter,
 so the scenarios still say "4s 20c".
