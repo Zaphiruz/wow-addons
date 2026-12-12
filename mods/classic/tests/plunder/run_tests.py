@@ -327,6 +327,7 @@ function widget(kind, name, parent, template)
   function w:SetText(t) self.text = t == nil and "" or tostring(t) end
   function w:GetText() return self.text end
   function w:SetTexture(t) self.texture = t end
+  function w:SetColorTexture(r, g, b, a) self.colour = { r, g, b, a } end
   function w:SetChecked(v) self.checked = not not v end
   function w:GetChecked() return self.checked end
   function w:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
@@ -341,8 +342,10 @@ function widget(kind, name, parent, template)
   function w:IsEnabled() return self.enabled end
   function w:SetPoint(point, a, b, c, d)
     if type(a) == "number" then self.point = { point, nil, point, a, b } else self.point = { point, a, b, c, d } end
+    if not rawget(self, "points") then self.points = {} end
+    table.insert(self.points, self.point)
   end
-  function w:ClearAllPoints() self.point = nil end
+  function w:ClearAllPoints() self.point, self.points = nil, nil end
   function w:GetPoint() local p = self.point or { "CENTER", nil, "CENTER", 0, 0 }; return p[1], p[2], p[3], p[4], p[5] end
   function w:EnableMouse(v) self.mouse = not not v end
   w.scale = 1
@@ -350,6 +353,7 @@ function widget(kind, name, parent, template)
   function w:GetScale() return self.scale end
   function w:SetSize(x, y) self.width, self.height = x, y end
   function w:GetHeight() return self.height end
+  function w:SetHeight(y) self.height = y end
   function w:StartMoving() self.moving = true end
   function w:StopMovingOrSizing() self.moving = false end
   function w:Click(button)
@@ -527,6 +531,24 @@ function toasts()
   local t = {}
   for _, line in ipairs(PlunderToasts.lines) do
     if line:IsShown() then t[#t + 1] = plain(line.label:GetText()) end
+  end
+  return t
+end
+-- What is behind each toast on screen, top to bottom: "none", or how dark
+-- the strip is ("50%") with its colour after it when that isn't black.
+function backs()
+  local t = {}
+  for _, line in ipairs(PlunderToasts.lines) do
+    if line:IsShown() then
+      local back = line.back
+      if type(back) ~= "table" or not back:IsShown() then
+        t[#t + 1] = "none"
+      else
+        local c = rawget(back, "colour") or {}
+        local black = c[1] == 0 and c[2] == 0 and c[3] == 0
+        t[#t + 1] = tostring(c[4] and math.floor(c[4] * 100 + 0.5)) .. "%" .. (black and "" or " not black")
+      end
+    end
   end
   return t
 end
@@ -1160,6 +1182,82 @@ SCENARIOS = {
   ok(PlunderToasts.scale == 0.75, "kept over a /reload: " .. tostring(PlunderToasts.scale))
   panel():Show()
   ok(panel().toastSize:GetText() == "75%", panel().toastSize:GetText())
+''',
+"toasts have nothing behind them until a background is picked": r'''
+  login()
+  ok(PlunderDB.toastBack == 0, "none to start with: " .. tostring(PlunderDB.toastBack))
+  getLoot(2589); getLoot(2589)
+  ok(#toasts() == 2 and list(backs()) == "none | none", list(backs()))
+  panel():Show()
+  ok(panel().toastBack:GetText() == "None", panel().toastBack:GetText())
+''',
+"the Background dropdown puts a dark strip behind each toast, and shows two samples": r'''
+  login()
+  panel():Show()
+  getLoot(2589)
+  -- The choice in the menu that is coloured: the one in use now.
+  local function current()
+    for _, item in ipairs(panel().menu.items) do
+      if item:IsShown() and item:GetText() ~= plain(item:GetText()) then return plain(item:GetText()) end
+    end
+  end
+  panel().toastBack:Click()
+  ok(current() == "None", "the menu marks the one in use: " .. tostring(current()))
+  ok(list(menu()) == "None | 5% | 10% | 15% | 20% | 25% | 30% | 35% | 40% | 45% | 50% | 55% | 60% | 65% | 70% | 75% | 80% | 85% | 90% | 95% | 100%", list(menu()))
+  choose("50%")
+  ok(PlunderDB.toastBack == 50 and panel().toastBack:GetText() == "50%", tostring(PlunderDB.toastBack) .. " " .. panel().toastBack:GetText())
+  ok(#toasts() == 2 and toasts()[1] == "[A sample of loot] x2", "two samples, in place of what was there: " .. list(toasts()))
+  ok(list(backs()) == "50% | 50%", "a black strip at half strength behind each: " .. list(backs()))
+  panel().toastBack:Click()
+  ok(current() == "50%", "and marks the new one after a pick: " .. tostring(current()))
+  choose("5%")
+  ok(list(backs()) == "5% | 5%" and #toasts() == 2, "the samples don't pile up: " .. list(backs()))
+  panel().toastBack:Click()
+  choose("100%")
+  ok(list(backs()) == "100% | 100%" and panel().toastBack:GetText() == "100%", list(backs()))
+  panel().toastBack:Click()
+  ok(list(menu()):find("None | 5%", 1, true), "the menu opens again: " .. list(menu()))
+  choose("None")
+  ok(PlunderDB.toastBack == 0 and list(backs()) == "none | none" and panel().toastBack:GetText() == "None", list(backs()))
+''',
+"the background is kept over a /reload and is behind real loot too": r'''
+  login({ toastBack = 35 })
+  ok(PlunderDB.toastBack == 35, tostring(PlunderDB.toastBack))
+  getLoot(2589)
+  fire("CHAT_MSG_MONEY", "You loot 3 Silver, 20 Copper")
+  ok(#toasts() == 2 and list(backs()) == "35% | 35%", list(toasts()) .. " / " .. list(backs()))
+  panel():Show()
+  ok(panel().toastBack:GetText() == "35%", panel().toastBack:GetText())
+''',
+"a toast's strip is as wide as its picture and words, and a little lower than its line": r'''
+  login({ toastBack = 50 })
+  for i, line in ipairs(PlunderToasts.lines) do
+    local back = line.back
+    ok(type(back) == "table" and back.kind == "Texture" and back.parent == line, "line " .. i .. " has a strip of its own")
+    local left, right
+    local points = rawget(back, "points") or {}
+    for _, p in ipairs(points) do
+      if p[1] == "LEFT" and p[2] == line then left = p end
+      if p[1] == "RIGHT" and p[2] == line.label and p[3] == "RIGHT" then right = p end
+    end
+    ok(left and left[4] <= 0, "line " .. i .. ": it starts at the line's left edge")
+    ok(right and right[4] > 0, "line " .. i .. ": it ends a little past the words")
+    ok(#points == 2, "line " .. i .. ": and is held by nothing else")
+    ok(rawget(back, "height") == 18, "line " .. i .. ": lines are 20 high, so strips don't touch: " .. tostring(rawget(back, "height")))
+    ok(back:IsShown() == false, "line " .. i .. ": hidden until a toast is on it")
+  end
+''',
+"a saved background that isn't on the list goes back to none": r'''
+  for _, bad in ipairs({ 37, -5, 105, 2.5, "dark", true }) do
+    login({ toastBack = bad })
+    ok(PlunderDB.toastBack == 0, tostring(bad) .. " -> " .. tostring(PlunderDB.toastBack))
+    getLoot(2589)
+    ok(list(backs()) == "none", tostring(bad) .. " -> " .. list(backs()))
+  end
+  for _, good in ipairs({ 0, 5, 50, 95, 100 }) do
+    login({ toastBack = good })
+    ok(PlunderDB.toastBack == good, "kept: " .. tostring(good) .. " -> " .. tostring(PlunderDB.toastBack))
+  end
 ''',
 "Lines at once sets how many toasts show": r'''
   login()

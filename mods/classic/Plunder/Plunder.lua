@@ -118,13 +118,14 @@ end
 -- Settings
 ---------------------------------------------------------------------------
 local DEFAULTS = { fast = true, open = true, toasts = true, toastMoney = true, toastGroup = false,
-                   toastQuality = 0, toastSize = 100, toastLines = 6, trade = "whisper" }
+                   toastQuality = 0, toastSize = 100, toastLines = 6, toastBack = 0, trade = "whisper" }
 local CHAR_DEFAULTS = { rolls = false, noRaid = true }
 local TRADE_MODES = { "off", "me", "whisper", "group" }
 local TRADE_LABEL = { off = "Off", me = "Print it for you", whisper = "Whisper the other player", group = "Tell your group" }
 local TOAST_QUALITY = { [0] = "Everything", "White and better", "Green and better", "Blue and better", "Purple and better" }
 local TOAST_SIZES = { 75, 100, 125, 150, 175, 200 }  -- percent of the usual size
 local TOAST_LINES = { 3, 10 }                        -- the fewest and the most toasts on screen at once
+local TOAST_BACK = 5                                 -- the strip behind a toast: 0 (none) to 100 percent, in steps of this
 
 local function loadSettings()
   if type(PlunderDB) ~= "table" then PlunderDB = {} end
@@ -140,6 +141,8 @@ local function loadSettings()
   if not sized then db.toastSize = DEFAULTS.toastSize end
   local lines = db.toastLines
   if lines ~= math.floor(lines) or lines < TOAST_LINES[1] or lines > TOAST_LINES[2] then db.toastLines = DEFAULTS.toastLines end
+  local back = db.toastBack
+  if back < 0 or back > 100 or back % TOAST_BACK ~= 0 then db.toastBack = DEFAULTS.toastBack end
   -- How trades were summed up before the minimap list switched that off.
   if type(db.tradeWas) ~= "string" or not TRADE_LABEL[db.tradeWas] or db.tradeWas == "off" then db.tradeWas = nil end
   if type(db.minimap) ~= "table" then db.minimap = {} end
@@ -599,11 +602,14 @@ do
 
   local function render()
     local first = math.max(1, #active - db.toastLines + 1)
+    local dark = db.toastBack / 100  -- how dark the strip behind each toast is, 0 for none
     for i = 1, MOST_LINES do
       local line, toast = frame.lines[i], active[first + i - 1]
       if toast then
         line.label:SetText(toast.text)
         line.icon:SetTexture(toast.icon)
+        line.back:SetColorTexture(0, 0, 0, dark)
+        line.back:SetShown(dark > 0)
         line:Show()
       else
         line:Hide()
@@ -731,6 +737,14 @@ do
       line.label = line:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
       line.label:SetPoint("LEFT", line.icon, "RIGHT", 5, 0)
       line.label:SetJustifyH("LEFT")
+      -- The strip behind a toast (db.toastBack): from the line's left edge
+      -- to a little past its words, and lower than the line so that two
+      -- strips don't touch.
+      line.back = line:CreateTexture(nil, "BACKGROUND")
+      line.back:SetPoint("LEFT", line, "LEFT", -3, 0)
+      line.back:SetPoint("RIGHT", line.label, "RIGHT", 6, 0)
+      line.back:SetHeight(LINE_HEIGHT - 2)
+      line.back:Hide()
       line:Hide()
       frame.lines[i] = line
     end
@@ -1084,7 +1098,7 @@ local buildPanels, refreshPanel, refreshRolls
 
 do
   local WIDTH = 600
-  local MENU_WIDTH, MENU_LINE, MENU_ITEMS = 200, 18, 18
+  local MENU_WIDTH, MENU_LINE, MENU_ITEMS = 200, 18, 21  -- the longest list is the toasts' background
   local ROW_HEIGHT = 24
   local ARROW = "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up"
   local menu, catcher
@@ -1241,6 +1255,7 @@ do
     panel.toastQuality:SetText(TOAST_QUALITY[db.toastQuality])
     panel.toastSize:SetText(db.toastSize .. "%")
     panel.toastLines:SetText(tostring(db.toastLines))
+    panel.toastBack:SetText(db.toastBack == 0 and "None" or (db.toastBack .. "%"))
     panel.trade:SetText(TRADE_LABEL[db.trade])
     panel.minimap:SetChecked(not db.minimap.hide)
     panel.debug:SetChecked(debugging)
@@ -1293,7 +1308,7 @@ do
     panel.move = button(panel, "Move the toasts", 150, function() W.moveToasts() end)
     panel.move:SetPoint("LEFT", panel.toastQuality, "RIGHT", 16, 0)
 
-    -- Picking either shows two sample toasts, to see the change by.
+    -- Picking any of the three shows two sample toasts, to see the change by.
     local size = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     size:SetPoint("TOPLEFT", 50, -346)
     size:SetText("Size")
@@ -1318,6 +1333,20 @@ do
       for n = TOAST_LINES[1], TOAST_LINES[2] do choices[#choices + 1] = { n, tostring(n) } end
       openMenu(self, choices, db.toastLines, function(n)
         db.toastLines = n
+        W.sizeToasts(true)
+        refreshPanel()
+      end)
+    end)
+    local back = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    back:SetPoint("LEFT", panel.toastLines, "RIGHT", 16, 0)
+    back:SetText("Background")
+    panel.toastBack = dropdown(panel, 70)
+    panel.toastBack:SetPoint("LEFT", back, "RIGHT", 8, 0)
+    panel.toastBack:SetScript("OnClick", function(self)
+      local choices = { { 0, "None" } }
+      for pct = TOAST_BACK, 100, TOAST_BACK do choices[#choices + 1] = { pct, pct .. "%" } end
+      openMenu(self, choices, db.toastBack, function(pct)
+        db.toastBack = pct
         W.sizeToasts(true)
         refreshPanel()
       end)

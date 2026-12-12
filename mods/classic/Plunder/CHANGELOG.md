@@ -1,5 +1,11 @@
 # Plunder changelog
 
+## 0.4.0 (2026-12-12)
+
+- The loot toasts can have a dark, see-through strip behind each one, so they stay readable over snow, sand or sky. Pick how dark under Toasts in Options > AddOns > Plunder: "Background", from 5% to 100% in steps of 5.
+- It starts at None, which is how the toasts looked before.
+- Each strip is as wide as its toast's picture and words. Picking a strength shows two sample toasts to see it by.
+
 ## 0.3.2 (2026-12-12)
 
 - A macro that shows an item, such as "#showtooltip" with "/use", now gets the "Plunder would roll..." line in its tooltip while you are in a group, the same as the item itself.
