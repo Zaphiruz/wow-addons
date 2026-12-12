@@ -74,6 +74,16 @@ turned round ("not"), by buttons and by typing, and saved sets of filters.
   without a word, because the step runs under `pcall`. It now says
   "something went wrong as the scan finished".
 
+## The minimap button (0.3.0)
+
+The same button as Pantry's and Shipshape's: `TuppenceMinimapButton` on the
+minimap's edge at `TuppenceDB.minimap.angle`, hidden by
+`TuppenceDB.minimap.hide`. It shows to start with, as theirs do (the
+player asked for "an option for a minimap icon in the settings"; showing
+by default was my call). It starts at 150 degrees, the upper left, because
+Shipshape starts at 170, Pantry and Plunder at 200 and Gander at 225.
+Building it runs under `pcall`, like the settings page.
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
@@ -109,6 +119,10 @@ zone and what Tuppence made of them when an auction window opens.
   the middle of the tooltip), isn't known.
 - `GetRealmName()` is blank on Forever (Hopscotch found that), so all of
   Forever's prices are under the key `forever|`.
+- The minimap button: its icon (`INV_Misc_Coin_06`, which I take to be the
+  copper coins), and whether 150 degrees is clear of the game's own buttons
+  in each game. On Classic Era the tracking icon sits near there when the
+  player is tracking something.
 - Nothing of 0.2.0 has been seen in game: how the left list, the chips, the
   menu and the two forms look, whether the menu's click-catcher sits right
   above the window, the star and circle textures (the raid markers), and
@@ -134,4 +148,4 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 
 `mods/classic/tests/tuppence/run_tests.py` has a fake auction house for
 each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
-were all caught, and 105 of 0.2.0's.
+were all caught, 105 of 0.2.0's and 29 of the minimap button's.

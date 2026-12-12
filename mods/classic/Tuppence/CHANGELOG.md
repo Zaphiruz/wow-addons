@@ -1,5 +1,10 @@
 # Tuppence changelog
 
+## 0.3.0 (2026-12-11)
+
+- A minimap button: left-click opens or closes the price window, right-click opens the settings, and its tooltip says when each auction house was last scanned. Drag it to move it round the minimap.
+- The settings page has a "Show the minimap button" box to hide it or bring it back. /tuppence minimap does the same.
+
 ## 0.2.0 (2026-12-11)
 
 - The price window has a list on its left: Everything, Favourites, Watch list, your own groups, and the game's categories for what you have scanned. Click one to see only that. Ctrl-click adds another, and Shift-click shows everything but that one.

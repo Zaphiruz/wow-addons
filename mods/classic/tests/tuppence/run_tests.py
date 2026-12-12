@@ -341,6 +341,12 @@ keys = { shift = false, ctrl = false }
 function IsShiftKeyDown() return keys.shift end
 function IsControlKeyDown() return keys.ctrl end
 UIParent = widget("Frame", "UIParent")
+Minimap = widget("Frame", "Minimap")
+function Minimap:GetCenter() return 100, 100 end
+function Minimap:GetWidth() return 140 end
+function Minimap:GetEffectiveScale() return 1 end
+cursorX, cursorY = 0, 0
+function GetCursorPosition() return cursorX, cursorY end
 function CreateFrame(kind, name, parent, template)
   local w = widget(kind, name, parent)
   if template and template:find("BasicFrameTemplate") then
@@ -409,6 +415,7 @@ local function makeTip(name)
   function t:ClearLines() self.lines = {}; self.link = nil; self:RunHooks("OnTooltipCleared") end
   function t:GetItem() if self.link then return (self.lines[1]), self.link end end
   function t:Show() self.shown = true end
+  function t:SetOwner() self:ClearLines() end      -- a tooltip handed to a new owner starts empty
   function t:SetHyperlink(l) showItem(self, l) end
   return t
 end
@@ -437,6 +444,13 @@ end
 function plain(s) return (tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
 -- A tooltip's lines after the first, without colour codes.
 function tipOf(t) local l = {} for i = 2, #t.lines do l[#l+1] = plain(t.lines[i]) end return table.concat(l, "\n") end
+-- What the tooltip says when the mouse is over a frame, its lines joined with " | ".
+function tip(frame)
+  frame:Hover()
+  local l = {}
+  for _, line in ipairs(GameTooltip.lines) do l[#l + 1] = plain(line) end
+  return table.concat(l, " | ")
+end
 function hoverItem(id, suffix, opts) showItem(GameTooltip, link(id, suffix), opts); return tipOf(GameTooltip) end
 
 ---------------------------------------------------------------------------
@@ -2098,7 +2112,7 @@ SCENARIOS = {
 "/tuppence help lists every command, and an unknown word says so": r'''
   login(nil)
   local o = cmd("help")
-  for _, w in ipairs({ "scan", "stop", "market", "status", "old", "forget", "settings", "debug" }) do
+  for _, w in ipairs({ "scan", "stop", "market", "status", "old", "forget", "minimap", "settings", "debug" }) do
     ok(o:find("/tuppence " .. w, 1, true), "help lists " .. w .. ": " .. o)
   end
   ok(o:find("Options > AddOns > Tuppence", 1, true), o)
@@ -2191,6 +2205,96 @@ SCENARIOS = {
   login(seed(THREE))
   ok(cmd("") == "" and TuppenceWindow:IsShown(), "and the window opens without a settings window at all")
   Settings = real
+''',
+
+# ---- 0.3.0: the minimap button ----
+"the minimap button opens and closes the price window, and a right-click opens the settings": r'''
+  login(seed(THREE))
+  local b = TuppenceMinimapButton
+  ok(b and b:IsShown() and b.parent == Minimap, "no button on the minimap")
+  local at = b.points[1]
+  ok(#b.points == 1 and at[2] == Minimap and math.abs(math.sqrt(at[4] * at[4] + at[5] * at[5]) - 75) < 1, "on the minimap's edge")
+  b:Click()
+  ok(TuppenceWindow:IsShown(), "a left-click opens the window")
+  b:Click()
+  ok(not TuppenceWindow:IsShown(), "and another closes it")
+  b:Click("RightButton")
+  ok(opened == 77 and not TuppenceWindow:IsShown(), "a right-click opens the settings")
+  opened, fighting = nil, true
+  out = {}
+  b:Click("RightButton")
+  ok(opened == nil and printed():find("fight"), "but not in a fight: " .. printed())
+''',
+"the minimap button's tooltip says when each house was scanned": r'''
+  login(seed({ H = { [14047] = 420, ago = 7200 }, S = { [14047] = 900, ago = 86400 * 5 } }))
+  local words = tip(TuppenceMinimapButton)
+  ok(words:find("Tuppence | Horde: scanned 2 hours ago | Alliance: not scanned yet | Shared: scanned 5 days ago | Left-click", 1, true) == 1, words)
+  ok(words:find("Left-click", 1, true) and words:find("Right-click", 1, true) and words:find("Drag", 1, true), words)
+  ok(GameTooltip.shown, "the tooltip is up")
+  TuppenceMinimapButton.scripts.OnLeave(TuppenceMinimapButton)
+  ok(not GameTooltip.shown, "and gone when the mouse leaves")
+''',
+"the minimap button can be hidden, from the settings page or with /tuppence minimap": r'''
+  login(nil)
+  panel():Show()
+  ok(panel().minimap:GetChecked() == true, "the box is ticked to start")
+  panel().minimap:Click()
+  ok(not TuppenceMinimapButton:IsShown() and TuppenceDB.minimap.hide == true, "hidden and saved")
+  login(TuppenceDB)
+  ok(not TuppenceMinimapButton:IsShown(), "still hidden after a reload")
+  panel():Show()
+  ok(panel().minimap:GetChecked() == false, "and the box says so")
+  panel().minimap:Click()
+  ok(TuppenceMinimapButton:IsShown() and TuppenceDB.minimap.hide == false, "the box brings it back")
+  ok(cmd("minimap") == "Tuppence: the minimap button is hidden. /tuppence minimap brings it back." and not TuppenceMinimapButton:IsShown(), "the command hides it")
+  ok(panel().minimap:GetChecked() == false, "and the box follows the command")
+  ok(cmd("minimap") == "Tuppence: the minimap button is showing." and TuppenceMinimapButton:IsShown() and panel().minimap:GetChecked() == true, "and shows it again")
+''',
+"the minimap button is dragged round the minimap and stays there": r'''
+  login(nil)
+  local b = TuppenceMinimapButton
+  b.scripts.OnDragStart(b)
+  cursorX, cursorY = 100, 300       -- straight above the minimap's middle
+  b.scripts.OnUpdate(b)
+  b.scripts.OnDragStop(b)
+  local at = b.points[1]
+  ok(#b.points == 1 and math.abs(at[4]) < 1 and math.abs(at[5] - 75) < 1, "at the top: " .. at[4] .. ", " .. at[5])
+  ok(b.scripts.OnUpdate == nil, "it stops following the mouse")
+  ok(math.abs(TuppenceDB.minimap.angle - 90) < 1, "saved: " .. TuppenceDB.minimap.angle)
+  login(TuppenceDB)
+  ok(math.abs(TuppenceMinimapButton.points[1][5] - 75) < 1, "and it comes back there")
+''',
+"the minimap button's saved place is put right": r'''
+  login(nil)
+  ok(TuppenceDB.minimap.hide == false and TuppenceDB.minimap.angle == 150 and TuppenceMinimapButton:IsShown(), "fresh: showing, at the upper left")
+  login({ minimap = 5 })
+  ok(TuppenceDB.minimap.hide == false and TuppenceDB.minimap.angle == 150, "nonsense is put right")
+  login({ minimap = { hide = "yes", angle = "up" } })
+  ok(TuppenceDB.minimap.hide == false and TuppenceDB.minimap.angle == 150, "and so are its parts")
+  login({ minimap = { hide = true, angle = 10 } })
+  ok(TuppenceDB.minimap.hide == true and TuppenceDB.minimap.angle == 10 and not TuppenceMinimapButton:IsShown(), "what was saved is kept")
+''',
+"without a minimap everything else still works": r'''
+  getmetatable(_G).__index.Minimap = nil   -- the game's own global: taken away behind the guard
+  login(seed(THREE))
+  ok(TuppenceMinimapButton == nil, "no button")
+  panel():Show()
+  ok(panel().minimap:GetChecked() == true, "the box still shows what is saved")
+  ok(cmd("minimap") == "Tuppence: there is no minimap here to put a button on.", "what the command says")
+  ok(hoverItem(14047) ~= "", "tooltips work")
+  ok(cmd("") == "" and TuppenceWindow:IsShown(), "and the window opens")
+''',
+"a minimap that won't take the button doesn't stop the addon, and debug says why": r'''
+  function Minimap:GetWidth() error("no room") end
+  out = {}
+  login(seed(THREE))
+  ok(hoverItem(14047) ~= "", "tooltips work")
+  ok(cmd("") == "" and TuppenceWindow:IsShown(), "the window opens")
+  local saved = TuppenceDB
+  saved.debug = true
+  out = {}
+  login(saved)
+  ok(printed():find("no minimap button", 1, true) and printed():find("no room", 1, true), printed())
 ''',
 }
 

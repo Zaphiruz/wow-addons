@@ -10,7 +10,7 @@ local panel, panelCategory, panelError  -- our page in the game's settings windo
 local window              -- the price window, made the first time it is opened
 local scanButton          -- our button on the game's auction window
 -- Set further down, called from above.
-local refreshWindow, updateButton, onItemInfo
+local refreshWindow, updateButton, onItemInfo, showMinimap, buildMinimap
 -- Filled in further down: the player's lists, the window's filters, and
 -- every priced item as the window lists it.
 local Lists, Filters, Data = {}, {}, {}
@@ -123,6 +123,10 @@ local function tidy()
   db.v = 2
   db.debug = db.debug == true
   if db.tip ~= false then db.tip = true end
+  if type(db.minimap) ~= "table" then db.minimap = {} end
+  if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
+  -- Upper left: the other addons' buttons start lower down that side.
+  if type(db.minimap.angle) ~= "number" then db.minimap.angle = 150 end
   if type(db.oldDays) ~= "number" or db.oldDays < 1 or db.oldDays > 60 then db.oldDays = 3 end
   db.oldDays = math.floor(db.oldDays)
   if type(db.window) ~= "table" then db.window = {} end
@@ -2472,7 +2476,12 @@ local function buildPanel()
   daysLabel:SetPoint("LEFT", page.days, "RIGHT", 8, 0)
   daysLabel:SetText("days before a price turns grey (1 to 60)")
 
-  page.debug = box(-170, "Debug messages",
+  page.minimap = box(-170, "Show the minimap button",
+                     "Left-click it for the price window, right-click it for this page, drag it round the minimap. "
+                     .. "Same as /tuppence minimap.",
+                     function(on) showMinimap(on) end)
+
+  page.debug = box(-226, "Debug messages",
                    "Print what Tuppence sees at an auction house, in grey, in your chat window. Same as "
                    .. "/tuppence debug. Stays on until you switch it off.",
                    function(on) switchDebug(on) end)
@@ -2480,6 +2489,7 @@ local function buildPanel()
   page:SetScript("OnShow", function()
     page.tip:SetChecked(db.tip)
     page.days:SetText(tostring(db.oldDays))
+    page.minimap:SetChecked(not db.minimap.hide)
     page.debug:SetChecked(debugging)
   end)
 
@@ -2496,6 +2506,99 @@ local function openSettings()
     say("the settings can't be opened in a fight. Try again after it.")
   else
     pcall(Settings.OpenToCategory, panelCategory:GetID())
+  end
+end
+
+---------------------------------------------------------------------------
+-- The minimap button
+---------------------------------------------------------------------------
+-- Left-click opens the price window, or closes it. Right-click opens the
+-- settings. The button sits on the minimap's edge at TuppenceDB.minimap.angle
+-- (degrees, 0 = right, 90 = top) and can be dragged around it, as Pantry's
+-- and Shipshape's can.
+do
+  local ICON = "Interface\\Icons\\INV_Misc_Coin_06"   -- copper coins
+  local button
+
+  local function put()
+    local angle = math.rad(db.minimap.angle)
+    local radius = (Minimap:GetWidth() or 140) / 2 + 5
+    button:ClearAllPoints()
+    button:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+  end
+
+  -- While dragging: keep the button on the edge, towards the mouse.
+  local function followCursor()
+    local cx, cy = Minimap:GetCenter()
+    local x, y = GetCursorPosition()
+    local scale = Minimap:GetEffectiveScale() or 1
+    if not (cx and cy and x and y) or scale == 0 then return end
+    db.minimap.angle = math.deg(math.atan2(y / scale - cy, x / scale - cx))
+    put()
+  end
+
+  local function showTip(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Tuppence")
+    local now = time()
+    for _, m in ipairs(MARKETS) do
+      local s = here and here[m]
+      if s then
+        GameTooltip:AddLine(COLOR[m] .. LABEL[m] .. "|r: scanned " .. ago(now - s.at), 1, 1, 1)
+      else
+        GameTooltip:AddLine(LABEL[m] .. ": not scanned yet", 0.6, 0.6, 0.6)
+      end
+    end
+    GameTooltip:AddLine("Left-click: the price window", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Right-click: settings", 0.5, 0.8, 1)
+    GameTooltip:AddLine("Drag: move around the minimap", 0.5, 0.8, 1)
+    GameTooltip:Show()
+  end
+
+  function buildMinimap()
+    if type(Minimap) ~= "table" then return end
+    local b = CreateFrame("Button", "TuppenceMinimapButton", Minimap)
+    b:SetSize(31, 31)
+    b:SetFrameStrata("MEDIUM")
+    b:SetFrameLevel(8)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    b:RegisterForDrag("LeftButton")
+    b:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+    local back = b:CreateTexture(nil, "BACKGROUND")
+    back:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+    back:SetSize(20, 20)
+    back:SetPoint("TOPLEFT", 7, -5)
+    local icon = b:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture(ICON)
+    icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
+    icon:SetSize(17, 17)
+    icon:SetPoint("TOPLEFT", 7, -6)
+    local border = b:CreateTexture(nil, "OVERLAY")
+    border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+    border:SetSize(53, 53)
+    border:SetPoint("TOPLEFT")
+
+    b:SetScript("OnClick", function(_, which)
+      if which == "RightButton" then openSettings() else toggleWindow() end
+    end)
+    b:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", followCursor) end)
+    b:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+    b:SetScript("OnEnter", showTip)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    button = b
+    put()
+    showMinimap()
+  end
+
+  -- Show or hide the button: on, off, or as saved when nothing is said.
+  -- Returns whether there is a button at all.
+  function showMinimap(show)
+    if show ~= nil then db.minimap.hide = not show end
+    if button then button:SetShown(not db.minimap.hide) end
+    if panel then panel.minimap:SetChecked(not db.minimap.hide) end
+    return button ~= nil
   end
 end
 
@@ -2517,9 +2620,10 @@ local HELP = {
   "/tuppence status  -  what has been scanned on this realm, and when",
   "/tuppence old 3  -  how many days before a price turns grey",
   "/tuppence forget horde, alliance, shared or all  -  drop this realm's prices",
+  "/tuppence minimap  -  hide the minimap button, or show it again",
   "/tuppence settings  -  open the settings page",
   "/tuppence debug  -  print what Tuppence sees at an auction house",
-  "Options > AddOns > Tuppence has the tooltip switch, the days and the debug switch.",
+  "Options > AddOns > Tuppence has the tooltip switch, the days, the minimap button and the debug switch.",
 }
 
 local HELP_FILTERS = {
@@ -2694,6 +2798,15 @@ SlashCmdList.TUPPENCE = function(msg)
       for _ in pairs(g.items) do n = n + 1 end
       say("%s: %s", g.name, n == 0 and "no items" or plural(n, "item", "items"))
     end
+  elseif word == "minimap" then
+    local show = db.minimap.hide
+    if not showMinimap(show) then
+      say("there is no minimap here to put a button on.")
+    elseif show then
+      say("the minimap button is showing.")
+    else
+      say("the minimap button is hidden. /tuppence minimap brings it back.")
+    end
   elseif word == "help" then
     for _, line in ipairs(rest == "filters" and HELP_FILTERS or HELP) do say("%s", line) end
   else
@@ -2732,6 +2845,8 @@ events:SetScript("OnEvent", function(self, event, arg1)
     -- The page is an extra: a game that won't take it still gets the rest.
     local built, err = pcall(buildPanel)
     if not built then panelError = err end
+    built, err = pcall(buildMinimap)        -- another extra
+    if not built then dbg("no minimap button: %s", tostring(err)) end
     if debugging then say("debug is on. /tuppence debug or the settings page switches it off.") end
   elseif not here then
     return
