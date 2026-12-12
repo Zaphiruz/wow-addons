@@ -138,7 +138,7 @@ C_Map = { GetBestMapForUnit = function(u) return place.map end }
 function GetRealZoneText() return place.zone end
 function GetSubZoneText() return place.sub end
 function GetMinimapZoneText() return place.sub ~= "" and place.sub or place.zone end
-Enum = { TooltipDataType = { Item = 0, Spell = 1, Unit = 2 }, PlayerInteractionType = { Auctioneer = 21, MailInfo = 17 } }
+Enum = { TooltipDataType = { Item = 0, Spell = 1, Unit = 2, Macro = 25 }, PlayerInteractionType = { Auctioneer = 21, MailInfo = 17 } }
 C_PlayerInteractionManager = { IsInteractingWithNpcOfType = function(t)
   return (ahOpen and t == 21) or (mailOpen and t == 17) or false
 end }
@@ -502,6 +502,7 @@ function panel() return categories[1].frame end
 -- Tooltips, with the hooks the client offers.
 postCalls = {}
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn)
+  if kind == nil then noKind = true end           -- the game would be asked to call for no kind at all
   postCalls[kind] = postCalls[kind] or {}; table.insert(postCalls[kind], fn) end }
 local function makeTip(name)
   local t = widget("GameTooltip", name)
@@ -606,6 +607,26 @@ function tip(frame)
   return table.concat(l, " | ")
 end
 function hoverItem(id, suffix, opts) showItem(GameTooltip, link(id, suffix), opts); return tipOf(GameTooltip) end
+-- A macro on a bar that shows an item (kind 0) or a spell (kind 1). Its
+-- tooltip is a kind of its own: the call for items doesn't run, and what it
+-- shows is in the first line of its data. opts.link is what GetItem gives
+-- (nothing unless set), opts.data stands in for the data, and opts.script
+-- runs Classic Era's item script as well.
+function hoverMacro(id, kind, opts)
+  opts = opts or {}
+  local tip = GameTooltip
+  tip:ClearLines()
+  tip:AddLine(ITEMS[id] and itemName(id) or "?")
+  tip.link = opts.link
+  local data = opts.data
+  if data == nil then
+    data = { type = Enum.TooltipDataType.Macro, lines = { { tooltipType = kind or 0, tooltipID = id } } }
+  end
+  for _, fn in ipairs(postCalls[25] or {}) do fn(tip, data) end
+  if opts.script then tip:RunHooks("OnTooltipSetItem") end
+  tip:Show()
+  return tipOf(tip)
+end
 
 ---------------------------------------------------------------------------
 -- Helpers for the scenarios
@@ -1288,6 +1309,60 @@ SCENARIOS = {
 "a game without the tooltip data hook still gets the lines": r'''
   TooltipDataProcessor = nil
   login(seed(THREE))
+  ok(hoverItem(12359) == HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
+''',
+"a macro that shows an item gets the item's lines": r'''
+  issecretvalue = function(v) return rawequal(v, SECRET) end
+  login(seed(THREE))
+  local lines = HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)"
+  ok(hoverMacro(12359) == lines, "the macro: " .. tipOf(GameTooltip))
+  ok(hoverMacro(12359, 1) == "", "a spell with that number is no item: " .. tipOf(GameTooltip))
+  ok(hoverMacro(12359, nil, { script = true }) == lines and #GameTooltip.lines == 5, "told twice, the lines come once")
+  ok(hoverMacro(12359, nil, { link = link(12359), script = true }) == lines and #GameTooltip.lines == 5, "also with a link")
+  ok(hoverMacro(1) == "", "an item with no price")
+  -- What a macro's tooltip can hold instead: nothing an addon may read.
+  for i, data in ipairs({ SECRET, false, 7, {}, { lines = SECRET }, { lines = 7 }, { lines = {} }, { lines = { SECRET } },
+                          { lines = { 7 } }, { lines = { { tooltipType = SECRET, tooltipID = 12359 } } },
+                          { lines = { { tooltipType = 0, tooltipID = SECRET } } }, { lines = { { tooltipID = 12359 } } },
+                          { lines = { { tooltipType = 0, tooltipID = "12359" } } },
+                          { lines = { { tooltipType = 1, tooltipID = 5 }, { tooltipType = 0, tooltipID = 12359 } } } }) do
+    ok(hoverMacro(12359, nil, { data = data }) == "", "data " .. i .. ": " .. tipOf(GameTooltip))
+  end
+  ok(hoverItem(12359) == lines, "and the item itself still has them")
+  local real = GameTooltip.AddDoubleLine
+  GameTooltip.AddDoubleLine = false
+  ok(hoverMacro(12359) == "", "a tooltip that can't take the lines: " .. tipOf(GameTooltip))
+  GameTooltip.AddDoubleLine = real
+  -- With debug on, the tooltip says what Tuppence made of it.
+  cmd("debug")
+  ok(hoverMacro(12359):find("Tuppence looked up 12359", 1, true), tipOf(GameTooltip))
+  ok(hoverMacro(12359, 1) == "Tuppence: a macro's tooltip with no item (kind 1, number 12359)", tipOf(GameTooltip))
+  ok(hoverMacro(1, nil, { data = { lines = { { tooltipType = SECRET } } } })
+     == "Tuppence: a macro's tooltip with no item (kind hidden, number none)", tipOf(GameTooltip))
+  ok(hoverMacro(1, nil, { data = SECRET }) == "Tuppence: a macro's tooltip with no item (kind none, number none)", tipOf(GameTooltip))
+  ok(hoverMacro(1, nil, { data = { lines = { SECRET } } }) == "Tuppence: a macro's tooltip with no item (kind none, number none)",
+     tipOf(GameTooltip))
+  ok(hoverMacro(1, nil, { data = { lines = { { tooltipType = 0, tooltipID = "12359" } } } })
+     == "Tuppence: a macro's tooltip with no item (kind 0, number 12359)", "a number as text is no number: " .. tipOf(GameTooltip))
+  ok(hoverMacro(12359, 1, { link = link(12359), script = true }):find("Horde  61s", 1, true) and #GameTooltip.lines == 7,
+     "the note doesn't keep the item script's lines out: " .. #GameTooltip.lines)
+  ok(hoverMacro(12359, nil, { script = true }):find("no item", 1, true) == nil and #GameTooltip.lines == 6, "no note with the lines")
+''',
+"a macro's item with a suffix is read from the tooltip's link": r'''
+  login(seed({ H = { ["9778:845"] = 5000, [9778] = 100 } }))
+  ok(hoverMacro(9778, nil, { link = link(9778, 845) }) == HEAD .. "Horde  50s  (1 hour ago)", tipOf(GameTooltip))
+  ok(hoverMacro(9778) == HEAD .. "Horde  1s  (1 hour ago)", "no link: the plain item: " .. tipOf(GameTooltip))
+  ok(hoverMacro(9778, nil, { link = link(2589) }) == HEAD .. "Horde  1s  (1 hour ago)", "a link for another item is left: " .. tipOf(GameTooltip))
+  GameTooltip.GetItem = false
+  ok(hoverMacro(9778) == HEAD .. "Horde  1s  (1 hour ago)", "a tooltip with no GetItem: " .. tipOf(GameTooltip))
+  GameTooltip.GetItem = function() error("not for macros") end
+  ok(hoverMacro(9778) == "", "a tooltip that fails stops nothing")
+''',
+"a game with no macro tooltips of their own still loads": r'''
+  Enum.TooltipDataType.Macro = nil
+  login(seed(THREE))
+  ok(postCalls[25] == nil and hoverMacro(12359) == "", "nothing to hook")
+  ok(noKind == nil, "and the game isn't asked for a kind it doesn't have")
   ok(hoverItem(12359) == HEAD .. "Horde  61s  (2 hours ago)\nAlliance  64s 50c  (yesterday)", tipOf(GameTooltip))
 ''',
 "the tooltip lines can be switched off": r'''

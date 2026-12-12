@@ -1,7 +1,7 @@
 ## Interface: 11509, 16001
 ## Title: Tuppence
 ## Notes: Scans the auction house and keeps the Horde, Alliance and goblin (shared) markets apart: three price lines on item tooltips, and a searchable window of every item with each house's price and the spread between them.
-## Version: 0.5.0
+## Version: 0.5.1
 ## X-Curse-Project-ID: 1858383
 ## SavedVariables: TuppenceDB
 ## SavedVariablesPerCharacter: TuppenceCharDB

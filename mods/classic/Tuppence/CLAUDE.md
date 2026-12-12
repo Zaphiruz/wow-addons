@@ -327,6 +327,23 @@ names, nothing new on screen. Reading it from the mail was my call.
   house's `scannedAt`. The app session asked for this so its history has
   no holes after a quick scan.
 
+## A macro's tooltip (0.5.1)
+
+Found by the session that fixed the same thing in Shipshape, Plunder and
+Storied; the player said yes to passing it on (12 Dec 2026). A macro on a
+bar that shows an item got no prices.
+
+- That tooltip is a kind of its own, `Enum.TooltipDataType.Macro`, so the
+  post call for `Item` never runs for it. `onMacroData` is a second post
+  call: `data.lines[1].tooltipType` is 0 for an item and `tooltipID` is
+  its number (see the repository's CLAUDE.md for where those names come
+  from). It hands `addPrices` the number and whatever link `GetItem`
+  gives, so a suffix is used if the tooltip has one.
+- `addPrices` adds the lines once for a tooltip, so a game whose item
+  script also runs for such a macro gets them once.
+- With debug on, a macro's tooltip that gave no item says what it held:
+  "a macro's tooltip with no item (kind 1, number 6074)".
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
@@ -350,6 +367,9 @@ names, nothing new on screen. Reading it from the mail was my call.
 `/tuppence debug` prints the auctioneer, its faction, the map number, the
 zone and what Tuppence made of them when an auction window opens.
 
+- Nothing of 0.5.1: that a macro's tooltip data has those two fields in
+  each game, and whether Classic Era's `OnTooltipSetItem` already ran for
+  such a macro (then the fix matters on Forever only).
 - Nothing of 0.5.0. With debug on, a mailbox prints "mail: N auction
   letters, M new" and a line for each new one. To learn from it: whether
   the invoice types are `seller` and `buyer` in both games, whether the
@@ -429,8 +449,8 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
 were all caught, 105 of 0.2.0's, 29 of the minimap button's, 18 of
 0.3.1's, 42 of 0.3.3's and 108 of the quick scan's, with 17 more of the
-whole scan as 0.4.0 rewrote it, and 102 of 0.5.0's (with 35 of its part
-of the export script). The mock has an inbox: `mail(letters)` opens the
+whole scan as 0.4.0 rewrote it, 102 of 0.5.0's (with 35 of its part
+of the export script) and 21 of the macro tooltip's (`hoverMacro`). The mock has an inbox: `mail(letters)` opens the
 mailbox with them, made by `soldMail`, `wonMail` and `backMail`. The fake houses answer a search by name
 (`lotMatches`: part of a name, or all of it) and by category. The mock
 counts sorts (`sorts`, `itemSorts`) and `many(n)` seeds a long list. The mock's `plain()` reads each coin picture back as its letter,

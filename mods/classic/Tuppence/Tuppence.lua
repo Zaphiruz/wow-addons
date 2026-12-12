@@ -1065,6 +1065,31 @@ do
     end
   end
 
+  -- A macro on a bar has a tooltip of its own kind, so the call for items
+  -- never runs for it. What the macro shows is in the first line of the
+  -- tooltip's data: a kind (an item or a spell) and a number. The link, if
+  -- the tooltip gives one, has the item's suffix.
+  local function onMacroData(tip, data)
+    if type(tip) ~= "table" or not tip.AddDoubleLine then return end
+    local lines = not isSecret(data) and type(data) == "table" and data.lines
+    local line = not isSecret(lines) and type(lines) == "table" and lines[1]
+    local kind, id
+    if not isSecret(line) and type(line) == "table" then kind, id = line.tooltipType, line.tooltipID end
+    if isSecret(kind) or kind ~= Enum.TooltipDataType.Item or not num(id) then
+      if debugging then
+        local function word(v) return isSecret(v) and "hidden" or v == nil and "none" or tostring(v) end
+        tip:AddLine(GREY .. "Tuppence: a macro's tooltip with no item (kind " .. word(kind) .. ", number " .. word(id) .. ")|r")
+      end
+      return
+    end
+    local link
+    if tip.GetItem then
+      local _, l = tip:GetItem()
+      link = str(l)
+    end
+    addPrices(tip, link, id)
+  end
+
   local function onTooltipSetItem(tip)
     local _, link = tip:GetItem()
     addPrices(tip, str(link))
@@ -1074,6 +1099,9 @@ do
     local kinds = Enum and Enum.TooltipDataType
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and kinds and kinds.Item then
       pcall(TooltipDataProcessor.AddTooltipPostCall, kinds.Item, function(tip, data) pcall(onTooltipData, tip, data) end)
+      if kinds.Macro then
+        pcall(TooltipDataProcessor.AddTooltipPostCall, kinds.Macro, function(tip, data) pcall(onMacroData, tip, data) end)
+      end
     end
     -- Classic Era's tooltips also have a script for it, and Forever's refuse
     -- the hook. Where both run, the second finds the lines already there.

@@ -1,5 +1,9 @@
 # Tuppence changelog
 
+## 0.5.1 (2026-12-12)
+
+- A macro on your bars that shows an item (a food or trinket macro, say) now has Tuppence's prices in its tooltip, as the item itself does.
+
 ## 0.5.0 (2026-12-12)
 
 - Tuppence now keeps a record of your own auctions: each one that sold, each one you won, and each that ran out or that you cancelled. It reads them from the auction house's letters when you open a mailbox, so open one before you empty it with another addon. No player names are kept.
