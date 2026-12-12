@@ -759,7 +759,14 @@
       }
      },
      "name": "Dragonmaw Centurion",
-     "spells": {},
+     "spells": {
+      "643": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 3
+      }
+     },
      "zones": [
       "Wetlands"
      ]
@@ -3331,6 +3338,12 @@
        "build": "1.60.1",
        "n": 1,
        "spawns": 1
+      },
+      "3827": {
+       "at": "2026-12-11",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
       }
      },
      "zones": [
@@ -4898,7 +4911,7 @@
       "20": {
        "at": 1797086885,
        "v": {
-        "armor": 861,
+        "armor": 1003,
         "class": "WARRIOR",
         "dmax": 46.8,
         "dmin": 35.29,
@@ -5935,8 +5948,14 @@
        }
       }
      },
-     "name": "",
+     "name": "Lunaclaw",
      "spells": {
+      "18986": {
+       "at": "2026-12-11",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
       "3391": {
        "at": "2026-12-11",
        "build": "1.60.1",
@@ -5955,8 +5974,8 @@
        "v": {
         "armor": 615,
         "class": "WARRIOR",
-        "dmax": 24.45,
-        "dmin": 18.4,
+        "dmax": 29.34,
+        "dmin": 22.08,
         "run": 8,
         "spd": 2,
         "ty": "Humanoid",
@@ -5964,7 +5983,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Lunaclaw Spirit",
      "spells": {}
     },
     "122": {
@@ -6161,6 +6180,23 @@
       }
      },
      "name": "Rethiel the Greenwarden",
+     "spells": {}
+    },
+    "12480": {
+     "levels": {
+      "58": {
+       "at": 1797052195,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Melris Malagan",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Melris Malagan",
      "spells": {}
     },
     "12576": {
@@ -6873,6 +6909,23 @@
      "name": "Badly Injured Soldier",
      "spells": {}
     },
+    "1294": {
+     "levels": {
+      "30": {
+       "at": 1797052200,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Aldric Moore",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Aldric Moore",
+     "spells": {}
+    },
     "12940": {
      "levels": {
       "22": {
@@ -7003,6 +7056,23 @@
       }
      },
      "name": "Jekyll Flandring",
+     "spells": {}
+    },
+    "13321": {
+     "levels": {
+      "1": {
+       "at": 1797039335,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Frog",
+        "run": 8,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Frog",
      "spells": {}
     },
     "1340": {
@@ -7531,6 +7601,23 @@
      "name": "",
      "spells": {}
     },
+    "1423": {
+     "levels": {
+      "24": {
+       "at": 1797052113,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stormwind Guard",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Stormwind Guard",
+     "spells": {}
+    },
     "14242": {
      "levels": {
       "20": {
@@ -7567,6 +7654,23 @@
       }
      },
      "name": "Kor'kron Elite",
+     "spells": {}
+    },
+    "1433": {
+     "levels": {
+      "5": {
+       "at": 1797052192,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Corbett Schneider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Corbett Schneider",
      "spells": {}
     },
     "1434": {
@@ -9504,6 +9608,23 @@
       }
      },
      "name": "Bloodsail Warlock",
+     "spells": {}
+    },
+    "15659": {
+     "levels": {
+      "50": {
+       "at": 1797052413,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Auctioneer Jaxon",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Auctioneer Jaxon",
      "spells": {}
     },
     "15675": {
@@ -11987,6 +12108,12 @@
        "build": "1.60.1",
        "n": 1,
        "spawns": 1
+      },
+      "20793": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
       }
      },
      "zones": [
@@ -12704,6 +12831,26 @@
       }
      },
      "name": "Ravenclaw Drudger",
+     "spells": {}
+    },
+    "1976": {
+     "levels": {
+      "55": {
+       "at": 1797053137,
+       "v": {
+        "armor": 3292,
+        "class": "WARRIOR",
+        "dmax": 153.2,
+        "dmin": 116.42,
+        "n": "Stormwind City Patroller",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Stormwind City Patroller",
      "spells": {}
     },
     "1983": {
@@ -15004,6 +15151,21 @@
      },
      "zones": [
       "Alterac Mountains"
+     ]
+    },
+    "2368": {
+     "levels": {},
+     "name": "Daggerspine Shorestalker",
+     "spells": {
+      "7164": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Hillsbrad Foothills"
      ]
     },
     "2369": {
@@ -21189,7 +21351,14 @@
       }
      },
      "name": "Highland Fleshstalker",
-     "spells": {},
+     "spells": {
+      "3393": {
+       "at": "2026-12-11",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
      "zones": [
       "Arathi Highlands"
      ]
@@ -22874,6 +23043,23 @@
       "Riverglades"
      ]
     },
+    "257057": {
+     "levels": {
+      "43": {
+       "at": 1797043932,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Glop",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Riverglades"
+       }
+      }
+     },
+     "name": "Glop",
+     "spells": {}
+    },
     "257058": {
      "levels": {
       "42": {
@@ -22914,10 +23100,22 @@
      },
      "name": "Chub'chob",
      "spells": {
+      "1309763": {
+       "at": "2026-12-11",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 2
+      },
       "21049": {
        "at": "2026-12-11",
        "build": "1.60.1",
        "n": 8,
+       "spawns": 2
+      },
+      "22426": {
+       "at": "2026-12-11",
+       "build": "1.60.1",
+       "n": 9,
        "spawns": 2
       }
      },
@@ -24387,6 +24585,12 @@
      },
      "name": "Snufflesnout",
      "spells": {
+      "3019": {
+       "at": "2026-12-11",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
       "6268": {
        "at": "2026-12-11",
        "build": "1.60.1",
@@ -25246,6 +25450,21 @@
      },
      "name": "Lost Horse",
      "spells": {}
+    },
+    "259258": {
+     "levels": {},
+     "name": "Converted Farmer",
+     "spells": {
+      "11976": {
+       "at": "2026-12-11",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Riverglades"
+     ]
     },
     "259269": {
      "levels": {
@@ -29761,6 +29980,23 @@
      "name": "Violet Riding Raptor",
      "spells": {}
     },
+    "2673": {
+     "levels": {
+      "17": {
+       "at": 1797098886,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Target Dummy",
+        "run": 7,
+        "spd": 2,
+        "ty": "Mechanical",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Target Dummy",
+     "spells": {}
+    },
     "267307": {
      "levels": {
       "20": {
@@ -30070,6 +30306,26 @@
       }
      },
      "name": "Vilebranch Wolf Pup",
+     "spells": {}
+    },
+    "268047": {
+     "levels": {
+      "22": {
+       "at": 1797053141,
+       "v": {
+        "armor": 932,
+        "class": "WARRIOR",
+        "dmax": 50.91,
+        "dmin": 38.37,
+        "n": "Theramore Emissary",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Theramore Emissary",
      "spells": {}
     },
     "268048": {
@@ -31882,7 +32138,8 @@
         "n": "Weevil K. Neevil",
         "run": 8,
         "spd": 2,
-        "ty": "Non-combat Pet"
+        "ty": "Non-combat Pet",
+        "z": "Stormwind City"
        }
       }
      },
@@ -33488,8 +33745,8 @@
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
-        "dmax": 117.03,
-        "dmin": 101.7,
+        "dmax": 140.43,
+        "dmin": 122.04,
         "n": "Glix Xizzix",
         "run": 8,
         "spd": 2,
@@ -36392,8 +36649,8 @@
        "v": {
         "armor": 1002,
         "class": "WARRIOR",
-        "dmax": 45.73,
-        "dmin": 34.48,
+        "dmax": 54.87,
+        "dmin": 41.39,
         "n": "Snang",
         "run": 8,
         "spd": 2,
@@ -38527,7 +38784,7 @@
        }
       }
      },
-     "name": "",
+     "name": "Komin Winterhoof",
      "spells": {}
     },
     "3014": {
@@ -40918,6 +41175,23 @@
      "name": "Rarc",
      "spells": {}
     },
+    "3163": {
+     "levels": {
+      "15": {
+       "at": 1797052669,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Uhgar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Uhgar",
+     "spells": {}
+    },
     "3164": {
      "levels": {
       "14": {
@@ -41670,6 +41944,23 @@
       }
      },
      "name": "Brave Dawneagle",
+     "spells": {}
+    },
+    "3218": {
+     "levels": {
+      "14": {
+       "at": 1797034662,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Brave Swiftwind",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Mulgore"
+       }
+      }
+     },
+     "name": "Brave Swiftwind",
      "spells": {}
     },
     "3219": {
@@ -51833,7 +52124,7 @@
         "pow": 85,
         "ptype": "MANA",
         "run": 8,
-        "spd": 2,
+        "spd": 1.74,
         "ty": "Demon",
         "z": "Durotar"
        }
@@ -59105,6 +59396,12 @@
      "levels": {},
      "name": "Grimlok",
      "spells": {
+      "11892": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
       "6742": {
        "at": "2026-12-12",
        "build": "1.60.1",
@@ -63937,6 +64234,23 @@
      "name": "Harn Longcast",
      "spells": {}
     },
+    "5941": {
+     "levels": {
+      "14": {
+       "at": 1797051740,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Lau'Tiki",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Lau'Tiki",
+     "spells": {}
+    },
     "5943": {
      "levels": {
       "15": {
@@ -64173,6 +64487,23 @@
       }
      },
      "name": "Razor Hill Grunt",
+     "spells": {}
+    },
+    "5958": {
+     "levels": {
+      "45": {
+       "at": 1797085661,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Thuul",
+        "run": 8,
+        "spd": 1,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Thuul",
      "spells": {}
     },
     "597": {
@@ -66563,6 +66894,26 @@
      "name": "Innkeeper Bates",
      "spells": {}
     },
+    "6740": {
+     "levels": {
+      "30": {
+       "at": 1797053130,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 33.79,
+        "dmin": 25.48,
+        "n": "Innkeeper Allison",
+        "run": 8,
+        "spd": 1,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Innkeeper Allison",
+     "spells": {}
+    },
     "6741": {
      "levels": {
       "30": {
@@ -66672,6 +67023,23 @@
       }
      },
      "name": "Ravenholdt Assassin",
+     "spells": {}
+    },
+    "6774": {
+     "levels": {
+      "10": {
+       "at": 1797052064,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Falkhaan Isenstrider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Elwynn Forest"
+       }
+      }
+     },
+     "name": "Falkhaan Isenstrider",
      "spells": {}
     },
     "6775": {
@@ -67948,6 +68316,21 @@
      },
      "name": "Venture Co. Drone",
      "spells": {}
+    },
+    "7076": {
+     "in": [
+      "70"
+     ],
+     "levels": {},
+     "name": "Earthen Guardian",
+     "spells": {
+      "17207": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 5
+      }
+     }
     },
     "7077": {
      "in": [
@@ -71310,6 +71693,34 @@
      "name": "Wood Frog",
      "spells": {}
     },
+    "7553": {
+     "levels": {
+      "43": {
+       "at": 1797049128,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Great Horned Owl",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Riverglades"
+       }
+      },
+      "44": {
+       "at": 1797050879,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Great Horned Owl",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Great Horned Owl",
+     "spells": {}
+    },
     "7556": {
      "levels": {
       "14": {
@@ -73970,6 +74381,23 @@
      "name": "Felguard Elite",
      "spells": {}
     },
+    "8719": {
+     "levels": {
+      "50": {
+       "at": 1797085047,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Auctioneer Fitch",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stormwind City"
+       }
+      }
+     },
+     "name": "Auctioneer Fitch",
+     "spells": {}
+    },
     "8721": {
      "levels": {
       "50": {
@@ -74720,8 +75148,8 @@
        "v": {
         "armor": 2800,
         "class": "PALADIN",
-        "dmax": 123.07,
-        "dmin": 92.81,
+        "dmax": 147.66,
+        "dmin": 111.39,
         "n": "Hierophant Theodora Mulvadania",
         "run": 8,
         "spd": 2,
@@ -74731,6 +75159,46 @@
       }
      },
      "name": "Hierophant Theodora Mulvadania",
+     "spells": {}
+    },
+    "9080": {
+     "levels": {
+      "58": {
+       "at": 1797092147,
+       "v": {
+        "armor": 3457,
+        "class": "WARRIOR",
+        "dmax": 158.79,
+        "dmin": 119.76,
+        "n": "Lexlort",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Lexlort",
+     "spells": {}
+    },
+    "9081": {
+     "levels": {
+      "58": {
+       "at": 1797092147,
+       "v": {
+        "armor": 2800,
+        "class": "PALADIN",
+        "dmax": 147.66,
+        "dmin": 111.39,
+        "n": "Galamav the Marksman",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Badlands"
+       }
+      }
+     },
+     "name": "Galamav the Marksman",
      "spells": {}
     },
     "9082": {
@@ -76590,6 +77058,7 @@
     "11829": "Flamestrike",
     "11831": "Frost Nova",
     "11876": "War Stomp",
+    "11892": "Shrink",
     "11918": "Poison",
     "11921": "Fireball",
     "11922": "Entangling Roots",
@@ -76712,6 +77181,7 @@
     "1303309": "Venom Spit",
     "1305819": "Curse of Twilight",
     "1308177": "Weakened",
+    "1309763": "Sweeping Slam",
     "1313471": "Fear",
     "1314281": "Flamestrike",
     "1316579": "Shoot",
@@ -76791,6 +77261,7 @@
     "18670": "Knock Away",
     "18968": "Fire Shield",
     "18972": "Slow",
+    "18986": "Lunaclaw Spirit",
     "19030": "Bear Form",
     "19771": "Serrated Bite",
     "19816": "Fireball",
@@ -76801,6 +77272,7 @@
     "2055": "Heal",
     "20791": "Shadow Bolt",
     "20792": "Frostbolt",
+    "20793": "Fireball",
     "20798": "Demon Skin",
     "20800": "Immolate",
     "20801": "Firebolt",
@@ -76818,6 +77290,7 @@
     "21335": "Thorns",
     "2138": "Fire Blast",
     "22187": "Power Word: Shield",
+    "22426": "Crush Armor",
     "22540": "Cleave",
     "22595": "Poison Shock",
     "22766": "Sneak",
@@ -76836,6 +77309,7 @@
     "2609": "Shock",
     "2767": "Shadow Word: Pain",
     "2941": "Immolate",
+    "3019": "Enrage",
     "3131": "Frost Breath",
     "3147": "Rend Flesh",
     "3150": "Rabies",
@@ -76851,6 +77325,7 @@
     "3356": "Flame Lash",
     "3358": "Leech Poison",
     "3391": "Thrash",
+    "3393": "Consume Flesh",
     "3396": "Corrosive Poison",
     "3427": "Infected Wound",
     "3429": "Plague Mind",
@@ -76876,6 +77351,7 @@
     "3673": "Reduced to Rubble",
     "3815": "Poison Cloud",
     "3826": "Ward of Laze effect",
+    "3827": "Ward of Laze",
     "4148": "Growl of Fortitude",
     "45": "War Stomp",
     "460939": "Might of Stormwind",
@@ -76921,6 +77397,7 @@
     "6306": "Acid Splash",
     "6408": "Faded",
     "642": "Divine Shield",
+    "643": "Devotion Aura",
     "6432": "Smite Stomp",
     "6435": "Smite Slam",
     "6466": "Axe Toss",
