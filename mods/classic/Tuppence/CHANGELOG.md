@@ -1,5 +1,14 @@
 # Tuppence changelog
 
+## 0.4.0 (2026-12-12)
+
+- A quick scan: read only some prices instead of the whole auction house. A "Quick scan" button beside the Scan button opens a menu of your watch list, your favourites, your groups and the game's categories. Pick one and only those prices are read, which takes seconds for a short list.
+- Typed, it is `/tuppence scan watch`, `/tuppence scan fav`, `/tuppence scan` and a group's name, or `/tuppence scan` and a category such as `herb` or `armor/cloth`.
+- Everything a quick scan didn't read keeps the price it had. An item it looked for and didn't find is taken off that house's list, as no longer on sale.
+- A price read by a quick scan has its own age on the tooltip, and turns grey in its own time. `/tuppence status` and the minimap button say when a house was last read in part.
+- After a quick scan the watch list's report tells only of the items it read.
+- An item whose name the game hasn't loaded yet is skipped, and chat says how many were. It keeps its price; try again a moment later.
+
 ## 0.3.3 (2026-12-12)
 
 - The price window no longer makes the game stutter when a big auction house has been scanned. It used to go through every item again on each click, and twice a second while item names were still loading. Now it keeps its list and only redraws the rows you can see.

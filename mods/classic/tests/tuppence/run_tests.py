@@ -139,6 +139,32 @@ auctions = {}
 function lot(id, count, buyout, suffix) return { id = id, count = count, buyout = buyout, suffix = suffix } end
 lag = 0.5            -- seconds the house takes to answer
 answering = true
+-- Whether a lot answers a search: text is part of its name (or all of it,
+-- when exact), and filter is a list of the game's categories, any of which
+-- will do: { { classID =, subClassID = }, ... }.
+function lotMatches(a, text, exact, filter)
+  if text == "" and not filter then return true end
+  local it = ITEMS[a.id]
+  if not it then return false end
+  if text ~= "" then
+    local name, wanted = itemName(a.id, a.suffix):lower(), text:lower()
+    if exact then
+      if name ~= wanted then return false end
+    elseif not name:find(wanted, 1, true) then
+      return false
+    end
+  end
+  if filter then
+    local hit = false
+    for _, f in ipairs(filter) do
+      must(type(f) == "table" and type(f.classID) == "number", "a category filter needs a class number")
+      must(f.subClassID == nil or type(f.subClassID) == "number", "a sub-category is a number")
+      if it.class == f.classID and (f.subClassID == nil or it.sub == f.subClassID) then hit = true end
+    end
+    if not hit then return false end
+  end
+  return true
+end
 
 -- Classic Era: one search at a time, 50 lots to a page, or the whole house
 -- in one go once every 15 minutes.
@@ -149,6 +175,9 @@ function CanSendAuctionQuery()
   return can, can and now >= allAt
 end
 function QueryAuctionItems(text, minLevel, maxLevel, page, usable, rarity, getAll, exact, filter)
+  must(type(text) == "string" and #text <= 63, "a search is text of 63 letters at most")
+  must(exact == true or exact == false, "exact is true or false")
+  must(filter == nil or type(filter) == "table", "a category filter is a list")
   local can, canAll = CanSendAuctionQuery()
   local sent = can and (not getAll or canAll)
   table.insert(queries, { text = text, page = page, getAll = getAll and true or false, rarity = rarity,
@@ -158,7 +187,9 @@ function QueryAuctionItems(text, minLevel, maxLevel, page, usable, rarity, getAl
   if getAll then allAt = now + 900 end
   if not answering then return end
   local snapshot = {}
-  for i, a in ipairs(auctions) do snapshot[i] = a end
+  for _, a in ipairs(auctions) do
+    if getAll or lotMatches(a, text, exact, filter) then snapshot[#snapshot + 1] = a end
+  end
   C_Timer.After(lag, function()
     if not ahOpen then return end
     listed = {}
@@ -190,10 +221,10 @@ end
 -- Forever: the browse list gives one line per item with its lowest price,
 -- a batch at a time, and every message has to wait for the throttle.
 browse = { sent = {}, all = nil, given = 0, more = 0, dropped = 0, readyAt = 0, fail = false, batch = 500 }
-local function aggregate()
+local function aggregate(q)
   local byKey, list = {}, {}
   for _, a in ipairs(auctions) do
-    if (a.buyout or 0) > 0 then
+    if (a.buyout or 0) > 0 and lotMatches(a, q.searchString, false, q.itemClassFilters) then
       local k = a.id .. ":" .. (a.suffix or 0) .. ":" .. (a.level or 0)
       local unit = a.secret and SECRET or math.floor(a.buyout / (a.count or 1))
       local r = byKey[k]
@@ -225,11 +256,12 @@ function forever()
     IsThrottledMessageSystemReady = function() return ready() end,
     SendBrowseQuery = function(q)
       must(type(q) == "table" and type(q.searchString) == "string" and type(q.sorts) == "table", "a browse query needs a search string and sorts")
+      must(q.itemClassFilters == nil or type(q.itemClassFilters) == "table", "a category filter is a list")
       table.insert(browse.sent, q)
       if not ready() then browse.dropped = browse.dropped + 1; return end
       browse.readyAt = now + 1
       if not answering then return end
-      local all = aggregate()
+      local all = aggregate(q)
       C_Timer.After(lag, function()
         if not ahOpen then return end
         if browse.fail then fire("AUCTION_HOUSE_BROWSE_FAILURE"); return end
@@ -532,6 +564,7 @@ function price(market, key, realmKey)
   return r and r[market] and r[market].p[key]
 end
 function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
+function scanningNow() return TuppenceScanButton:GetText():find("^Stop") ~= nil end
 -- Press Scan and let it run.
 function scan(seconds) local o = cmd("scan"); advance(seconds or 30); return o end
 -- Saved data as a finished scan leaves it. markets = { H = { [item] = price, ago = seconds }, ... }
@@ -959,14 +992,14 @@ SCENARIOS = {
 "a big house is read over several frames": r'''
   login(nil)
   local lots = {}
-  for i = 1, 20000 do lots[i] = lot(10000 + i, 1, 100 + i) end
+  for i = 1, 20001 do lots[i] = lot(10000 + i, 1, 100 + i) end     -- one more than a whole number of frames' worth
   openAH("org", lots)
   cmd("scan")
   advance(1.25)      -- the answer is in and the reading has been going for a few frames
   ok(realm() == nil or realm().H == nil, "not finished in one go")
   ok(TuppenceScanButton:GetText():find("^Stop %(%d+%%%)$"), TuppenceScanButton:GetText())
   advance(10)
-  ok(count(realm().H.p) == 20000 and realm().H.n == 20000, "all read")
+  ok(count(realm().H.p) == 20001 and realm().H.n == 20001, "all read, the last one too: " .. count(realm().H.p))
 ''',
 "the auction window isn't there until an auctioneer is spoken to": r'''
   login(nil)
@@ -2677,6 +2710,456 @@ SCENARIOS = {
   for _, letter in ipairs({ "A", "B", "C", "D", "E", "F", "G", "H" }) do want[#want + 1] = "   Kind " .. letter end
   ok(got == table.concat(want, "\n"):sub(1, #got) and got:find("Kind A", 1, true), got)
 ''',
+# ---- 0.4.0: the quick scan ----
+"a quick scan of the watch list reads those items and leaves the rest": r"""
+  login(seed(MARKET))
+  cmd("watch 2589"); cmd("watch 13463")
+  openAH("org", { lot(2589, 20, 500), lot(2589, 10, 240), lot(14047, 1, 999), lot(12359, 1, 1) })
+  local o = cmd("scan watch")
+  ok(o == "Tuppence: quick scan of the Horde auction house: Watch list. Keep its window open.", o)
+  advance(30)
+  ok(#queries == 2, #queries .. " searches")
+  ok(queries[1].text == "Dreamfoil" and queries[2].text == "Linen Cloth", "one for each name, in the names' order")
+  for _, q in ipairs(queries) do
+    ok(q.sent and q.getAll == false and q.exact == true and q.filter == nil and q.page == 0, "the exact name, not the whole house")
+  end
+  ok(printed():find("Horde quick scan done, Watch list: 1 item on sale, 1 not.", 1, true), printed())
+  ok(price("H", 2589) == 24, "Linen Cloth's new price: " .. tostring(price("H", 2589)))
+  ok(realm().H.q[2589] == 30, "and how many: " .. tostring(realm().H.q[2589]))
+  ok(price("H", 13463) == nil and realm().H.q[13463] == nil, "Dreamfoil isn't on sale now")
+  ok(type(realm().H.t[2589]) == "number" and realm().H.t[2589] <= time() and realm().H.t[2589] > time() - 31, "Linen Cloth has its own time")
+  cmd("watch 13463")
+  auctions = { lot(13463, 1, 100) }
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 2589) == nil and realm().H.t[2589] == nil and realm().H.q[2589] == nil, "sold out since: no price, number or time is left")
+  out = {}
+  ok(price("H", 14047) == 420 and price("H", 12359) == 6100, "the rest keep the prices they had")
+  ok(realm().H.q[14047] == 800, "and their numbers")
+  ok(price("A", 13463) == 4500, "another house is left alone")
+  ok(not printed():find("went wrong", 1, true), printed())
+""",
+"a price a quick scan read has its own age on the tooltip": r"""
+  login(seed({ H = { [14047] = 420, [2589] = 20, ago = 6 * 86400 } }))
+  cmd("watch 2589")
+  openAH("org", { lot(2589, 1, 30) })
+  cmd("scan watch")
+  advance(30)
+  ok(hoverItem(2589) == HEAD .. "Horde  30c  (just now)", tipOf(GameTooltip))
+  ok(GameTooltip.lines[4]:find("|cffff5040Horde", 1, true), "in the house's colour, not grey: " .. GameTooltip.lines[4])
+  ok(hoverItem(14047) == HEAD .. "Horde  4s 20c  (6 days ago)", tipOf(GameTooltip))
+  ok(GameTooltip.lines[4]:find("|cff808080Horde", 1, true), "the rest of the house is as old as it was")
+  advance(4 * 86400)
+  ok(hoverItem(2589) == HEAD .. "Horde  30c  (4 days ago)", tipOf(GameTooltip))
+  ok(GameTooltip.lines[4]:find("|cff808080Horde", 1, true), "and it turns grey in its own time")
+""",
+"a quick scan reads every page of a name": r"""
+  login(seed(MARKET))
+  cmd("watch 2589")
+  local lots = {}
+  for i = 1, 120 do lots[i] = lot(2589, 2, 1000 - i) end
+  lots[#lots + 1] = lot(14047, 1, 5)
+  openAH("org", lots)
+  cmd("scan watch")
+  advance(60)
+  ok(#queries == 3, #queries .. " searches")
+  for i, q in ipairs(queries) do ok(q.text == "Linen Cloth" and q.page == i - 1 and q.sent, "page " .. i) end
+  ok(price("H", 2589) == 440 and realm().H.q[2589] == 240, tostring(price("H", 2589)) .. " x" .. tostring(realm().H.q[2589]))
+  ok(price("H", 14047) == 420, "Runecloth wasn't asked about")
+""",
+"a quick scan of a category asks the game for that category alone": r"""
+  item(8846, "Gromsblood", 1, true, 7, 9); item(8836, "Arthas' Tears", 1, true, 7, 9)
+  login(seed({ H = { [13463] = 3000, [8836] = 700, [2589] = 20, ago = 7200 } }))
+  openAH("org", { lot(13463, 1, 2500), lot(8846, 5, 5000), lot(2589, 1, 5), lot(14047, 1, 7) })
+  local o = cmd("scan herb")
+  ok(o == "Tuppence: quick scan of the Horde auction house: Herb. Keep its window open.", o)
+  advance(30)
+  ok(#queries == 1 and queries[1].text == "" and queries[1].exact == false and queries[1].getAll == false, "one search with no name")
+  local f = queries[1].filter
+  ok(type(f) == "table" and #f == 1 and f[1].classID == 7 and f[1].subClassID == 9, "for the game's Herb category")
+  ok(price("H", 13463) == 2500, "a known herb's new price")
+  ok(price("H", 8846) == 1000 and realm().names[8846] == "1Gromsblood", "a herb not seen before is added")
+  ok(price("H", 8836) == nil, "a herb that sold out is dropped")
+  ok(price("H", 2589) == 20 and price("H", 14047) == nil, "cloth is none of its business")
+  ok(printed():find("Horde quick scan done, Herb: 2 items on sale, 1 not.", 1, true), printed())
+  ok(hoverItem(8846) == HEAD .. "Horde  10s  (just now)", tipOf(GameTooltip))
+""",
+"a whole category, one kind of it, and a word that names two": r"""
+  login(seed({ H = { [14047] = 420, [10002] = 90000, [9778] = 5000, ago = 3600 } }))
+  openAH("org", { lot(14047, 1, 400), lot(10002, 1, 80000) })
+  local o = cmd("scan cloth")
+  ok(o:find("auction house: Cloth, Cloth.", 1, true), o)
+  advance(30)
+  ok(#queries == 2, #queries .. " searches")
+  ok(queries[1].filter[1].classID == 4 and queries[1].filter[1].subClassID == 1, "cloth armour")
+  ok(queries[2].filter[1].classID == 7 and queries[2].filter[1].subClassID == 5, "and cloth, the trade good")
+  ok(price("H", 14047) == 400 and price("H", 10002) == 80000 and price("H", 9778) == 5000, "both read, the shield left alone")
+  ok(printed():find("Cloth, Cloth: 2 items on sale.", 1, true), printed())
+  cmd("scan armor/cloth")
+  advance(30)
+  ok(#queries == 3 and queries[3].filter[1].classID == 4 and queries[3].filter[1].subClassID == 1, "pinned to one category")
+  cmd("scan Armor")
+  advance(30)
+  ok(#queries == 4 and #queries[4].filter == 1 and queries[4].filter[1].classID == 4 and queries[4].filter[1].subClassID == nil, "all of a category")
+  ok(price("H", 9778) == nil, "the shield is armour, and none is on sale")
+  ok(printed():find("Armor: 1 item on sale, 1 not.", 1, true), printed())
+""",
+"a quick scan of a group goes by the group's name": r"""
+  login(seed(MARKET))
+  cmd("group Alchemy mats " .. link(13463)); cmd("group Alchemy mats " .. link(12359))
+  openAH("org", { lot(13463, 1, 2000), lot(12359, 1, 5000), lot(2589, 1, 1) })
+  local o = cmd("scan alchemy mats")
+  ok(o:find("auction house: Alchemy mats.", 1, true), o)
+  advance(30)
+  ok(#queries == 2 and queries[1].text == "Dreamfoil" and queries[2].text == "Thorium Bar", "its two items")
+  ok(price("H", 13463) == 2000 and price("H", 12359) == 5000 and price("H", 2589) == 20, "read, and nothing else")
+  ok(printed():find("Alchemy mats: 2 items on sale.", 1, true), printed())
+""",
+"an item with a suffix is searched for by the item's own name": r"""
+  login(seed(MARKET))
+  cmd("fav " .. link(9778, 845))
+  openAH("org", { lot(9778, 1, 4000, 845), lot(9778, 1, 7000, 589), lot(2589, 1, 5) })
+  cmd("scan fav")
+  advance(30)
+  ok(#queries == 1 and queries[1].text == "Bandit Buckler" and queries[1].exact == false, "not \"of the Bear\": " .. queries[1].text)
+  ok(price("H", "9778:845") == 4000, "that suffix's price")
+  ok(price("H", "9778:589") == 7000 and realm().names["9778:589"] == "2Bandit Buckler of the Monkey", "another suffix the search found is kept too")
+  ok(printed():find("Favourites: 1 item on sale.", 1, true), printed())
+  cmd("fav " .. link(9778, 589))
+  cmd("scan fav")
+  advance(30)
+  ok(#queries == 2 and queries[2].text == "Bandit Buckler", "two suffixes of one item are one search: " .. #queries)
+  ok(printed():find("Favourites: 2 items on sale.", 1, true), printed())
+""",
+"an item whose name the game hasn't given is skipped, and keeps its price": r"""
+  item(777, "Mystery Dust", 1, false)
+  item(778, string.rep("Long ", 13), 1)          -- 65 letters: more than a search takes
+  item(779, "Odd Dust", 1, false)                -- not loaded either, but an earlier scan saved its name
+  local saved = seed({ H = { [777] = 50, [778] = 60, [779] = 70, [2589] = 20, ago = 3600 } })
+  saved.realms["era|Whitemane"].names[777] = nil
+  saved.watch = { [777] = true, [779] = true, [2589] = true }
+  login(saved)
+  openAH("org", { lot(2589, 1, 30), lot(777, 1, 80) })
+  local o = cmd("scan watch")
+  ok(o:find("1 item skipped: it has no name to search the house for.", 1, true), o)
+  advance(30)
+  ok(#queries == 2 and queries[1].text == "Linen Cloth" and queries[2].text == "Odd Dust", "the ones with a name, saved or the game's")
+  ok(price("H", 777) == 50 and price("H", 2589) == 30 and price("H", 779) == nil, "the skipped item keeps its price")
+  ok(printed():find("Watch list: 1 item on sale, 1 not.", 1, true), printed())
+  o = cmd("scan watch")
+  advance(30)
+  ok(not o:find("skipped", 1, true) and price("H", 777) == 80, "by the next try the game has its name: " .. o)
+  TuppenceDB.watch[778], TuppenceDB.watch[9999999] = true, true
+  o = cmd("scan watch")
+  ok(o:find("2 items skipped: they have no names to search the house for.", 1, true), "a name too long, and an item the game doesn't know: " .. o)
+  advance(30)
+  ok(price("H", 778) == 60 and not printed():find("went wrong", 1, true), printed())
+""",
+"a list with nothing to search for starts no scan": r"""
+  item(777, "Mystery Dust", 1, false)
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 1, 30) })
+  local o = cmd("scan watch")
+  ok(o == "Tuppence: Watch list has nothing in it to scan.", o)
+  TuppenceDB.fav[777] = true
+  o = cmd("scan fav")
+  ok(o:find("none of the items in Favourites has a name to search the house for", 1, true), o)
+  o = cmd("scan bananas")
+  ok(o:find("no list, group or category called bananas", 1, true), o)
+  ok(#queries == 0 and cmd("stop"):find("no scan is running", 1, true), "nothing started")
+  ok(TuppenceScanButton:GetText() == "Scan (Horde)", TuppenceScanButton:GetText())
+  closeAH()
+  ok(cmd("scan bananas"):find("no list, group or category called bananas", 1, true), "a wrong word is said anywhere")
+  ok(cmd("scan fav"):find("open an auction house first", 1, true), "and a right one needs the auction house")
+""",
+"a house's first scan can be a quick one, and a whole scan starts it afresh": r"""
+  login(nil)
+  cmd("watch 2589")
+  openAH("org", { lot(2589, 1, 30), lot(14047, 1, 400) })
+  cmd("scan watch")
+  advance(30)
+  ok(price("H", 2589) == 30 and count(realm().H.p) == 1, "only what was asked for")
+  ok(realm().H.at == 0, "the house has not been read in full")
+  ok(not printed():find("watch list", 1, true), "nothing to compare with: " .. printed())
+  ok(cmd("status"):find("Horde: 1 item, scanned in part just now", 1, true), cmd("status"))
+  ok(hoverItem(2589) == HEAD .. "Horde  30c  (just now)", tipOf(GameTooltip))
+  ok(tip(TuppenceMinimapButton):find("Horde: scanned in part just now | Alliance", 1, true), tip(TuppenceMinimapButton))
+  cmd("")
+  ok(plain(TuppenceWindow.status:GetText()):find("Horde in part, Alliance never", 1, true), plain(TuppenceWindow.status:GetText()))
+  scan()
+  ok(count(realm().H.p) == 2 and realm().H.at > 0 and realm().H.t == nil and realm().H.qat == nil, "a whole scan is the house anew")
+  ok(cmd("status"):find("Horde: 2 items, scanned just now", 1, true) and not cmd("status"):find("in part", 1, true), cmd("status"))
+""",
+"status and the minimap button say when a house was last read in part": r"""
+  login(seed(MARKET))
+  cmd("watch 2589")
+  openAH("org", { lot(2589, 1, 30) })
+  cmd("scan watch")
+  advance(600)
+  ok(cmd("status"):find("Horde: 6 items, scanned 2 hours ago, in part 10 min ago", 1, true), cmd("status"))
+  ok(cmd("status"):find("Alliance: 3 items, scanned yesterday\n", 1, true), cmd("status"))
+  ok(tip(TuppenceMinimapButton):find("Horde: scanned 2 hours ago, in part 10 min ago | Alliance: scanned yesterday |", 1, true), tip(TuppenceMinimapButton))
+""",
+"the window greys an old house's prices, but not the ones a quick scan has read since": r"""
+  login(seed({ H = { [14047] = 420, [12359] = 6100, ago = 6 * 86400 }, A = { [14047] = 375, [12359] = 6450, ago = 3600 } }))
+  cmd("watch 14047")
+  cmd("")
+  ok(colorOf(rowOf("Runecloth").H) == "0.5,0.5,0.5", "old to start with")
+  openAH("org", { lot(14047, 1, 300) })
+  cmd("scan watch")
+  advance(30)
+  local r = rowOf("Runecloth")
+  ok(plain(r.H:GetText()) == "3s", "the open window has the new price: " .. plain(r.H:GetText()))
+  ok(colorOf(r.H) == "0.1,1,0.1" and colorOf(r.A) == "1,0.3,0.3", "read just now, and the cheaper: " .. colorOf(r.H))
+  ok(colorOf(rowOf("Thorium Bar").H) == "0.5,0.5,0.5", "the rest of that house is still old")
+  ok(plain(TuppenceWindow.status:GetText()):find("Horde 6 days ago", 1, true), plain(TuppenceWindow.status:GetText()))
+  advance(4 * 86400)
+  cmd(""); cmd("")
+  everything()
+  ok(colorOf(rowOf("Runecloth").H) == "0.5,0.5,0.5", "four days on, that price is old too: " .. colorOf(rowOf("Runecloth").H))
+""",
+"the Quick scan button opens a menu of your lists and the categories": r"""
+  login(seed(MARKET))
+  cmd("watch 2589"); cmd("watch 13463"); cmd("group Alchemy mats " .. link(13463))
+  openAH("org", { lot(2589, 1, 30), lot(13463, 1, 2000) })
+  local q = TuppenceQuickButton
+  ok(q and q:GetParent() == AuctionFrame and q:GetText() == "Quick scan" and q:IsEnabled(), "beside the Scan button")
+  ok(tip(q):find("watch list", 1, true) and tip(q):find("category", 1, true), tip(q))
+  q:Click()
+  ok(menu() == "Quick scan (Horde)\nWatch list (2)\nFavourites (0)\nAlchemy mats (1)\nCategories\nArmor\nRecipe\nTrade Goods...", menu())
+  pick("Trade Goods...")
+  ok(menu() == "Trade Goods\nAll Trade Goods\nCloth\nHerb\nMetal & Stone", menu())
+  out = {}
+  pick("Herb")
+  ok(printed():find("quick scan of the Horde auction house: Herb.", 1, true), printed())
+  advance(30)
+  ok(#queries == 1 and queries[1].filter[1].classID == 7 and queries[1].filter[1].subClassID == 9, "the Herb category")
+  ok(price("H", 13463) == 2000 and price("H", 2589) == 20, "herbs read")
+  q:Click()
+  out = {}
+  pick("Watch list (2)")
+  advance(30)
+  ok(printed():find("Watch list: 2 items on sale.", 1, true) and price("H", 2589) == 30, printed())
+  q:Click()
+  out = {}
+  pick("Alchemy mats (1)")
+  advance(30)
+  ok(queries[#queries].text == "Dreamfoil" and printed():find("Alchemy mats: 1 item on sale.", 1, true), printed())
+  q:Click()
+  pick("Trade Goods...")
+  pick("All Trade Goods")
+  advance(30)
+  local last = queries[#queries]
+  ok(last.text == "" and last.filter[1].classID == 7 and last.filter[1].subClassID == nil, "the whole category")
+  q:Click()
+  pick("Armor")
+  advance(30)
+  last = queries[#queries]
+  ok(last.filter[1].classID == 4 and last.filter[1].subClassID == nil and price("H", "9778:845") == nil, "a category of one kind is scanned whole")
+""",
+"the Quick scan menu still has the lists when nothing was scanned or the house isn't known": r"""
+  login(nil)
+  openAH("odd", {})
+  TuppenceQuickButton:Click()
+  ok(menu() == "Quick scan\nWatch list (0)\nFavourites (0)", menu())
+  out = {}
+  pick("Watch list (0)")
+  ok(printed():find("can't tell which auction house this is", 1, true), printed())
+""",
+"the button counts the searches of a quick scan, and Quick scan waits its turn": r"""
+  login(seed(MARKET))
+  for _, id in ipairs({ 2589, 13463, 14047 }) do cmd("watch " .. id) end
+  openAH("org", { lot(2589, 1, 30) })
+  local b, q = TuppenceScanButton, TuppenceQuickButton
+  cmd("scan watch")
+  ok(b:GetText() == "Stop (0 of 3)", b:GetText())
+  advance(1.05)
+  ok(b:GetText() == "Stop (1 of 3)", b:GetText())
+  ok(not q:IsEnabled(), "no second scan from the menu")
+  ok(cmd("scan fav"):find("already scanning", 1, true) and cmd("scan"):find("already scanning", 1, true), "nor from the commands")
+  out = {}
+  b:Click()
+  ok(printed():find("scan stopped. Nothing was saved.", 1, true), printed())
+  ok(b:GetText() == "Scan (Horde)" and q:IsEnabled(), "both buttons back")
+  advance(30)
+  ok(price("H", 2589) == 20 and price("H", 13463) == 3000 and realm().H.qat == nil, "a stopped quick scan changes nothing")
+""",
+"closing the window or a silent house ends a quick scan with nothing changed": r"""
+  login(seed(MARKET))
+  cmd("watch 2589"); cmd("watch 13463")
+  openAH("org", { lot(2589, 1, 30) })
+  cmd("scan watch")
+  advance(1.05)
+  closeAH()
+  ok(printed():find("the auction window closed", 1, true), printed())
+  advance(30)
+  ok(price("H", 2589) == 20 and price("H", 13463) == 3000, "as it was")
+  openAH("org")
+  answering = false
+  cmd("scan watch")
+  advance(40)
+  ok(printed():find("stopped answering", 1, true), printed())
+  ok(price("H", 2589) == 20 and price("H", 13463) == 3000 and not scanningNow(), "still as it was")
+""",
+"after a quick scan the watch report tells only of what was read": r"""
+  login(seed({ H = { [13463] = 3000, [2589] = 20, [14047] = 420, ago = 3600 } }))
+  cmd("watch 13463"); cmd("watch 2589")
+  openAH("org", { lot(13463, 1, 2500) })
+  cmd("scan herb")
+  advance(30)
+  local o = printed()
+  ok(o:find("watch list, Horde: 1 price changed", 1, true) and o:find("Dreamfoil: 30s to 25s (-17%)", 1, true), o)
+  ok(not o:find("Linen Cloth", 1, true), "Linen Cloth wasn't looked at, so nothing is said of it: " .. o)
+  cmd("scan herb")
+  advance(30)
+  ok(printed():find("watch list: nothing changed at the Horde house", 1, true), printed())
+  cmd("watch 13463")
+  cmd("scan herb")
+  advance(30)
+  ok(not printed():find("watch list", 1, true), "nothing watched was read: " .. printed())
+""",
+"with debug on, a quick scan says what each search found": r"""
+  login(seed(MARKET))
+  cmd("watch 2589"); cmd("watch 13463"); cmd("watch 14047")
+  openAH("org", { lot(2589, 1, 30), lot(2589, 1, 40), lot(13463, 1, 9) })
+  cmd("debug")
+  cmd("scan watch")
+  advance(30)
+  local o = printed()
+  ok(o:find('search 1 of 3 ("Dreamfoil"): 1 item.', 1, true), o)
+  ok(o:find('search 2 of 3 ("Linen Cloth"): 1 item.', 1, true), "its own finds, not the search before's as well: " .. o)
+  ok(o:find('search 3 of 3 ("Runecloth"): nothing on sale.', 1, true), o)
+  ok(o:find("that took", 1, true) and o:find("3 searches", 1, true), o)
+  cmd("scan trade goods")
+  advance(30)
+  ok(printed():find("search 1 of 1 (a category): 2 items.", 1, true), printed())
+  cmd("scan watch")
+  advance(1.05)
+  closeAH()
+  ok(printed():find("it was on search 2 of 3.", 1, true), printed())
+  openAH("org")
+  out = {}
+  scan()
+  ok(not printed():find("search 1 of", 1, true), "a whole scan has no searches to tell of: " .. printed())
+""",
+"saved times that make no sense are dropped at login": r"""
+  local saved = seed(THREE)
+  local r = saved.realms["era|Whitemane"]
+  r.H.t, r.H.qat = "soon", "x"
+  r.A.t, r.A.qat = { [14047] = "x", [12359] = time() - 60 }, time() - 60
+  login(saved)
+  ok(realm().H.t == nil and realm().H.qat == nil, "a house's odd times are gone")
+  ok(hoverItem(14047):find("Alliance  3s 75c  (yesterday)", 1, true), "a time that is no number is passed over: " .. tipOf(GameTooltip))
+  ok(hoverItem(12359):find("Alliance  64s 50c  (just now)", 1, true), "and a sound one is kept: " .. tipOf(GameTooltip))
+  ok(cmd("status"):find("Alliance: 2 items, scanned yesterday, in part just now", 1, true), cmd("status"))
+""",
+"/tuppence help has the quick scan, in lines that fit": r"""
+  login(nil)
+  local o = cmd("help")
+  ok(o:find("/tuppence scan watch", 1, true) and o:find("quick scan", 1, true), o)
+  for line in (o .. "\n"):gmatch("(.-)\n") do ok(#line <= 255, "a chat line fits: " .. #line) end
+""",
+"on Forever a quick scan searches for each name on the list": r"""
+  forever()
+  item(2996, "Bolt of Linen Cloth", 1, true, 7, 5)
+  login(seed({ H = { [2589] = 20, [13463] = 3000, [14047] = 420, ago = 7200 } }, "forever|"))
+  cmd("watch 2589"); cmd("watch 13463")
+  openAH("org", { lot(2589, 20, 500), lot(2996, 2, 300), lot(14047, 1, 999) })
+  ok(TuppenceQuickButton and TuppenceQuickButton:GetParent() == AuctionHouseFrame, "the button is on the new auction window")
+  local o = cmd("scan watch")
+  ok(o == "Tuppence: quick scan of the Horde auction house: Watch list. Keep its window open.", o)
+  advance(30)
+  ok(#browse.sent == 2 and browse.dropped == 0, #browse.sent .. " searches, " .. browse.dropped .. " sent before the game was ready")
+  ok(browse.sent[1].searchString == "Dreamfoil" and browse.sent[2].searchString == "Linen Cloth", "one for each name")
+  local q = browse.sent[2]
+  ok(q.itemClassFilters == nil and #q.filters == 7 and #q.sorts >= 1, "every quality, no category")
+  ok(price("H", 2589) == 25 and realm().H.q[2589] == 20, "Linen Cloth's new price")
+  ok(price("H", 13463) == nil, "a name the house has none of is off the list")
+  ok(price("H", 2996) == 150 and realm().names[2996] == "1Bolt of Linen Cloth", "what else the search turned up is kept")
+  ok(price("H", 14047) == 420, "the rest is as it was")
+  ok(printed():find("Horde quick scan done, Watch list: 1 item on sale, 1 not.", 1, true), printed())
+  ok(hoverItem(2589) == HEAD .. "Horde  25c  (just now)", tipOf(GameTooltip))
+""",
+"on Forever a category goes as the game's own category filter": r"""
+  forever()
+  item(8846, "Gromsblood", 1, true, 7, 9)
+  login(seed({ H = { [13463] = 3000, [2589] = 20, ago = 7200 } }, "forever|"))
+  browse.batch = 1
+  openAH("org", { lot(13463, 1, 2500), lot(8846, 5, 5000), lot(2589, 1, 5) })
+  cmd("scan herb")
+  advance(1.6)
+  ok(TuppenceScanButton:GetText() == "Stop (1)", TuppenceScanButton:GetText())
+  advance(30)
+  ok(#browse.sent == 1 and browse.sent[1].searchString == "", "one search with no name")
+  local f = browse.sent[1].itemClassFilters
+  ok(type(f) == "table" and #f == 1 and f[1].classID == 7 and f[1].subClassID == 9, "for the Herb category")
+  ok(#browse.sent[1].filters == 7, "and every quality")
+  ok(browse.more == 1 and browse.dropped == 0, "the rest of the list is asked for: " .. browse.more)
+  ok(price("H", 13463) == 2500 and price("H", 8846) == 1000 and price("H", 2589) == 20, "herbs read, cloth left")
+  ok(printed():find("Herb: 2 items on sale.", 1, true), printed())
+""",
+"on Forever an item two searches find isn't counted twice": r"""
+  forever()
+  item(2996, "Bolt of Linen Cloth", 1, true, 7, 5)
+  login(nil)
+  cmd("watch 2589"); cmd("watch 2996")
+  openAH("org", { lot(2589, 20, 500), lot(2996, 2, 300) })
+  cmd("scan watch")
+  advance(0.7)
+  auctions = { lot(2589, 20, 500), lot(2996, 2, 280) }     -- the bolt gets cheaper between the two searches
+  advance(30)
+  ok(#browse.sent == 2 and browse.sent[1].searchString == "Bolt of Linen Cloth", "the bolt is asked for, then found again under Linen Cloth")
+  ok(realm().H.q[2996] == 2 and realm().H.q[2589] == 20, "counted once: " .. tostring(realm().H.q[2996]))
+  ok(price("H", 2996) == 140, "and the later search's price is the one kept: " .. tostring(price("H", 2996)))
+  ok(printed():find("Watch list: 2 items on sale.", 1, true), printed())
+""",
+"on Forever a list sent again in a quick scan doesn't count twice, and a refused search saves nothing": r"""
+  forever()
+  login(seed({ H = { [2589] = 20, [14047] = 420, ago = 7200 } }, "forever|"))
+  cmd("watch 2589"); cmd("watch 14047")
+  openAH("org", { lot(2589, 20, 500), lot(14047, 3, 900) })
+  cmd("scan watch")
+  advance(0.7)
+  fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+  advance(30)
+  ok(#browse.sent == 2 and browse.sent[1].searchString == "Linen Cloth" and browse.sent[2].searchString == "Runecloth", "a search for each name")
+  ok(realm().H.q[2589] == 20 and realm().H.q[14047] == 3, tostring(realm().H.q[2589]))
+  browse.fail = true
+  auctions = { lot(2589, 1, 1) }
+  cmd("scan watch")
+  advance(30)
+  ok(printed():find("refused the search", 1, true) and printed():find("Nothing was saved", 1, true), printed())
+  ok(price("H", 2589) == 25 and price("H", 14047) == 300, "the prices from before")
+""",
+"a category is known to the quick scan once something in it has been scanned": r"""
+  login(seed({ H = { [2589] = 20, ago = 3600 } }))
+  openAH("org", { lot(2589, 1, 30), lot(13463, 1, 2000) })
+  ok(cmd("scan herb"):find("no list, group or category called herb", 1, true), "no herb has been scanned yet")
+  scan()
+  out = {}
+  ok(cmd("scan herb"):find("quick scan of the Horde auction house: Herb.", 1, true), "now one has: " .. printed())
+  TuppenceScanButton:Click()
+  TuppenceQuickButton:Click()
+  ok(menu():find("Trade Goods...", 1, true), "and the menu has both kinds: " .. menu())
+""",
+"on Forever a long quick scan isn't taken for a silent house": r"""
+  forever()
+  local saved = many(45)
+  saved.realms["forever|"], saved.realms["era|Whitemane"] = saved.realms["era|Whitemane"], nil
+  saved.watch = {}
+  for i = 1, 45 do saved.watch[50000 + i] = true end
+  login(saved)
+  local lots = {}
+  for i = 1, 45 do lots[i] = lot(50000 + i, 1, 7 * i) end
+  openAH("org", lots)
+  cmd("scan watch")
+  advance(20)
+  ok(TuppenceScanButton:GetText():find("^Stop %(%d+ of 45%)$"), TuppenceScanButton:GetText())
+  advance(100)
+  ok(#browse.sent == 45 and browse.dropped == 0, #browse.sent .. " searches")
+  ok(printed():find("Watch list: 45 items on sale.", 1, true), printed())
+  ok(price("H", 50045) == 315, "the last of them")
+""",
 }
 
 failed = 0

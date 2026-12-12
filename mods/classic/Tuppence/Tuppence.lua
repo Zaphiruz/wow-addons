@@ -8,9 +8,9 @@ local game = "era"        -- "era" (Classic Era) or "forever"
 local debugging = false
 local panel, panelCategory, panelError  -- our page in the game's settings window, or why there isn't one
 local window              -- the price window, made the first time it is opened
-local scanButton          -- our button on the game's auction window
+local scanButton, quickButton  -- our buttons on the game's auction window
 -- Set further down, called from above.
-local refreshWindow, updateButton, onItemInfo, showMinimap, buildMinimap
+local refreshWindow, updateButton, onItemInfo, showMinimap, buildMinimap, quickMenu
 -- Filled in further down: the player's lists, the window's filters, and
 -- every priced item as the window lists it.
 local Lists, Filters, Data = {}, {}, {}
@@ -68,6 +68,14 @@ end
 
 local function isOld(at) return time() - at > db.oldDays * 86400 end
 
+-- When a house was read: in full (at, 0 for never) and, since then, in part
+-- by a quick scan (qat).
+local function whenScanned(s, now)
+  local part = s.qat and ("in part " .. ago(now - s.qat)) or nil
+  if s.at <= 0 then return "scanned " .. (part or "never") end
+  return "scanned " .. ago(now - s.at) .. (part and (", " .. part) or "")
+end
+
 ---------------------------------------------------------------------------
 -- Items
 --
@@ -117,13 +125,16 @@ end
 -- TuppenceDB.realms["<game>|<realm>"] = {
 --   names = { [item] = "<quality digit><name>" },
 --   H = { at = <when scanned>, n = <lots seen>, p = { [item] = <copper for one> },
---         q = { [item] = <how many on sale> } },
+--         q = { [item] = <how many on sale> },
+--         t = { [item] = <when a quick scan read it> }, qat = <when one last ran> },
 --   A = ..., S = ...,
 -- }
--- A market that was never scanned has no entry. One scan replaces a
--- market's whole entry. Scans before 0.2.0 counted nothing, so theirs has
--- no q. The lists, the filters in use and the saved sets of filters are
--- for the whole account: see Lists and Filters.
+-- A market that was never scanned has no entry. A whole scan replaces a
+-- market's whole entry. A quick scan changes only the items it read and
+-- gives each its own time in t; a market that has only had quick scans has
+-- at = 0. Scans before 0.2.0 counted nothing, so theirs has no q. The
+-- lists, the filters in use and the saved sets of filters are for the
+-- whole account: see Lists and Filters.
 ---------------------------------------------------------------------------
 local function tidy()
   db.v = 2
@@ -181,6 +192,8 @@ local function tidy()
         else
           if type(s.n) ~= "number" then s.n = 0 end
           if type(s.q) ~= "table" then s.q = nil end
+          if type(s.t) ~= "table" then s.t = nil end
+          if type(s.qat) ~= "number" then s.qat = nil end
         end
       end
     end
@@ -276,11 +289,18 @@ do
 
   -- After a scan: the watched items whose price at that house changed. old
   -- is the house's prices before the scan (nil for its first), new after.
-  function Lists.report(market, old, new)
+  -- only is the items a quick scan read: nothing is said of the others,
+  -- and nothing at all when none of them is watched.
+  function Lists.report(market, old, new, only)
     if not old or next(db.watch) == nil then return end
-    local lines = {}
+    local lines, read = {}, 0
     for key in pairs(db.watch) do
       local was, is = old[key], new[key]
+      if only and not only[key] then
+        was, is = nil, nil
+      else
+        read = read + 1
+      end
       if was ~= is then
         local name = Lists.nameOf(key)
         if was and is then
@@ -293,6 +313,7 @@ do
         end
       end
     end
+    if read == 0 then return end
     if #lines == 0 then
       say("watch list: nothing changed at the %s house.", LABEL[market])
       return
@@ -415,8 +436,17 @@ end
 -- with an empty search, which gives one line per item with its lowest
 -- price, in batches fetched with RequestMoreBrowseResults.
 --
--- A scan collects into its own table and replaces the market's saved entry
--- only when it finishes, so a scan that is stopped saves nothing.
+-- A scan is a list of searches. The whole house is one search for
+-- everything. A quick scan is one search for each category asked for (the
+-- game's own category filter, the same shape in both games) and one for
+-- each name on a list: the exact name on Classic Era, and in both games an
+-- item with a suffix by the item's own name, which finds every suffix.
+--
+-- A scan collects into its own tables and changes the market's saved entry
+-- only when it finishes, so a scan that is stopped saves nothing. A whole
+-- scan replaces the entry. A quick scan changes the items it read: what it
+-- found gets its price and its own time, and what it looked for and didn't
+-- find is no longer on sale.
 ---------------------------------------------------------------------------
 local startScan, stopScan, scanning
 local onListUpdate, onBrowseUpdated, onBrowseAdded
@@ -427,6 +457,9 @@ do
   local PAGE = 50           -- lots on a page
   local QUIET = 30          -- seconds without an answer before giving up
   local QUIET_ALL = 90      -- the same for a whole-house search, which is slow
+  local NAME_MAX = 63       -- letters the game's search box takes
+  local NOTHING = {}
+  local WHOLE = { { text = "", exact = false } }
   local QUALITY_FILTERS = { "PoorQuality", "CommonQuality", "UncommonQuality", "RareQuality", "EpicQuality",
                             "LegendaryQuality", "ArtifactQuality" }
 
@@ -443,17 +476,20 @@ do
   end
 
   local function progress()
-    if scan.mode == "pages" and scan.pages and scan.pages > 0 then
+    if #scan.searches > 1 then
+      return format("%d of %d", scan.at - 1, #scan.searches)
+    elseif scan.mode == "pages" and scan.pages and scan.pages > 0 then
       return format("%d%%", math.floor(scan.page / scan.pages * 100))
     elseif scan.mode == "all" and scan.state == "read" and scan.total > 0 then
       return format("%d%%", math.floor((scan.index - 1) / scan.total * 100))
-    elseif scan.mode == "browse" and scan.count > 0 then
-      return commas(scan.count)
+    elseif scan.mode == "browse" and scan.part.count > 0 then
+      return commas(scan.part.count)
     end
     return "..."
   end
 
   function updateButton()
+    if quickButton then quickButton:SetEnabled(scan == nil) end
     if not scanButton then return end
     if scan then
       scanButton:SetText("Stop (" .. progress() .. ")")
@@ -465,6 +501,7 @@ do
 
   function stopScan(why)
     if not scan then return false end
+    if scan.quick then dbg("it was on search %d of %d.", scan.at, #scan.searches) end
     scan = nil
     if why then
       say("scan stopped: %s. Nothing was saved.", why)
@@ -475,9 +512,7 @@ do
     return true
   end
 
-  local function finishScan()
-    local s = scan
-    scan = nil
+  local function finishWhole(s)
     local before = here[s.market]
     local items, counted = 0, {}
     for key in pairs(s.prices) do
@@ -490,21 +525,87 @@ do
         plural(s.lots, "lot", "lots"))
     dbg("that took %d seconds (%s).", GetTime() - s.started, s.mode or "?")
     Lists.report(s.market, before and before.p, s.prices)
+  end
+
+  -- A quick scan changes what it read and nothing else: every item it
+  -- looked for, and whatever else its searches turned up.
+  local function finishQuick(s)
+    local now, entry = time(), here[s.market]
+    local first = entry == nil
+    if first then
+      entry = { at = 0, n = 0, p = {}, q = {} }      -- at = 0: never read in full
+      here[s.market] = entry
+    end
+    entry.q, entry.t = entry.q or {}, entry.t or {}
+    local was, read = {}, {}
+    for key in pairs(db.watch) do was[key] = entry.p[key] end
+    for key in pairs(s.wanted) do read[key] = true end
+    for key in pairs(s.qty) do read[key] = true end
+    local onSale, gone = 0, 0
+    for key in pairs(read) do
+      local price = s.prices[key]
+      if price then
+        entry.p[key], entry.q[key], entry.t[key] = price, s.qty[key], now
+        if s.names[key] then here.names[key] = s.names[key] end
+      else
+        entry.p[key], entry.q[key], entry.t[key] = nil, nil, nil
+      end
+      if s.wanted[key] then
+        if price then onSale = onSale + 1 else gone = gone + 1 end
+      end
+    end
+    entry.qat = now
+    say("%s quick scan done, %s: %s on sale%s.", LABEL[s.market], s.label, plural(onSale, "item", "items"),
+        gone > 0 and format(", %d not", gone) or "")
+    dbg("that took %d seconds (%s).", GetTime() - s.started, plural(#s.searches, "search", "searches"))
+    Lists.report(s.market, not first and was or nil, entry.p, read)
+  end
+
+  local function finishScan()
+    local s = scan
+    scan = nil
+    if s.quick then finishQuick(s) else finishWhole(s) end
     updateButton()
     Data.changed()
     if refreshWindow then refreshWindow() end
   end
 
-  local function add(s, id, suffix, unit, name, quality)
+  -- What one search has found so far. It is put with the rest of the scan
+  -- when the search is done.
+  local function newPart() return { prices = {}, names = {}, qty = {}, lots = 0, count = 0 } end
+
+  -- The search in hand is done: its finds go into the scan, and the next
+  -- search starts, or the scan is finished. An item a later search finds
+  -- again takes the later numbers, so nothing is counted twice.
+  local function nextSearch(s, now)
+    local search, part, found = s.searches[s.at], s.part, 0
+    for key, n in pairs(part.qty) do
+      found = found + 1
+      s.qty[key], s.prices[key] = n, part.prices[key]
+      if part.names[key] then s.names[key] = part.names[key] end
+      if search.covers then s.wanted[key] = true end
+    end
+    s.lots = s.lots + part.lots
+    if s.quick then
+      dbg("search %d of %d (%s): %s.", s.at, #s.searches, search.text ~= "" and ('"' .. search.text .. '"') or "a category",
+          found == 0 and "nothing on sale" or plural(found, "item", "items"))
+    end
+    s.at = s.at + 1
+    if s.at > #s.searches then return finishScan() end
+    s.part = newPart()
+    s.state, s.sentAt, s.heardAt, s.got, s.asked, s.page, s.pages = "send", now, now, false, false, 0, nil
+  end
+
+  local function add(part, id, suffix, unit, name, quality)
     local key = keyOf(id, suffix)
     if unit < 1 then unit = 1 end
-    local old = s.prices[key]
-    if not old or unit < old then s.prices[key] = unit end
-    if name and not s.names[key] then s.names[key] = named(name, quality) end
+    local old = part.prices[key]
+    if not old or unit < old then part.prices[key] = unit end
+    if name and not part.names[key] then part.names[key] = named(name, quality) end
   end
 
   -- Classic Era ----------------------------------------------------------
-  local function readLots(s, first, last)
+  local function readLots(part, first, last)
     for i = first, last do
       local name, _, count, quality, _, _, _, _, _, buyout, _, _, _, _, _, _, id = GetAuctionItemInfo("list", i)
       if type(id) == "number" then
@@ -513,9 +614,9 @@ do
         -- Every lot counts towards how many are on sale; only one with a
         -- buyout has a price.
         local key = keyOf(id, suffix or 0)
-        s.qty[key] = (s.qty[key] or 0) + count
+        part.qty[key] = (part.qty[key] or 0) + count
         if type(buyout) == "number" and buyout > 0 then
-          add(s, id, suffix or 0, math.floor(buyout / count), str(name), quality)
+          add(part, id, suffix or 0, math.floor(buyout / count), str(name), quality)
         end
       end
     end
@@ -526,10 +627,14 @@ do
       local can, canAll = CanSendAuctionQuery()
       if can then
         if not s.mode then
-          s.mode, s.page = canAll and "all" or "pages", 0
-          dbg(canAll and "reading the whole house in one go." or "the whole house isn't allowed yet: going page by page.")
+          -- Only the whole house can be had in one go: a quick scan goes by pages.
+          s.mode, s.page = (canAll and not s.quick) and "all" or "pages", 0
+          if not s.quick then
+            dbg(canAll and "reading the whole house in one go." or "the whole house isn't allowed yet: going page by page.")
+          end
         end
-        QueryAuctionItems("", nil, nil, s.page, false, -1, s.mode == "all", false, nil)
+        local search = s.searches[s.at]
+        QueryAuctionItems(search.text, nil, nil, s.page, false, -1, s.mode == "all", search.exact, search.filter)
         s.state, s.sentAt, s.got = "wait", now, false
       elseif now - s.sentAt > QUIET then
         stopScan("the auction house stopped answering")
@@ -542,13 +647,15 @@ do
         local batch, total = GetNumAuctionItems("list")
         batch, total = num(batch) or 0, num(total) or 0
         if s.mode == "all" then
-          s.state, s.index, s.total, s.lots = "read", 1, batch, batch
+          s.state, s.index, s.total, s.part.lots = "read", 1, batch, batch
           dbg("the house answered with %d lots (it says %d in all).", batch, total)
         else
-          readLots(s, 1, batch)
-          s.lots, s.pages, s.page = total, math.ceil(total / PAGE), s.page + 1
-          if s.page == 1 then dbg("first page in: %d lots on it, %d in all, %d pages.", batch, total, s.pages) end
-          if s.page >= s.pages then return finishScan() end
+          readLots(s.part, 1, batch)
+          s.part.lots, s.pages, s.page = total, math.ceil(total / PAGE), s.page + 1
+          if s.page == 1 and not s.quick then
+            dbg("first page in: %d lots on it, %d in all, %d pages.", batch, total, s.pages)
+          end
+          if s.page >= s.pages then return nextSearch(s, now) end
           s.state, s.sentAt = "send", now
         end
       elseif now - s.sentAt > (s.mode == "all" and QUIET_ALL or QUIET) then
@@ -556,9 +663,9 @@ do
       end
     elseif s.state == "read" then
       local last = math.min(s.total, s.index + CHUNK - 1)
-      readLots(s, s.index, last)
+      readLots(s.part, s.index, last)
       s.index = last + 1
-      if s.index > s.total then return finishScan() end
+      if s.index > s.total then return nextSearch(s, now) end
     end
   end
 
@@ -575,7 +682,7 @@ do
     return isReady() == true
   end
 
-  local function browseQuery()
+  local function browseQuery(search)
     local sorts, filters = {}, {}
     local order, filter = Enum and Enum.AuctionHouseSortOrder, Enum and Enum.AuctionHouseFilter
     if type(order) == "table" then
@@ -588,10 +695,10 @@ do
         if filter[name] then filters[#filters + 1] = filter[name] end
       end
     end
-    return { searchString = "", sorts = sorts, filters = filters }
+    return { searchString = search.text, sorts = sorts, filters = filters, itemClassFilters = search.filter }
   end
 
-  local function addResults(s, list)
+  local function addResults(part, list)
     if type(list) ~= "table" then return end
     for _, r in ipairs(list) do
       local key, unit = r.itemKey, num(r.minPrice)
@@ -601,11 +708,11 @@ do
         local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
         if type(info) == "table" then name, quality = str(info.itemName), info.quality end
         local suffix = num(key.itemSuffix) or 0
-        add(s, id, suffix, unit, name, quality)
+        add(part, id, suffix, unit, name, quality)
         local ours = keyOf(id, suffix)
-        s.qty[ours] = (s.qty[ours] or 0) + (num(r.totalQuantity) or 0)
-        s.lots = s.lots + (num(r.totalQuantity) or 0)
-        s.count = s.count + 1
+        part.qty[ours] = (part.qty[ours] or 0) + (num(r.totalQuantity) or 0)
+        part.lots = part.lots + (num(r.totalQuantity) or 0)
+        part.count = part.count + 1
       end
     end
   end
@@ -614,14 +721,14 @@ do
     if s.state == "send" then
       if ready() then
         s.mode = "browse"
-        C_AuctionHouse.SendBrowseQuery(browseQuery())
+        C_AuctionHouse.SendBrowseQuery(browseQuery(s.searches[s.at]))
         s.state, s.heardAt = "wait", now
       elseif now - s.heardAt > QUIET then
         stopScan("the auction house stopped answering")
       end
       return
     end
-    if s.got and C_AuctionHouse.HasFullBrowseResults() then return finishScan() end
+    if s.got and C_AuctionHouse.HasFullBrowseResults() then return nextSearch(s, now) end
     if s.asked and now - s.askedAt > 10 then s.asked = false end   -- that one got lost
     if s.got and not s.asked and ready() then
       C_AuctionHouse.RequestMoreBrowseResults()
@@ -632,16 +739,16 @@ do
 
   function onBrowseUpdated()
     if not scan or scan.state ~= "wait" or game ~= "forever" then return end
-    scan.prices, scan.names, scan.qty, scan.lots, scan.count = {}, {}, {}, 0, 0   -- the list starts over
-    addResults(scan, C_AuctionHouse.GetBrowseResults())
-    dbg("the browse list arrived: %d items so far.", scan.count)
+    scan.part = newPart()   -- the list starts over
+    addResults(scan.part, C_AuctionHouse.GetBrowseResults())
+    dbg("the browse list arrived: %d items so far.", scan.part.count)
     -- A request for more that is still on its way stays asked for.
     scan.got, scan.heardAt = true, GetTime()
   end
 
   function onBrowseAdded(added)
     if not scan or scan.state ~= "wait" or game ~= "forever" then return end
-    addResults(scan, added)
+    addResults(scan.part, added)
     scan.got, scan.asked, scan.heardAt = true, false, GetTime()
   end
 
@@ -672,7 +779,68 @@ do
     if scan then C_Timer.After(TICK, tick) else ticking = false end
   end
 
-  function startScan()
+  -- The words to search the auction house for an item with, and whether
+  -- they are its whole name. An item with a suffix goes by the item's own
+  -- name ("Bandit Buckler"), which finds it under every suffix: whether the
+  -- house can be searched for "of the Bear" isn't known. Nil when the game
+  -- hasn't given the name yet, or it is longer than a search can be.
+  local function searchFor(key)
+    local id, suffix = splitKey(key)
+    local name
+    if suffix == 0 and here.names[key] then
+      name = here.names[key]:sub(2)
+    else
+      name = str((itemInfo(id)))
+    end
+    if not name or #name > NAME_MAX then return end
+    -- Only Classic Era's search can be told to match the whole name.
+    return name, suffix == 0 and game == "era"
+  end
+
+  -- A quick scan's searches for what was picked (filters for a category or
+  -- a list), the items it looks for at this market, its name, how many
+  -- items it has to pass over for want of a name, and how many it was given.
+  local function plan(market, picks)
+    local searches, names, byName, wanted, labels, skipped, given = {}, {}, {}, {}, {}, 0, 0
+    local saved = here[market] and here[market].p or NOTHING
+    for _, f in ipairs(picks) do
+      labels[#labels + 1] = Filters.label(f)
+      if f.k == "cat" then
+        given = given + 1
+        searches[#searches + 1] = { text = "", exact = false, covers = true,
+                                    filter = { { classID = f.class, subClassID = f.sub } } }
+        for key in pairs(saved) do
+          local kind = Data.kind(key)
+          if kind and kind.class == f.class and (f.sub == nil or kind.sub == f.sub) then wanted[key] = true end
+        end
+      else
+        for key in pairs(Lists.items(f.list) or NOTHING) do
+          given = given + 1
+          local text, exact = searchFor(key)
+          if text then
+            wanted[key] = true
+            local id = (exact and "=" or "~") .. text:lower()
+            if not byName[id] then
+              byName[id] = true
+              names[#names + 1] = { text = text, exact = exact }
+            end
+          else
+            skipped = skipped + 1
+          end
+        end
+      end
+    end
+    -- The categories as they were given, then the names in a fixed order.
+    table.sort(names, function(a, b)
+      if a.text ~= b.text then return a.text < b.text end
+      return a.exact and not b.exact
+    end)
+    for _, search in ipairs(names) do searches[#searches + 1] = search end
+    return searches, wanted, table.concat(labels, ", "), skipped, given
+  end
+
+  -- picks: nothing for the whole house, or what a quick scan is to read.
+  function startScan(picks)
     if scan then say("already scanning. /tuppence stop ends it.") return end
     if not canScan() then say("this game's auction house is one Tuppence can't read.") return end
     if not atAuctionHouse() then say("open an auction house first.") return end
@@ -682,11 +850,33 @@ do
           .. "be remembered for this place.")
       return
     end
+    local searches, wanted, label, skipped = WHOLE, nil, nil, 0
+    if picks then
+      local given
+      searches, wanted, label, skipped, given = plan(market, picks)
+      if given == 0 then
+        say("%s has nothing in it to scan.", label)
+        return
+      elseif #searches == 0 then
+        say("none of the items in %s has a name to search the house for. If the game is still loading them, "
+            .. "try again in a moment.", label)
+        return
+      end
+    end
     local now = GetTime()
     scan = { market = market, state = "send", started = now, sentAt = now, heardAt = now, gotAt = now, askedAt = now,
-             got = false, asked = false, prices = {}, names = {}, qty = {}, lots = 0, count = 0, index = 1,
-             total = 0, page = 0 }
-    say("scanning the %s auction house. Keep its window open.", LABEL[market])
+             got = false, asked = false, prices = {}, names = {}, qty = {}, lots = 0, index = 1, total = 0, page = 0,
+             searches = searches, at = 1, part = newPart(), quick = picks ~= nil, wanted = wanted, label = label }
+    if picks then
+      say("quick scan of the %s auction house: %s. Keep its window open.", LABEL[market], label)
+      if skipped == 1 then
+        say("1 item skipped: it has no name to search the house for.")
+      elseif skipped > 1 then
+        say("%d items skipped: they have no names to search the house for.", skipped)
+      end
+    else
+      say("scanning the %s auction house. Keep its window open.", LABEL[market])
+    end
     step()
     if scan and not ticking then
       ticking = true
@@ -695,7 +885,7 @@ do
   end
 end
 
--- Our button on the game's auction window, made the first time the window
+-- Our buttons on the game's auction window, made the first time the window
 -- is there (the window is loaded when an auctioneer is first spoken to).
 local function ensureButton()
   if scanButton then return end
@@ -723,15 +913,36 @@ local function ensureButton()
   end)
   b:SetScript("OnLeave", function() GameTooltip:Hide() end)
   scanButton = b
+  -- Quick scan, to its left: a menu of what to read instead of everything.
+  local quick
+  made, quick = pcall(CreateFrame, "Button", "TuppenceQuickButton", parent, "UIPanelButtonTemplate")
+  if not made or type(quick) ~= "table" then
+    dbg("couldn't make the Quick scan button: %s. /tuppence scan watch still works.", tostring(quick))
+    return
+  end
+  quick:SetSize(100, 22)
+  quick:SetPoint("RIGHT", b, "LEFT", -4, 0)
+  quick:SetText("Quick scan")
+  quick:SetScript("OnClick", function(self) quickMenu(self) end)
+  quick:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine("Tuppence")
+    GameTooltip:AddLine("Reads only some prices at this auction house: your watch list, your favourites, a group "
+                        .. "or one category. Everything else keeps the price it had.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  quick:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  quickButton = quick
 end
 
 ---------------------------------------------------------------------------
 -- Tooltips
 --
 -- An item's tooltip gets a line per market that has a price for it, under a
--- blank line and a "Tuppence" heading: the price and the scan's age, not
--- how many were on sale (the player asked for the price alone). Each
--- tooltip gets the lines once until it's cleared.
+-- blank line and a "Tuppence" heading: the price and how long ago it was
+-- read (by that house's whole scan, or by a quick scan since), not how many
+-- were on sale (the player asked for the price alone). Each tooltip gets
+-- the lines once until it's cleared.
 ---------------------------------------------------------------------------
 local hookTooltips
 
@@ -771,8 +982,9 @@ do
           tip:AddLine(" ")
           tip:AddDoubleLine(GOLD .. "Tuppence|r", GREY .. "lowest buyout each|r")
         end
-        local age = "(" .. ago(now - s.at) .. ")"
-        if isOld(s.at) then
+        local at = (s.t and num(s.t[key])) or s.at
+        local age = "(" .. ago(now - at) .. ")"
+        if isOld(at) then
           tip:AddDoubleLine(GREY .. LABEL[m] .. "|r", GREY .. coins(p, true) .. "  " .. age .. "|r")
         else
           tip:AddDoubleLine(COLOR[m] .. LABEL[m] .. "|r", coins(p) .. "  " .. GREY .. age .. "|r")
@@ -864,6 +1076,7 @@ do
   local kinds = {}                      -- item number -> { class =, sub = }, or false
   local classNames, subNames = {}, {}   -- as the game named them
   local base, total, unnamed, cats, byKey
+  local light                           -- the categories alone, for when the list isn't wanted
 
   local function kindOf(id)
     local k = kinds[id]
@@ -902,7 +1115,28 @@ do
            or ("Kind " .. class .. "." .. sub)
   end
 
-  function Data.changed() base, total, unnamed, cats, byKey = nil, nil, nil, nil, nil end
+  function Data.changed() base, total, unnamed, cats, byKey, light = nil, nil, nil, nil, nil, nil end
+
+  -- An item's category and sub-category by its key, or nil.
+  function Data.kind(key) return kindOf((splitKey(key))) end
+
+  -- The categories of every priced item, as Data.base gives them, without
+  -- making the list: a command or a menu needs no more than this.
+  function Data.cats()
+    if not light then
+      light = {}
+      for _, market in ipairs(MARKETS) do
+        for key in pairs(here[market] and here[market].p or NOTHING) do
+          local kind = kindOf((splitKey(key)))
+          if kind then
+            light[kind.class] = light[kind.class] or {}
+            light[kind.class][kind.sub] = true
+          end
+        end
+      end
+    end
+    return light
+  end
 
   -- The name saved for an item since the list was made.
   function Data.named(key)
@@ -1236,7 +1470,7 @@ do
     local classWord, subWord = word:match("^(.-)/(.+)$")
     local wanted = norm(classWord or word)
     local found = {}
-    local _, _, _, cats = Data.base()
+    local cats = Data.cats()
     local classes = {}
     for class in pairs(cats) do classes[#classes + 1] = class end
     table.sort(classes)
@@ -1367,6 +1601,18 @@ do
       end
     end
     return list
+  end
+
+  -- What a quick scan was asked for by name: a list, a group or a
+  -- category (two, when a word names two), as filters. Nil for anything else.
+  function Filters.picks(text)
+    text = strtrim(text)
+    local lower = text:lower()
+    if LIST_WORDS[lower] then return { { k = "list", list = LIST_WORDS[lower] } } end
+    local g = groupNamed(text)
+    if g then return { { k = "list", list = "g:" .. g.name } } end
+    local found = categories(lower)
+    if #found > 0 then return found end
   end
 
   -- Adds the filters in typed text to those in use. Returns the words that
@@ -1653,8 +1899,11 @@ do
     local list = t.items
     local last = math.max(0, #list - ROWS)
     t.offset = math.max(0, math.min(t.offset, last))
-    local old = {}
-    for _, m in ipairs(MARKETS) do old[m] = here[m] ~= nil and isOld(here[m].at) end
+    local old, own = {}, {}
+    for _, m in ipairs(MARKETS) do
+      old[m] = here[m] ~= nil and isOld(here[m].at)
+      own[m] = here[m] and here[m].t or NOTHING     -- when a quick scan read each item
+    end
     for i, row in ipairs(t.rows) do
       local rec = list[t.offset + i]
       row.item = rec or NOTHING
@@ -1669,8 +1918,8 @@ do
         for _, m in ipairs(MARKETS) do
           local p = rec.price[m]
           row[m]:SetText(text[m])
-          local colour = WHITE
-          if old[m] then
+          local colour, at = WHITE, num(own[m][rec.key])
+          if (at and isOld(at)) or (not at and old[m]) then
             colour = DIM
           elseif wide and p == rec.low then
             colour = GREEN
@@ -1879,7 +2128,7 @@ do
     local now, parts = time(), {}
     for _, m in ipairs(MARKETS) do
       local s = here[m]
-      parts[#parts + 1] = COLOR[m] .. LABEL[m] .. "|r " .. (s and ago(now - s.at) or "never")
+      parts[#parts + 1] = COLOR[m] .. LABEL[m] .. "|r " .. (s and (s.at > 0 and ago(now - s.at) or "in part") or "never")
     end
     window.status:SetText("Scanned: " .. table.concat(parts, ", "))
     if #list == total then
@@ -2152,6 +2401,54 @@ do
     entries[#entries + 1] = { text = "Numbers", title = true }
     for _, field in ipairs({ "price", "spread", "pct", "qty" }) do
       entries[#entries + 1] = { text = FORMS[field].title .. "...", fn = function() openEditor(anchor, field) end }
+    end
+    showMenu(anchor, entries)
+  end
+
+  -- The Quick scan button's menu: the lists, then the categories of what
+  -- was scanned. A category with several kinds opens a second menu of them.
+  function quickMenu(anchor)
+    local market = marketHere()
+    local function scans(f) return function() startScan({ f }) end end
+    local function size(items)
+      local n = 0
+      for _ in pairs(items) do n = n + 1 end
+      return n
+    end
+    local function byName(list)
+      table.sort(list, function(a, b)
+        if a.name ~= b.name then return a.name < b.name end
+        return a.id < b.id
+      end)
+      return list
+    end
+    local entries = { { text = "Quick scan" .. (market and (" (" .. LABEL[market] .. ")") or ""), title = true } }
+    for _, list in ipairs({ "watch", "fav" }) do
+      entries[#entries + 1] = { text = format("%s (%d)", Lists.label(list), size(Lists.items(list))),
+                                fn = scans({ k = "list", list = list }) }
+    end
+    for _, g in ipairs(db.groups) do
+      entries[#entries + 1] = { text = format("%s (%d)", g.name, size(g.items)),
+                                fn = scans({ k = "list", list = "g:" .. g.name }) }
+    end
+    local cats, classes = Data.cats(), {}
+    for class in pairs(cats) do classes[#classes + 1] = { id = class, name = Data.catName(class) } end
+    if #classes > 0 then entries[#entries + 1] = { text = "Categories", title = true } end
+    for _, class in ipairs(byName(classes)) do
+      local kinds = {}
+      for sub in pairs(cats[class.id]) do kinds[#kinds + 1] = { id = sub, name = Data.catName(class.id, sub) } end
+      if #kinds < 2 then
+        entries[#entries + 1] = { text = class.name, fn = scans({ k = "cat", class = class.id }) }
+      else
+        entries[#entries + 1] = { text = class.name .. "...", fn = function()
+          local inner = { { text = class.name, title = true },
+                          { text = "All " .. class.name, fn = scans({ k = "cat", class = class.id }) } }
+          for _, kind in ipairs(byName(kinds)) do
+            inner[#inner + 1] = { text = kind.name, fn = scans({ k = "cat", class = class.id, sub = kind.id }) }
+          end
+          showMenu(anchor, inner)
+        end }
+      end
     end
     showMenu(anchor, entries)
   end
@@ -2679,7 +2976,7 @@ do
     for _, m in ipairs(MARKETS) do
       local s = here and here[m]
       if s then
-        GameTooltip:AddLine(COLOR[m] .. LABEL[m] .. "|r: scanned " .. ago(now - s.at), 1, 1, 1)
+        GameTooltip:AddLine(COLOR[m] .. LABEL[m] .. "|r: " .. whenScanned(s, now), 1, 1, 1)
       else
         GameTooltip:AddLine(LABEL[m] .. ": not scanned yet", 0.6, 0.6, 0.6)
       end
@@ -2750,6 +3047,8 @@ local HELP = {
   "/tuppence ungroup Name  -  delete a group",
   "/tuppence groups  -  list your groups",
   "/tuppence scan  -  read the prices of the auction house you have open (the Scan button does the same)",
+  "/tuppence scan watch, fav, a group's name or a category  -  a quick scan: only those prices are read, and the "
+    .. "rest keep what they had (the Quick scan button has them in a menu)",
   "/tuppence stop  -  stop a scan; nothing is saved",
   "/tuppence market horde, alliance, shared or auto  -  say which auction house this place is, if Tuppence has it wrong",
   "/tuppence status  -  what has been scanned on this realm, and when",
@@ -2846,7 +3145,7 @@ local function status()
     if s then
       local n = 0
       for _ in pairs(s.p) do n = n + 1 end
-      say("%s: %s, scanned %s", LABEL[m], plural(n, "item", "items"), ago(now - s.at))
+      say("%s: %s, %s", LABEL[m], plural(n, "item", "items"), whenScanned(s, now))
     else
       say("%s: not scanned yet", LABEL[m])
     end
@@ -2902,7 +3201,17 @@ SlashCmdList.TUPPENCE = function(msg)
   if word == "" then
     toggleWindow()
   elseif word == "scan" then
-    startScan()
+    if raw == "" then
+      startScan()
+    else
+      local picks = Filters.picks(raw)
+      if picks then
+        startScan(picks)
+      else
+        say("there is no list, group or category called %s. A quick scan takes watch, fav, a group's name or a "
+            .. "category of what was scanned, such as recipe.", raw)
+      end
+    end
   elseif word == "stop" then
     if not stopScan() then say("no scan is running.") end
   elseif word == "market" then

@@ -142,6 +142,51 @@ whole list again twice a second.
   work in 10, now none; scrolling 0.1 ms both. Opening is still 150 to
   200 ms when the list has to be made.
 
+## The quick scan (0.4.0)
+
+The player asked what would make a scan faster (11 Dec 2026), was given
+three ways, and said "now build the quick scan" (12 Dec 2026): reading
+only the watch list, the favourites, a group or a category. Where it is
+started from, the wording and what happens to an item that isn't found
+were my calls.
+
+- A scan is a list of searches (`scan.searches`). The whole house is one
+  search for everything. Each search collects into `scan.part`, which is
+  put into the scan's own tables when the search is done (`nextSearch`).
+  An item that a later search finds again takes the later numbers.
+- A category is one search with the game's category filter, the same
+  shape in both games: `{ { classID =, subClassID = } }`, the 9th argument
+  of `QueryAuctionItems` on Classic Era and `itemClassFilters` of the
+  browse query on Forever. A whole category leaves `subClassID` out.
+  Blizzard's own windows build theirs with `AuctionCategoryMixin:AddFilter`
+  (Blizzard_AuctionData.lua in both branches).
+- A list is one search for each name. On Classic Era it is the exact name
+  (the 8th argument, which Blizzard's window sets for text typed in
+  quotes) and every page of it. Forever's browse query has no such flag,
+  so the name is searched as part of a name. An item with a suffix is
+  searched by the item's own name ("Bandit Buckler"), not exact, in both
+  games: whether a house can be searched for "of the Bear" isn't known.
+- The name comes from the saved names, or from `GetItemInfo`. With no
+  name, or one longer than the 63 letters a search takes, the item is
+  skipped and keeps its price.
+- At the end (`finishQuick`) every item the scan looked for or found is
+  changed, and nothing else: a found item gets its price, its quantity
+  and its own time in `t`; one looked for and not found loses all three.
+  What a search turns up beside what was asked ("Bolt of Linen Cloth"
+  under "Linen Cloth") is kept too: the house gave all of it.
+- A house whose first scan is a quick one gets `at = 0`, which reads as
+  "in part". A whole scan replaces the entry, so `t` and `qat` go.
+- `Lists.report` takes the items read as a fourth argument, says nothing
+  of the other watched items, and nothing at all when none was read.
+- `Data.cats()` gives the categories without making the window's list
+  (the list is some 55 MB for the player's house), and typed category
+  words use it. `Filters.picks` turns "watch", a group's name or a
+  category word into what to scan.
+- Forever's `C_AuctionHouse.SearchForItemKeys(itemKeys, sorts)` would ask
+  for a whole list in one message. It isn't used: an item key holds an
+  item level, which Tuppence doesn't save, and whether a key with level 0
+  matches isn't known. It is the thing to try if lists are slow there.
+
 ## Seen in game
 
 - Forever, 10 Dec 2026 (a screenshot of 0.1.0): the button read "Scan
@@ -186,6 +231,14 @@ zone and what Tuppence made of them when an auction window opens.
   copper coins), and whether 150 degrees is clear of the game's own buttons
   in each game. On Classic Era the tracking icon sits near there when the
   player is tracking something.
+- Nothing of 0.4.0. What a quick scan rests on, none of it tried:
+  that a search with no results still answers (Forever's window shows
+  "no results" from `HasFullBrowseResults`, so an event must come; if
+  not, the scan stops after 30 seconds with nothing saved, and debug says
+  which search it was on); that the category filter with no `subClassID`
+  gives the whole category; that Classic Era's exact search takes a plain
+  item name; how fast either game takes one search after another; and
+  where the Quick scan button sits (100 wide, left of the Scan button).
 - Nothing of 0.3.3: that the window is smooth with the player's 42,005
   items, and how long opening it takes there.
 - Nothing of 0.3.1: how the coin pictures look in the tooltip, the window
@@ -204,7 +257,9 @@ quality digit + name) and one entry per scanned market: `at`, `n` (lots
 seen), `p` (item to copper for one) and, since 0.2.0, `q` (item to how many
 on sale). An item is its number, or `"number:suffix"` for a random suffix.
 A scan collects into its own table and replaces the market's entry only
-when it finishes.
+when it finishes. Since 0.4.0 an entry can also have `t` (item to when a
+quick scan read it) and `qat` (when a quick scan last ran), and `at` is 0
+for a market that has only had quick scans.
 
 For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 `true`), `groups` (a list of `{ name, items }`), `sets` (a list of
@@ -216,6 +271,8 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 `mods/classic/tests/tuppence/run_tests.py` has a fake auction house for
 each game (`forever()` switches). 76 deliberate breakages of 0.1.0's code
 were all caught, 105 of 0.2.0's, 29 of the minimap button's, 18 of
-0.3.1's and 42 of 0.3.3's. The mock counts sorts (`sorts`, `itemSorts`)
-and `many(n)` seeds a long list. The mock's `plain()` reads each coin picture back as its letter,
+0.3.1's, 42 of 0.3.3's and 108 of the quick scan's, with 17 more of the
+whole scan as 0.4.0 rewrote it. The fake houses answer a search by name
+(`lotMatches`: part of a name, or all of it) and by category. The mock
+counts sorts (`sorts`, `itemSorts`) and `many(n)` seeds a long list. The mock's `plain()` reads each coin picture back as its letter,
 so the scenarios still say "4s 20c".
