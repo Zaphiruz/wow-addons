@@ -1,0 +1,1411 @@
+{
+ "format": "tuppence-filter-cases",
+ "filterVersion": 1,
+ "about": [
+  "Cases for programs that apply Tuppence's filters outside the game. See tuppence_filters.md beside this file.",
+  "Made by mods/classic/tools/tuppence_filter_cases.py from the addon's real code: don't edit it by hand.",
+  "export: a small data set in the tuppence-export format. Every case is about its one realm.",
+  "typed: text typed into the price window's search box with Enter pressed. filters is what was added to an empty set, searchText is what stayed in the box (quote marks and all: they are taken out when names are searched), errors is a line for each word that couldn't be read (match how many there are, not the wording).",
+  "rows: for a set of filters, a search text and an order, the rows the window shows, each as [id, suffix]. typed is how the set was made, or null when it was put in place as saved filters. sort.column is name, a house (its price), spread or spreadPercent. A row with no value for the column comes last, and equal rows go by id, then suffix.",
+  "Category and group words are read against this data set's categories and groups, in English."
+ ],
+ "game": "era",
+ "realm": "Whitemane",
+ "export": {
+  "format": "tuppence-export",
+  "version": 1,
+  "exportedAt": 1700000100,
+  "savedAt": null,
+  "dataVersion": 2,
+  "addonVersion": null,
+  "filterVersion": 1,
+  "realms": [
+   {
+    "game": "era",
+    "realm": "Whitemane",
+    "houses": [
+     {"house": "H", "scannedAt": 1699992900, "quickAt": 1699998300, "lots": 7242, "items": 10},
+     {"house": "A", "scannedAt": 1699568100, "quickAt": null, "lots": 681, "items": 10},
+     {"house": "S", "scannedAt": 1699913700, "quickAt": null, "lots": 60, "items": 6}
+    ],
+    "items": [
+     {"id": 2589, "suffix": 0, "name": "Linen Cloth", "quality": 1, "classId": 7, "subClassId": 5},
+     {"id": 4338, "suffix": 0, "name": "Mageweave Cloth", "quality": 1, "classId": 7, "subClassId": 5},
+     {"id": 9778, "suffix": 589, "name": "Bandit Buckler of the Monkey", "quality": 2, "classId": 4, "subClassId": 6},
+     {"id": 9778, "suffix": 845, "name": "Bandit Buckler of the Bear", "quality": 2, "classId": 4, "subClassId": 6},
+     {"id": 10002, "suffix": 0, "name": "Shadoweave Pants", "quality": 2, "classId": 4, "subClassId": 1},
+     {"id": 12359, "suffix": 0, "name": "Thorium Bar", "quality": 1, "classId": 7, "subClassId": 7},
+     {"id": 12360, "suffix": 0, "name": "Arcanite Bar", "quality": 2, "classId": 7, "subClassId": 7},
+     {"id": 13447, "suffix": 0, "name": "Elixir of the Sages", "quality": 1, "classId": 0, "subClassId": 2},
+     {"id": 13463, "suffix": 0, "name": "Dreamfoil", "quality": 1, "classId": 7, "subClassId": 9},
+     {"id": 13478, "suffix": 0, "name": "Recipe: Elixir of the Sages", "quality": 2, "classId": 9, "subClassId": 6},
+     {"id": 14047, "suffix": 0, "name": "Runecloth", "quality": 1, "classId": 7, "subClassId": 5},
+     {"id": 19019, "suffix": 0, "name": "Thunderfury", "quality": 3, "classId": 15, "subClassId": 0},
+     {"id": 31337, "suffix": 0, "name": "Mystery Box", "quality": 4, "classId": null, "subClassId": null},
+     {"id": 60001, "suffix": 0, "name": null, "quality": null, "classId": 7, "subClassId": 9}
+    ],
+    "categories": [
+     {"classId": 0, "name": "Consumable", "subClasses": [{"subClassId": 2, "name": "Elixir"}]},
+     {"classId": 4, "name": "Armor", "subClasses": [{"subClassId": 1, "name": "Cloth"}, {"subClassId": 6, "name": "Shields"}]},
+     {
+      "classId": 7,
+      "name": "Trade Goods",
+      "subClasses": [{"subClassId": 5, "name": "Cloth"}, {"subClassId": 7, "name": "Metal & Stone"}, {"subClassId": 9, "name": "Herb"}]
+     },
+     {"classId": 9, "name": "Recipe", "subClasses": [{"subClassId": 6, "name": "Alchemy"}]},
+     {"classId": 15, "name": "Miscellaneous", "subClasses": [{"subClassId": 0, "name": "Junk"}]}
+    ],
+    "prices": [
+     {"id": 2589, "suffix": 0, "house": "H", "price": 24, "quantity": 6930, "at": 1699998300, "from": "quick"},
+     {"id": 2589, "suffix": 0, "house": "A", "price": 31, "quantity": 410, "at": 1699568100, "from": "scan"},
+     {"id": 2589, "suffix": 0, "house": "S", "price": 40, "quantity": 12, "at": 1699913700, "from": "scan"},
+     {"id": 4338, "suffix": 0, "house": "H", "price": 450, "quantity": 120, "at": 1699992900, "from": "scan"},
+     {"id": 9778, "suffix": 589, "house": "A", "price": 6200, "quantity": 2, "at": 1699568100, "from": "scan"},
+     {"id": 9778, "suffix": 845, "house": "H", "price": 5000, "quantity": 1, "at": 1699992900, "from": "scan"},
+     {"id": 9778, "suffix": 845, "house": "S", "price": 7500, "quantity": 1, "at": 1699913700, "from": "scan"},
+     {"id": 10002, "suffix": 0, "house": "H", "price": 120000, "quantity": 1, "at": 1699992900, "from": "scan"},
+     {"id": 10002, "suffix": 0, "house": "A", "price": 95000, "quantity": null, "at": 1699568100, "from": "scan"},
+     {"id": 12359, "suffix": 0, "house": "H", "price": 9000, "quantity": 60, "at": 1699992900, "from": "scan"},
+     {"id": 12359, "suffix": 0, "house": "A", "price": 9000, "quantity": 75, "at": 1699568100, "from": "scan"},
+     {"id": 12360, "suffix": 0, "house": "A", "price": 250000, "quantity": 3, "at": 1699568100, "from": "scan"},
+     {"id": 12360, "suffix": 0, "house": "S", "price": 310000, "quantity": 1, "at": 1699913700, "from": "scan"},
+     {"id": 13447, "suffix": 0, "house": "H", "price": 5989, "quantity": 25, "at": 1699992900, "from": "scan"},
+     {"id": 13447, "suffix": 0, "house": "A", "price": 6100, "quantity": 30, "at": 1699568100, "from": "scan"},
+     {"id": 13463, "suffix": 0, "house": "H", "price": 3000, "quantity": 300, "at": 1699992900, "from": "scan"},
+     {"id": 13463, "suffix": 0, "house": "A", "price": 2400, "quantity": 150, "at": 1699568100, "from": "scan"},
+     {"id": 13463, "suffix": 0, "house": "S", "price": 4500, "quantity": 40, "at": 1699913700, "from": "scan"},
+     {"id": 13478, "suffix": 0, "house": "S", "price": 173999, "quantity": 1, "at": 1699913700, "from": "scan"},
+     {"id": 14047, "suffix": 0, "house": "H", "price": 300, "quantity": 800, "at": 1699992900, "from": "scan"},
+     {"id": 14047, "suffix": 0, "house": "A", "price": 420, "quantity": null, "at": 1699568100, "from": "scan"},
+     {"id": 19019, "suffix": 0, "house": "A", "price": 9999999, "quantity": 1, "at": 1699568100, "from": "scan"},
+     {"id": 31337, "suffix": 0, "house": "H", "price": 150, "quantity": 5, "at": 1699992900, "from": "scan"},
+     {"id": 31337, "suffix": 0, "house": "S", "price": 150, "quantity": 5, "at": 1699913700, "from": "scan"},
+     {"id": 60001, "suffix": 0, "house": "H", "price": 77, "quantity": null, "at": 1699992900, "from": "scan"},
+     {"id": 60001, "suffix": 0, "house": "A", "price": 99, "quantity": 9, "at": 1699568100, "from": "scan"}
+    ],
+    "gone": [{"id": 19019, "suffix": 0, "house": "H", "at": 1699998300, "name": "Thunderfury"}]
+   }
+  ],
+  "favourites": [
+   {"id": 2589, "suffix": 0, "name": "Linen Cloth"},
+   {"id": 9778, "suffix": 845, "name": "Bandit Buckler of the Bear"},
+   {"id": 31337, "suffix": 0, "name": "Mystery Box"}
+  ],
+  "watch": [{"id": 12360, "suffix": 0, "name": "Arcanite Bar"}, {"id": 13463, "suffix": 0, "name": "Dreamfoil"}, {"id": 60001, "suffix": 0, "name": null}],
+  "groups": [
+   {
+    "name": "Alchemy mats",
+    "items": [
+     {"id": 13447, "suffix": 0, "name": "Elixir of the Sages"},
+     {"id": 13463, "suffix": 0, "name": "Dreamfoil"},
+     {"id": 13478, "suffix": 0, "name": "Recipe: Elixir of the Sages"}
+    ]
+   },
+   {"name": "Bars", "items": [{"id": 12359, "suffix": 0, "name": "Thorium Bar"}, {"id": 12360, "suffix": 0, "name": "Arcanite Bar"}]}
+  ],
+  "queries": [
+   {
+    "name": "Cheap cloth",
+    "filters": [
+     {"kind": "category", "classId": 7, "subClassId": 5, "not": false},
+     {"kind": "number", "field": "price", "op": "<", "value": 500, "to": null, "at": "any", "not": false}
+    ]
+   }
+  ],
+  "filtersInUse": []
+ },
+ "typed": [
+  {
+   "typed": "rare",
+   "filters": [{"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "blue",
+   "filters": [{"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "poor",
+   "filters": [{"kind": "number", "field": "quality", "op": "=", "value": 0, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "quality>=rare",
+   "filters": [{"kind": "number", "field": "quality", "op": ">=", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "quality<uncommon",
+   "filters": [{"kind": "number", "field": "quality", "op": "<", "value": 2, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "q:2-3",
+   "filters": [{"kind": "number", "field": "quality", "op": "range", "value": 2, "to": 3, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "quality:rare",
+   "filters": [{"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "q=4",
+   "filters": [{"kind": "number", "field": "quality", "op": "=", "value": 4, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "uncommon epic",
+   "filters": [
+    {"kind": "number", "field": "quality", "op": "=", "value": 2, "to": null, "at": null, "not": false},
+    {"kind": "number", "field": "quality", "op": "=", "value": 4, "to": null, "at": null, "not": false}
+   ],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "price<2g50s",
+   "filters": [{"kind": "number", "field": "price", "op": "<", "value": 25000, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "price<=2.5g",
+   "filters": [{"kind": "number", "field": "price", "op": "<=", "value": 25000, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "price:1g",
+   "filters": [{"kind": "number", "field": "price", "op": "=", "value": 10000, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "price@horde:1g-5g",
+   "filters": [{"kind": "number", "field": "price", "op": "range", "value": 10000, "to": 50000, "at": "H", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "price@any<1s",
+   "filters": [{"kind": "number", "field": "price", "op": "<", "value": 100, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "price@shared>1g",
+   "filters": [{"kind": "number", "field": "price", "op": ">", "value": 10000, "to": null, "at": "S", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "qty<1,000",
+   "filters": [{"kind": "number", "field": "quantity", "op": "<", "value": 1000, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "quantity>=500",
+   "filters": [{"kind": "number", "field": "quantity", "op": ">=", "value": 500, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "amount>100",
+   "filters": [{"kind": "number", "field": "quantity", "op": ">", "value": 100, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "qty@all>=500",
+   "filters": [{"kind": "number", "field": "quantity", "op": ">=", "value": 500, "to": null, "at": "sum", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "qty@total:10-500",
+   "filters": [{"kind": "number", "field": "quantity", "op": "range", "value": 10, "to": 500, "at": "sum", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "qty@goblin<5",
+   "filters": [{"kind": "number", "field": "quantity", "op": "<", "value": 5, "to": null, "at": "S", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "qty@alliance<100",
+   "filters": [{"kind": "number", "field": "quantity", "op": "<", "value": 100, "to": null, "at": "A", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "spread>5s",
+   "filters": [{"kind": "number", "field": "spread", "op": ">", "value": 500, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "delta>1g",
+   "filters": [{"kind": "number", "field": "spread", "op": ">", "value": 10000, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "spread>25%",
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": ">", "value": 25, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "spread>.25",
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": ">", "value": 25, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "spread>1",
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": ">", "value": 100, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "spread>30",
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": ">", "value": 30, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "spread:10%-50%",
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": "range", "value": 10, "to": 50, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "spread:1s-1g",
+   "filters": [{"kind": "number", "field": "spread", "op": "range", "value": 100, "to": 10000, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "houses>=2",
+   "filters": [{"kind": "number", "field": "houses", "op": ">=", "value": 2, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "houses:3",
+   "filters": [{"kind": "number", "field": "houses", "op": "=", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "houses=1",
+   "filters": [{"kind": "number", "field": "houses", "op": "=", "value": 1, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {"typed": "horde", "filters": [{"kind": "house", "house": "H", "not": false}], "searchText": "", "errors": []},
+  {"typed": "-goblin", "filters": [{"kind": "house", "house": "S", "not": true}], "searchText": "", "errors": []},
+  {"typed": "!alliance", "filters": [{"kind": "house", "house": "A", "not": true}], "searchText": "", "errors": []},
+  {"typed": "neutral", "filters": [{"kind": "house", "house": "S", "not": false}], "searchText": "", "errors": []},
+  {"typed": "fav", "filters": [{"kind": "list", "list": "favourites", "group": null, "not": false}], "searchText": "", "errors": []},
+  {"typed": "favorites", "filters": [{"kind": "list", "list": "favourites", "group": null, "not": false}], "searchText": "", "errors": []},
+  {"typed": "not watch", "filters": [{"kind": "list", "list": "watch", "group": null, "not": true}], "searchText": "", "errors": []},
+  {"typed": "watchlist", "filters": [{"kind": "list", "list": "watch", "group": null, "not": false}], "searchText": "", "errors": []},
+  {
+   "typed": "group:\"alchemy mats\"",
+   "filters": [{"kind": "list", "list": "group", "group": "Alchemy mats", "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {"typed": "group:bars", "filters": [{"kind": "list", "list": "group", "group": "Bars", "not": false}], "searchText": "", "errors": []},
+  {"typed": "bars", "filters": [{"kind": "list", "list": "group", "group": "Bars", "not": false}], "searchText": "", "errors": []},
+  {"typed": "-bars", "filters": [{"kind": "list", "list": "group", "group": "Bars", "not": true}], "searchText": "", "errors": []},
+  {"typed": "Bar", "filters": [{"kind": "list", "list": "group", "group": "Bars", "not": false}], "searchText": "", "errors": []},
+  {"typed": "herbs", "filters": [{"kind": "category", "classId": 7, "subClassId": 9, "not": false}], "searchText": "", "errors": []},
+  {"typed": "herb", "filters": [{"kind": "category", "classId": 7, "subClassId": 9, "not": false}], "searchText": "", "errors": []},
+  {"typed": "cat:tradegoods/herb", "filters": [{"kind": "category", "classId": 7, "subClassId": 9, "not": false}], "searchText": "", "errors": []},
+  {"typed": "tradegoods", "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": false}], "searchText": "", "errors": []},
+  {"typed": "cat:\"trade goods\"", "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": false}], "searchText": "", "errors": []},
+  {"typed": "armor", "filters": [{"kind": "category", "classId": 4, "subClassId": null, "not": false}], "searchText": "", "errors": []},
+  {"typed": "armor/cloth", "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": false}], "searchText": "", "errors": []},
+  {
+   "typed": "cloth",
+   "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": false}, {"kind": "category", "classId": 7, "subClassId": 5, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "-cloth",
+   "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": true}, {"kind": "category", "classId": 7, "subClassId": 5, "not": true}],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "cat:cloth",
+   "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": false}, {"kind": "category", "classId": 7, "subClassId": 5, "not": false}],
+   "searchText": "",
+   "errors": []
+  },
+  {"typed": "recipe", "filters": [{"kind": "category", "classId": 9, "subClassId": null, "not": false}], "searchText": "", "errors": []},
+  {"typed": "shields", "filters": [{"kind": "category", "classId": 4, "subClassId": 6, "not": false}], "searchText": "", "errors": []},
+  {"typed": "name:cloth", "filters": [{"kind": "name", "text": "cloth", "not": false}], "searchText": "", "errors": []},
+  {"typed": "\"linen cloth\"", "filters": [], "searchText": "\"linen cloth\"", "errors": []},
+  {"typed": "-\"linen cloth\"", "filters": [{"kind": "name", "text": "linen cloth", "not": true}], "searchText": "", "errors": []},
+  {"typed": "name:\"linen cloth\"", "filters": [{"kind": "name", "text": "linen cloth", "not": false}], "searchText": "", "errors": []},
+  {"typed": "linen", "filters": [], "searchText": "linen", "errors": []},
+  {"typed": "-linen", "filters": [{"kind": "name", "text": "linen", "not": true}], "searchText": "", "errors": []},
+  {
+   "typed": "Linen Cloth",
+   "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": false}, {"kind": "category", "classId": 7, "subClassId": 5, "not": false}],
+   "searchText": "Linen",
+   "errors": []
+  },
+  {"typed": "not", "filters": [], "searchText": "not", "errors": []},
+  {"typed": "not linen", "filters": [{"kind": "name", "text": "linen", "not": true}], "searchText": "", "errors": []},
+  {
+   "typed": "qty<500 -herb linen",
+   "filters": [
+    {"kind": "number", "field": "quantity", "op": "<", "value": 500, "to": null, "at": "any", "not": false},
+    {"kind": "category", "classId": 7, "subClassId": 9, "not": true}
+   ],
+   "searchText": "linen",
+   "errors": []
+  },
+  {
+   "typed": "rare fav horde",
+   "filters": [
+    {"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": false},
+    {"kind": "list", "list": "favourites", "group": null, "not": false},
+    {"kind": "house", "house": "H", "not": false}
+   ],
+   "searchText": "",
+   "errors": []
+  },
+  {
+   "typed": "price<1g price<2g",
+   "filters": [
+    {"kind": "number", "field": "price", "op": "<", "value": 10000, "to": null, "at": "any", "not": false},
+    {"kind": "number", "field": "price", "op": "<", "value": 20000, "to": null, "at": "any", "not": false}
+   ],
+   "searchText": "",
+   "errors": []
+  },
+  {"typed": "fav -fav", "filters": [{"kind": "list", "list": "favourites", "group": null, "not": true}], "searchText": "", "errors": []},
+  {"typed": "price<5", "filters": [], "searchText": "price<5", "errors": ["price<5: a price needs its coins, as in price<2g50s."]},
+  {"typed": "price@all<5s", "filters": [], "searchText": "price@all<5s", "errors": ["price@all<5s: prices aren't added up: use a house, or any."]},
+  {
+   "typed": "spread@horde>5s",
+   "filters": [],
+   "searchText": "spread@horde>5s",
+   "errors": ["spread@horde>5s: spread is between houses, so it takes no house."]
+  },
+  {"typed": "level>5", "filters": [], "searchText": "level>5", "errors": ["level>5: \"level\" isn't something to filter on."]},
+  {"typed": "qty<abc", "filters": [], "searchText": "qty<abc", "errors": ["qty<abc: a quantity is a whole number, as in qty<500."]},
+  {"typed": "qty<1.5", "filters": [], "searchText": "qty<1.5", "errors": ["qty<1.5: a quantity is a whole number, as in qty<500."]},
+  {"typed": "houses>=4", "filters": [], "searchText": "houses>=4", "errors": ["houses>=4: houses is 1, 2 or 3, as in houses>=2."]},
+  {"typed": "price<<5s", "filters": [], "searchText": "price<<5s", "errors": ["price<<5s: \"<<\" isn't a comparison."]},
+  {
+   "typed": "qty@moon<5",
+   "filters": [],
+   "searchText": "qty@moon<5",
+   "errors": ["qty@moon<5: moon isn't a house: use horde, alliance, shared, any or all."]
+  },
+  {
+   "typed": "spread:5s-25%",
+   "filters": [],
+   "searchText": "spread:5s-25%",
+   "errors": ["spread:5s-25%: both ends of a range are coins, or both a percentage."]
+  },
+  {"typed": "price:5g-1g", "filters": [], "searchText": "price:5g-1g", "errors": ["price:5g-1g: the first number of a range is the larger one."]},
+  {"typed": "group:nosuch", "filters": [], "searchText": "group:nosuch", "errors": ["group:nosuch: there is no group called nosuch."]},
+  {"typed": "cat:nosuch", "filters": [], "searchText": "cat:nosuch", "errors": ["cat:nosuch: no category called nosuch among what was scanned."]},
+  {
+   "typed": "quality>=shiny",
+   "filters": [],
+   "searchText": "quality>=shiny",
+   "errors": ["quality>=shiny: a quality is poor, common, uncommon, rare or epic."]
+  },
+  {
+   "typed": "price<5s qty<x",
+   "filters": [{"kind": "number", "field": "price", "op": "<", "value": 500, "to": null, "at": "any", "not": false}],
+   "searchText": "qty<x",
+   "errors": ["qty<x: a quantity is a whole number, as in qty<500."]
+  }
+ ],
+ "rows": [
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [
+    [12360, 0],
+    [9778, 845],
+    [9778, 589],
+    [13463, 0],
+    [13447, 0],
+    [60001, 0],
+    [2589, 0],
+    [4338, 0],
+    [31337, 0],
+    [13478, 0],
+    [14047, 0],
+    [10002, 0],
+    [12359, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "name", "descending": true},
+   "expectedRows": [
+    [19019, 0],
+    [12359, 0],
+    [10002, 0],
+    [14047, 0],
+    [13478, 0],
+    [31337, 0],
+    [4338, 0],
+    [2589, 0],
+    [60001, 0],
+    [13447, 0],
+    [13463, 0],
+    [9778, 589],
+    [9778, 845],
+    [12360, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "H", "descending": false},
+   "expectedRows": [
+    [2589, 0],
+    [60001, 0],
+    [31337, 0],
+    [14047, 0],
+    [4338, 0],
+    [13463, 0],
+    [9778, 845],
+    [13447, 0],
+    [12359, 0],
+    [10002, 0],
+    [9778, 589],
+    [12360, 0],
+    [13478, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "H", "descending": true},
+   "expectedRows": [
+    [10002, 0],
+    [12359, 0],
+    [13447, 0],
+    [9778, 845],
+    [13463, 0],
+    [4338, 0],
+    [14047, 0],
+    [31337, 0],
+    [60001, 0],
+    [2589, 0],
+    [9778, 589],
+    [12360, 0],
+    [13478, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "A", "descending": false},
+   "expectedRows": [
+    [2589, 0],
+    [60001, 0],
+    [14047, 0],
+    [13463, 0],
+    [13447, 0],
+    [9778, 589],
+    [12359, 0],
+    [10002, 0],
+    [12360, 0],
+    [19019, 0],
+    [4338, 0],
+    [9778, 845],
+    [13478, 0],
+    [31337, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "A", "descending": true},
+   "expectedRows": [
+    [19019, 0],
+    [12360, 0],
+    [10002, 0],
+    [12359, 0],
+    [9778, 589],
+    [13447, 0],
+    [13463, 0],
+    [14047, 0],
+    [60001, 0],
+    [2589, 0],
+    [4338, 0],
+    [9778, 845],
+    [13478, 0],
+    [31337, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "S", "descending": false},
+   "expectedRows": [
+    [2589, 0],
+    [31337, 0],
+    [13463, 0],
+    [9778, 845],
+    [13478, 0],
+    [12360, 0],
+    [4338, 0],
+    [9778, 589],
+    [10002, 0],
+    [12359, 0],
+    [13447, 0],
+    [14047, 0],
+    [19019, 0],
+    [60001, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "S", "descending": true},
+   "expectedRows": [
+    [12360, 0],
+    [13478, 0],
+    [9778, 845],
+    [13463, 0],
+    [31337, 0],
+    [2589, 0],
+    [4338, 0],
+    [9778, 589],
+    [10002, 0],
+    [12359, 0],
+    [13447, 0],
+    [14047, 0],
+    [19019, 0],
+    [60001, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "spread", "descending": true},
+   "expectedRows": [
+    [12360, 0],
+    [10002, 0],
+    [9778, 845],
+    [13463, 0],
+    [14047, 0],
+    [13447, 0],
+    [60001, 0],
+    [2589, 0],
+    [12359, 0],
+    [31337, 0],
+    [4338, 0],
+    [9778, 589],
+    [13478, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "spread", "descending": false},
+   "expectedRows": [
+    [12359, 0],
+    [31337, 0],
+    [2589, 0],
+    [60001, 0],
+    [13447, 0],
+    [14047, 0],
+    [13463, 0],
+    [9778, 845],
+    [10002, 0],
+    [12360, 0],
+    [4338, 0],
+    [9778, 589],
+    [13478, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "spreadPercent", "descending": true},
+   "expectedRows": [
+    [13463, 0],
+    [2589, 0],
+    [9778, 845],
+    [14047, 0],
+    [60001, 0],
+    [10002, 0],
+    [12360, 0],
+    [13447, 0],
+    [12359, 0],
+    [31337, 0],
+    [4338, 0],
+    [9778, 589],
+    [13478, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "",
+   "sort": {"column": "spreadPercent", "descending": false},
+   "expectedRows": [
+    [12359, 0],
+    [31337, 0],
+    [13447, 0],
+    [12360, 0],
+    [10002, 0],
+    [60001, 0],
+    [14047, 0],
+    [9778, 845],
+    [2589, 0],
+    [13463, 0],
+    [4338, 0],
+    [9778, 589],
+    [13478, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "rare",
+   "filters": [{"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[19019, 0]]
+  },
+  {
+   "typed": "quality>=uncommon",
+   "filters": [{"kind": "number", "field": "quality", "op": ">=", "value": 2, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [9778, 589], [31337, 0], [13478, 0], [10002, 0], [19019, 0]]
+  },
+  {
+   "typed": "quality<rare",
+   "filters": [{"kind": "number", "field": "quality", "op": "<", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [9778, 589], [13463, 0], [13447, 0], [2589, 0], [4338, 0], [13478, 0], [14047, 0], [10002, 0], [12359, 0]]
+  },
+  {
+   "typed": "-quality<rare",
+   "filters": [{"kind": "number", "field": "quality", "op": "<", "value": 3, "to": null, "at": null, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[60001, 0], [31337, 0], [19019, 0]]
+  },
+  {
+   "typed": "q:2-3",
+   "filters": [{"kind": "number", "field": "quality", "op": "range", "value": 2, "to": 3, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [9778, 589], [13478, 0], [10002, 0], [19019, 0]]
+  },
+  {
+   "typed": "price<1s",
+   "filters": [{"kind": "number", "field": "price", "op": "<", "value": 100, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[60001, 0], [2589, 0]]
+  },
+  {
+   "typed": "price@horde:1s-1g",
+   "filters": [{"kind": "number", "field": "price", "op": "range", "value": 100, "to": 10000, "at": "H", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [13463, 0], [13447, 0], [4338, 0], [31337, 0], [14047, 0], [12359, 0]]
+  },
+  {
+   "typed": "price:50c-5s",
+   "filters": [{"kind": "number", "field": "price", "op": "range", "value": 50, "to": 500, "at": "any", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[60001, 0], [4338, 0], [31337, 0], [14047, 0]]
+  },
+  {
+   "typed": "price@shared>1g",
+   "filters": [{"kind": "number", "field": "price", "op": ">", "value": 10000, "to": null, "at": "S", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [13478, 0]]
+  },
+  {
+   "typed": "-price@shared>1g",
+   "filters": [{"kind": "number", "field": "price", "op": ">", "value": 10000, "to": null, "at": "S", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [9778, 589], [13463, 0], [13447, 0], [60001, 0], [2589, 0], [4338, 0], [31337, 0], [14047, 0], [10002, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": "qty<100",
+   "filters": [{"kind": "number", "field": "quantity", "op": "<", "value": 100, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [9778, 589], [13463, 0], [13447, 0], [60001, 0], [2589, 0], [31337, 0], [13478, 0], [10002, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": "qty@alliance<100",
+   "filters": [{"kind": "number", "field": "quantity", "op": "<", "value": 100, "to": null, "at": "A", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 589], [13447, 0], [60001, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": "-qty@alliance<100",
+   "filters": [{"kind": "number", "field": "quantity", "op": "<", "value": 100, "to": null, "at": "A", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [13463, 0], [2589, 0], [4338, 0], [31337, 0], [13478, 0], [14047, 0], [10002, 0]]
+  },
+  {
+   "typed": "qty@all>=500",
+   "filters": [{"kind": "number", "field": "quantity", "op": ">=", "value": 500, "to": null, "at": "sum", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0], [14047, 0]]
+  },
+  {
+   "typed": "qty@all:10-60",
+   "filters": [{"kind": "number", "field": "quantity", "op": "range", "value": 10, "to": 60, "at": "sum", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13447, 0], [31337, 0]]
+  },
+  {
+   "typed": "qty:400-500",
+   "filters": [{"kind": "number", "field": "quantity", "op": "range", "value": 400, "to": 500, "at": "any", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0]]
+  },
+  {
+   "typed": "spread>5s",
+   "filters": [{"kind": "number", "field": "spread", "op": ">", "value": 500, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [13463, 0], [10002, 0]]
+  },
+  {
+   "typed": "spread>25%",
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": ">", "value": 25, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [13463, 0], [60001, 0], [2589, 0], [14047, 0], [10002, 0]]
+  },
+  {
+   "typed": "spread>=0c",
+   "filters": [{"kind": "number", "field": "spread", "op": ">=", "value": 0, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [13463, 0], [13447, 0], [60001, 0], [2589, 0], [31337, 0], [14047, 0], [10002, 0], [12359, 0]]
+  },
+  {
+   "typed": "-spread>=0c",
+   "filters": [{"kind": "number", "field": "spread", "op": ">=", "value": 0, "to": null, "at": null, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 589], [4338, 0], [13478, 0], [19019, 0]]
+  },
+  {
+   "typed": "spread:0c-0c",
+   "filters": [{"kind": "number", "field": "spread", "op": "range", "value": 0, "to": 0, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[31337, 0], [12359, 0]]
+  },
+  {
+   "typed": "spread:2%-40%",
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": "range", "value": 2, "to": 40, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [13447, 0], [60001, 0], [14047, 0], [10002, 0]]
+  },
+  {
+   "typed": "houses:1",
+   "filters": [{"kind": "number", "field": "houses", "op": "=", "value": 1, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 589], [4338, 0], [13478, 0], [19019, 0]]
+  },
+  {
+   "typed": "houses>=2",
+   "filters": [{"kind": "number", "field": "houses", "op": ">=", "value": 2, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [13463, 0], [13447, 0], [60001, 0], [2589, 0], [31337, 0], [14047, 0], [10002, 0], [12359, 0]]
+  },
+  {
+   "typed": "houses:3",
+   "filters": [{"kind": "number", "field": "houses", "op": "=", "value": 3, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [2589, 0]]
+  },
+  {
+   "typed": "horde",
+   "filters": [{"kind": "house", "house": "H", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [13463, 0], [13447, 0], [60001, 0], [2589, 0], [4338, 0], [31337, 0], [14047, 0], [10002, 0], [12359, 0]]
+  },
+  {
+   "typed": "-alliance",
+   "filters": [{"kind": "house", "house": "A", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [4338, 0], [31337, 0], [13478, 0]]
+  },
+  {
+   "typed": "goblin",
+   "filters": [{"kind": "house", "house": "S", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [13463, 0], [2589, 0], [31337, 0], [13478, 0]]
+  },
+  {
+   "typed": "fav",
+   "filters": [{"kind": "list", "list": "favourites", "group": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [2589, 0], [31337, 0]]
+  },
+  {
+   "typed": "-fav",
+   "filters": [{"kind": "list", "list": "favourites", "group": null, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 589], [13463, 0], [13447, 0], [60001, 0], [4338, 0], [13478, 0], [14047, 0], [10002, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": "watch",
+   "filters": [{"kind": "list", "list": "watch", "group": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [13463, 0], [60001, 0]]
+  },
+  {
+   "typed": "bars",
+   "filters": [{"kind": "list", "list": "group", "group": "Bars", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [12359, 0]]
+  },
+  {
+   "typed": "group:\"alchemy mats\"",
+   "filters": [{"kind": "list", "list": "group", "group": "Alchemy mats", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [13447, 0], [13478, 0]]
+  },
+  {
+   "typed": "herbs",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": 9, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [60001, 0]]
+  },
+  {
+   "typed": "tradegoods",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [13463, 0], [60001, 0], [2589, 0], [4338, 0], [14047, 0], [12359, 0]]
+  },
+  {
+   "typed": "-tradegoods",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [9778, 589], [13447, 0], [31337, 0], [13478, 0], [10002, 0], [19019, 0]]
+  },
+  {
+   "typed": "cloth",
+   "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": false}, {"kind": "category", "classId": 7, "subClassId": 5, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0], [4338, 0], [14047, 0], [10002, 0]]
+  },
+  {
+   "typed": "-cloth",
+   "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": true}, {"kind": "category", "classId": 7, "subClassId": 5, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [9778, 589], [13463, 0], [13447, 0], [60001, 0], [31337, 0], [13478, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": "armor/cloth",
+   "filters": [{"kind": "category", "classId": 4, "subClassId": 1, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[10002, 0]]
+  },
+  {
+   "typed": "name:cloth",
+   "filters": [{"kind": "name", "text": "cloth", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0], [4338, 0], [14047, 0]]
+  },
+  {
+   "typed": "-linen",
+   "filters": [{"kind": "name", "text": "linen", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [
+    [12360, 0],
+    [9778, 845],
+    [9778, 589],
+    [13463, 0],
+    [13447, 0],
+    [60001, 0],
+    [4338, 0],
+    [31337, 0],
+    [13478, 0],
+    [14047, 0],
+    [10002, 0],
+    [12359, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": "name:item",
+   "filters": [{"kind": "name", "text": "item", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[60001, 0]]
+  },
+  {
+   "typed": "name:elixir",
+   "filters": [{"kind": "name", "text": "elixir", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13447, 0], [13478, 0]]
+  },
+  {
+   "typed": "fav watch",
+   "filters": [{"kind": "list", "list": "favourites", "group": null, "not": false}, {"kind": "list", "list": "watch", "group": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [13463, 0], [60001, 0], [2589, 0], [31337, 0]]
+  },
+  {
+   "typed": "-fav -watch",
+   "filters": [{"kind": "list", "list": "favourites", "group": null, "not": true}, {"kind": "list", "list": "watch", "group": null, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 589], [13447, 0], [4338, 0], [13478, 0], [14047, 0], [10002, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": "fav bars",
+   "filters": [{"kind": "list", "list": "favourites", "group": null, "not": false}, {"kind": "list", "list": "group", "group": "Bars", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [2589, 0], [31337, 0], [12359, 0]]
+  },
+  {
+   "typed": "uncommon rare",
+   "filters": [
+    {"kind": "number", "field": "quality", "op": "=", "value": 2, "to": null, "at": null, "not": false},
+    {"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [9778, 589], [13478, 0], [10002, 0], [19019, 0]]
+  },
+  {
+   "typed": "uncommon quality>=rare",
+   "filters": [
+    {"kind": "number", "field": "quality", "op": "=", "value": 2, "to": null, "at": null, "not": false},
+    {"kind": "number", "field": "quality", "op": ">=", "value": 3, "to": null, "at": null, "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": []
+  },
+  {
+   "typed": "common -rare",
+   "filters": [
+    {"kind": "number", "field": "quality", "op": "=", "value": 1, "to": null, "at": null, "not": false},
+    {"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": true}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [13447, 0], [2589, 0], [4338, 0], [14047, 0], [12359, 0]]
+  },
+  {
+   "typed": "cloth fav",
+   "filters": [
+    {"kind": "category", "classId": 4, "subClassId": 1, "not": false},
+    {"kind": "category", "classId": 7, "subClassId": 5, "not": false},
+    {"kind": "list", "list": "favourites", "group": null, "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0]]
+  },
+  {
+   "typed": "herbs armor",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": 9, "not": false}, {"kind": "category", "classId": 4, "subClassId": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [9778, 589], [13463, 0], [60001, 0], [10002, 0]]
+  },
+  {
+   "typed": "tradegoods -herbs",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": false}, {"kind": "category", "classId": 7, "subClassId": 9, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [2589, 0], [4338, 0], [14047, 0], [12359, 0]]
+  },
+  {
+   "typed": "horde alliance",
+   "filters": [{"kind": "house", "house": "H", "not": false}, {"kind": "house", "house": "A", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [13447, 0], [60001, 0], [2589, 0], [14047, 0], [10002, 0], [12359, 0]]
+  },
+  {
+   "typed": "horde -alliance",
+   "filters": [{"kind": "house", "house": "H", "not": false}, {"kind": "house", "house": "A", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [4338, 0], [31337, 0]]
+  },
+  {
+   "typed": "houses>=2 spread>25%",
+   "filters": [
+    {"kind": "number", "field": "houses", "op": ">=", "value": 2, "to": null, "at": null, "not": false},
+    {"kind": "number", "field": "spreadPercent", "op": ">", "value": 25, "to": null, "at": null, "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [13463, 0], [60001, 0], [2589, 0], [14047, 0], [10002, 0]]
+  },
+  {
+   "typed": "tradegoods price<1g qty@all>=100",
+   "filters": [
+    {"kind": "category", "classId": 7, "subClassId": null, "not": false},
+    {"kind": "number", "field": "price", "op": "<", "value": 10000, "to": null, "at": "any", "not": false},
+    {"kind": "number", "field": "quantity", "op": ">=", "value": 100, "to": null, "at": "sum", "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [2589, 0], [4338, 0], [14047, 0], [12359, 0]]
+  },
+  {
+   "typed": "name:elixir -recipe",
+   "filters": [{"kind": "name", "text": "elixir", "not": false}, {"kind": "category", "classId": 9, "subClassId": null, "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13447, 0]]
+  },
+  {
+   "typed": "watch -horde",
+   "filters": [{"kind": "list", "list": "watch", "group": null, "not": false}, {"kind": "house", "house": "H", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0]]
+  },
+  {
+   "typed": "fav common tradegoods",
+   "filters": [
+    {"kind": "list", "list": "favourites", "group": null, "not": false},
+    {"kind": "number", "field": "quality", "op": "=", "value": 1, "to": null, "at": null, "not": false},
+    {"kind": "category", "classId": 7, "subClassId": null, "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0]]
+  },
+  {
+   "typed": "price<1s price@alliance>25c",
+   "filters": [
+    {"kind": "number", "field": "price", "op": "<", "value": 100, "to": null, "at": "any", "not": false},
+    {"kind": "number", "field": "price", "op": ">", "value": 25, "to": null, "at": "A", "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[60001, 0], [2589, 0]]
+  },
+  {"typed": "linen", "filters": [], "searchText": "linen", "sort": {"column": "name", "descending": false}, "expectedRows": [[2589, 0]]},
+  {
+   "typed": "Bandit Buckler",
+   "filters": [],
+   "searchText": "Bandit Buckler",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [9778, 589]]
+  },
+  {
+   "typed": "fav cloth linen",
+   "filters": [
+    {"kind": "list", "list": "favourites", "group": null, "not": false},
+    {"kind": "category", "classId": 4, "subClassId": 1, "not": false},
+    {"kind": "category", "classId": 7, "subClassId": 5, "not": false}
+   ],
+   "searchText": "linen",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0]]
+  },
+  {"typed": "", "filters": [], "searchText": "ELIXIR", "sort": {"column": "name", "descending": false}, "expectedRows": [[13447, 0], [13478, 0]]},
+  {
+   "typed": "",
+   "filters": [],
+   "searchText": "of the",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [9778, 589], [13447, 0], [13478, 0]]
+  },
+  {
+   "typed": "tradegoods",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": false}],
+   "searchText": "bar",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [12359, 0]]
+  },
+  {"typed": "", "filters": [], "searchText": "nothing like this", "sort": {"column": "name", "descending": false}, "expectedRows": []},
+  {
+   "typed": "\"elixir of\"",
+   "filters": [],
+   "searchText": "\"elixir of\"",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13447, 0], [13478, 0]]
+  },
+  {
+   "typed": "tradegoods",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "H", "descending": false},
+   "expectedRows": [[2589, 0], [60001, 0], [14047, 0], [4338, 0], [13463, 0], [12359, 0], [12360, 0]]
+  },
+  {
+   "typed": "tradegoods",
+   "filters": [{"kind": "category", "classId": 7, "subClassId": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "spread", "descending": true},
+   "expectedRows": [[12360, 0], [13463, 0], [14047, 0], [60001, 0], [2589, 0], [12359, 0], [4338, 0]]
+  },
+  {
+   "typed": "houses>=2",
+   "filters": [{"kind": "number", "field": "houses", "op": ">=", "value": 2, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "spreadPercent", "descending": true},
+   "expectedRows": [[13463, 0], [2589, 0], [9778, 845], [14047, 0], [60001, 0], [10002, 0], [12360, 0], [13447, 0], [12359, 0], [31337, 0]]
+  },
+  {
+   "typed": "houses>=2",
+   "filters": [{"kind": "number", "field": "houses", "op": ">=", "value": 2, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "spreadPercent", "descending": false},
+   "expectedRows": [[12359, 0], [31337, 0], [13447, 0], [12360, 0], [10002, 0], [60001, 0], [14047, 0], [9778, 845], [2589, 0], [13463, 0]]
+  },
+  {
+   "typed": "alliance",
+   "filters": [{"kind": "house", "house": "A", "not": false}],
+   "searchText": "",
+   "sort": {"column": "A", "descending": true},
+   "expectedRows": [[19019, 0], [12360, 0], [10002, 0], [12359, 0], [9778, 589], [13447, 0], [13463, 0], [14047, 0], [60001, 0], [2589, 0]]
+  },
+  {
+   "typed": "-horde",
+   "filters": [{"kind": "house", "house": "H", "not": true}],
+   "searchText": "",
+   "sort": {"column": "H", "descending": false},
+   "expectedRows": [[9778, 589], [12360, 0], [13478, 0], [19019, 0]]
+  },
+  {
+   "typed": "goblin",
+   "filters": [{"kind": "house", "house": "S", "not": false}],
+   "searchText": "",
+   "sort": {"column": "S", "descending": false},
+   "expectedRows": [[2589, 0], [31337, 0], [13463, 0], [9778, 845], [13478, 0], [12360, 0]]
+  },
+  {
+   "typed": "fav watch",
+   "filters": [{"kind": "list", "list": "favourites", "group": null, "not": false}, {"kind": "list", "list": "watch", "group": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "spread", "descending": false},
+   "expectedRows": [[31337, 0], [2589, 0], [60001, 0], [13463, 0], [9778, 845], [12360, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "list", "list": "group", "group": "Nosuch", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": []
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "list", "list": "group", "group": "Nosuch", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [
+    [12360, 0],
+    [9778, 845],
+    [9778, 589],
+    [13463, 0],
+    [13447, 0],
+    [60001, 0],
+    [2589, 0],
+    [4338, 0],
+    [31337, 0],
+    [13478, 0],
+    [14047, 0],
+    [10002, 0],
+    [12359, 0],
+    [19019, 0]
+   ]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "list", "list": "group", "group": "bars", "not": false}, {"kind": "list", "list": "group", "group": "Nosuch", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [12359, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "list", "list": "group", "group": "ALCHEMY MATS", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [13447, 0], [13478, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [
+    {"kind": "category", "classId": 4, "subClassId": null, "not": false},
+    {"kind": "category", "classId": 7, "subClassId": 9, "not": false},
+    {"kind": "category", "classId": 0, "subClassId": 2, "not": true}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 845], [9778, 589], [13463, 0], [60001, 0], [10002, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "category", "classId": 99, "subClassId": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": []
+  },
+  {
+   "typed": null,
+   "filters": [
+    {"kind": "number", "field": "quality", "op": "=", "value": 1, "to": null, "at": null, "not": false},
+    {"kind": "number", "field": "quality", "op": "=", "value": 3, "to": null, "at": null, "not": false},
+    {"kind": "number", "field": "quality", "op": "=", "value": 2, "to": null, "at": null, "not": true}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [13447, 0], [2589, 0], [4338, 0], [14047, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": "=", "value": 67, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[2589, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "number", "field": "spreadPercent", "op": "range", "value": 24, "to": 50, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [60001, 0], [14047, 0], [10002, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "number", "field": "price", "op": "range", "value": 30, "to": 100, "at": "any", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[60001, 0], [2589, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "number", "field": "price", "op": "range", "value": 30, "to": 100, "at": "any", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [9778, 589], [13463, 0], [13447, 0], [4338, 0], [31337, 0], [13478, 0], [14047, 0], [10002, 0], [12359, 0], [19019, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "number", "field": "quantity", "op": "=", "value": 1, "to": null, "at": "any", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[12360, 0], [9778, 845], [13478, 0], [10002, 0], [19019, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [
+    {"kind": "number", "field": "quantity", "op": ">", "value": 400, "to": null, "at": "sum", "not": false},
+    {"kind": "number", "field": "houses", "op": "<", "value": 3, "to": null, "at": null, "not": false}
+   ],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[14047, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "house", "house": "H", "not": false}, {"kind": "house", "house": "A", "not": false}, {"kind": "house", "house": "S", "not": false}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[13463, 0], [2589, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "name", "text": "of the", "not": false}, {"kind": "name", "text": "bear", "not": true}],
+   "searchText": "",
+   "sort": {"column": "name", "descending": false},
+   "expectedRows": [[9778, 589], [13447, 0], [13478, 0]]
+  },
+  {
+   "typed": null,
+   "filters": [{"kind": "number", "field": "spread", "op": "<=", "value": 111, "to": null, "at": null, "not": false}],
+   "searchText": "",
+   "sort": {"column": "spread", "descending": true},
+   "expectedRows": [[13447, 0], [60001, 0], [2589, 0], [12359, 0], [31337, 0]]
+  }
+ ]
+}

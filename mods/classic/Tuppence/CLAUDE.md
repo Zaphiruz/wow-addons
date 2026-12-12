@@ -234,6 +234,22 @@ why 0.4.1 saves what the export was missing.
   that page, the schema and `filter_of` change with them.
 - The fields added after the first export aren't `required` in the
   schema, so an export made before them still passes.
+- `mods/classic/data/tuppence_filter_cases.json` is the contract as data,
+  asked for by the app session so both test suites read one file: a data
+  set of 14 items as an export, 86 typed cases and 104 row cases.
+  `mods/classic/tools/tuppence_filter_cases.py` writes it by running the
+  real addon in the tests' fake game (it loads `MOCK` from
+  `tests/tuppence/run_tests.py`, whose scenarios now run only when that
+  file is the program), typing into the search box and reading the rows
+  off the window. `tests/tools/test_tuppence_filter_cases.py` fails when
+  the file isn't what the addon gives, so **after any change to filters,
+  sorting or the typed words, run the tool and commit the file**. Eight
+  of its row cases were also worked out by hand in that test. Nine
+  breakages of the addon's filters all changed the file.
+- What the cases showed that the page had wrong or left out: a bare
+  `cloth` is two category filters (two sub-classes have that name), so
+  typing "Linen Cloth" and pressing Enter leaves "Linen" as the search
+  and adds both; and the search box drops quote marks before matching.
 - One export has one price for an item and a house. A history comes from
   taking exports over time; `(game, realm, house, id, suffix, at)` names a
   reading, so the same one twice adds nothing. Two scans between two

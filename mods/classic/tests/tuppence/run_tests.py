@@ -1,9 +1,12 @@
-"""Runs Tuppence.lua against a small fake WoW API. Usage: python run_tests.py path/to/Tuppence.lua"""
+"""Runs Tuppence.lua against a small fake WoW API. Usage: python run_tests.py path/to/Tuppence.lua
+
+tools/tuppence_filter_cases.py loads this file for MOCK and GUARD, so the
+scenarios run only when it is the program."""
 import pathlib
 import sys
 from lupa import lua51
 
-ADDON = open(sys.argv[1], encoding="utf-8").read()
+ADDON = open(sys.argv[1], encoding="utf-8").read() if __name__ == "__main__" else None
 GUARD = (pathlib.Path(__file__).parent.parent / "guard_globals.lua").read_text(encoding="utf-8")
 
 MOCK = r'''
@@ -3305,17 +3308,22 @@ SCENARIOS = {
 """,
 }
 
-failed = 0
-for name, body in SCENARIOS.items():
-    L = lua51.LuaRuntime()
-    L.globals().ADDON_SRC = ADDON
-    try:
-        L.execute(MOCK)
-        L.execute(GUARD)
-        L.execute(body)
-        print("PASS", name)
-    except Exception as e:
-        failed += 1
-        print("FAIL", name, "->", str(e).splitlines()[0])
-print("failed:", failed)
-sys.exit(1 if failed else 0)
+def run_all():
+    failed = 0
+    for name, body in SCENARIOS.items():
+        L = lua51.LuaRuntime()
+        L.globals().ADDON_SRC = ADDON
+        try:
+            L.execute(MOCK)
+            L.execute(GUARD)
+            L.execute(body)
+            print("PASS", name)
+        except Exception as e:
+            failed += 1
+            print("FAIL", name, "->", str(e).splitlines()[0])
+    print("failed:", failed)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(run_all())

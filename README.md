@@ -162,7 +162,9 @@ written at a `/reload` or a logout) and writes one JSON file per game, described
 every price with the time it was read, each item's category, and the
 player's favourites, watch list, groups and saved filters. How the filters
 pick items is in [`tuppence_filters.md`](mods/classic/data/tuppence_filters.md),
-so another program can give the same rows as the addon. No account or
+so another program can give the same rows as the addon, and
+`tuppence_filter_cases.json` beside it holds cases to test that against
+(`python mods/classic/tools/tuppence_filter_cases.py` remakes it from the addon's code). No account or
 character name goes into it.
 
 ## Releasing

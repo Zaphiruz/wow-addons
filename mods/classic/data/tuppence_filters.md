@@ -6,6 +6,13 @@ rows as the addon's price window from a Tuppence export. The addon
 word; this page and `tuppence_export.schema.json` follow it, and a change
 to one is a change to all three.
 
+`tuppence_filter_cases.json`, beside this page, is the same thing as data
+to test against: a small set of prices and lists, what the addon makes of
+typed words, and the rows its window shows for sets of filters. It is
+written by `mods/classic/tools/tuppence_filter_cases.py`, which runs the
+addon's own code, and the repository's tests fail if the file and the addon
+disagree.
+
 This is **filter version 1**, the `filterVersion` of an export. The number
 goes up when a kind of filter, a field, an op or an `at` value is added. A
 program that knows a lower number should keep a filter it doesn't know as it
@@ -81,7 +88,8 @@ Two filters that test the same thing can't both be in a set: adding one
 replaces the other, `not` or no `not`.
 
 The window's search box is apart from the filters and isn't saved: its
-whole text, in lower case, must be in the name.
+whole text must be in the name, after the text is put in lower case, its
+quote marks are taken out and the spaces at its ends are dropped.
 
 Rows that are equal in the column sorted by go by item number, then suffix.
 A row with no value for that column comes last.
@@ -158,8 +166,11 @@ and stays in the search box.
 | `group:"alchemy mats"` | `{list, "group", group: "Alchemy mats"}` |
 | `herbs`, `cat:tradegoods/herb` | `{kind: "category", classId: 7, subClassId: 9}` (Forever; Classic Era's Trade Goods have no sub-classes) |
 | `name:cloth` | `{kind: "name", text: "cloth"}` |
-| `-cloth` | `{name, "cloth", not: true}` |
-| `cloth` | no filter: a name search |
+| `linen` | no filter: a name search |
+| `-linen` | `{name, "linen", not: true}` |
+| `cloth` | two filters where two sub-classes are called Cloth: `{category, 4, 1}` and `{category, 7, 5}` |
+| `Linen Cloth` | the same two filters, and `Linen` stays as a name search |
+| `"linen cloth"` | no filter: a name search for both words together |
 | `price<5` | refused: a price needs its coins |
 | `price@all<5s` | refused: prices aren't added up |
 | `spread@horde>5s` | refused: a spread is between houses |
