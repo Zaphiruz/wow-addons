@@ -1,5 +1,11 @@
 # Storied changelog
 
+## 0.7.1 (2026-12-12)
+
+- A macro that shows an item, such as "#showtooltip" with "/use", now gets the item's story in its tooltip, the same as the item itself.
+- A macro's tooltip can't tell which enchant is on the item now, so there it shows the last enchant Storied knows of.
+- /storied debug says what it found in a macro's tooltip when you point at one.
+
 ## 0.7.0 (2026-12-04)
 
 - The thank-you whisper for a resurrect or summon has moved to a new addon, Hattip, which also thanks for buffs and trades and can use an emote. The "Say thanks" box and its two messages are gone from Storied's settings.

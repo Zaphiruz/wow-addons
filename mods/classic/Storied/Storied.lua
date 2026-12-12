@@ -982,12 +982,41 @@ local function addUnitLines(tip, once)
   if full then addTo(tip, "unit:" .. full, personLines(full), once) end
 end
 
+-- A macro on a bar that shows an item has a tooltip of its own kind, so the
+-- call for items doesn't run for it: what the macro shows is in the first
+-- line of the tooltip's data, as a kind (an item or a spell) and a number.
+-- Returns the item's number, or nil and what was there instead. That
+-- tooltip has no link to give, so an enchant on the item can't be checked.
+local function macroItem(data)
+  local lines = not isSecret(data) and type(data) == "table" and data.lines
+  local line = not isSecret(lines) and type(lines) == "table" and lines[1]
+  local kind, id
+  if not isSecret(line) and type(line) == "table" then kind, id = line.tooltipType, line.tooltipID end
+  if not isSecret(kind) and kind == Enum.TooltipDataType.Item and number(id) then return id end
+  local function word(v) return isSecret(v) and "hidden" or v == nil and "none" or tostring(v) end
+  return nil, format("no item (kind %s, number %s)", word(kind), word(id))
+end
+
 local function hookTooltips()
   local types = Enum and Enum.TooltipDataType
   if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and types and types.Item then
     TooltipDataProcessor.AddTooltipPostCall(types.Item, function(tip, data)
       pcall(addItemLines, tip, data and data.id)
     end)
+    if types.Macro then
+      local lastSaid  -- what debug last said of a macro's tooltip
+      pcall(TooltipDataProcessor.AddTooltipPostCall, types.Macro, function(tip, data)
+        local id, other = macroItem(data)
+        if debugging then
+          local found = id and ("item " .. id) or other
+          if found ~= lastSaid then
+            lastSaid = found
+            dbg("a macro's tooltip shows %s", found)
+          end
+        end
+        if id then pcall(addItemLines, tip, id) end
+      end)
+    end
     if types.Unit then
       TooltipDataProcessor.AddTooltipPostCall(types.Unit, function(tip) pcall(addUnitLines, tip) end)
     end

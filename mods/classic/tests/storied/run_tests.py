@@ -351,7 +351,7 @@ function GameTooltip:AddLine(t) table.insert(self.lines, t) end
 function GameTooltip:ClearLines() self.lines = {}; self.item = false; self:RunHooks("OnTooltipCleared") end
 function GameTooltip:GetItem() if self.item then return ITEMS[idOf(self.item)].name, self.item end end
 function GameTooltip:GetUnit() if self.unit then return UnitName(self.unit), self.unit end end
-Enum = { TooltipDataType = { Item = 0, Unit = 2 } }
+Enum = { TooltipDataType = { Item = 0, Spell = 1, Unit = 2, Macro = 25 } }
 postCalls = {}
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn)
   postCalls[kind] = postCalls[kind] or {}; table.insert(postCalls[kind], fn) end }
@@ -364,6 +364,29 @@ function hover(l)
   if TooltipDataProcessor then
     for _, fn in ipairs(postCalls[Enum.TooltipDataType.Item] or {}) do fn(GameTooltip, { type = 0, id = idOf(l) }) end
   else
+    GameTooltip:RunHooks("OnTooltipSetItem")
+  end
+  GameTooltip:Show()
+  local t = {}
+  for i = 2, #GameTooltip.lines do t[#t+1] = plain(GameTooltip.lines[i]) end
+  return table.concat(t, "\n")
+end
+-- The mouse goes over a macro on a bar that shows an item. With the data
+-- hook the macro's tooltip is a kind of its own ("Macro"), so the calls for
+-- items don't run and the tooltip has no item to give: what the macro shows
+-- is in the data's first line, as a kind (0 an item, 1 a spell) and a
+-- number. Older clients ran OnTooltipSetItem. `data` replaces what the game
+-- hands over, for the odd shapes.
+function hoverMacro(l, kind, data)
+  local kinds = Enum.TooltipDataType
+  kind = kind or kinds.Item
+  GameTooltip:ClearLines()
+  GameTooltip:AddLine(ITEMS[idOf(l)].name)
+  if TooltipDataProcessor then
+    data = data or { type = kinds.Macro, lines = { { leftText = ITEMS[idOf(l)].name, tooltipType = kind, tooltipID = idOf(l) } } }
+    for _, fn in ipairs(postCalls[kinds.Macro or "none"] or {}) do fn(GameTooltip, data) end
+  elseif kind == kinds.Item then
+    GameTooltip.item = l
     GameTooltip:RunHooks("OnTooltipSetItem")
   end
   GameTooltip:Show()
@@ -718,6 +741,127 @@ SCENARIOS = {
   ok(#GameTooltip.lines == 2, "added twice")
   join("Bob")
   ok(hoverUnit("party1") == "Grouped once: Elwynn Forest, 11 Nov 2026", hoverUnit("party1"))
+''',
+"a macro that shows an item gets the item's lines too": r'''
+  login(nil, nil)
+  equipped[16] = 12784
+  kill()
+  ok(hoverMacro(link(12784)) == "1 kill", "the macro: " .. hoverMacro(link(12784)))
+  ok(hoverMacro(link(12784)) == hover(link(12784)), "the same as the item's own tooltip")
+  ok(hoverMacro(link(6125)) == "", "an item with no story: " .. hoverMacro(link(6125)))
+  StoriedDB.tooltips = false
+  ok(hoverMacro(link(12784)) == "", "and nothing with tooltips off: " .. hoverMacro(link(12784)))
+''',
+"a macro's tooltip has no link, so it shows the enchant Storied knows of": r'''
+  login(nil, nil)
+  trade("Bob", { mine = link(12784), enchant = "Enchant 2H Weapon - Crusader" })
+  ok(hoverMacro(link(12784)) == "Crusader by Bob, 11 Nov 2026", hoverMacro(link(12784)))
+''',
+"a macro that shows a spell, or nothing an item can be read from, gets no lines": r'''
+  login(nil, nil)
+  equipped[16] = 12784
+  kill()
+  local kinds = Enum.TooltipDataType
+  ok(hoverMacro(link(12784), kinds.Spell) == "", "a spell with an item's number: " .. hoverMacro(link(12784), kinds.Spell))
+  local odd = {
+    { type = kinds.Macro },
+    { type = kinds.Macro, lines = {} },
+    { type = kinds.Macro, lines = "Something" },
+    { type = kinds.Macro, lines = 7 },
+    { type = kinds.Macro, lines = { "Something" } },
+    { type = kinds.Macro, lines = { 7 } },
+    { type = kinds.Macro, lines = { { leftText = "Something" } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Item } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Item, tooltipID = "12784" } } },
+    { type = kinds.Macro, lines = { { tooltipID = 12784 } } },
+    { type = kinds.Macro, lines = { { tooltipType = SECRET, tooltipID = 12784 } } },
+    { type = kinds.Macro, lines = { { tooltipType = kinds.Item, tooltipID = SECRET } } },
+    { type = kinds.Macro, lines = { SECRET } },
+    { type = kinds.Macro, lines = SECRET },
+    { type = kinds.Macro, lines = { { leftText = "Something" }, { tooltipType = kinds.Item, tooltipID = 12784 } } },
+    SECRET, "a macro",
+  }
+  for i, data in ipairs(odd) do
+    ok(hoverMacro(link(12784), nil, data) == "", "odd shape " .. i .. ": " .. table.concat(GameTooltip.lines, " | "))
+  end
+  GameTooltip:ClearLines()
+  postCalls[kinds.Macro][1](GameTooltip, nil)
+  ok(#GameTooltip.lines == 0, table.concat(GameTooltip.lines, " | "))
+''',
+"a macro that shows an item gets the lines without the data hook too": r'''
+  TooltipDataProcessor = nil
+  login(nil, nil)
+  equipped[16] = 12784
+  kill()
+  ok(hoverMacro(link(12784)) == "1 kill", hoverMacro(link(12784)))
+  ok(hoverMacro(link(12784), Enum.TooltipDataType.Spell) == "", "not for a spell")
+''',
+"a game with no kind of tooltip for macros still does items and players": r'''
+  Enum.TooltipDataType.Macro = nil
+  local add, asked = TooltipDataProcessor.AddTooltipPostCall, 0
+  TooltipDataProcessor.AddTooltipPostCall = function(kind, fn)
+    asked = asked + 1
+    assert(kind ~= nil, "asked the game for a kind of tooltip it doesn't have")
+    add(kind, fn)
+  end
+  login(nil, nil)
+  ok(asked == 2, "asked for items and players only: " .. asked)
+  equipped[16] = 12784
+  kill()
+  ok(hover(link(12784)) == "1 kill", hover(link(12784)))
+  join("Bob")
+  ok(hoverUnit("party1") == "Grouped once: Elwynn Forest, 11 Nov 2026", hoverUnit("party1"))
+''',
+"a game that refuses the call for macros still does items and players": r'''
+  local add = TooltipDataProcessor.AddTooltipPostCall
+  TooltipDataProcessor.AddTooltipPostCall = function(kind, fn)
+    if kind == Enum.TooltipDataType.Macro then error("no such kind of tooltip") end
+    add(kind, fn)
+  end
+  login(nil, nil)
+  equipped[16] = 12784
+  kill()
+  ok(hover(link(12784)) == "1 kill", hover(link(12784)))
+  ok(hoverMacro(link(12784)) == "", hoverMacro(link(12784)))
+  join("Bob")
+  ok(hoverUnit("party1") == "Grouped once: Elwynn Forest, 11 Nov 2026", hoverUnit("party1"))
+''',
+"debug says what a macro's tooltip held, once": r'''
+  login(nil, nil)
+  local kinds = Enum.TooltipDataType
+  local function said() return plain(table.concat(out, "\n")) end
+  hoverMacro(link(12784), kinds.Spell)
+  cmd("debug")
+  out = {}
+  hoverMacro(link(12784), kinds.Spell); hoverMacro(link(12784), kinds.Spell)
+  ok(said() == "Storied: a macro's tooltip shows no item (kind 1, number 12784)", "what was shown with debug off isn't remembered: " .. said())
+  out = {}
+  hoverMacro(link(12784)); hoverMacro(link(12784))
+  ok(said() == "Storied: a macro's tooltip shows item 12784", said())
+  out = {}
+  hoverMacro(link(12784), nil, { type = kinds.Macro, lines = {} })
+  ok(said() == "Storied: a macro's tooltip shows no item (kind none, number none)", said())
+  out = {}
+  hoverMacro(link(12784), nil, { type = kinds.Macro, lines = { { tooltipType = SECRET, tooltipID = SECRET } } })
+  ok(said() == "Storied: a macro's tooltip shows no item (kind hidden, number hidden)", said())
+  out = {}
+  hoverMacro(link(12784), nil, { type = kinds.Macro, lines = { { tooltipType = kinds.Item, tooltipID = "12784" } } })
+  ok(said() == "Storied: a macro's tooltip shows no item (kind 0, number 12784)", "a number written as a text: " .. said())
+  -- What can't be read is said as nothing found, not passed over in silence.
+  for i, data in ipairs({ SECRET, 7, { lines = SECRET }, { lines = 7 }, { lines = { SECRET } }, { lines = { 7 } } }) do
+    hoverMacro(link(12784))
+    out = {}
+    hoverMacro(link(12784), nil, data)
+    ok(said() == "Storied: a macro's tooltip shows no item (kind none, number none)", "unreadable " .. i .. ": " .. said())
+  end
+  StoriedDB.tooltips = false
+  out = {}
+  hoverMacro(link(6125))
+  ok(said() == "Storied: a macro's tooltip shows item 6125", "said with tooltips off too: " .. said())
+  cmd("debug")
+  out = {}
+  hoverMacro(link(12784)); hoverMacro(link(12784), kinds.Spell)
+  ok(said() == "", "nothing with debug off: " .. said())
 ''',
 "with tooltips off, players get no lines either": r'''
   login({ tooltips = false }, nil)
