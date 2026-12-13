@@ -1,5 +1,9 @@
 # Shipshape changelog
 
+## 0.12.1 (2026-12-13)
+
+- A spell whose damage or healing is done by a hidden spell of the same name now shows the talents that change it. On Forever, Prayer of Mending and Penance said nothing of Twin Disciplines, and Holy Shock, Mutilate and the hunter's traps were missing talents the same way. On Classic Era the same went for Lightning Shield, Holy Nova's healing, Touch of Weakness, Shadowguard and Execute.
+
 ## 0.12.0 (2026-12-13)
 
 - A spell's tooltip now says what your talents change on it, above the list of ranks: the talent, the points you have in it and the change, such as "Improved Renew (3/3)" and "+15% healing", or "Mental Agility (5/5)" and "-10% cost". Only talents you have points in are listed, and a spell none of them changes gets nothing.

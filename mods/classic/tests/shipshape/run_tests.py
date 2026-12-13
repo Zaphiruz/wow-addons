@@ -4066,6 +4066,17 @@ SCENARIOS = {
   fire("TRAIT_CONFIG_UPDATED", 77)
   ok(spellTip(139):find("Improved Renew (3/3) - +15% healing over time", 1, true), spellTip(139))
 ''',
+"Forever: a spell whose healing a hidden spell does has the talent's line": r'''
+  -- Prayer of Mending is cast as 401859 and heals through 401863, the spell
+  -- Twin Disciplines is tied to. A priest saw no Twin Disciplines on it (0.12.0).
+  forever(); me("PRIEST")
+  SPELLS[401859], SPELLS[402174] = { name = "Prayer of Mending" }, { name = "Penance" }
+  talent(1225132, 1225132, "Twin Disciplines", 5, 5)
+  talent(14520, 14520, "Mental Agility", 3, 3)
+  login({ trainTip = false })
+  ok(spellTip(401859) == "Prayer of Mending | Mental Agility (3/3) - -10% cost | Twin Disciplines (5/5) - +5% healing", spellTip(401859))
+  ok(spellTip(402174) == "Penance | Twin Disciplines (5/5) - +5% damage |   - +5% healing", spellTip(402174))
+''',
 "Forever: without the calls for traits nothing is added and nothing breaks": r'''
   forever(); me("PRIEST")
   SPELLS[139] = { name = "Renew" }

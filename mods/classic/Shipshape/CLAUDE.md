@@ -80,6 +80,23 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
   passive spells and Season of Discovery spells (numbers from 300000) as
   things a talent changes, and kinds of change the tool has no word for
   (the `take` notes list them).
+- A spell's work is often done by a hidden spell of the same name, and the
+  talent's mask has the hidden one: Forever's Prayer of Mending is cast as
+  401859 and heals as 401863, Penance is cast as 402174 and hits as 402284,
+  Classic Era's Lightning Shield is cast as 324 and strikes as 26364. A
+  priest saw no Twin Disciplines on Prayer of Mending (0.12.0, 13 Dec 2026).
+  So a change to a hidden spell is given to every spell of the class with
+  its name. Hidden means it costs nothing (under one whole point: the hidden
+  half of Execute "costs" a tenth of a point of rage). Two spells of one
+  name that each have a cost stay apart: Forever's bear and cat both have a
+  Swipe. One side effect that nobody sees: the warlock's several hidden
+  "Invocation" spells on Forever share each other's talents.
+- Wowhead's page for a talent's spell has a "Modifies" tab (the `modifies`
+  list in the page) with every spell the masks match, and the casting spell
+  of a hidden one as well. 27 Forever talents (warrior and mage) were held
+  against it on 13 Dec 2026 and agreed, but for two the tool leaves out on
+  purpose. Wowhead refuses pages read one after another from a script: it
+  answered 405 after about 30. Read a few by hand; don't loop over them.
 - Known gaps in what the tables give:
   - Classic Era's Improved Arcane Missiles matches no spell: its mask shares
     no bit with Arcane Missiles in the 1.15.9 tables. Not explained.

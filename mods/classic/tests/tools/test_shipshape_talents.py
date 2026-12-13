@@ -130,6 +130,42 @@ class BuildTest(unittest.TestCase):
         }])
 
     @both
+    def test_a_change_to_a_hidden_spell_of_the_same_name_is_the_cast_spells_too(self, f):
+        # Prayer of Mending: the spell you cast only starts it, and a hidden
+        # spell of the same name does the healing. A talent's mask has the
+        # hidden one; the tooltip the player reads is the cast one's.
+        f.spell(33076, "Prayer of Mending", mask=(0, 32, 0, 0), effects=[dict(effect=3)], power=0, cost=210)
+        f.spell(33110, "Prayer of Mending", mask=(0, 0, 0, 8), effects=[HEAL])
+        f.spell(139, "Renew", mask=(64, 0, 0, 0), effects=[HOT])
+        f.spell(44000, "Prayer of Mending", mask=(0, 0, 0, 8), effects=[HEAL], line=0)  # a copy no class has
+        f.talent(900, "Twin Disciplines", [(PCT, 0, [1, 2], (0, 0, 0, 8))])
+        f.talent(901, "Mental Agility", [(PCT, 14, [3, 6], (0, 32, 0, 0))])
+        data, _ = f.build()
+        self.assertEqual([(t["name"], t["changes"]) for t in data["PRIEST"]], [
+            ("Mental Agility", [{"label": "cost", "values": ["+3%", "+6%"],
+                                 "spells": [{"name": "Prayer of Mending", "ids": [33076]}]}]),
+            ("Twin Disciplines", [{"label": "healing", "values": ["+1%", "+2%"],
+                                   "spells": [{"name": "Prayer of Mending", "ids": [33076, 33110]}]}]),
+        ])
+
+    @both
+    def test_two_spells_you_cast_with_one_name_stay_apart(self, f):
+        # A bear's Swipe costs rage and a cat's costs energy: two spells of the
+        # player's own, and a talent for one says nothing of the other.
+        f.spell(779, "Swipe", mask=(1, 0, 0, 0), effects=[DAMAGE], power=1, cost=200)
+        f.spell(41128, "Swipe", mask=(2, 0, 0, 0), effects=[DAMAGE], power=3, cost=50)
+        f.talent(900, "Savage Fury", [(PCT, 0, [10, 20], (1, 0, 0, 0))])
+        self.assertEqual(f.build()[0]["PRIEST"][0]["changes"][0]["spells"], [{"name": "Swipe", "ids": [779]}])
+
+    @both
+    def test_a_tenth_of_a_point_of_rage_is_no_cost(self, f):
+        # Execute is cast as one spell and hits as another, which "costs" a tenth of a point.
+        f.spell(5308, "Execute", mask=(1, 0, 0, 0), effects=[dict(effect=3)], power=1, cost=150)
+        f.spell(20647, "Execute", mask=(2, 0, 0, 0), effects=[DAMAGE], power=1, cost=1)
+        f.talent(900, "Impale", [(PCT, 15, [10, 20], (2, 0, 0, 0))])
+        self.assertEqual(f.build()[0]["PRIEST"][0]["changes"][0]["spells"], [{"name": "Execute", "ids": [5308, 20647]}])
+
+    @both
     def test_the_word_comes_from_what_the_spell_does(self, f):
         m = (1, 0, 0, 0)
         f.spell(585, "Smite", mask=m, effects=[DAMAGE])
@@ -392,6 +428,28 @@ class FileTest(unittest.TestCase):
         t = lambda cls, name: self.talent("forever", cls, name)  # noqa: E731
         self.assertEqual(t("PRIEST", "Improved Renew"), [("healing over time", "+5% +10% +15%", ["Renew"])])
         self.assertEqual(t("PRIEST", "Improved Mind Blast"), [("cooldown", "-0.5s -1s -1.5s -2s -2.5s", ["Mind Blast"])])
+
+    def ids(self, game, cls, name, label, spell):
+        talent, = [t for t in self.data[game][cls] if t["name"] == name]
+        change, = [c for c in talent["changes"] if c["label"] == label]
+        return [s["ids"] for s in change["spells"] if s["name"] == spell][0]
+
+    def test_the_spell_you_cast_has_what_its_hidden_spell_gets(self):
+        # Forever's Prayer of Mending is cast as 401859 (and its ranks) and heals
+        # as 401863; Penance is cast as 402174 and hits as 402284. A priest with
+        # Twin Disciplines saw nothing of it on Prayer of Mending (0.12.0).
+        mending = self.ids("forever", "PRIEST", "Twin Disciplines", "healing", "Prayer of Mending")
+        for spell in (401859, 1240826, 1240827, 401863):
+            self.assertIn(spell, mending)
+        self.assertIn(402174, self.ids("forever", "PRIEST", "Twin Disciplines", "damage", "Penance"))
+        self.assertIn(402174, self.ids("forever", "PRIEST", "Twin Disciplines", "healing", "Penance"))
+        # Classic Era's Lightning Shield is cast as 324 and strikes as 26364.
+        self.assertIn(324, self.ids("classic", "SHAMAN", "Improved Lightning Shield", "damage", "Lightning Shield"))
+
+        for game in st.GAMES:
+            self.assertIn(5308, self.ids(game, "WARRIOR", "Impale", "crit damage", "Execute"))
+        # Forever's cat has a Swipe of its own (411128): the bear's talents aren't its.
+        self.assertNotIn(411128, self.ids("forever", "DRUID", "Ferocity", "rage cost", "Swipe"))
 
     def test_a_talent_is_found_once_by_its_key_and_by_its_name(self):
         for game in st.GAMES:

@@ -144,9 +144,13 @@ class Game:
         for rows in self.effects.values():
             rows.sort(key=lambda r: int(r["EffectIndex"]))
         self.power = {}
+        self.priced = set()  # spells the player pays for: at least one whole point of something
         for r in tables["SpellPower"]:
             if int(r["ManaCost"]) > 0 or float(r["PowerCostPct"]) > 0:
                 self.power.setdefault(int(r["SpellID"]), int(r["PowerType"]))
+                # Rage is counted in tenths: the hidden half of Execute "costs" a tenth.
+                if float(r["PowerCostPct"]) > 0 or int(r["ManaCost"]) >= (10 if r["PowerType"] == "1" else 1):
+                    self.priced.add(int(r["SpellID"]))
         lines = {r["ID"] for r in tables["SkillLine"] if r["CategoryID"] == CLASS_SKILLS}
         bit_class = {bit: cls for cls, bit in CLASS_BIT.items()}
         self.line_class = {r["SkillID"]: bit_class[int(r["ClassMask"])] for r in tables["SkillRaceClassInfo"]
@@ -332,8 +336,10 @@ def build(tables, game):
         if (cls, key) in seen:
             continue  # the same talent at two places on the tree
         seen[(cls, key)] = True
-        book_names = {g.names[s] for s in g.spells[cls]}
-        mentioned = named(text, book_names - {name})
+        book = {}    # spell name -> every spell of the class with that name
+        for s in g.spells[cls]:
+            book.setdefault(g.names[s], set()).add(s)
+        mentioned = named(text, set(book) - {name})
         effects = [e for e in g.effects.get(spell, []) if int(e["EffectAura"]) in (FLAT, PCT)
                    and any(int(e["EffectSpellClassMask_%d" % i]) for i in range(4))]
         if not name:
@@ -405,11 +411,19 @@ def build(tables, game):
             for spell_name in list(found[(label, values)]):
                 if any(spell_name in found.get((other, values), {}) for other in (plain, "damage and healing")):
                     del found[(label, values)][spell_name]
+        # A spell's work is often done by a hidden spell of the same name, and
+        # that is the one a talent's mask has: Prayer of Mending's healing, each
+        # bolt of Penance, Holy Shock's two halves. The tooltip the player reads
+        # is the cast spell's, so a change to a hidden spell is said on all of
+        # the class's spells of its name. Hidden means it costs nothing: two
+        # spells of one name that each have a cost (a bear's Swipe and a cat's)
+        # are two spells of the player's own, and stay apart.
         changes = []
         for k in order:
             if found[k]:
-                changes.append({"label": k[0], "values": list(k[1]),
-                                "spells": [{"name": n, "ids": sorted(ids)} for n, ids in sorted(found[k].items())]})
+                changes.append({"label": k[0], "values": list(k[1]), "spells": [
+                    {"name": n, "ids": sorted(ids | book[n] if any(i not in g.priced for i in ids) else ids)}
+                    for n, ids in sorted(found[k].items())]})
         given = {s["name"] for c in changes for s in c["spells"]}
         missing = [m for m in mentioned if m not in given]
         if missing:
