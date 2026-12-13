@@ -112,6 +112,22 @@ local function itemInfo(what)
   if get then return get(what) end
 end
 
+-- A shift-click on one of our rows puts its item's link into the chat box
+-- being typed in, as one on an item in a bag does. True when it was such a click.
+local function linkClick(key)
+  if not key or type(IsModifiedClick) ~= "function" or not IsModifiedClick("CHATLINK") then return false end
+  local insert = (type(ChatFrameUtil) == "table" and ChatFrameUtil.InsertLink) or ChatEdit_InsertLink
+  if type(insert) ~= "function" then return true end
+  local _, link = itemInfo(itemString(key))
+  if type(link) == "string" then
+    insert(link)
+  else
+    local saved = here.names[key]
+    say("the game hasn't loaded %s yet. Try again in a moment.", saved and saved:sub(2) or "that item")
+  end
+  return true
+end
+
 -- Names are saved as the quality's digit followed by the name.
 local function named(name, quality)
   quality = num(quality) or 1
@@ -2985,7 +3001,7 @@ do
       end)
       row:SetScript("OnLeave", function() GameTooltip:Hide() end)
       row:SetScript("OnClick", function(self, button)
-        if button == "RightButton" then rowMenu(self) end
+        if button == "RightButton" then rowMenu(self) else linkClick(self.item.key) end
       end)
       t.rows[i] = row
     end
@@ -3631,10 +3647,23 @@ do
     if st.busy == "lots" or st.busy == "check" then stopScan() end
   end
 
-  -- A purchase has been sent to Forever's house, which answers with an event.
-  local function startBuying(b)
+  -- Sends a purchase; false when the game blocked it (ADDON_ACTION_BLOCKED
+  -- comes while the call runs). The game takes one only from a click, and
+  -- stops counting the click once the button clicked is switched off or
+  -- hidden. So whoever calls this changes nothing on screen before it.
+  local BLOCKED = "The game blocked that purchase: buy it on the game's own tab. "
+  local function purchase(send, ...)
+    st.blocked = false
+    send(...)
+    return not st.blocked
+  end
+
+  -- A purchase for Forever's house, which answers with an event.
+  local function startBuying(b, send, ...)
     b.key = lots.key
     st.buying, st.busy = b, "buying"
+    if not purchase(send, ...) then return Shop.bought(BLOCKED) end
+    if st.buying ~= b then return end      -- answered already
     setStatus(format("Buying %s %s...", commas(b.n), b.name))
     drawBuy()
     C_Timer.After(WAIT, function()
@@ -3690,8 +3719,8 @@ do
       confirm.ok:SetScript("OnClick", function()
         local was = st.pending
         st.pending = nil
+        if was then Shop.pay(was) end      -- before the question shuts: see purchase
         confirm:Hide()
-        if was then Shop.pay(was) end
       end)
     end
     st.pending = p
@@ -3706,19 +3735,18 @@ do
     if p.goods then
       local id = lots.itemKey.itemID
       dbg("shopping: ConfirmCommoditiesPurchase(%d, %d).", id, p.n)
-      startBuying({ goods = true, n = p.n, cost = p.cost, name = lots.name })
-      C_AuctionHouse.ConfirmCommoditiesPurchase(id, p.n)
+      startBuying({ goods = true, n = p.n, cost = p.cost, name = lots.name },
+                  C_AuctionHouse.ConfirmCommoditiesPurchase, id, p.n)
     elseif game == "forever" then
       local aid = p.g.members[1].aid
       dbg("shopping: PlaceBid(%d, %d).", aid, p.cost)
-      startBuying({ aid = aid, n = p.n, cost = p.cost, name = lots.name })
-      C_AuctionHouse.PlaceBid(aid, p.cost)
+      startBuying({ aid = aid, n = p.n, cost = p.cost, name = lots.name }, C_AuctionHouse.PlaceBid, aid, p.cost)
     else
       local i = held(p.g)
       if not i then return again("That lot has gone. ") end
       if not canPay(p.cost) then return end
       dbg("shopping: PlaceAuctionBid(list, %d, %d).", i, p.cost)
-      PlaceAuctionBid("list", i, p.cost)
+      if not purchase(PlaceAuctionBid, "list", i, p.cost) then return again(BLOCKED) end
       say("buyout sent for %s %s: %s.", commas(p.n), lots.name, coins(p.cost))
       again()
     end
@@ -3753,10 +3781,15 @@ do
       local id = lots.itemKey.itemID
       local q = { n = n }
       st.quoting, st.busy = q, "quote"
+      dbg("shopping: StartCommoditiesPurchase(%d, %d).", id, n)
+      if not purchase(C_AuctionHouse.StartCommoditiesPurchase, id, n) then
+        st.quoting, st.busy = nil, nil
+        setStatus(BLOCKED)
+        return
+      end
+      if st.quoting ~= q then return end      -- answered already
       setStatus(format("Asking the house what %s cost...", commas(n)))
       drawBuy()
-      dbg("shopping: StartCommoditiesPurchase(%d, %d).", id, n)
-      C_AuctionHouse.StartCommoditiesPurchase(id, n)
       C_Timer.After(WAIT, function()
         if st.quoting ~= q then return end
         st.quoting, st.busy = nil, nil
@@ -3835,14 +3868,18 @@ do
   Shop.EVENTS = { "ITEM_SEARCH_RESULTS_UPDATED", "ITEM_SEARCH_RESULTS_ADDED", "COMMODITY_SEARCH_RESULTS_UPDATED",
                   "COMMODITY_SEARCH_RESULTS_ADDED", "COMMODITY_PRICE_UPDATED", "COMMODITY_PRICE_UNAVAILABLE",
                   "COMMODITY_PURCHASE_SUCCEEDED", "COMMODITY_PURCHASE_FAILED", "AUCTION_HOUSE_PURCHASE_COMPLETED",
-                  "AUCTION_HOUSE_SHOW_ERROR" }
+                  "AUCTION_HOUSE_SHOW_ERROR", "ADDON_ACTION_BLOCKED" }
   for _, e in ipairs(Shop.EVENTS) do Shop.EVENTS[e] = true end
 
   -- Forever's answers. The game's own pages get the same events, so each is
   -- heeded only while the page waits for it.
   function Shop.event(event, a, b)
     local buy = st.buying
-    if event == "ITEM_SEARCH_RESULTS_UPDATED" or event == "ITEM_SEARCH_RESULTS_ADDED" then
+    if event == "ADDON_ACTION_BLOCKED" then
+      if str(a) ~= "Tuppence" then return end
+      st.blocked = true
+      dbg("shopping: the game blocked %s.", str(b) or "?")
+    elseif event == "ITEM_SEARCH_RESULTS_UPDATED" or event == "ITEM_SEARCH_RESULTS_ADDED" then
       heard(false, a, event)
     elseif event == "COMMODITY_SEARCH_RESULTS_UPDATED" or event == "COMMODITY_SEARCH_RESULTS_ADDED" then
       heard(true, a, event)
@@ -4048,6 +4085,7 @@ do
       end, page)
     elseif e.line then
       if button ~= "RightButton" then
+        if linkClick(e.line.i) then return end
         runSearch({ k = "shop", label = lineLabel(e.line), lines = { e.line } })
       elseif e.at and st.picked and st.picked.shop then
         local list = st.picked.shop
@@ -4108,7 +4146,8 @@ do
 
   local function rowClick(row)
     local rec = row.rec
-    if rec == NOTHING or st.busy then return end
+    if rec == NOTHING then return end
+    if linkClick(st.view == "results" and rec.key or st.view ~= "results" and lots.key) or st.busy then return end
     if st.view == "results" then
       if rec.words then return end
       if not rec.qty then
@@ -4336,17 +4375,26 @@ do
     dbg("shopping: the page is on a window %s wide and %s high, %d and %d in from its top left.",
         tostring(num(parent:GetWidth()) or "?"), tostring(num(parent:GetHeight()) or "?"), inset.left, -inset.top)
     -- A shift-clicked item goes onto the picked list while the box under it
-    -- has the cursor, and its name into the search box while that has it
-    -- (the game hands links to the chat box otherwise).
-    local hooks, why = pcall(hooksecurefunc, "ChatEdit_InsertLink", function(link)
+    -- has the cursor. Otherwise its name goes into the search box, as the
+    -- game does with its own, unless a chat box is open: then it went there.
+    local function caught(link)
       if not page:IsShown() or not itemOf(link) then return end
       if page.add:HasFocus() == true then
         addLine(link)
-      elseif page.search:HasFocus() == true then
+      elseif page.search:HasFocus() == true
+             or not (type(ChatFrameUtil) == "table" and ChatFrameUtil.GetActiveWindow and ChatFrameUtil.GetActiveWindow()) then
         local name = str(link:match("%[(.-)%]"))
         if name then page.search:SetText(name) end
       end
-    end)
+    end
+    -- Both games' windows call ChatFrameUtil.InsertLink. ChatEdit_InsertLink
+    -- is an old copy of it, and a hook on that hears none of them.
+    local hooks, why
+    if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.InsertLink) == "function" then
+      hooks, why = pcall(hooksecurefunc, ChatFrameUtil, "InsertLink", caught)
+    else
+      hooks, why = pcall(hooksecurefunc, "ChatEdit_InsertLink", caught)
+    end
     if not hooks then dbg("shopping: shift-clicked items can't be caught here: %s", tostring(why)) end
   end
 

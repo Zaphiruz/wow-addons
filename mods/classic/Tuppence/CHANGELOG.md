@@ -1,5 +1,11 @@
 # Tuppence changelog
 
+## 0.8.0 (2026-12-12)
+
+- Buying from the shopping page on Forever: the game was blocking every purchase ("tried to call the protected function"), because the Buy button greyed out, or the question closed, a moment before the purchase was sent. It is now sent first. If the game does block one, the page says so at once.
+- Shift-click a row of the price window, a result or a lot on the shopping page, or an item on a shopping list, to link that item in chat.
+- Shift-clicking an item in your bags or in chat now reaches the shopping page, which it never did before. With the cursor in the box under a list, the item goes onto that list. Otherwise its name goes into the page's search box, unless you are typing in chat.
+
 ## 0.7.4 (2026-12-12)
 
 - Forever: the Shopping tab on the auction window no longer covers the end of the Auctions tab. It is spaced as the game's own tabs are.

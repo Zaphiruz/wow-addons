@@ -439,11 +439,26 @@ layout and wording. Nothing of the other addon was read.
 - A lot is left out when it is the player's (`owner` on Classic Era,
   `containsOwnerItem` or `containsAccountItem` on Forever) or has no
   buyout; the note under the lots says how many.
-- A shift-clicked item goes onto the picked list while the box under it
-  has the cursor, and its name into the search box while that has it,
-  through `hooksecurefunc("ChatEdit_InsertLink", ...)` under `pcall`. If
-  the game has no such function the page still opens and debug says so.
-- `Shop.EVENTS` (Forever's ten) are registered on the main event frame
+- **A purchase is sent before anything on screen changes** (`purchase`).
+  On Forever `StartCommoditiesPurchase` and `PlaceBid` need a click
+  (`HasRestrictions` in the documentation), and the game stops counting
+  the click once the clicked button is switched off or hidden. 0.6.0 to
+  0.7.4 greyed Buy out and shut the question first, and the player got
+  ADDON_ACTION_BLOCKED for "UNKNOWN()" from `StartCommoditiesPurchase`
+  (12 Dec 2026). That the order is the cause comes from two other
+  Forever addons' public bug reports (chsko/better-ah 120,
+  hastecraft/super-tweaks 150), not from Blizzard. The tests' fake game
+  has the rule (`spendClick`). `ADDON_ACTION_BLOCKED` comes while the
+  blocked call runs, so `purchase` knows at once and the page says it.
+- Shift-clicked links (0.8.0): both games' windows call
+  `ChatFrameUtil.InsertLink`. `ChatEdit_InsertLink` is a copy made as the
+  game loads, so hooking that name, as 0.6.0 did, hears nothing. An item
+  goes onto the picked list while the box under it has the cursor;
+  otherwise its name goes into the page's search box, as the game does
+  with its own, unless `ChatFrameUtil.GetActiveWindow()` says chat is
+  open. The other way, `linkClick` puts the item of a shift-clicked row
+  of ours into chat.
+- `Shop.EVENTS` (Forever's ten and `ADDON_ACTION_BLOCKED`) are registered on the main event frame
   under `pcall`; `Shop.event` ignores them unless the page asked.
 - The block is one `do ... end` after the price window's; `Shop` is the
   only name outside it (`showMenu` and `askName` were lifted out of the
@@ -516,14 +531,11 @@ zone and what Tuppence made of them when an auction window opens.
   put, and every call sent and event heard. To learn: where the page and
   the search box sit in each game and whether they cover what they
   should; whether the Shopping tab lands on another addon's tab; whether
-  each game takes a purchase from an addon's button (`PlaceAuctionBid`,
-  `PlaceBid`, `ConfirmCommoditiesPurchase`) or blocks it; whether
+  purchases go through since 0.8.0 (all were blocked on Forever before); whether
   `PanelTemplates_SelectTab` on Blizzard's tabs upsets the window;
   whether Forever's `SendSearchQuery` wants the browse result's item key
   as is; whether `ITEM_SEARCH_RESULTS_UPDATED` comes for an item with no
-  lots; whether `ChatEdit_InsertLink` exists on Forever; and whether a
-  shift-click with the cursor in one of the page's boxes also writes
-  into chat. If a game refuses purchases, the plan told to the player is
+  lots; and shift-clicking both ways. If a game refuses purchases, the plan told to the player is
   to open the game's own buy page for the item instead.
 - Nothing of 0.5.1: that a macro's tooltip data has those two fields in
   each game, and whether Classic Era's `OnTooltipSetItem` already ran for
@@ -621,8 +633,8 @@ so the scenarios still say "4s 20c".
 For the shopping page the mock has the buying calls of both games (a
 purchase outside a widget's `Click` fails the scenario), the auction
 window's tabs with `PanelTemplates_*`, edit boxes that know whether they
-have the cursor, and `hooksecurefunc` with a `ChatEdit_InsertLink` (taken
-away by `forever()`, to check the page does without it). `shopFor(words)`
+have the cursor, and `hooksecurefunc` with both link calls (`shiftClick`
+is the game's own use of them). `shopFor(words)`
 searches from the page, `lotsOf(name)` clicks a result and waits, and
 `shopRows()`, `shopSide()`, `shopStatus()`, `shopNote()`, `buyText()` and
 `asking()` read the page back.

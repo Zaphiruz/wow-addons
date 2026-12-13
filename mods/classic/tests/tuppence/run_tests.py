@@ -286,6 +286,17 @@ end
 -- Buying. The game wants a key or a mouse button behind a purchase, so the
 -- mock refuses one that doesn't come from a click (clicking is set by Click).
 money, bought, clicking = 1000000, {}, false
+-- Forever stops counting a click once the button clicked has been switched
+-- off or hidden, itself or by a frame it is in: a purchase made after that is
+-- blocked (ADDON_ACTION_BLOCKED, "UNKNOWN()"; seen in game, 12 Dec 2026).
+clicked = nil
+function spendClick(w)
+  local at = clicked
+  while clicking and at do
+    if at == w then clicking = false end
+    at = rawget(at, "parent")
+  end
+end
 function GetMoney() return money end
 function PlaceAuctionBid(kind, i, amount)
   must(kind == "list", "bid on the " .. tostring(kind) .. " list")
@@ -388,7 +399,6 @@ function forever()
   modern = true
   QueryAuctionItems, CanSendAuctionQuery, GetNumAuctionItems, GetAuctionItemInfo, GetAuctionItemLink = nil
   PlaceAuctionBid = nil
-  ChatEdit_InsertLink = nil       -- not known to be in Forever: the addon must do without it
   C_Item = { GetItemInfo = GetItemInfo, GetItemInfoInstant = GetItemInfoInstant }
   GetItemInfo, GetItemInfoInstant = nil
   player.realm = ""
@@ -596,10 +606,10 @@ function widget(kind, name, parent)
   function w:GetText() return self.text end
   function w:GetNumber() return tonumber(self.text) or 0 end
   function w:Show() self.shown = true; if self.scripts.OnShow then self.scripts.OnShow(self) end end
-  function w:Hide() self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
+  function w:Hide() spendClick(self); self.shown = false; if self.scripts.OnHide then self.scripts.OnHide(self) end end
   function w:SetShown(v) if v then self:Show() else self:Hide() end end
   function w:IsShown() return self.shown end
-  function w:SetEnabled(v) self.enabled = not not v end
+  function w:SetEnabled(v) if not v then spendClick(self) end; self.enabled = not not v end
   function w:IsEnabled() return self.enabled end
   function w:GetParent() return self.parent end
   function w:GetName() return self.name end
@@ -625,7 +635,7 @@ function widget(kind, name, parent)
     if not self.enabled then return end
     if self.kind == "CheckButton" then self.checked = not self.checked end
     if held then keys[held] = true end
-    clicking = true
+    clicking, clicked = true, self
     if self.scripts.OnClick then self.scripts.OnClick(self, button or "LeftButton") end
     for _, fn in ipairs(self.hooks.OnClick or {}) do fn(self, button or "LeftButton") end
     clicking = false
@@ -640,18 +650,41 @@ C_UI = { Reload = function()
   must(clicking, "the UI was reloaded without a click")
   reloads = reloads + 1
 end }
--- A shift-clicked item's link is handed to the chat box by ChatEdit_InsertLink,
--- which an addon may hook (after the fact) but not replace.
+-- A shift-clicked item's link goes to ChatFrameUtil.InsertLink in both games.
+-- ChatEdit_InsertLink is a second name for it, copied as the game loads, so a
+-- hook on that name hears nothing of what the game's own windows do. An addon
+-- may hook either (after the fact) but not replace it.
 secureHooks = {}
-function hooksecurefunc(name, fn)
+function hooksecurefunc(where, name, fn)
+  if type(where) == "table" then
+    local old = where[name]
+    must(type(old) == "function", "hooked " .. tostring(name) .. ", which the game doesn't have")
+    where[name] = function(...)
+      local r = old(...)
+      fn(...)
+      return r
+    end
+    return
+  end
+  name, fn = where, name
   must(type(_G[name]) == "function", "hooked " .. tostring(name) .. ", which the game doesn't have")
   secureHooks[name] = secureHooks[name] or {}
   table.insert(secureHooks[name], fn)
 end
-function ChatEdit_InsertLink(text)
-  for _, fn in ipairs(secureHooks.ChatEdit_InsertLink or {}) do fn(text) end
-  return false
+typing, chatText = false, ""           -- whether a chat box is open, and what is in it
+ChatFrameUtil = { GetActiveWindow = function() return typing and {} or nil end }
+function ChatFrameUtil.InsertLink(text)
+  if typing then chatText = chatText .. text end
+  return typing
 end
+local firstInsert = ChatFrameUtil.InsertLink
+function ChatEdit_InsertLink(text)
+  local r = firstInsert(text)
+  for _, fn in ipairs(secureHooks.ChatEdit_InsertLink or {}) do fn(text) end
+  return r
+end
+function shiftClick(text) return ChatFrameUtil.InsertLink(text) end      -- an item in a bag, say
+function IsModifiedClick(what) return what == "CHATLINK" and keys.shift end
 function IsShiftKeyDown() return keys.shift end
 function IsControlKeyDown() return keys.ctrl end
 UIParent = widget("Frame", "UIParent")
@@ -4862,34 +4895,104 @@ SCENARIOS = {
   TuppenceShoppingTab:Click()
   shopSideRow("Mats"):Click()
   local page = TuppenceShopping
-  ChatEdit_InsertLink(link(2589))
-  ok(#TuppenceDB.shop[1].lines == 0, "not while the cursor is somewhere else")
   page.add:SetFocus()
-  ChatEdit_InsertLink(link(2589))
+  shiftClick(link(2589))
   ok(#TuppenceDB.shop[1].lines == 1 and TuppenceDB.shop[1].lines[1].i == 2589, "added")
   ok(shopStatus() == "Linen Cloth is on Mats now." and shopSide():find("In Mats\nLinen Cloth", 1, true), shopStatus())
-  ChatEdit_InsertLink("|cff71d5ff|Hspell:133|h[Fireball]|h|r")
+  ok(page.search:GetText() == "", "and nowhere else")
+  shiftClick("|cff71d5ff|Hspell:133|h[Fireball]|h|r")
   ok(#TuppenceDB.shop[1].lines == 1 and shopStatus() == "Linen Cloth is on Mats now.", "a spell's link is left alone: " .. shopStatus())
-  -- With the cursor in the search box, the item's name goes there.
-  page.add:ClearFocus()
-  page.search:SetFocus()
-  ChatEdit_InsertLink(link(12359))
-  ok(page.search:GetText() == "Thorium Bar" and #TuppenceDB.shop[1].lines == 1, page.search:GetText())
-  page.search:ClearFocus()
   page.add:SetFocus()
   AuctionFrameTab1:Click()
-  ChatEdit_InsertLink(link(12359))
-  ok(#TuppenceDB.shop[1].lines == 1, "nor anything once the page is shut")
+  shiftClick(link(12359))
+  ok(#TuppenceDB.shop[1].lines == 1 and page.search:GetText() == "", "nor anything once the page is shut")
 """,
-"on Forever, where the game has no ChatEdit_InsertLink, the page still opens": r"""
-  forever()
+"a shift-clicked item's name goes into the page's search box, unless chat is being typed in": r"""
+  for _, f in ipairs({ false, true }) do
+    if f then forever() end
+    ok(type(ChatEdit_InsertLink) == "function", "the old name is there too, and nothing in the game calls it")
+  end
   login(nil)
-  cmd("debug")
   openAH("org", {})
+  TuppenceShoppingTab:Click()
+  local page = TuppenceShopping
+  shiftClick(link(2589))
+  ok(page.search:GetText() == "Linen Cloth", "as the game does with its own search box: " .. page.search:GetText())
+  page.search:SetFocus()
+  shiftClick(link(12359))
+  ok(page.search:GetText() == "Thorium Bar", "over what was there: " .. page.search:GetText())
+  page.search:ClearFocus()
+  typing = true
+  shiftClick(link(2589))
+  ok(page.search:GetText() == "Thorium Bar" and chatText == link(2589), "it went to chat, and only there: " .. page.search:GetText())
+""",
+"without ChatFrameUtil's link call the page still opens, and with the old one alone it listens to that": r"""
+  ChatFrameUtil.InsertLink, ChatFrameUtil.GetActiveWindow = nil
+  login(nil)
+  openAH("org", {})
+  TuppenceShoppingTab:Click()
+  ChatEdit_InsertLink(link(2589))
+  ok(TuppenceShopping.search:GetText() == "Linen Cloth", TuppenceShopping.search:GetText())
+""",
+"with no link call at all the page still opens": r"""
+  ChatFrameUtil.InsertLink, ChatEdit_InsertLink = nil
+  login(seed(MARKET))
+  cmd("debug")
+  openAH("org", { lot(2589, 20, 400) })
   out = {}
   TuppenceShoppingTab:Click()
   ok(TuppenceShopping:IsShown(), "open")
   ok(printed():find("shift-clicked items can't be caught here", 1, true), printed())
+  cmd("debug")
+  TuppenceShopping.search:Enter("linen")
+  advance(30)
+  out = {}
+  shopRow("Linen Cloth"):Click(nil, "shift")
+  ok(printed() == "" and TuppenceShopping.back:IsShown() == false, "a shift-click does nothing: " .. printed())
+""",
+"a shift-click on a row of the price window links its item in chat": r"""
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  typing = true
+  rowOf("Linen Cloth"):Click(nil, "shift")
+  ok(chatText == link(2589), "the item's own link: " .. chatText)
+  chatText = ""
+  rowOf("Linen Cloth"):Click()
+  ok(chatText == "", "a plain click links nothing")
+  rowOf("Linen Cloth"):Click("RightButton", "shift")
+  ok(chatText == "" and TuppenceMenu:IsShown(), "and a right-click is still the menu")
+""",
+"a shift-click on the shopping page links a result, its lots and an item on a list": r"""
+  login(seed(MARKET))
+  cmd("shop Mats " .. link(12359))
+  openAH("org", { lot(2589, 20, 400) })
+  shopFor("linen")
+  typing = true
+  shopRow("Linen Cloth"):Click(nil, "shift")
+  ok(chatText == link(2589) and TuppenceShopping.back:IsShown() == false, "a result, without opening its lots: " .. chatText)
+  typing = false
+  lotsOf("Linen Cloth")
+  typing, chatText = true, ""
+  shopRow("1 lot of 20"):Click(nil, "shift")
+  ok(chatText == link(2589) and TuppenceShopping.buy:IsEnabled() == false, "a lot, without picking it: " .. chatText)
+  shopSideRow("Mats"):Click()
+  chatText = ""
+  shopSideRow("Thorium Bar"):Click(nil, "shift")
+  ok(chatText == link(12359) and not scanningNow(), "an item on a list, without a search: " .. chatText)
+""",
+"a shift-click on an item the game hasn't loaded says so": r"""
+  ITEMS[2589].cached = false
+  login(seed(MARKET))
+  cmd("")
+  everything()
+  typing = true
+  out = {}
+  rowOf("Linen Cloth"):Click(nil, "shift")
+  ok(chatText == "" and printed() == "Tuppence: the game hasn't loaded Linen Cloth yet. Try again in a moment.", printed())
+  advance(2)
+  rowOf("Linen Cloth"):Click(nil, "shift")
+  ok(chatText == link(2589), "then it links: " .. chatText)
 """,
 "the player's own lot of the same size and price is never the one bought": r"""
   login(seed(MARKET))
@@ -4981,6 +5084,53 @@ SCENARIOS = {
   advance(30)
   ok(shopRows() == "Runecloth | 20 | 4s 50c | 3s 75c | 9s" and TuppenceShopping.back:IsShown() == false, shopRows())
   ok(printed() == "", printed())
+""",
+"a purchase the game blocks is said, and the page goes on": r"""
+  login(seed(MARKET))
+  openAH("org", { lot(2589, 20, 400) })
+  local real = PlaceAuctionBid
+  PlaceAuctionBid = function() fire("ADDON_ACTION_BLOCKED", "Tuppence", "UNKNOWN()") end
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  shopRow("1 lot of 20"):Click()
+  TuppenceShopping.buy:Click()
+  out = {}
+  TuppenceBuy.ok:Click()
+  ok(printed() == "" and not TuppenceBuy:IsShown(), "no word of a buyout that wasn't sent: " .. printed())
+  advance(30)
+  ok(shopStatus():find("The game blocked that purchase: buy it on the game's own tab. Linen Cloth at the Horde house", 1, true), shopStatus())
+  -- Another addon's blocked call is none of ours.
+  PlaceAuctionBid = function(...) fire("ADDON_ACTION_BLOCKED", "Other", "UNKNOWN()"); real(...) end
+  shopRow("1 lot of 20"):Click()
+  TuppenceShopping.buy:Click()
+  TuppenceBuy.ok:Click()
+  ok(#bought == 1 and printed():find("buyout sent", 1, true), printed())
+""",
+"on Forever a purchase the game blocks is said, and the page goes on": r"""
+  forever()
+  login(nil)
+  openAH("org", { lot(2589, 200, 2000), lot(9778, 1, 5000, 845) })
+  local function block() fire("ADDON_ACTION_BLOCKED", "Tuppence", "UNKNOWN()") end
+  local start, bid = C_AuctionHouse.StartCommoditiesPurchase, C_AuctionHouse.PlaceBid
+  C_AuctionHouse.StartCommoditiesPurchase, C_AuctionHouse.PlaceBid = block, block
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  TuppenceShopping.many:SetText("5")
+  TuppenceShopping.buy:Click()
+  ok(shopStatus():find("The game blocked that purchase", 1, true) and TuppenceShopping.buy:IsEnabled(), shopStatus())
+  C_AuctionHouse.StartCommoditiesPurchase = start
+  TuppenceShopping.buy:Click()
+  advance(5)
+  ok(TuppenceBuy:IsShown(), "a second try gets its price")
+  TuppenceBuy.cancel:Click()
+  shopFor("bandit")
+  lotsOf("Bandit Buckler of the Bear")
+  shopRow("1 lot of 1"):Click()
+  TuppenceShopping.buy:Click()
+  out = {}
+  TuppenceBuy.ok:Click()
+  advance(30)
+  ok(shopStatus():find("The game blocked that purchase", 1, true) and printed() == "", shopStatus() .. printed())
 """,
 "on Forever a lot put up by another of the account's characters is not for buying": r"""
   forever()
