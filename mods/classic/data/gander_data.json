@@ -8305,9 +8305,12 @@
     "14738": {
      "levels": {
       "48": {
-       "at": 1797110052,
+       "at": 1797130239,
        "v": {
+        "armor": 2907,
         "class": "WARRIOR",
+        "dmax": 128.41,
+        "dmin": 96.85,
         "n": "Otho Moji'ko",
         "run": 8,
         "spd": 2,
@@ -10297,7 +10300,7 @@
        }
       },
       "17": {
-       "at": 1795922889,
+       "at": 1797127897,
        "v": {
         "class": "WARRIOR",
         "n": "Defias Worker",
@@ -14754,7 +14757,19 @@
      "spells": {}
     },
     "228610": {
-     "levels": {},
+     "levels": {
+      "58": {
+       "at": 1797129372,
+       "v": {
+        "class": "ROGUE",
+        "n": "Blackrock Bootlegger",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
      "name": "Blackrock Bootlegger",
      "spells": {
       "462666": {
@@ -19345,7 +19360,7 @@
     "253279": {
      "levels": {
       "24": {
-       "at": 1795926725,
+       "at": 1797128808,
        "v": {
         "armor": 1002,
         "class": "WARRIOR",
@@ -27715,7 +27730,7 @@
      ],
      "levels": {
       "36": {
-       "at": 1795814392,
+       "at": 1797128977,
        "v": {
         "class": "WARRIOR",
         "n": "Brinescale Skirmisher",
@@ -29115,6 +29130,17 @@
       },
       "54": {
        "at": 1797111448,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "run": 9,
+        "spd": 1.7,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
+      },
+      "55": {
+       "at": 1797131599,
        "v": {
         "class": "WARRIOR",
         "n": "Hawk",
@@ -32852,6 +32878,17 @@
         "ty": "Non-combat Pet",
         "z": "Riverglades"
        }
+      },
+      "46": {
+       "at": 1797132761,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cat Familiar",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Hinterlands"
+       }
       }
      },
      "name": "Cat Familiar",
@@ -33867,7 +33904,7 @@
        }
       },
       "52": {
-       "at": 1795573572,
+       "at": 1797130811,
        "v": {
         "class": "WARRIOR",
         "n": "Panda Cub",
@@ -37363,7 +37400,7 @@
     "2926": {
      "levels": {
       "47": {
-       "at": 1796446832,
+       "at": 1797131853,
        "v": {
         "class": "WARRIOR",
         "fam": "Wolf",
@@ -37375,12 +37412,12 @@
        }
       },
       "48": {
-       "at": 1797111426,
+       "at": 1797131850,
        "v": {
         "class": "WARRIOR",
         "fam": "Wolf",
         "n": "Silvermane Stalker",
-        "run": 8,
+        "run": 4,
         "spd": 2,
         "ty": "Beast",
         "z": "The Hinterlands"
@@ -59624,6 +59661,17 @@
     },
     "485": {
      "levels": {
+      "20": {
+       "at": 1797129306,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Blackrock Outrunner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Redridge Mountains"
+       }
+      },
       "21": {
        "at": 1796873039,
        "v": {
@@ -63797,16 +63845,18 @@
     "589": {
      "levels": {
       "14": {
-       "at": 1795926847,
+       "at": 1797127824,
        "v": {
         "class": "MAGE",
         "n": "Defias Pillager",
+        "run": 8,
+        "spd": 2,
         "ty": "Humanoid",
         "z": "Westfall"
        }
       },
       "15": {
-       "at": 1795926832,
+       "at": 1797127825,
        "v": {
         "class": "MAGE",
         "n": "Defias Pillager",
@@ -63920,7 +63970,7 @@
     "590": {
      "levels": {
       "13": {
-       "at": 1795926851,
+       "at": 1797127816,
        "v": {
         "class": "WARRIOR",
         "n": "Defias Looter",
@@ -63931,10 +63981,12 @@
        }
       },
       "14": {
-       "at": 1795926838,
+       "at": 1797127832,
        "v": {
         "class": "WARRIOR",
         "n": "Defias Looter",
+        "run": 8,
+        "spd": 2,
         "ty": "Humanoid",
         "z": "Westfall"
        }
@@ -70596,6 +70648,17 @@
         "spd": 2,
         "ty": "Totem"
        }
+      },
+      "52": {
+       "at": 1797137257,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Stoneskin Totem V",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "The Hinterlands"
+       }
       }
      },
      "name": "Stoneskin Totem V",
@@ -71706,6 +71769,17 @@
         "ty": "Totem",
         "z": "Western Plaguelands"
        }
+      },
+      "52": {
+       "at": 1797136891,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem III",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "The Hinterlands"
+       }
       }
      },
      "name": "Mana Spring Totem III",
@@ -71953,6 +72027,17 @@
         "spd": 2,
         "ty": "Totem"
        }
+      },
+      "52": {
+       "at": 1797135026,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Windfury Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "The Hinterlands"
+       }
       }
      },
      "name": "Windfury Totem II",
@@ -72080,7 +72165,7 @@
        }
       },
       "52": {
-       "at": 1796593500,
+       "at": 1797130936,
        "v": {
         "class": "WARRIOR",
         "n": "Dark Whelpling",
@@ -73522,11 +73607,13 @@
     "7995": {
      "levels": {
       "51": {
-       "at": 1796448587,
+       "at": 1797133907,
        "v": {
         "class": "MAGE",
         "n": "Vile Priestess Hexx",
         "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
         "ty": "Humanoid",
         "z": "The Hinterlands"
        }
@@ -74040,10 +74127,12 @@
        }
       },
       "16": {
-       "at": 1795922868,
+       "at": 1797127880,
        "v": {
         "class": "WARRIOR",
         "n": "Defias Digger",
+        "run": 8,
+        "spd": 2,
         "ty": "Humanoid",
         "z": "The Deadmines"
        }
@@ -75607,6 +75696,18 @@
         "z": "Ashenvale"
        }
       },
+      "47": {
+       "at": 1797137250,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Voidwalker",
+        "n": "Voidwalker Minion",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "The Hinterlands"
+       }
+      },
       "48": {
        "at": 1796447589,
        "v": {
@@ -76897,6 +76998,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "54": {
+       "at": 1797130504,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sprite Darter Hatchling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Hinterlands"
        }
       },
       "55": {
