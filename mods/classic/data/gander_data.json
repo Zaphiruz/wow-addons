@@ -2007,10 +2007,10 @@
      "name": "Grimtotem Geomancer",
      "spells": {
       "20811": {
-       "at": "2026-12-07",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 12,
-       "spawns": 3
+       "n": 15,
+       "spawns": 4
       }
      },
      "zones": [
@@ -12659,10 +12659,10 @@
        "spawns": 6
       },
       "9616": {
-       "at": "2026-11-27",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 10,
-       "spawns": 6
+       "n": 11,
+       "spawns": 7
       }
      },
      "zones": [
@@ -37928,7 +37928,17 @@
       }
      },
      "name": "Prairie Wolf Alpha",
-     "spells": {}
+     "spells": {
+      "5781": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Mulgore"
+     ]
     },
     "2961": {
      "levels": {
@@ -38042,8 +38052,8 @@
       "13322": {
        "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 42,
-       "spawns": 9
+       "n": 45,
+       "spawns": 10
       }
      },
      "zones": [
@@ -38262,10 +38272,10 @@
      "name": "Swoop",
      "spells": {
       "5708": {
-       "at": "2026-12-11",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 4,
+       "spawns": 2
       }
      },
      "zones": [
@@ -40879,10 +40889,10 @@
      "name": "Bloodtalon Scythemaw",
      "spells": {
       "6268": {
-       "at": "2026-12-01",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 16,
-       "spawns": 8
+       "n": 18,
+       "spawns": 9
       }
      },
      "zones": [
@@ -41121,10 +41131,10 @@
      "name": "Thunder Lizard",
      "spells": {
       "5401": {
-       "at": "2026-11-28",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 17,
-       "spawns": 8
+       "n": 21,
+       "spawns": 9
       }
      },
      "zones": [
@@ -45308,10 +45318,10 @@
      "name": "Southsea Brigand",
      "spells": {
       "6253": {
-       "at": "2026-11-28",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 2,
-       "spawns": 1
+       "n": 6,
+       "spawns": 3
       }
      },
      "zones": [
@@ -51362,7 +51372,17 @@
       }
      },
      "name": "Galak Scout",
-     "spells": {}
+     "spells": {
+      "6660": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Thousand Needles"
+     ]
     },
     "4095": {
      "levels": {
@@ -52293,10 +52313,10 @@
      "name": "Saltstone Gazer",
      "spells": {
       "3635": {
-       "at": "2026-11-28",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 9,
-       "spawns": 3
+       "n": 14,
+       "spawns": 5
       }
      },
      "zones": [
@@ -52679,7 +52699,10 @@
       }
      },
      "name": "Pesterhide Hyena",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Thousand Needles"
+     ]
     },
     "4249": {
      "levels": {
@@ -54223,7 +54246,17 @@
       }
      },
      "name": "Mirefin Oracle",
-     "spells": {}
+     "spells": {
+      "9532": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Dustwallow Marsh"
+     ]
     },
     "437": {
      "levels": {
@@ -54810,8 +54843,8 @@
       "22766": {
        "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 6,
-       "spawns": 6
+       "n": 7,
+       "spawns": 7
       },
       "744": {
        "at": "2026-11-28",
@@ -61271,8 +61304,8 @@
       "5106": {
        "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 5,
-       "spawns": 2
+       "n": 8,
+       "spawns": 3
       }
      },
      "zones": [
@@ -61966,7 +61999,10 @@
       }
      },
      "name": "Sandfury Axe Thrower",
-     "spells": {}
+     "spells": {},
+     "zones": [
+      "Tanaris"
+     ]
     },
     "5647": {
      "levels": {
@@ -63204,10 +63240,10 @@
      "name": "Foreman Grills",
      "spells": {
       "7165": {
-       "at": "2026-11-28",
+       "at": "2026-12-12",
        "build": "1.60.1",
-       "n": 3,
-       "spawns": 3
+       "n": 4,
+       "spawns": 4
       }
      },
      "zones": [
