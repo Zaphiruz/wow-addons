@@ -4487,6 +4487,7 @@ end
 local SITE = "https://tuppence.wispy-nook.casa"     -- asks for a sign-in; its docs pages don't
 local ABOUT = SITE .. "/docs/"
 local GUIDE = SITE .. "/docs/importing/"
+local FILTER_GUIDE = SITE .. "/docs/filters/"
 -- Asked for when it is shown: which game this is isn't known until login.
 local function savedPath()
   return (game == "forever" and "_forever_" or "_classic_era_")
@@ -4611,9 +4612,10 @@ local function buildPanel()
   local guide = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   guide:SetPoint("TOPLEFT", 20, -424)
   guide:SetText("To copy an address, click it and press Ctrl+C:")
-  page.about = address(-442, ABOUT, "What the website is")
-  page.guide = address(-466, GUIDE, "The steps in full")
-  page.site = address(-490, SITE, "Where to upload (asks you to sign in)")
+  page.about = address(-440, ABOUT, "What the website is")
+  page.guide = address(-462, GUIDE, "The steps in full")
+  page.filters = address(-484, FILTER_GUIDE, "The words for filters, with examples")
+  page.site = address(-506, SITE, "Where to upload (asks you to sign in)")
 
   page:SetScript("OnShow", function()
     page.tip:SetChecked(db.tip)
@@ -4769,6 +4771,8 @@ local HELP_FILTERS = {
   "herb  recipe  tradegoods  armor/cloth  cat:herb  -  a category of what was scanned; a group goes by its name, or group:name",
   "-herb or not herb  -  everything but; it works on any filter",
   "Other words search item names. A word in quotes is always part of a name, and name:word is a filter on it.",
+  "All of them with examples: " .. FILTER_GUIDE .. "  (net, age and fresh work on the website only.) /tuppence settings "
+    .. "has the address to copy.",
 }
 
 -- The item a command was given: a shift-clicked link, or its number.
@@ -4870,6 +4874,7 @@ local function filterCommand(text)
   end
   local line = Filters.describe()
   if line then say("filters: %s.", line) else say("no filters.") end
+  if text == "" then say("the words to use: /tuppence help filters, or with examples at %s", FILTER_GUIDE) end
   refreshWindow()
 end
 

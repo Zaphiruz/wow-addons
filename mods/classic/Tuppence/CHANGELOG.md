@@ -1,5 +1,10 @@
 # Tuppence changelog
 
+## 0.7.3 (2026-12-12)
+
+- The website has a page on the words you can filter with, with examples: https://tuppence.wispy-nook.casa/docs/filters/ (no sign-in). `/tuppence help filters` and `/tuppence filter` with nothing after it now name it, and Tuppence's page in Options > AddOns has the address to copy.
+- Three words on that page, `net`, `age` and `fresh`, work on the website only. The page marks them.
+
 ## 0.7.2 (2026-12-12)
 
 - Sending your prices to the website no longer needs a script: the website now takes the game's own `Tuppence.lua`. Scan, press "Save now" (or type `/reload`), then sign in and upload that file on the Imports page.

@@ -2254,11 +2254,14 @@ SCENARIOS = {
 ''',
 "/tuppence filter lists the filters, adds to them and clears them": r'''
   login(seed(MARKET))
-  ok(cmd("filter") == "Tuppence: filters: Two houses or more.", cmd("filter"))
+  local where = "\nTuppence: the words to use: /tuppence help filters, or with examples at https://tuppence.wispy-nook.casa/docs/filters/"
+  ok(cmd("filter") == "Tuppence: filters: Two houses or more." .. where, cmd("filter"))
   ok(cmd("filter rare zzz"):find("Two houses or more, Rare", 1, true), cmd("filter"))
   ok(cmd("filter zzz"):find("zzz", 1, true) and cmd("filter zzz"):find("search box", 1, true), "a word that is no filter is said: " .. cmd("filter zzz"))
   ok(cmd("filter clear"):find("no filters") and #TuppenceDB.window.filters == 0, "cleared")
-  ok(cmd("filter") == "Tuppence: no filters.", cmd("filter"))
+  ok(cmd("filter") == "Tuppence: no filters." .. where, cmd("filter"))
+  ok(not cmd("filter rare"):find("docs/filters", 1, true), "only when nothing was typed after it: " .. cmd("filter rare"))
+  ok(not cmd("filter clear"):find("docs/filters", 1, true), "nor after clear")
   cmd("filter rare")
   cmd("filter rare")
   ok(#TuppenceDB.window.filters == 1, "the same filter twice is one filter")
@@ -2647,6 +2650,9 @@ SCENARIOS = {
 "/tuppence help filters lists the filter words": r'''
   login(nil)
   local o = cmd("help filters")
+  ok(o:find("https://tuppence.wispy-nook.casa/docs/filters/ ", 1, true), "where the examples are: " .. o)
+  ok(o:find("net, age and fresh work on the website only", 1, true), "the website's own words are marked: " .. o)
+  for _, l in ipairs(out) do ok(#l <= 255, "fits a chat line: " .. l) end
   for _, w in ipairs({ "qty<500", "price<", "spread>", "25%", "@horde", "@all", "rare", "houses>=2", "fav", "watch", "herb", "armor/cloth", "-herb", "not " }) do
     ok(o:find(w, 1, true), "help filters has " .. w .. ": " .. o)
   end
@@ -4983,6 +4989,7 @@ SCENARIOS = {
   local p = panel()
   ok(p.about:GetText() == "https://tuppence.wispy-nook.casa/docs/", "a page anyone can open: " .. p.about:GetText())
   ok(p.site:GetText() == "https://tuppence.wispy-nook.casa", "where to upload: " .. p.site:GetText())
+  ok(p.filters:GetText() == "https://tuppence.wispy-nook.casa/docs/filters/", p.filters:GetText())
   ok(p.guide:GetText() == "https://tuppence.wispy-nook.casa/docs/importing/", p.guide:GetText())
   local steps = p.steps:GetText()
   for _, w in ipairs({ "Scan", "Save now", "/reload", "upload Tuppence.lua", "Imports page",
@@ -4998,7 +5005,7 @@ SCENARIOS = {
 "a click in an address box picks all of it, and typing doesn't change it": r'''
   login(nil)
   panel():Show()
-  for _, b in ipairs({ panel().about, panel().guide, panel().site }) do
+  for _, b in ipairs({ panel().about, panel().guide, panel().filters, panel().site }) do
     local was = b:GetText()
     b.lit = false
     b.scripts.OnEditFocusGained(b)

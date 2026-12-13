@@ -469,8 +469,10 @@ three versions and picked "Link, steps, Save now" (12 Dec 2026).
   other two pages are linked from `/docs/`.
 - The site refuses a file timed over 15 minutes ahead of its clock. The
   addon's times are `time()`, the player's own computer clock.
-- A link to the site's help page on filters is to follow: the app session
-  sends the address when the page is live.
+- The site's page on filter words is `/docs/filters/` (public, filter
+  version 1). Since 0.7.3 `/tuppence help filters`, a bare `/tuppence
+  filter` and the settings page name it. `net`, `age` and `fresh` are the
+  site's own words: the addon takes them for a name search.
 
 ## Seen in game
 
@@ -496,7 +498,7 @@ three versions and picked "Link, steps, Save now" (12 Dec 2026).
 zone and what Tuppence made of them when an auction window opens.
 
 - Nothing of 0.7.0: how the settings page looks with the new section
-  (worked out to end 498 down a window some 569 high), whether a click in
+  (worked out to end 526 down a window some 569 high), whether a click in
   an address box leaves the address picked (a mouse click may move the
   cursor after `OnEditFocusGained`), and that Save now reloads in both
   games.
