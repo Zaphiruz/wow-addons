@@ -1725,6 +1725,800 @@
    "received": "2026-12-13",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {
+    "209": {
+     "minutes": 48.24,
+     "name": "Zul'Farrak"
+    }
+   },
+   "mobs": {
+    "10082": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Zerillis",
+     "spells": {
+      "12551": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 1
+      },
+      "15547": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 1
+      },
+      "6533": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     }
+    },
+    "255066": {
+     "levels": {},
+     "name": "Fallen Mage",
+     "spells": {
+      "12544": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 8
+      },
+      "1303226": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 31,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "City of Dalaran"
+     ]
+    },
+    "255068": {
+     "levels": {},
+     "name": "Mindless Horror",
+     "spells": {
+      "7399": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "City of Dalaran"
+     ]
+    },
+    "255069": {
+     "levels": {},
+     "name": "Fallen Warrior",
+     "spells": {
+      "9080": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "City of Dalaran"
+     ]
+    },
+    "255072": {
+     "levels": {},
+     "name": "Dark Caster",
+     "spells": {
+      "1303227": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "1303228": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "City of Dalaran"
+     ]
+    },
+    "269134": {
+     "levels": {},
+     "name": "Kirin Tor Necromancer",
+     "spells": {
+      "1303264": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      },
+      "1303266": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "City of Dalaran"
+     ]
+    },
+    "4248": {
+     "levels": {},
+     "name": "Pesterhide Hyena",
+     "spells": {
+      "3436": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "5646": {
+     "levels": {},
+     "name": "Sandfury Axe Thrower",
+     "spells": {
+      "15607": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 1
+      }
+     }
+    },
+    "5648": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Shadowcaster",
+     "spells": {
+      "12471": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 174,
+       "spawns": 16
+      },
+      "14032": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 32,
+       "spawns": 10
+      },
+      "20798": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 32,
+       "spawns": 21
+      }
+     },
+     "zones": [
+      "Tanaris"
+     ]
+    },
+    "5649": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Blood Drinker",
+     "spells": {
+      "11898": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 58,
+       "spawns": 26
+      }
+     }
+    },
+    "5650": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Witch Doctor",
+     "spells": {
+      "11899": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 65,
+       "spawns": 21
+      },
+      "17843": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 64,
+       "spawns": 22
+      },
+      "8264": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 21
+      }
+     }
+    },
+    "7246": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Shadowhunter",
+     "spells": {
+      "11641": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 41,
+       "spawns": 18
+      },
+      "15547": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 217,
+       "spawns": 20
+      }
+     }
+    },
+    "7247": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Soul Eater",
+     "spells": {
+      "11016": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     }
+    },
+    "7267": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Chief Ukorz Sandscalp",
+     "spells": {
+      "11837": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "15623": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "7366": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "7268": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Guardian",
+     "spells": {
+      "3391": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 7,
+       "spawns": 4
+      },
+      "744": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "7271": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Witch Doctor Zum'rah",
+     "spells": {
+      "11086": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "12739": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 1
+      },
+      "15245": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "7272": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Theka the Martyr",
+     "spells": {
+      "8600": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 1
+      }
+     }
+    },
+    "7273": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Gahz'rilla",
+     "spells": {
+      "11131": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 20,
+       "spawns": 1
+      },
+      "11836": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      },
+      "11902": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "7274": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Executioner",
+     "spells": {
+      "15623": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "7366": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "7275": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Shadowpriest Sezz'ziz",
+     "spells": {
+      "12039": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
+      "13704": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 1
+      },
+      "15537": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 1
+      },
+      "8362": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      }
+     }
+    },
+    "7604": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sergeant Bly",
+     "spells": {
+      "11972": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 1
+      },
+      "12170": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      },
+      "3639": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      }
+     }
+    },
+    "7605": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Raven",
+     "spells": {
+      "12540": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "7606": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Oro Eyegouge",
+     "spells": {
+      "11962": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "11990": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      },
+      "12741": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 7,
+       "spawns": 1
+      },
+      "9613": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 1
+      }
+     }
+    },
+    "7608": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Murta Grimgut",
+     "spells": {
+      "9734": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 1
+      }
+     }
+    },
+    "7789": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Cretin",
+     "spells": {
+      "14032": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 25,
+       "spawns": 8
+      },
+      "20798": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 18,
+       "spawns": 9
+      }
+     }
+    },
+    "7795": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Hydromancer Velratha",
+     "spells": {
+      "12491": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "15245": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "7796": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Nekrum Gutchewer",
+     "spells": {
+      "8600": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 1
+      }
+     }
+    },
+    "7797": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Ruuzlu",
+     "spells": {
+      "15623": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "7366": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "8095": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sul'lithuz Sandcrawler",
+     "spells": {
+      "11020": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 10,
+       "spawns": 5
+      }
+     }
+    },
+    "8120": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sul'lithuz Abomination",
+     "spells": {
+      "11020": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "8127": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Antu'sul",
+     "spells": {
+      "11893": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      },
+      "11894": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 3,
+       "spawns": 1
+      },
+      "11899": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "17843": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      },
+      "8376": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "8156": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Servant of Antu'sul",
+     "spells": {
+      "11020": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     }
+    },
+    "8876": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Acolyte",
+     "spells": {
+      "11639": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 4
+      },
+      "11980": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 10,
+       "spawns": 3
+      },
+      "11981": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 4
+      },
+      "9613": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 58,
+       "spawns": 6
+      }
+     }
+    },
+    "8877": {
+     "in": [
+      "209"
+     ],
+     "levels": {},
+     "name": "Sandfury Zealot",
+     "spells": {
+      "8599": {
+       "at": "2026-12-12",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     }
+    }
+   },
+   "received": "2026-12-13",
+   "sender": "acd0d078eb62",
+   "spells": {
+    "11016": "Soul Bite",
+    "11020": "Petrify",
+    "11086": "Ward of Zum'rah",
+    "11131": "Icicle",
+    "11639": "Shadow Word: Pain",
+    "11641": "Hex",
+    "11836": "Freeze Solid",
+    "11837": "Wide Slash",
+    "11893": "Warder Despawn",
+    "11894": "Antu'sul's Minion",
+    "11898": "Blood Leech",
+    "11899": "Healing Ward",
+    "11902": "Gahz'rilla Slam",
+    "11962": "Immolate",
+    "11972": "Shield Bash",
+    "11980": "Curse of Weakness",
+    "11981": "Mana Burn",
+    "11990": "Rain of Fire",
+    "12039": "Heal",
+    "12170": "Revenge",
+    "12471": "Shadow Bolt",
+    "12491": "Healing Wave",
+    "12540": "Gouge",
+    "12544": "Frost Armor",
+    "12551": "Frost Shot",
+    "12739": "Shadow Bolt",
+    "12741": "Curse of Weakness",
+    "1303226": "Frostbolt",
+    "1303227": "Heal",
+    "1303228": "Shadow Bolt",
+    "1303264": "Unholy Frenzy",
+    "1303266": "Raise Dead",
+    "13704": "Psychic Scream",
+    "14032": "Shadow Word: Pain",
+    "15245": "Shadow Bolt Volley",
+    "15537": "Shadow Bolt",
+    "15547": "Shoot",
+    "15607": "Throw",
+    "15623": "Cleave",
+    "17843": "Flash Heal",
+    "20798": "Demon Skin",
+    "3391": "Thrash",
+    "3436": "Wandering Plague",
+    "3639": "Improved Blocking",
+    "6533": "Net",
+    "7366": "Berserker Stance",
+    "7399": "Terrify",
+    "744": "Poison",
+    "8264": "Lava Spout Totem",
+    "8362": "Renew",
+    "8376": "Earthgrab Totem",
+    "8599": "Enrage",
+    "8600": "Fevered Plague",
+    "9080": "Hamstring",
+    "9613": "Shadow Bolt",
+    "9734": "Holy Smite"
+   }
   }
  ],
  "seen": [
@@ -1826,7 +2620,8 @@
   "5230ed9d2e9d454e",
   "b61c9f712b116183",
   "86a5229508de1b04",
-  "2096db5fa91e5128"
+  "2096db5fa91e5128",
+  "8df1ec2a9918190a"
  ],
  "version": 1
 }
