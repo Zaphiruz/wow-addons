@@ -520,6 +520,35 @@ function GameTooltip:HookScript(script, fn)
   table.insert(self.hooks[script], fn)
 end
 function GameTooltip:GetSpell() return self.spellName, self.spellID end
+-- Lines an addon adds to the game's tooltip come under a blank line and the
+-- addon's name. This checks that, keeps the name's line in tipHeader (nil
+-- when the addon added nothing) and takes the two lines out of `lines`, so
+-- what is left reads as the addon's own lines. `first` is where the addon's
+-- lines start. A header with no line under it fails too.
+takenFrom = setmetatable({}, { __mode = "k" })
+function takeHeader(lines, first)
+  if takenFrom[lines] then return end
+  tipHeader = nil
+  if #lines < first then return end
+  local all = {}
+  for i, l in ipairs(lines) do all[i] = tostring(l) end
+  if lines[first] ~= " " or #lines < first + 2 or plain(lines[first + 1]) ~= "Shipshape" then
+    error("the addon's lines don't come under a blank line and its name: " .. table.concat(all, " | "), 3)
+  end
+  takenFrom[lines] = true
+  tipHeader = lines[first + 1]
+  table.remove(lines, first)
+  table.remove(lines, first)
+end
+-- The same for Shipshape's lines under a spell's or a macro's name; the
+-- name's colour is kept in tipHeaderColour.
+function takeSpellHeader()
+  tipHeaderColour = nil
+  takeHeader(GameTooltip.lines, 2)
+  if not tipHeader then return end
+  tipHeaderColour = GameTooltip.colours[3]
+  for i = 2, #GameTooltip.lines + 2 do GameTooltip.colours[i] = GameTooltip.colours[i + 2] end
+end
 -- The mouse goes over a spell in the spellbook or on a bar: the tooltip's lines.
 function spellTip(id)
   local sp = SPELLS[id]
@@ -528,6 +557,7 @@ function spellTip(id)
   GameTooltip.spellName, GameTooltip.spellID = sp and sp.name, id
   for _, fn in ipairs(tipCalls[Enum.TooltipDataType.Spell] or {}) do fn(GameTooltip, { type = Enum.TooltipDataType.Spell, id = id }) end
   for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetSpell or {}) do fn(GameTooltip) end
+  takeSpellHeader()
   local t = {}
   for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
   return list(t)
@@ -551,6 +581,7 @@ function macroTip(id, kind, data)
   if spell then
     for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetSpell or {}) do fn(GameTooltip) end
   end
+  takeSpellHeader()
   local t = {}
   for _, l in ipairs(GameTooltip.lines) do t[#t + 1] = plain(l) end
   return list(t)
@@ -3405,6 +3436,24 @@ SCENARIOS = {
   ok(spellTip(976) == "Shadow Protection | Rank 1 (level 30) | Rank 2 (level 42) | Rank 3 (level 56)", spellTip(976))
   ok(rankLine(1243, 1) == "Rank 1 (level 1) - at your trainer now [gold]", rankLine(1243, 1))
   ok(rankLine(1243, 2) == "Rank 2 (level 12) [grey]", rankLine(1243, 2))
+''',
+"a spell's lines come under a blank line and Shipshape's name, and a spell with nothing to say gets neither": r'''
+  me("PRIEST"); level = 30
+  learn(1243, 1244)
+  login()
+  local function gold() local c = tipHeaderColour; return c and c[1] == 1 and c[2] == 0.82 and c[3] == 0 end
+  ok(rankCount(1244) == 6 and tipHeader == "Shipshape" and gold(), "over the ranks, in gold: " .. spellTip(1244))
+  ok(rankLine(1244, 3) == "Rank 3 (level 24) - at your trainer now [gold]", "the ranks keep their colours: " .. rankLine(1244, 3))
+  ok(macroCount(1244) == 6 and tipHeader == "Shipshape" and gold(), "a macro that shows the spell too: " .. macroTip(1244))
+  ok(spellTip(1706) == "Levitate | Learn at level 34" and tipHeader == "Shipshape" and gold(), "over a spell's one line: " .. spellTip(1706))
+  learn(1706)
+  ok(spellTip(1706) == "Levitate" and tipHeader == nil and #GameTooltip.lines == 1, "nothing at all once there is nothing to buy")
+  ok(spellTip(99999) == "spell 99999" and tipHeader == nil, "nor for a spell that isn't your trainer's: " .. spellTip(99999))
+  ShipshapeDB.trainTip = false
+  ok(spellTip(1244) == "Power Word: Fortitude" and tipHeader == nil and #GameTooltip.lines == 1, "nor with the list switched off")
+  ShipshapeDB.trainTip = true
+  GameTooltip.AddDoubleLine = nil
+  ok(rankCount(1244) == 6 and tipHeader == "Shipshape", "a tooltip that can't write at both sides has the name too")
 ''',
 "a spell without ranks keeps its one line": r'''
   me("PRIEST"); level = 10

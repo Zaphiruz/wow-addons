@@ -1,5 +1,9 @@
 # Plunder changelog
 
+## 0.5.0 (2026-12-13)
+
+- The line on an item's tooltip that says what Plunder would roll now comes under a blank line and the name "Plunder", so you can tell it from what other addons add. The line itself now reads "Would roll Greed (...)", in white.
+
 ## 0.4.0 (2026-12-12)
 
 - The loot toasts can have a dark, see-through strip behind each one, so they stay readable over snow, sand or sky. Pick how dark under Toasts in Options > AddOns > Plunder: "Background", from 5% to 100% in steps of 5.

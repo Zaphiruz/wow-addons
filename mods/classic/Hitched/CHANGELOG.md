@@ -1,5 +1,9 @@
 # Hitched changelog
 
+## 0.3.0 (2026-12-13)
+
+- The line Hitched adds to a player's tooltip now comes under a blank line and the name "Hitched", so you can tell it from what other addons add.
+
 ## 0.2.0 (2026-11-28)
 
 - The debug messages can be switched on in Options > AddOns > Hitched, as well as with /hitched debug.

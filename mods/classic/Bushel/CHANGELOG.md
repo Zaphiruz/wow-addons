@@ -1,5 +1,9 @@
 # Bushel changelog
 
+## 0.3.0 (2026-12-13)
+
+- The counts Bushel adds to a node's or creature's tooltip now come under a blank line and the name "Bushel", so you can tell them from what other addons add.
+
 ## 0.2.0 (2026-11-28)
 
 - Bushel has a page in Options > AddOns now, with a switch for the debug messages. It does the same as /bushel debug.

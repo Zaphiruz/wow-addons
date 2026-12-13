@@ -866,7 +866,11 @@ do
     local item = W.describe(link)
     if not item then return end
     local roll, why = W.decide(item)
-    tip:AddLine(format("|cff7fd0ffPlunder|r would %s (%s)", roll == "ask" and "ask you" or ("roll " .. ROLL_LABEL[roll]), why))
+    -- A blank line and our name first, so the line stands apart from what
+    -- other addons have put above it.
+    tip:AddLine(" ")
+    tip:AddLine("|cffffd100Plunder|r")
+    tip:AddLine(format("|cffffffffWould %s (%s)|r", roll == "ask" and "ask you" or ("roll " .. ROLL_LABEL[roll]), why))
   end
 
   -- A macro on a bar that shows an item has a tooltip of its own kind, so

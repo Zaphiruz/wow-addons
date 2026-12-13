@@ -184,6 +184,13 @@ confirmations (`ConfirmBindOnUse`) and Logout in Downcast and Hawker 0.2.0.
   not Blizzard's documentation, and not yet seen in game. That tooltip has
   no item link to give. Shipshape, Plunder and Storied do this, with a debug
   line that says what the tooltip held.
+- What an addon adds to one of the game's tooltips (an item, a spell, a mob,
+  a player, a node) comes under a blank line (`tip:AddLine(" ")`) and the
+  addon's name in gold, as Tuppence's prices do. Both are added only when
+  there is at least one line to put under them, and once per tooltip. The
+  tooltips of an addon's own buttons and icons don't need it: their first
+  line already says whose they are. Each addon's tests take the two lines
+  off with `takeHeader`, which fails when they are missing.
 
 ### Classic Era behaviour we verified in game
 

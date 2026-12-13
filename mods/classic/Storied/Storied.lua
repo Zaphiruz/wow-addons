@@ -964,6 +964,11 @@ local function addTo(tip, key, lines, once)
     if doneFor[tip] == key then return end
     doneFor[tip] = key
   end
+  if #lines == 0 then return end
+  -- A blank line and our name first, so the lines stand apart from what
+  -- other addons have put above them.
+  tip:AddLine(" ")
+  tip:AddLine(GOLD .. "Storied|r")
   for _, line in ipairs(lines) do tip:AddLine(GOLD .. line .. "|r") end
 end
 

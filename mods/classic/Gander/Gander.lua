@@ -524,7 +524,11 @@ local function addLines(tip, once)
     doneFor[tip] = true
   end
   local lines = look(unit)
-  if not db.tooltips then return end
+  if not db.tooltips or #lines == 0 then return end
+  -- A blank line and our name first, so the lines stand apart from what
+  -- other addons have put above them.
+  tip:AddLine(" ")
+  tip:AddLine(LABEL .. "Gander|r")
   for _, line in ipairs(lines) do tip:AddLine(line) end
 end
 

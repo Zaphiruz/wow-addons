@@ -238,8 +238,29 @@ postCalls = {}
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn)
   postCalls[kind] = postCalls[kind] or {}; table.insert(postCalls[kind], fn) end }
 function plain(s) return (tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- Lines an addon adds to the game's tooltip come under a blank line and the
+-- addon's name. This checks that, keeps the name's line in tipHeader (nil
+-- when the addon added nothing) and takes the two lines out of `lines`, so
+-- what is left reads as the addon's own lines. `first` is where the addon's
+-- lines start. A header with no line under it fails too.
+takenFrom = setmetatable({}, { __mode = "k" })
+function takeHeader(lines, first)
+  if takenFrom[lines] then return end
+  tipHeader = nil
+  if #lines < first then return end
+  local all = {}
+  for i, l in ipairs(lines) do all[i] = tostring(l) end
+  if lines[first] ~= " " or #lines < first + 2 or plain(lines[first + 1]) ~= "Hitched" then
+    error("the addon's lines don't come under a blank line and its name: " .. table.concat(all, " | "), 3)
+  end
+  takenFrom[lines] = true
+  tipHeader = lines[first + 1]
+  table.remove(lines, first)
+  table.remove(lines, first)
+end
 -- What the tooltip says under the name and level lines.
 function tip()
+  takeHeader(GameTooltip.lines, 3)
   local t = {}
   for i = 3, #GameTooltip.lines do t[#t+1] = plain(GameTooltip.lines[i]) end
   return table.concat(t, "\n")
@@ -581,6 +602,15 @@ SCENARIOS = {
   login(nil, wed())
   see("party1", bob())
   ok(hover("party1") == "Your spouse since 25 Nov 2026", tip())
+''',
+"the line comes under a blank line and Hitched's name, and a stranger's tooltip gets neither": r'''
+  login(nil, wed())
+  ok(hover("player") == "Married to Bob", tip())
+  ok(tipHeader == "|cffffd100Hitched|r", "the name, in gold: " .. tostring(tipHeader))
+  see("nameplate1", { name = "Dana", guid = D })
+  ok(hover("nameplate1") == "" and tipHeader == nil and #GameTooltip.lines == 2, "nothing at all for a stranger")
+  hear("1;wed;" .. D .. ";" .. B .. ";Bob;" .. (clock - 5), "WHISPER", "Dana-Whitemane")
+  ok(tip() == "Married to Bob" and tipHeader == "|cffffd100Hitched|r", "an answer that comes while the tooltip is up brings the name with it: " .. tip())
 ''',
 "your own tooltip says who you're married to": r'''
   login(nil, wed())

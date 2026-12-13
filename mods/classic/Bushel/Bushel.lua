@@ -145,6 +145,12 @@ local function addCounts(tip, name, resize)
   for _, k in ipairs(KINDS) do
     local here, all = totals(k.key, name)
     if all > 0 then
+      -- A blank line and our name first, so the lines stand apart from
+      -- what other addons have put above them.
+      if not added then
+        tip:AddLine(" ")
+        tip:AddLine("|cffffd100Bushel|r")
+      end
       tip:AddLine(format("|cffffd100%s: %s|r |cffb0b0b0(account %s)|r", k.verb, commas(here), commas(all)))
       added = true
     end

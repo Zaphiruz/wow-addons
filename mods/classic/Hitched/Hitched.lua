@@ -369,6 +369,10 @@ local function addUnitLine(tip, once)
   local line = lineFor(guid, str((UnitName(unit))))
   if line then
     doneFor[tip] = guid
+    -- A blank line and our name first, so the line stands apart from what
+    -- other addons have put above it.
+    tip:AddLine(" ")
+    tip:AddLine("|cffffd100Hitched|r")
     tip:AddLine(PINK .. line .. "|r")
   end
 end

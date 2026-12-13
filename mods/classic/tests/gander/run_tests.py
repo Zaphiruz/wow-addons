@@ -263,6 +263,26 @@ postCalls = {}
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn)
   postCalls[kind] = postCalls[kind] or {}; table.insert(postCalls[kind], fn) end }
 function plain(s) return (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- Lines an addon adds to the game's tooltip come under a blank line and the
+-- addon's name. This checks that, keeps the name's line in tipHeader (nil
+-- when the addon added nothing) and takes the two lines out of `lines`, so
+-- what is left reads as the addon's own lines. `first` is where the addon's
+-- lines start. A header with no line under it fails too.
+takenFrom = setmetatable({}, { __mode = "k" })
+function takeHeader(lines, first)
+  if takenFrom[lines] then return end
+  tipHeader = nil
+  if #lines < first then return end
+  local all = {}
+  for i, l in ipairs(lines) do all[i] = tostring(l) end
+  if lines[first] ~= " " or #lines < first + 2 or plain(lines[first + 1]) ~= "Gander" then
+    error("the addon's lines don't come under a blank line and its name: " .. table.concat(all, " | "), 3)
+  end
+  takenFrom[lines] = true
+  tipHeader = lines[first + 1]
+  table.remove(lines, first)
+  table.remove(lines, first)
+end
 -- Mouse over a unit: returns the lines the addon added, joined with " | ".
 -- The mob ID line is only included when fullTooltip is set.
 fullTooltip = false
@@ -276,6 +296,7 @@ function hover(u)
   else
     GameTooltip:RunHooks("OnTooltipSetUnit")
   end
+  takeHeader(GameTooltip.lines, 3)
   local t = {}
   for i = 3, #GameTooltip.lines do
     local text = plain(GameTooltip.lines[i])
@@ -509,6 +530,19 @@ SCENARIOS = {
   units.mouseover = BOAR()
   local t = hover("mouseover")
   ok(t == "Defense: 45 | Attack speed: 2.0", t)
+''',
+"the lines come under a blank line and Gander's name, and a mob with no lines gets neither": r'''
+  login(nil)
+  units.mouseover = BOAR()
+  local t = hover("mouseover")
+  ok(t == "Defense: 45 | Attack speed: 2.0", t)
+  ok(tipHeader == "|cffffd100Gander|r", "the name, in gold: " .. tostring(tipHeader))
+  for key in pairs(GanderDB.lines) do GanderDB.lines[key] = false end
+  ok(hover("mouseover") == "" and tipHeader == nil and #GameTooltip.lines == 2, "every line switched off: nothing at all")
+  login(nil)
+  units.mouseover = BOAR()
+  GanderDB.tooltips = false
+  ok(hover("mouseover") == "" and tipHeader == nil and #GameTooltip.lines == 2, "tooltips switched off: nothing at all")
 ''',
 "stats the game doesn't send (zero) get no line": r'''
   login(nil)

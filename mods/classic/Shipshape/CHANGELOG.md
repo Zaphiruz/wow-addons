@@ -1,5 +1,9 @@
 # Shipshape changelog
 
+## 0.11.0 (2026-12-13)
+
+- The ranks Shipshape lists in a spell's tooltip now come under a blank line and the name "Shipshape", so you can tell them from what other addons add. Shipshape's own icons are as before.
+
 ## 0.10.1 (2026-12-12)
 
 - A macro that shows a spell, such as "#showtooltip Wrath" with "/cast Wrath", now lists the spell's ranks in its tooltip, the same as the spell itself. Before, only the spell's own button and the spellbook did.

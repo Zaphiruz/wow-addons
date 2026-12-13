@@ -1,5 +1,9 @@
 # Storied changelog
 
+## 0.8.0 (2026-12-13)
+
+- The story Storied adds to an item's or a player's tooltip now comes under a blank line and the name "Storied", so you can tell it from what other addons add.
+
 ## 0.7.1 (2026-12-12)
 
 - A macro that shows an item, such as "#showtooltip" with "/use", now gets the item's story in its tooltip, the same as the item itself.

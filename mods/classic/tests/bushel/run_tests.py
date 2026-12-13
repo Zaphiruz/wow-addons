@@ -109,6 +109,7 @@ function hover(kind, name, opts)
   GameTooltip:ClearLines()
   GameTooltip:AddLine(name)
   for _, l in ipairs(opts.extra or {}) do GameTooltip:AddLine(l) end
+  GameTooltip.own = #GameTooltip.lines + 1   -- where an addon's lines start
   if kind == "Item" then GameTooltip.item = name end
   if not opts.noPostCall then
     for _, fn in ipairs(postCalls[Enum.TooltipDataType[kind]] or {}) do
@@ -119,8 +120,31 @@ function hover(kind, name, opts)
   return tip()
 end
 local function plain(s) return (tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- Lines an addon adds to the game's tooltip come under a blank line and the
+-- addon's name. This checks that, keeps the name's line in tipHeader (nil
+-- when the addon added nothing) and takes the two lines out of `lines`, so
+-- what is left reads as the addon's own lines. `first` is where the addon's
+-- lines start. A header with no line under it fails too.
+takenFrom = setmetatable({}, { __mode = "k" })
+function takeHeader(lines, first)
+  if takenFrom[lines] then return end
+  tipHeader = nil
+  if #lines < first then return end
+  local all = {}
+  for i, l in ipairs(lines) do all[i] = tostring(l) end
+  if lines[first] ~= " " or #lines < first + 2 or plain(lines[first + 1]) ~= "Bushel" then
+    error("the addon's lines don't come under a blank line and its name: " .. table.concat(all, " | "), 3)
+  end
+  takenFrom[lines] = true
+  tipHeader = lines[first + 1]
+  table.remove(lines, first)
+  table.remove(lines, first)
+end
 -- The tooltip's lines after the first, without colour codes.
-function tip() local t = {} for i = 2, #GameTooltip.lines do t[#t+1] = plain(GameTooltip.lines[i]) end return table.concat(t, "\n") end
+function tip()
+  takeHeader(GameTooltip.lines, GameTooltip.own or 2)
+  local t = {} for i = 2, #GameTooltip.lines do t[#t+1] = plain(GameTooltip.lines[i]) end return table.concat(t, "\n")
+end
 
 -- Cast a gather spell at a node and loot it. guid = the node, or nil.
 casts = 0
@@ -253,6 +277,18 @@ SCENARIOS = {
   ok(t == "Requires Mining\nMined: 1 (account 6)", t)
   t = hover("Unit", "Plainstrider")
   ok(t == "", "nothing for a type never gathered: " .. t)
+''',
+"the counts come under a blank line and Bushel's name, and a tooltip with no counts gets neither": r'''
+  login(nil)
+  mine("Copper Vein", node())
+  herb("Copper Vein", node())
+  local t = hover("Object", "Copper Vein")
+  ok(t:find("Mined: 1", 1, true) and t:find("Gathered: 1", 1, true), t)
+  ok(tipHeader == "|cffffd100Bushel|r", "the name, in gold: " .. tostring(tipHeader))
+  ok(#GameTooltip.lines == 3 and not t:find("Bushel", 1, true), "the name once, over both lines: " .. t)
+  ok(hover("Unit", "Plainstrider") == "" and tipHeader == nil and #GameTooltip.lines == 1, "nothing at all for a kind never gathered")
+  t = hover("Object", "Copper Vein", { noPostCall = true })
+  ok(t:find("Mined: 1", 1, true) and tipHeader == "|cffffd100Bushel|r", "without the data hook too: " .. t)
 ''',
 "each kind has its own word": r'''
   login(nil)

@@ -1,5 +1,9 @@
 # Gander changelog
 
+## 0.14.0 (2026-12-13)
+
+- The lines Gander adds to a mob's tooltip now come under a blank line and the name "Gander", so you can tell them from what other addons add.
+
 ## 0.13.0 (2026-11-28)
 
 - The debug messages can be switched on in Options > AddOns > Gander, as well as with /gander debug.

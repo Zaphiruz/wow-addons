@@ -411,6 +411,26 @@ function Minimap:GetWidth() return 140 end
 function Minimap:GetEffectiveScale() return 1 end
 cursorX, cursorY = 0, 0
 function GetCursorPosition() return cursorX, cursorY end
+-- Lines an addon adds to the game's tooltip come under a blank line and the
+-- addon's name. This checks that, keeps the name's line in tipHeader (nil
+-- when the addon added nothing) and takes the two lines out of `lines`, so
+-- what is left reads as the addon's own lines. `first` is where the addon's
+-- lines start. A header with no line under it fails too.
+takenFrom = setmetatable({}, { __mode = "k" })
+function takeHeader(lines, first)
+  if takenFrom[lines] then return end
+  tipHeader = nil
+  if #lines < first then return end
+  local all = {}
+  for i, l in ipairs(lines) do all[i] = tostring(l) end
+  if lines[first] ~= " " or #lines < first + 2 or plain(lines[first + 1]) ~= "Plunder" then
+    error("the addon's lines don't come under a blank line and its name: " .. table.concat(all, " | "), 3)
+  end
+  takenFrom[lines] = true
+  tipHeader = lines[first + 1]
+  table.remove(lines, first)
+  table.remove(lines, first)
+end
 postCalls = {}
 function hover(id)
   GameTooltip.item, GameTooltip.added = id, {}
@@ -419,6 +439,7 @@ function hover(id)
   else
     for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetItem or {}) do fn(GameTooltip) end
   end
+  takeHeader(GameTooltip.added, 1)
   return plain(table.concat(GameTooltip.added, "\n"))
 end
 
@@ -442,6 +463,7 @@ function hoverMacro(id, kind, data, tip)
     tip.item = id
     for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetItem or {}) do fn(tip) end
   end
+  takeHeader(tip.added, 1)
   return plain(table.concat(tip.added, "\n"))
 end
 
@@ -1757,10 +1779,20 @@ SCENARIOS = {
   advance(1)
   ok(confirmed[5] == nil and #popupsHidden == 0, "answered for you")
 ''',
+"the line comes under a blank line and Plunder's name, and doesn't say the name again": r'''
+  rolling()
+  local t = hover(102)
+  ok(t:find("^Would roll Greed %(") and not t:find("\n", 1, true), "one line: " .. t)
+  ok(tipHeader == "|cffffd100Plunder|r", "the name, in gold: " .. tostring(tipHeader))
+  ok(hover(101):find("^Would ask you %("), hover(101))
+  ok(hoverMacro(102) == t and tipHeader == "|cffffd100Plunder|r", "a macro that shows the item too: " .. hoverMacro(102))
+  grouped = false
+  ok(hover(102) == "" and tipHeader == nil and #GameTooltip.added == 0, "alone: nothing at all")
+''',
 "an item's tooltip says what would be rolled, in a group": r'''
   rolling()
   local t = hover(102)
-  ok(t:find("Plunder") and t:find("Greed"), t)
+  ok(tipHeader and t:find("Greed"), t)
   t = hover(101)
   ok(t:find("ask"), t)
   grouped = false
@@ -1773,7 +1805,7 @@ SCENARIOS = {
   forever()
   rolling()
   local t = hover(102)
-  ok(t:find("Plunder") and t:find("Greed"), t)
+  ok(tipHeader and t:find("Greed"), t)
   ok(#(GameTooltip.hooks.OnTooltipSetItem or {}) == 0, "used the old tooltip hook")
 ''',
 "Forever: a macro that shows an item says what would be rolled too": r'''
@@ -1781,7 +1813,7 @@ SCENARIOS = {
   rolling()
   ok(#macroCalls == 1 and #postCalls == 1, "one call for macros and one for items")
   local t = hoverMacro(102)
-  ok(t:find("Plunder") and t:find("Greed"), "the macro: " .. t)
+  ok(tipHeader and t:find("Greed"), "the macro: " .. t)
   ok(t == hover(102), "the same line as the item's own tooltip: " .. t .. " / " .. hover(102))
   ok(hoverMacro(101):find("ask"), hoverMacro(101))
   grouped = false
@@ -1824,7 +1856,7 @@ SCENARIOS = {
 "a macro that shows an item gets the line by the old hook too": r'''
   rolling()
   local t = hoverMacro(102)
-  ok(t:find("Plunder") and t:find("Greed") and t == hover(102), t)
+  ok(tipHeader and t:find("Greed") and t == hover(102), t)
   ok(hoverMacro(102, Enum.TooltipDataType.Spell) == "", "not for a spell")
 ''',
 "Forever: a game with no kind of tooltip for macros still does items": r'''

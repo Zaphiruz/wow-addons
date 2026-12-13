@@ -356,6 +356,26 @@ postCalls = {}
 TooltipDataProcessor = { AddTooltipPostCall = function(kind, fn)
   postCalls[kind] = postCalls[kind] or {}; table.insert(postCalls[kind], fn) end }
 function plain(s) return (tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+-- Lines an addon adds to the game's tooltip come under a blank line and the
+-- addon's name. This checks that, keeps the name's line in tipHeader (nil
+-- when the addon added nothing) and takes the two lines out of `lines`, so
+-- what is left reads as the addon's own lines. `first` is where the addon's
+-- lines start. A header with no line under it fails too.
+takenFrom = setmetatable({}, { __mode = "k" })
+function takeHeader(lines, first)
+  if takenFrom[lines] then return end
+  tipHeader = nil
+  if #lines < first then return end
+  local all = {}
+  for i, l in ipairs(lines) do all[i] = tostring(l) end
+  if lines[first] ~= " " or #lines < first + 2 or plain(lines[first + 1]) ~= "Storied" then
+    error("the addon's lines don't come under a blank line and its name: " .. table.concat(all, " | "), 3)
+  end
+  takenFrom[lines] = true
+  tipHeader = lines[first + 1]
+  table.remove(lines, first)
+  table.remove(lines, first)
+end
 -- Hover an item: the client fills the tooltip and runs the item hooks.
 function hover(l)
   GameTooltip:ClearLines()
@@ -367,6 +387,7 @@ function hover(l)
     GameTooltip:RunHooks("OnTooltipSetItem")
   end
   GameTooltip:Show()
+  takeHeader(GameTooltip.lines, 2)
   local t = {}
   for i = 2, #GameTooltip.lines do t[#t+1] = plain(GameTooltip.lines[i]) end
   return table.concat(t, "\n")
@@ -390,6 +411,7 @@ function hoverMacro(l, kind, data)
     GameTooltip:RunHooks("OnTooltipSetItem")
   end
   GameTooltip:Show()
+  takeHeader(GameTooltip.lines, 2)
   local t = {}
   for i = 2, #GameTooltip.lines do t[#t+1] = plain(GameTooltip.lines[i]) end
   return table.concat(t, "\n")
@@ -407,6 +429,7 @@ function hoverUnit(u)
   end
   GameTooltip:Show()
   GameTooltip.unit = nil
+  takeHeader(GameTooltip.lines, 3)
   local t = {}
   for i = 3, #GameTooltip.lines do t[#t+1] = plain(GameTooltip.lines[i]) end
   return table.concat(t, "\n")
@@ -723,6 +746,19 @@ SCENARIOS = {
 ''',
 
 # ---- tooltips ----
+"the lines come under a blank line and Storied's name, and an item with no history gets neither": r'''
+  login(nil, nil)
+  loot(creature(500), { link(6125) })
+  ok(hover(link(6125)) == "Looted in Elwynn Forest\n11 Nov 2026", hover(link(6125)))
+  ok(tipHeader == "|cffffd100Storied|r", "the name, in gold: " .. tostring(tipHeader))
+  ok(hoverMacro(link(6125)):find("Looted in Elwynn Forest", 1, true) and tipHeader == "|cffffd100Storied|r", "a macro that shows the item too")
+  ok(hover(link(12784)) == "" and tipHeader == nil and #GameTooltip.lines == 1, "nothing at all for an item with no history")
+  join("Bob")
+  ok(hoverUnit("party1"):find("Grouped once", 1, true) and tipHeader == "|cffffd100Storied|r", "a player's lines too: " .. hoverUnit("party1"))
+  join("Cat")
+  StoriedCharDB.people = {}
+  ok(hoverUnit("party1") == "" and tipHeader == nil and #GameTooltip.lines == 2, "nothing at all for a player with no history")
+''',
 "with tooltips off, history is kept but not shown": r'''
   login({ tooltips = false }, nil)
   equipped[16] = 12784

@@ -765,7 +765,14 @@ do
     local said
     if db.trainTip then
       local steps = ladderFor(id)
-      if steps and steps[1].rank > 0 then
+      local ranks = steps and steps[1].rank > 0
+      if ranks or W.trainLine(id) then
+        -- A blank line and our name first, so the lines stand apart from
+        -- what other addons have put above them.
+        tip:AddLine(" ")
+        tip:AddLine("Shipshape", GOLD[1], GOLD[2], GOLD[3])
+      end
+      if ranks then
         local n = rankTip(tip, steps)
         said = format("%d rank%s listed, %s", n, n == 1 and "" or "s", W.trainLine(id) or "nothing more to buy")
       else
