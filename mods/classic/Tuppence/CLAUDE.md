@@ -198,6 +198,15 @@ session in `D:\code\tuppence`; the player said "Yes, add categories" and
 then "support the app session as much as needed" (12 Dec 2026), which is
 why 0.4.1 saves what the export was missing.
 
+- **The website has its own copy of the script's rules**, in
+  `apps/frontend/src/lib/savedFile.ts` of the Zaphiruz/tuppence
+  repository, because it reads `Tuppence.lua` itself. A change to the
+  shape of the saved data (`p`, `q`, `t`, `w`, `wq`, `g`, `kinds`,
+  `ledger`, the lists, the filters) or to `tuppence_export.py` needs the
+  same change there: tell the app session, or the player, when it is
+  made. The player agreed to this rule on 12 Dec 2026. One difference is
+  meant: the site's `exportedAt` is the file's last-changed time, the
+  script's is when it ran.
 - `mods/classic/tools/tuppence_export.py` writes JSON described by
   `mods/classic/data/tuppence_export.schema.json` (format `tuppence-export`,
   version 1). With no arguments it reads every account's `Tuppence.lua`
@@ -441,11 +450,17 @@ The app session passed on the owner's words, "tell the addon session to add
 a setting for exporting the data /w website link". The owner was shown
 three versions and picked "Link, steps, Save now" (12 Dec 2026).
 
-- An addon can't write a file of its own or open a web page, so the
-  settings page has the site's addresses in boxes to copy from, the steps, and Save now,
+- An addon can't send a file or open a web page, so the settings page has
+  the site's addresses in boxes to copy from, the steps, and Save now,
   which reloads (`C_UI.Reload`, else `ReloadUI`) so the game writes the
   saved file. It doesn't while a scan runs: the scan would be lost.
   `/tuppence export` says the same in chat.
+- Since 0.7.2 the steps are scan, save, upload `Tuppence.lua`: the site's
+  Imports page reads the game's own file, so players need no script. The
+  script's JSON is still taken. The page and the command name the file's
+  folder for the game in use (`savedPath`, a function because `game` is
+  only set at login) and say that the small `Tuppence.lua` in a
+  character's own folder has no prices.
 - The site is a shared pool behind a sign-in the owner runs, while the
   addon is public. Its `/docs/` pages need no sign-in (`/docs/`,
   `importing/`, `export-file/`, `on-sale-now/`, checked 12 Dec 2026), so
