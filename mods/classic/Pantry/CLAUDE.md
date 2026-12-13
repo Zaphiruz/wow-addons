@@ -26,6 +26,14 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
   each piece of about 14,000 characters, going back to a Wowhead page in
   between. Many page loads in a row get a 403 for a while.
 
+## Moving up with your level
+
+- With Move up ticked, the version for your level is the only one bought.
+  Until 0.7.1 a merchant without it sold you the next best; a player at 45
+  got Moonberry Juice on top of their Morning Glory Dew and said it
+  shouldn't have bought anything (Forever, 13 Dec 2026). Don't bring the
+  next best back without asking.
+
 ## The notice in town
 
 - "In town" is `IsResting()`: a whole city, and only the inside of an inn.

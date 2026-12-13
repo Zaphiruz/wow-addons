@@ -1,5 +1,10 @@
 # Pantry changelog
 
+## 0.7.1 (2026-12-13)
+
+- A merchant who doesn't sell the version for your level no longer sells you an older one in its place. With 30 of 40 Morning Glory Dew in your bags, a merchant whose water stopped at Moonberry Juice sold you 10 of that; now Pantry buys nothing there and fills up where the right one is sold.
+- This goes for all water, food, arrows and bullets with "Move up" ticked, even when you have none left. To buy an older version anyway, untick "Move up" on its row.
+
 ## 0.7.0 (2026-12-12)
 
 - The "Running low" notice says how many of an item are in your bank: "Sacred Candle 3 of 20  40 in bank". The line in chat says it too. An item with none in the bank reads as before.

@@ -151,40 +151,19 @@ for _, line in ipairs(LINES) do
   for i, id in ipairs(line) do lineOf[id] = { line = line, index = i } end
 end
 
--- The part of its line a thing on the list stands for: from the version
--- you listed up to the best one your level allows. Returns the line, the
--- place of the listed version and the place of the best. Nothing for a
--- thing with no line, or with its Move up box unticked.
-local function span(it)
-  local at = it.up and lineOf[it.id]
-  if not at then return nil end
-  local line, top = at.line, at.index
-  for j = #line, at.index + 1, -1 do
-    if needLevel(line[j], line.levels[j]) <= level then
-      top = j
-      break
-    end
-  end
-  return line, at.index, top
-end
-
--- The version of a thing on the list that Pantry keeps you in now.
+-- The version of a thing on the list that Pantry keeps you in now: the best
+-- one your level allows, and never one below the one you listed. It is the
+-- listed one itself for a thing with no line, or with its Move up box
+-- unticked. This is the only version that is bought: a merchant without it
+-- sells you nothing in its place.
 local function current(it)
-  local line, _, top = span(it)
-  return line and line[top] or it.id
-end
-
--- At a merchant (sells: item number -> place on their list): the best
--- version they sell, and how many you have of it or of a better one.
-local function atMerchant(it, sells)
-  local line, from, top = span(it)
-  if not line then return sells[it.id] and it.id, itemCount(it.id) end
-  local have = 0
-  for j = top, from, -1 do
-    have = have + itemCount(line[j])
-    if sells[line[j]] then return line[j], have end
+  local at = it.up and lineOf[it.id]
+  if not at then return it.id end
+  local line = at.line
+  for j = #line, at.index + 1, -1 do
+    if needLevel(line[j], line.levels[j]) <= level then return line[j] end
   end
-  return nil, have
+  return it.id
 end
 
 ---------------------------------------------------------------------------
@@ -370,14 +349,11 @@ local function shop()
   local spent = 0
   local got, left, reasons, done = {}, {}, {}, {}
   for _, it in ipairs(cdb.items) do
-    local best = current(it)
-    local id, have = atMerchant(it, sells)
-    local i = id and sells[id]
-    local name = nameOf(id or best)
+    local id = current(it)
+    local i, have = sells[id], itemCount(id)
+    local name = nameOf(id)
     local short = it.keep - have
-    if id and best ~= it.id then
-      dbg("%s: at level %d the best is %s; the best sold here is %s", nameOf(it.id), level, nameOf(best), name)
-    end
+    if id ~= it.id then dbg("%s: at level %d it is %s", nameOf(it.id), level, name) end
     if not i then
       dbg("%s: not sold here", name)
     elseif done[id] then

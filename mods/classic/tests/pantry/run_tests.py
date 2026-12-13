@@ -1755,18 +1755,26 @@ SCENARIOS = {
   visit(wares({ id = 159, price = 5 }, { id = 1179, price = 25 }))
   ok(bought() == "20 Ice Cold Milk", "never one below the one you listed: " .. bought())
 ''',
-"a merchant without the best one sells the best they have": r'''
-  level = 35
-  keeping(1179, 20)
-  have(1645, 5); have(1179, 9)
-  visit(wares({ id = 1179, price = 25 }, { id = 1205, price = 100 }))
-  ok(bought() == "15 Melon Juice", "Moonberry Juice counts, Ice Cold Milk doesn't: " .. bought())
+"a merchant without the one for your level sells you nothing in its place": r'''
+  -- A player at 45 carried 30 of 40 Morning Glory Dew, and a merchant whose
+  -- water stopped at Moonberry Juice sold them 10 of that (0.7.0, on Forever).
+  forever()
+  level = 45
+  keeping(1645, 40)
+  have(8766, 30)
+  visit(wares({ id = 1179, price = 25, bundle = 5 }, { id = 1205, price = 450, bundle = 5 }, { id = 1645, price = 1800, bundle = 5 }))
+  ok(bought() == "" and printed() == "", "the older water isn't what you are short of: " .. bought())
+  leave()
+  visit(wares({ id = 1645, price = 1800, bundle = 5 }, { id = 8766, price = 3600, bundle = 5 }))
+  ok(bought() == "5 Morning Glory Dew | 5 Morning Glory Dew", "where it is sold you get the rest of it: " .. bought())
   leave(); printed()
-  visit(wares({ id = 1205, price = 100 }, { id = 1645, price = 500 }))
-  ok(bought() == "15 Moonberry Juice", "and where the best is sold, only it counts: " .. bought())
-  leave(); printed()
-  visit(wares({ id = 1179, price = 25 }))
-  ok(bought() == "" and printed() == "", "with enough of a better one nothing weaker is bought: " .. bought())
+  have(8766, 0)
+  visit(wares({ id = 1645, price = 1800, bundle = 5 }))
+  ok(bought() == "" and printed() == "", "not with none left either: " .. bought())
+  -- Arrows go the same way.
+  login(nil, { items = { { id = 2512, keep = 400 } } })
+  visit(wares({ id = 2512, price = 10, bundle = 200 }, { id = 3030, price = 300, bundle = 200 }))
+  ok(bought() == "", bought())
 ''',
 "nothing below the one you listed, and nothing above your level": r'''
   level = 20
@@ -1919,7 +1927,8 @@ SCENARIOS = {
   printed()
   visit(wares({ id = 1179, price = 25 }, { id = 1205, price = 100 }))
   local said = printed()
-  ok(said:find("Ice Cold Milk: at level 35 the best is Moonberry Juice; the best sold here is Melon Juice", 1, true), said)
+  ok(said:find("Ice Cold Milk: at level 35 it is Moonberry Juice", 1, true), said)
+  ok(said:find("Moonberry Juice: not sold here", 1, true), said)
 ''',
 
 # ---- macros ------------------------------------------------------------------------------
