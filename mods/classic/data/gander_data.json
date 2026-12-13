@@ -1664,7 +1664,7 @@
     "10719": {
      "levels": {
       "50": {
-       "at": 1795719435,
+       "at": 1797126284,
        "v": {
         "class": "WARRIOR",
         "n": "Herald of Thrall",
@@ -2235,7 +2235,7 @@
     "10880": {
      "levels": {
       "3": {
-       "at": 1796180200,
+       "at": 1797125415,
        "v": {
         "armor": 46,
         "class": "WARRIOR",
@@ -5821,7 +5821,7 @@
     "12043": {
      "levels": {
       "32": {
-       "at": 1795756417,
+       "at": 1797119431,
        "v": {
         "class": "WARRIOR",
         "n": "Kulwia",
@@ -8128,7 +8128,7 @@
     "14720": {
      "levels": {
       "62": {
-       "at": 1796487880,
+       "at": 1797114282,
        "v": {
         "armor": 3677,
         "class": "WARRIOR",
@@ -11397,7 +11397,7 @@
        }
       },
       "11": {
-       "at": 1795820094,
+       "at": 1797111937,
        "v": {
         "ap": 33,
         "armor": 819,
@@ -14789,13 +14789,18 @@
     "230317": {
      "levels": {
       "60": {
-       "at": 1796333897,
+       "at": 1797125366,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
         "dmax": 198.5,
         "dmin": 149.71,
         "n": "Mokvar",
+        "r2": 27,
+        "r3": 27,
+        "r4": 27,
+        "r5": 27,
+        "r6": 27,
         "run": 8,
         "spd": 2,
         "ty": "Humanoid",
@@ -16692,6 +16697,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Orgrimmar"
+       }
+      },
+      "16": {
+       "at": 1797125690,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Frosty Lashling",
+        "run": 6,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Durotar"
        }
       },
       "60": {
@@ -30141,7 +30157,7 @@
     "2673": {
      "levels": {
       "17": {
-       "at": 1797098886,
+       "at": 1797112845,
        "v": {
         "class": "WARRIOR",
         "n": "Target Dummy",
@@ -30489,7 +30505,7 @@
     "268048": {
      "levels": {
       "30": {
-       "at": 1796996136,
+       "at": 1797113358,
        "v": {
         "armor": 981,
         "class": "PALADIN",
@@ -31325,7 +31341,7 @@
     "269138": {
      "levels": {
       "1": {
-       "at": 1795754645,
+       "at": 1797118238,
        "v": {
         "armor": 20,
         "class": "WARRIOR",
@@ -31399,7 +31415,7 @@
     "269152": {
      "levels": {
       "30": {
-       "at": 1795754645,
+       "at": 1797119420,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -33666,7 +33682,7 @@
        }
       },
       "24": {
-       "at": 1795649837,
+       "at": 1797125690,
        "v": {
         "class": "WARRIOR",
         "n": "Panda Cub",
@@ -33773,6 +33789,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Arathi Highlands"
+       }
+      },
+      "4": {
+       "at": 1797112895,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Panda Cub",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "40": {
@@ -41188,7 +41215,7 @@
     "3144": {
      "levels": {
       "20": {
-       "at": 1795719446,
+       "at": 1797125302,
        "v": {
         "armor": 861,
         "class": "WARRIOR",
@@ -41265,7 +41292,7 @@
     "3150": {
      "levels": {
       "45": {
-       "at": 1795807543,
+       "at": 1797126474,
        "v": {
         "class": "WARRIOR",
         "n": "Hin Denburg",
@@ -43226,7 +43253,7 @@
        }
       },
       "14": {
-       "at": 1795754393,
+       "at": 1797115718,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -43395,7 +43422,7 @@
     "3261": {
      "levels": {
       "18": {
-       "at": 1796591845,
+       "at": 1797119517,
        "v": {
         "class": "PALADIN",
         "n": "Bristleback Thornweaver",
@@ -44204,7 +44231,7 @@
     "3313": {
      "levels": {
       "30": {
-       "at": 1795583544,
+       "at": 1797115173,
        "v": {
         "class": "WARRIOR",
         "n": "Trak'gen",
@@ -44238,7 +44265,7 @@
     "3317": {
      "levels": {
       "30": {
-       "at": 1795927864,
+       "at": 1797112198,
        "v": {
         "class": "WARRIOR",
         "n": "Ollanus",
@@ -44275,7 +44302,7 @@
     "3319": {
      "levels": {
       "30": {
-       "at": 1795877798,
+       "at": 1797114293,
        "v": {
         "class": "WARRIOR",
         "n": "Sana",
@@ -44292,7 +44319,7 @@
     "3320": {
      "levels": {
       "45": {
-       "at": 1796591502,
+       "at": 1797115452,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -44317,7 +44344,7 @@
     "3321": {
      "levels": {
       "30": {
-       "at": 1795877799,
+       "at": 1797113957,
        "v": {
         "class": "WARRIOR",
         "n": "Morgum",
@@ -44661,7 +44688,7 @@
     "3342": {
      "levels": {
       "35": {
-       "at": 1795825660,
+       "at": 1797125399,
        "v": {
         "class": "WARRIOR",
         "n": "Shan'ti",
@@ -44678,7 +44705,7 @@
     "3344": {
      "levels": {
       "60": {
-       "at": 1796699924,
+       "at": 1797111978,
        "v": {
         "armor": 3566,
         "class": "WARRIOR",
@@ -52550,9 +52577,12 @@
     "4198": {
      "levels": {
       "30": {
-       "at": 1796524449,
+       "at": 1797118176,
        "v": {
+        "armor": 618,
         "class": "MAGE",
+        "dmax": 37.01,
+        "dmin": 27.89,
         "n": "Braelyn Firehand",
         "run": 8,
         "spd": 1.5,
@@ -53611,7 +53641,7 @@
     "4312": {
      "levels": {
       "55": {
-       "at": 1796014821,
+       "at": 1797119429,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
@@ -54188,6 +54218,18 @@
     },
     "4374": {
      "levels": {
+      "47": {
+       "at": 1797125011,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Strashaz Hydra",
+        "rk": "ELITE",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
       "48": {
        "at": 1796589797,
        "v": {
@@ -54202,6 +54244,18 @@
       },
       "49": {
        "at": 1796589807,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Strashaz Hydra",
+        "rk": "ELITE",
+        "run": 6,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "50": {
+       "at": 1797120144,
        "v": {
         "class": "WARRIOR",
         "n": "Strashaz Hydra",
@@ -54353,8 +54407,30 @@
     },
     "4390": {
      "levels": {
+      "43": {
+       "at": 1797119856,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Elder Murk Thresher",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
       "44": {
        "at": 1796589790,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Elder Murk Thresher",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      },
+      "45": {
+       "at": 1797120241,
        "v": {
         "class": "WARRIOR",
         "n": "Elder Murk Thresher",
@@ -58872,7 +58948,7 @@
     "4791": {
      "levels": {
       "48": {
-       "at": 1796431843,
+       "at": 1797119628,
        "v": {
         "armor": 2907,
         "class": "WARRIOR",
@@ -60040,7 +60116,7 @@
     "4949": {
      "levels": {
       "-1": {
-       "at": 1796334656,
+       "at": 1797125363,
        "v": {
         "armor": 3022,
         "class": "PALADIN",
@@ -60292,7 +60368,7 @@
     "5184": {
      "levels": {
       "35": {
-       "at": 1795664540,
+       "at": 1797119703,
        "v": {
         "class": "WARRIOR",
         "n": "Theramore Sentry",
@@ -61601,7 +61677,7 @@
     "5614": {
      "levels": {
       "25": {
-       "at": 1795802857,
+       "at": 1797114523,
        "v": {
         "class": "WARRIOR",
         "n": "Sarok",
@@ -62896,7 +62972,7 @@
     "5817": {
      "levels": {
       "30": {
-       "at": 1795583550,
+       "at": 1797115163,
        "v": {
         "class": "WARRIOR",
         "n": "Shimra",
@@ -70584,6 +70660,17 @@
         "z": "Mulgore"
        }
       },
+      "25": {
+       "at": 1797112884,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Siamese",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "37": {
        "at": 1796390876,
        "v": {
@@ -71207,6 +71294,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Stranglethorn Vale"
+       }
+      },
+      "42": {
+       "at": 1797126273,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Cockatiel",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Undercity"
        }
       },
       "60": {
@@ -74732,7 +74830,7 @@
     "8673": {
      "levels": {
       "50": {
-       "at": 1795819318,
+       "at": 1797113905,
        "v": {
         "class": "WARRIOR",
         "n": "Auctioneer Thathung",
@@ -76491,7 +76589,7 @@
     "9549": {
      "levels": {
       "30": {
-       "at": 1795756421,
+       "at": 1797119436,
        "v": {
         "class": "WARRIOR",
         "n": "Borand",
