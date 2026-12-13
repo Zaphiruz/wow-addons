@@ -1207,6 +1207,167 @@
     "8997": "Shoot",
     "930": "Chain Lightning"
    }
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "1860": {
+     "levels": {
+      "11": {
+       "at": 1797111937,
+       "v": {
+        "spd": 1.74
+       }
+      }
+     },
+     "name": "Tanggarth",
+     "spells": {}
+    },
+    "260383": {
+     "levels": {
+      "55": {
+       "at": 1797124983,
+       "v": {
+        "armor": 3292,
+        "class": "WARRIOR",
+        "dmax": 149.63,
+        "dmin": 112.85,
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Sergeant Ulka",
+     "spells": {}
+    },
+    "264663": {
+     "levels": {
+      "55": {
+       "at": 1797124981,
+       "v": {
+        "armor": 3292,
+        "class": "WARRIOR",
+        "dmax": 149.63,
+        "dmin": 112.85,
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Dead Orc",
+     "spells": {}
+    },
+    "269138": {
+     "levels": {
+      "1": {
+       "at": 1797118238,
+       "v": {
+        "dmax": 2.13,
+        "dmin": 1.56
+       }
+      }
+     },
+     "name": "White Riding Kodo",
+     "spells": {}
+    },
+    "269152": {
+     "levels": {
+      "30": {
+       "at": 1797119420,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Tylana Clawhoof",
+     "spells": {}
+    },
+    "3144": {
+     "levels": {
+      "20": {
+       "at": 1797125302,
+       "v": {
+        "dmax": 46.8,
+        "dmin": 35.29
+       }
+      }
+     },
+     "name": "Eitrigg",
+     "spells": {}
+    },
+    "3968": {
+     "levels": {
+      "51": {
+       "at": 1797114579,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Sentry Totem",
+     "spells": {}
+    },
+    "4082": {
+     "levels": {
+      "32": {
+       "at": 1797119416,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Stonetalon Mountains"
+       }
+      }
+     },
+     "name": "Grawnal",
+     "spells": {}
+    },
+    "4312": {
+     "levels": {
+      "55": {
+       "at": 1797119429,
+       "v": {
+        "dmax": 523.7,
+        "dmin": 394.97
+       }
+      }
+     },
+     "name": "Tharm",
+     "spells": {}
+    },
+    "4792": {
+     "levels": {
+      "42": {
+       "at": 1797119765,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "\"Swamp Eye\" Jarl",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-13",
+   "sender": "9a52b823f7c5",
+   "spells": {}
   }
  ],
  "seen": [
@@ -1305,7 +1466,8 @@
   "cc3659bc6cfe61b3",
   "62233c7be6cb36a0",
   "dc182ee975c70341",
-  "5230ed9d2e9d454e"
+  "5230ed9d2e9d454e",
+  "b61c9f712b116183"
  ],
  "version": 1
 }
