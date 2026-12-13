@@ -1,5 +1,12 @@
 # Tuppence changelog
 
+## 0.10.0 (2026-12-13)
+
+- Addons that only know Auctionator's prices, such as Mastercraft, can use Tuppence's. Tick "Answer for Auctionator" on Tuppence's page in Options > AddOns, then `/reload`. It is off until you tick it, and it does nothing while Auctionator itself is installed.
+- Those addons will still call the prices Auctionator's. They get your own side's auction house, not the goblin one, and only the lowest price, not how many are on sale.
+- With that on, Mastercraft's "Fill an Auctionator shopping list" button makes a recipe list on Tuppence's Shopping tab, with the amounts you still need.
+- For addon authors: `TuppenceAPI.GetPrice(item, house)` gives a price and when it was read, and `TuppenceAPI.OnScan(function)` tells you when a scan is done.
+
 ## 0.9.0 (2026-12-12)
 
 - Recipe lists. Pick a recipe in your profession window, press Add to Tuppence above it, and choose a list. Enchanting works too.

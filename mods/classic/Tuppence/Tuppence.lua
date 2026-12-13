@@ -13,7 +13,7 @@ local scanButton, quickButton  -- our buttons on the game's auction window
 local refreshWindow, updateButton, onItemInfo, showMinimap, buildMinimap, quickMenu
 -- Filled in further down: the player's lists, the window's filters, and
 -- every priced item as the window lists it.
-local Lists, Filters, Data, Ledger, Shop = {}, {}, {}, {}, {}
+local Lists, Filters, Data, Ledger, Shop, Share = {}, {}, {}, {}, {}, {}
 
 local MARKETS = { "H", "A", "S" }
 local LABEL = { H = "Horde", A = "Alliance", S = "Shared" }
@@ -187,6 +187,7 @@ local function tidy()
   end
   db.debug = db.debug == true
   if db.tip ~= false then db.tip = true end
+  db.standIn = db.standIn == true
   if type(db.minimap) ~= "table" then db.minimap = {} end
   if type(db.minimap.hide) ~= "boolean" then db.minimap.hide = false end
   -- Upper left: the other addons' buttons start lower down that side.
@@ -661,6 +662,7 @@ do
       Data.changed()
       Data.cats()       -- asks the game for the category of what was priced, which saves it
       if refreshWindow then refreshWindow() end
+      Share.scanned(s.market, not s.quick)
     end
     if s.opts.done then s.opts.done(s) end
   end
@@ -1306,7 +1308,10 @@ do
     return nameOf(class, sub) or ("Kind " .. class .. "." .. sub)
   end
 
-  function Data.changed() base, total, unnamed, cats, byKey, light = nil, nil, nil, nil, nil, nil end
+  function Data.changed()
+    base, total, unnamed, cats, byKey, light = nil, nil, nil, nil, nil, nil
+    Share.changed()
+  end
 
   -- An item's category and sub-category by its key, or nil.
   function Data.kind(key) return kindOf((splitKey(key))) end
@@ -3109,6 +3114,7 @@ do
   local WHEEL_STEP = 3              -- rows per notch of the mouse wheel
   local MOST_LINES, WORDS_MAX = 60, 63
   local MOST_RECIPES, MOST_TIMES = 40, 999
+  local RECEIVED = "Missing materials"    -- the entry that holds what another addon sent
   local QUIET, WAIT, TICK = 30, 10, 0.1   -- seconds: a silent search, a silent purchase, between looks
   local HIGHLIGHT = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
   local WHITE, DIM = { 1, 1, 1 }, { 0.5, 0.5, 0.5 }
@@ -3304,6 +3310,63 @@ do
 
   -- A mailbox is open: what was bought goes from there into the bags.
   function Shop.collected() mailed = {} end
+
+  -- The items some names belong to: what was scanned under a name, when
+  -- that is one item, else what the game itself knows by it.
+  local function itemsNamed(wanted)
+    local found = {}
+    for key, saved in pairs(here.names) do
+      local name = type(saved) == "string" and saved:sub(2)
+      if name and wanted[name] then found[name] = found[name] == nil and key or false end
+    end
+    local instant = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    for name in pairs(wanted) do
+      if not found[name] and type(instant) == "function" then
+        local worked, id = pcall(instant, name)
+        found[name] = worked and num(id) or nil
+      end
+    end
+    return found
+  end
+
+  -- What another addon says is still missing, as a recipe list: wants is
+  -- { { name =, n = } }. Its amounts are what to buy, so what the player
+  -- has now is put on top, for leftToBuy to take off again. Sent a second
+  -- time, the new amounts take the old ones' place. Gives the list, how
+  -- many materials are on it and the names nothing is known by, or nil and
+  -- why not.
+  function Shop.receive(name, wants)
+    name = strtrim(str(name) or "")
+    local wanted, names = {}, {}
+    for _, want in ipairs(wants) do
+      if not wanted[want.name] then wanted[want.name], names[#names + 1] = 0, want.name end
+      wanted[want.name] = wanted[want.name] + want.n
+    end
+    local ids, mats, unknown = itemsNamed(wanted), {}, {}
+    for _, itemName in ipairs(names) do
+      local id = ids[itemName]
+      if id then
+        mats[#mats + 1] = { i = id, n = wanted[itemName] + owned(id) + (mailed[id] or 0) }
+      else
+        unknown[#unknown + 1] = itemName
+      end
+    end
+    if #mats == 0 then return nil, "there is no material on that list Tuppence knows." end
+    local list, why = Shop.list(name), nil
+    if list and not list.recipes then
+      name = name:sub(1, 20) .. " materials"      -- the player's own list keeps its name
+      list = Shop.list(name)
+    end
+    if not list then list, why = Shop.newList(name, true) end
+    if not list then return nil, why end
+    if not list.recipes then return nil, format("%s is a shopping list of your own.", list.name) end
+    for i, r in ipairs(list.recipes) do
+      if r.name == RECEIVED then tremove(list.recipes, i) break end
+    end
+    local added, full = Shop.addRecipe(list, { name = RECEIVED, mats = mats })
+    if not added then return nil, full end
+    return list, #mats, unknown
+  end
 
   -- The lists changed: here, or somewhere else (a command, the price
   -- window's menu, a profession window).
@@ -4885,6 +4948,189 @@ do
 end
 
 ---------------------------------------------------------------------------
+-- Prices for other addons
+--
+-- TuppenceAPI is for any addon to use. What it has stays as it is: other
+-- people's code rests on it.
+--   TuppenceAPI.VERSION                  1
+--   TuppenceAPI.GetPrice(item [, house])
+--     item: an item's number (the cheapest of its random suffixes, if it
+--           has any), or an item link (that very suffix).
+--     house: "horde", "alliance" or "shared" (the goblin houses). Left out,
+--           it is the house of the player's own side.
+--     Gives the lowest buyout for one in copper, when that was read (as
+--     time() gives it) and the house, or nil when there is no price.
+--   TuppenceAPI.OnScan(fn)
+--     fn(house, whole) is called after each scan, with the new prices in
+--     place. whole is false when only some items were read.
+--
+-- The stand-in is a setting, off until the player ticks it: some addons know
+-- no price source but Auctionator, so Tuppence answers the calls they make
+-- to it. Only their names are Auctionator's; nothing else here is. It is the
+-- one global that isn't named after Tuppence, and it is never made while
+-- Auctionator itself is there.
+---------------------------------------------------------------------------
+do
+  local WORD = { H = "horde", A = "alliance", S = "shared" }
+  local INSTALLED = "Auctionator is installed, so addons ask it and not Tuppence."
+  local listeners = {}      -- what OnScan was given
+  local waiting = {}        -- and what the stand-in was
+  local lows = {}           -- market -> { [item number] = its cheapest suffix's key }, made when asked for
+  local askers = {}         -- who has asked the stand-in: debug names each once
+
+  function Share.changed() lows = {} end
+
+  local function ownHouse()
+    local side = str(UnitFactionGroup("player"))
+    return side == "Horde" and "H" or side == "Alliance" and "A" or nil
+  end
+
+  local function cheapestSuffix(m, id)
+    if not lows[m] then
+      local low, p = {}, here[m].p
+      for key, price in pairs(p) do
+        if type(key) == "string" then
+          local of = splitKey(key)
+          if not low[of] or price < p[low[of]] then low[of] = key end
+        end
+      end
+      lows[m] = low
+    end
+    return lows[m][id]
+  end
+
+  local function getPrice(item, house)
+    if not (db and here) or isSecret(item) or isSecret(house) then return end
+    local m
+    if house == nil then m = ownHouse() elseif type(house) == "string" then m = WORDS[house:lower()] end
+    local s = m and here[m]
+    if not s then return end
+    local id, suffix = num(item), 0
+    if not id then id, suffix = itemOf(item) end
+    if not id then return end
+    local key = keyOf(id, suffix)
+    if suffix == 0 then
+      local other = cheapestSuffix(m, id)
+      if other and (not s.p[key] or s.p[other] < s.p[key]) then key = other end
+    end
+    local price = s.p[key]
+    if not price then return end
+    return price, (s.t and num(s.t[key])) or s.at, WORD[m]
+  end
+
+  -- Another addon's function: its error is reported as its own, and stops
+  -- neither the scan nor the next one.
+  local function call(fn, ...)
+    local worked, err = pcall(fn, ...)
+    if not worked and type(geterrorhandler) == "function" then pcall(geterrorhandler(), err) end
+  end
+
+  function Share.scanned(m, whole)
+    for _, fn in ipairs(listeners) do call(fn, WORD[m], whole) end
+    -- To these it means "the whole house was read just now".
+    if db.standIn and whole and m == ownHouse() then
+      for _, fn in ipairs(waiting) do call(fn) end
+    end
+  end
+
+  TuppenceAPI = {
+    VERSION = 1,
+    GetPrice = getPrice,
+    OnScan = function(fn)
+      if type(fn) ~= "function" then error("TuppenceAPI.OnScan takes a function", 2) end
+      listeners[#listeners + 1] = fn
+    end,
+  }
+
+  local function priceFor(caller, item)
+    if debugging then
+      local who = str(caller) or "an addon with no name"
+      if not askers[who] then
+        askers[who] = true
+        dbg("%s asked Auctionator for a price, and Tuppence answers.", who)
+      end
+    end
+    return (getPrice(item))
+  end
+
+  local function daysOld(_, item)
+    local price, at = getPrice(item)
+    if price then return math.floor(math.max(0, time() - at) / 86400) end
+  end
+
+  -- One line of a shopping list, as the next function writes it or as a name
+  -- alone, in quotes or not.
+  local function wanted(line)
+    line = str(line)
+    if not line then return end
+    local name, n = line:match('^"([^"]+)" x(%d+)$')
+    if not name then name = strtrim((line:match("^[^;]*"):gsub('"', ""))) end
+    if name ~= "" then return { name = name, n = math.max(1, tonumber(n) or 1) } end
+  end
+
+  local function searchString(_, term)
+    return format('"%s" x%d', term.searchString, num(term.quantity) or 1)
+  end
+
+  -- An error here tells the addon that asked that there is no list.
+  local function shoppingList(caller, name, lines)
+    local wants = {}
+    for _, line in ipairs(type(lines) == "table" and lines or {}) do wants[#wants + 1] = wanted(line) end
+    local list, n, unknown = Shop.receive(name, wants)
+    if not list then error("Tuppence made no list: " .. n, 0) end
+    say("%s filled the recipe list %s with %s. It is on the Shopping tab at the auction house.",
+        str(caller) or "another addon", list.name, plural(n, "material", "materials"))
+    if #unknown > 0 then
+      say("%d more %s a name Tuppence doesn't know yet: %s%s.", #unknown, #unknown == 1 and "has" or "have",
+          table.concat(unknown, ", ", 1, math.min(3, #unknown)), #unknown > 3 and " and others" or "")
+    end
+  end
+
+  local standIn = {
+    isTuppence = true,      -- for whoever wants to know who answers
+    API = { v1 = {
+      GetAuctionPriceByItemID = priceFor,
+      GetAuctionPriceByItemLink = priceFor,
+      GetAuctionAgeByItemID = daysOld,
+      GetAuctionAgeByItemLink = daysOld,
+      RegisterForDBUpdate = function(_, fn)
+        if type(fn) == "function" then waiting[#waiting + 1] = fn end
+      end,
+      ConvertToSearchString = searchString,
+      CreateShoppingList = shoppingList,
+    } },
+  }
+
+  -- Puts the stand-in up or takes it down, as the setting says. Other addons
+  -- look for it at PLAYER_LOGIN, so this is done as our saved data loads.
+  function Share.put()
+    if db.standIn then
+      if Auctionator == nil then Auctionator = standIn end
+    elseif Auctionator == standIn then
+      Auctionator = nil
+    end
+  end
+
+  function Share.answerForAuctionator(on)
+    db.standIn = on
+    Share.put()
+    if Auctionator == standIn then
+      say("addons that ask Auctionator for prices now get Tuppence's. Type /reload so they all notice.")
+    elseif on then
+      say(INSTALLED)
+    else
+      say("no longer answering for Auctionator. Type /reload so other addons notice.")
+    end
+  end
+
+  -- For /tuppence status: nothing while the setting is off.
+  function Share.status()
+    if not db.standIn then return end
+    say(Auctionator == standIn and "answering for Auctionator: addons that ask it for prices get these." or INSTALLED)
+  end
+end
+
+---------------------------------------------------------------------------
 -- Settings page (Options > AddOns > Tuppence)
 ---------------------------------------------------------------------------
 -- The website that keeps the prices of every scan sent to it. It takes the
@@ -4939,13 +5185,13 @@ local function buildPanel()
     return b
   end
 
-  page.tip = box(-70, "Prices on item tooltips",
+  page.tip = box(-64, "Prices on item tooltips",
                  "A line for each auction house that has a price for the item, with how long ago it was scanned.",
                  function(on) db.tip = on end)
 
   page.days = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
   page.days:SetSize(34, 20)
-  page.days:SetPoint("TOPLEFT", 24, -128)
+  page.days:SetPoint("TOPLEFT", 24, -110)
   page.days:SetAutoFocus(false)
   page.days:SetMaxLetters(2)
   local function takeDays(self)
@@ -4962,12 +5208,17 @@ local function buildPanel()
   daysLabel:SetPoint("LEFT", page.days, "RIGHT", 8, 0)
   daysLabel:SetText("days before a price turns grey (1 to 60)")
 
-  page.minimap = box(-170, "Show the minimap button",
+  page.minimap = box(-140, "Show the minimap button",
                      "Left-click it for the price window, right-click it for this page, drag it round the minimap. "
                      .. "Same as /tuppence minimap.",
                      function(on) showMinimap(on) end)
 
-  page.debug = box(-226, "Debug messages",
+  page.standIn = box(-186, "Answer for Auctionator",
+                     "Addons that only know Auctionator's prices, such as Mastercraft, get Tuppence's. They will still "
+                     .. "say Auctionator. Needs a /reload.",
+                     function(on) Share.answerForAuctionator(on) end)
+
+  page.debug = box(-232, "Debug messages",
                    "Print what Tuppence sees at an auction house, in grey, in your chat window. Same as "
                    .. "/tuppence debug. Stays on until you switch it off.",
                    function(on) switchDebug(on) end)
@@ -5028,6 +5279,7 @@ local function buildPanel()
     page.tip:SetChecked(db.tip)
     page.days:SetText(tostring(db.oldDays))
     page.minimap:SetChecked(not db.minimap.hide)
+    page.standIn:SetChecked(db.standIn)
     page.debug:SetChecked(debugging)
   end)
 
@@ -5167,7 +5419,8 @@ local HELP = {
   "/tuppence export  -  how to send your prices to the website, where every scan is kept",
   "/tuppence settings  -  open the settings page",
   "/tuppence debug  -  print what Tuppence sees at an auction house",
-  "Options > AddOns > Tuppence has the tooltip switch, the days, the minimap button and the debug switch.",
+  "Options > AddOns > Tuppence has the tooltip switch, the days, the minimap button, the debug switch, and a box that "
+    .. "lets addons that only know Auctionator, such as Mastercraft, use these prices",
 }
 
 local HELP_FILTERS = {
@@ -5482,6 +5735,7 @@ local function status()
   if Ledger.count() > 0 then
     say("%s of your own sales and purchases noted from the mail.", commas(Ledger.count()))
   end
+  Share.status()
 end
 
 local function setMarket(word)
@@ -5627,6 +5881,7 @@ events:SetScript("OnEvent", function(self, event, arg1, arg2)
     end
     tidy()
     debugging = db.debug
+    Share.put()
   elseif not db then
     return
   elseif event == "PLAYER_LOGIN" then

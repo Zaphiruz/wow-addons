@@ -5628,6 +5628,286 @@ SCENARIOS = {
   local o = addRecipe("Linen Bag", "Add to B")
   ok(o == "Tuppence: a recipe list holds 40 recipes at most." and #shop[2].recipes == 40, o)
 """,
+"other addons can ask for a price": r"""
+  local saved = seed({ H = { ago = 7200, [2589] = 25, [14047] = 400, ["14170:845"] = 900, ["14170:589"] = 700 },
+                       A = { ago = 3600, [2589] = 30 }, S = { [2589] = 90, [2320] = 5 } })
+  ITEMS[14170] = ITEMS[14170] or ITEMS[2589]
+  login(saved)
+  ok(TuppenceAPI.VERSION == 1, "it says which version it is")
+  local p, at, house = TuppenceAPI.GetPrice(2589)
+  ok(p == 25 and at == time() - 7200 and house == "horde", "the player's own side: " .. tostring(p))
+  p, at, house = TuppenceAPI.GetPrice(2589, "Alliance")
+  ok(p == 30 and at == time() - 3600 and house == "alliance", "a house by name")
+  ok(TuppenceAPI.GetPrice(2320) == nil, "the goblin houses' price isn't given as your side's")
+  p, at, house = TuppenceAPI.GetPrice(2320, "shared")
+  ok(p == 5 and house == "shared", "only when asked for")
+  ok(TuppenceAPI.GetPrice(link(2589)) == 25 and TuppenceAPI.GetPrice("item:2589") == 25, "by link")
+  ok(TuppenceAPI.GetPrice("item:14170::::::845") == 900, "a link with a suffix is that one")
+  ok(TuppenceAPI.GetPrice("item:14170::::::7") == nil, "and no other")
+  ok(TuppenceAPI.GetPrice(14170) == 700, "a number is the cheapest of them")
+  realm().H.p[14170] = 650
+  ok(TuppenceAPI.GetPrice(14170) == 650, "with the plain one among them")
+  player.faction = "Alliance"
+  ok(TuppenceAPI.GetPrice(2589) == 30, "an Alliance player gets theirs")
+  player.faction = "Neutral"
+  ok(TuppenceAPI.GetPrice(2589) == nil, "no side, no house")
+  player.faction = "Horde"
+  for _, bad in ipairs({ "x", "", {}, true, 0, -1, 999999 }) do ok(TuppenceAPI.GetPrice(bad) == nil, "nonsense gives nothing") end
+  ok(TuppenceAPI.GetPrice() == nil and TuppenceAPI.GetPrice(2589, "moon") == nil and TuppenceAPI.GetPrice(2589, 7) == nil, "nor does a house there isn't")
+""",
+"a price a quick scan read has its own time": r"""
+  local saved = seed({ H = { ago = 90000, [2589] = 25, [14047] = 400 } })
+  saved.realms["era|Whitemane"].H.t = { [2589] = time() - 60 }
+  login(saved)
+  local _, at = TuppenceAPI.GetPrice(2589)
+  ok(at == time() - 60, "the quick scan's")
+  _, at = TuppenceAPI.GetPrice(14047)
+  ok(at == time() - 90000, "the whole scan's")
+""",
+"asking for a price before the saved prices are there gives nothing": r"""
+  assert(loadstring(ADDON_SRC, "Tuppence.lua"))("Tuppence")
+  ok(TuppenceAPI.GetPrice(2589) == nil, "no error either")
+""",
+"asking for a price with a secret value gives nothing on Forever": r"""
+  forever()
+  login(seed({ H = { [2589] = 25 } }, "forever|"))
+  ok(TuppenceAPI.GetPrice(2589) == 25 and TuppenceAPI.GetPrice(SECRET) == nil and TuppenceAPI.GetPrice(2589, SECRET) == nil, "hidden")
+""",
+"the cheapest suffix follows a scan and a forgotten house": r"""
+  login(seed({ H = { ["2589:845"] = 900 } }))
+  ok(TuppenceAPI.GetPrice(2589) == 900, "as saved")
+  openAH("org", { lot(2589, 1, 500, 845), lot(2589, 1, 300, 589) })
+  scan()
+  ok(TuppenceAPI.GetPrice(2589) == 300, tostring(TuppenceAPI.GetPrice(2589)))
+  cmd("forget horde")
+  ok(TuppenceAPI.GetPrice(2589) == nil, "gone")
+""",
+"other addons hear when a scan is done": r"""
+  login(nil)
+  local heard, errors = {}, {}
+  geterrorhandler = function() return function(e) errors[#errors + 1] = e end end
+  TuppenceAPI.OnScan(function() error("theirs") end)
+  TuppenceAPI.OnScan(function(house, whole) heard[#heard + 1] = house .. " " .. tostring(whole) .. " " .. tostring(TuppenceAPI.GetPrice(2589)) end)
+  ok(not pcall(TuppenceAPI.OnScan, "x"), "only a function will do")
+  openAH("org", { lot(2589, 20, 500) })
+  cmd("scan")
+  ok(#heard == 0, "not before it is done")
+  advance(30)
+  ok(heard[1] == "horde true 25", tostring(heard[1]))
+  ok(#errors == 1 and errors[1]:find("theirs"), "another addon's error is reported and stops nothing")
+  cmd("watch " .. link(2589))
+  cmd("scan watch")
+  advance(30)
+  ok(heard[2] == "horde false 25", tostring(heard[2]))
+  cmd("scan")
+  cmd("stop")
+  ok(#heard == 2, "a stopped scan is no scan")
+""",
+"nothing answers for Auctionator until it is asked to": r"""
+  login(seed({ H = { [2589] = 25 } }))
+  ok(Auctionator == nil and TuppenceDB.standIn == false, "off to start")
+  panel():Show()
+  ok(panel().standIn.checked == false, "and the box says so")
+  ok(not cmd("status"):find("Auctionator"), "nor is it spoken of")
+""",
+"the box lets addons that ask Auctionator have these prices": r"""
+  login(seed({ H = { ago = 2.5 * 86400, [2589] = 25 }, S = { [2320] = 5 } }))
+  panel():Show()
+  out = {}
+  panel().standIn:Click()
+  ok(TuppenceDB.standIn == true and printed() == "Tuppence: addons that ask Auctionator for prices now get Tuppence's. Type /reload so they all notice.", printed())
+  local api = Auctionator.API.v1
+  ok(api.GetAuctionPriceByItemID("Mastercraft", 2589) == 25, "by number")
+  ok(api.GetAuctionPriceByItemLink("KillDex", link(2589)) == 25, "by link")
+  ok(api.GetAuctionAgeByItemID("Mastercraft", 2589) == 2 and api.GetAuctionAgeByItemLink("Mastercraft", link(2589)) == 2, "whole days")
+  ok(api.GetAuctionPriceByItemID("Mastercraft", 2320) == nil and api.GetAuctionAgeByItemID("Mastercraft", 2320) == nil, "not the goblins'")
+  ok(select("#", api.GetAuctionPriceByItemID("Mastercraft", 2589)) == 1, "one value")
+  ok(Auctionator.isTuppence == true, "it says what it is to whoever looks")
+  ok(cmd("status"):find("Tuppence: answering for Auctionator: addons that ask it for prices get these.", 1, true), cmd("status"))
+  out = {}
+  panel().standIn:Click()
+  ok(TuppenceDB.standIn == false and Auctionator == nil, "and off again")
+  ok(printed() == "Tuppence: no longer answering for Auctionator. Type /reload so other addons notice.", printed())
+""",
+"the stand-in is there after a reload, before other addons look for it": r"""
+  local saved = seed({ H = { [2589] = 25 } })
+  saved.standIn = true
+  TuppenceDB, events = saved, {}
+  assert(loadstring(ADDON_SRC, "Tuppence.lua"))("Tuppence")
+  ok(Auctionator == nil, "not before the setting is known")
+  fire("ADDON_LOADED", "Tuppence")
+  ok(type(Auctionator.API.v1.GetAuctionPriceByItemID) == "function", "as soon as it is, which is before PLAYER_LOGIN")
+  ok(Auctionator.API.v1.GetAuctionPriceByItemID("Mastercraft", 2589) == nil, "no prices yet, and no error")
+  out = {}
+  fire("PLAYER_LOGIN")
+  ok(Auctionator.API.v1.GetAuctionPriceByItemID("Mastercraft", 2589) == 25 and #out == 0, "then the prices, without a word")
+  panel():Show()
+  ok(panel().standIn.checked == true, "the box is ticked")
+  saved.standIn = "yes"
+  Auctionator = nil
+  login(saved)
+  ok(Auctionator == nil and TuppenceDB.standIn == false, "on only when it is exactly true")
+""",
+"Auctionator itself is never touched": r"""
+  local theirs = { API = { v1 = {} } }
+  Auctionator = theirs
+  local saved = seed({ H = { [2589] = 25 } })
+  saved.standIn = true
+  login(saved)
+  ok(Auctionator == theirs and next(theirs.API.v1) == nil, "left alone")
+  ok(cmd("status"):find("Tuppence: Auctionator is installed, so addons ask it and not Tuppence.", 1, true), cmd("status"))
+  panel():Show()
+  out = {}
+  panel().standIn:Click()
+  ok(Auctionator == theirs and TuppenceDB.standIn == false, "nor when it is switched off")
+  out = {}
+  panel().standIn:Click()
+  ok(Auctionator == theirs and TuppenceDB.standIn == true, "nor on")
+  ok(printed() == "Tuppence: Auctionator is installed, so addons ask it and not Tuppence.", printed())
+""",
+"who asks Auctionator for a price hears of a whole scan of their own house": r"""
+  local saved = seed({})
+  saved.standIn = true
+  login(saved)
+  local heard, errors = 0, 0
+  geterrorhandler = function() return function() errors = errors + 1 end end
+  Auctionator.API.v1.RegisterForDBUpdate("Mastercraft", function() heard = heard + 1 end)
+  Auctionator.API.v1.RegisterForDBUpdate("Broken")
+  openAH("org", { lot(2589, 20, 500) })
+  scan()
+  ok(heard == 1 and errors == 0, "a whole scan")
+  cmd("watch " .. link(2589))
+  scan()
+  ok(heard == 2, "another")
+  cmd("scan watch")
+  advance(30)
+  ok(heard == 2, "a quick scan would pass for a whole one")
+  closeAH()
+  openAH("bb", { lot(2589, 20, 900) })
+  scan()
+  ok(price("S", 2589) == 45 and heard == 2, "nor the goblins' house")
+  panel():Show()
+  panel().standIn:Click()
+  closeAH()
+  openAH("org", { lot(2589, 20, 500) })
+  scan()
+  ok(heard == 2, "and nothing once it is off")
+""",
+"debug says once who asks": r"""
+  local saved = seed({ H = { [2589] = 25 } })
+  saved.standIn = true
+  login(saved)
+  out = {}
+  local api = Auctionator.API.v1
+  api.GetAuctionPriceByItemID("Mastercraft", 2589)
+  ok(#out == 0, "nothing with debug off")
+  cmd("debug")
+  out = {}
+  api.GetAuctionPriceByItemID("Mastercraft", 2589)
+  api.GetAuctionPriceByItemID("Mastercraft", 2589)
+  api.GetAuctionPriceByItemID(nil, 2589)
+  ok(printed() == "Tuppence: Mastercraft asked Auctionator for a price, and Tuppence answers.\nTuppence: an addon with no name asked Auctionator for a price, and Tuppence answers.", printed())
+""",
+"another addon's shopping list lands on the shopping page": r"""
+  local saved = seed({ H = { [2589] = 25, [2604] = 200 } })
+  saved.standIn = true
+  login(saved)
+  -- Ten in the bags; the other addon says 25 more are missing.
+  bags = { [2589] = 10 }
+  local api = Auctionator.API.v1
+  local function term(name, n) return api.ConvertToSearchString("Mastercraft", { searchString = name, isExact = true, quantity = n }) end
+  out = {}
+  api.CreateShoppingList("Mastercraft", "Mastercraft", { term("Linen Cloth", 25), term("Red Dye", 2) })
+  ok(printed() == "Tuppence: Mastercraft filled the recipe list Mastercraft with 2 materials. It is on the Shopping tab at the auction house.", printed())
+  openAH("org", { lot(2589, 20, 500), lot(2604, 1, 200) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Mastercraft"):Click()
+  TuppenceShopping.goList:Click()
+  advance(30)
+  ok(toBuy() == "Linen Cloth 25, Red Dye 2", toBuy())
+  bags[2589] = 30
+  -- Sent again: the old amounts go.
+  api.CreateShoppingList("Mastercraft", "Mastercraft", { term("Linen Cloth", 5) })
+  ok(#TuppenceDB.shop == 1 and #TuppenceDB.shop[1].recipes == 1, "one list, one entry")
+  ok(toBuy():find("Linen Cloth 5", 1, true), toBuy())
+""",
+"a shopping list from another addon takes plain names, and leaves a list of the player's alone": r"""
+  local saved = seed({ H = { [2589] = 25, ["2589:845"] = 99 } })
+  saved.standIn, saved.shop = true, { { name = "Mastercraft", lines = { { w = "cloth" } } } }
+  login(saved)
+  -- The red dye isn't in the prices: the game knows it by name.
+  local real = GetItemInfoInstant
+  GetItemInfoInstant = function(what) if what == "Red Dye" then return real(2604) end return real(what) end
+  local api = Auctionator.API.v1
+  out = {}
+  api.CreateShoppingList("Mastercraft", "Mastercraft", { '"Linen Cloth"', '"Red Dye";x;7', "Linen Cloth", "Unheard Of", 7 })
+  ok(printed() == "Tuppence: Mastercraft filled the recipe list Mastercraft materials with 2 materials. It is on the Shopping tab at the auction house.\nTuppence: 1 more has a name Tuppence doesn't know yet: Unheard Of.", printed())
+  local shop = TuppenceDB.shop
+  ok(#shop[1].lines == 1 and shop[1].recipes == nil, "the player's list is as it was")
+  local mats = shop[2].recipes[1].mats
+  ok(shop[2].name == "Mastercraft materials" and #mats == 2 and mats[1].i == 2589 and mats[1].n == 2 and mats[2].i == 2604 and mats[2].n == 1, "one of each, twice named is two")
+""",
+"a shopping list from another addon allows for what was bought and is in the mail": r"""
+  login({ standIn = true })
+  money = 1000000
+  openAH("org", { lot(2589, 5, 100), lot(2589, 20, 800) })
+  scan()
+  shopFor("linen")
+  lotsOf("Linen Cloth")
+  shopRow("1 lot of 5"):Click()
+  TuppenceShopping.buy:Click()
+  TuppenceBuy.ok:Click()
+  advance(30)
+  ok(#bought == 1, "five are in the mail")
+  Auctionator.API.v1.CreateShoppingList("Mastercraft", "Mastercraft", { '"Linen Cloth" x7' })
+  shopSideRow("Mastercraft"):Click()
+  TuppenceShopping.goList:Click()
+  advance(30)
+  ok(toBuy() == "Linen Cloth 7", "seven more: " .. toBuy())
+""",
+"names two items share, and names with a suffix, on another addon's list": r"""
+  ITEMS[2997] = ITEMS[2589]
+  local saved = seed({ H = { [2589] = 25, [2997] = 30, ["9778:845"] = 5000 } })
+  saved.standIn = true
+  login(saved)
+  local known
+  local real = GetItemInfoInstant
+  GetItemInfoInstant = function(what) if what == "Linen Cloth" then return known end return real(what) end
+  local api = Auctionator.API.v1
+  out = {}
+  api.CreateShoppingList("Mastercraft", "Mastercraft", { '"Linen Cloth" x2', '"Bandit Buckler of the Bear" x1' })
+  local mats = TuppenceDB.shop[1].recipes[1].mats
+  ok(#mats == 1 and mats[1].i == "9778:845", "no guess between the two")
+  known = 2997
+  api.CreateShoppingList("Mastercraft", "Mastercraft", { '"Linen Cloth" x2' })
+  ok(TuppenceDB.shop[1].recipes[1].mats[1].i == 2997, "the game knows which")
+""",
+"another addon's shopping list that has no room is refused": r"""
+  local many = {}
+  for i = 1, 40 do many[i] = { name = "R" .. i, n = 1, mats = { { i = 2589, n = 1 } } } end
+  local saved = seed({ H = { [2589] = 25 } })
+  saved.standIn = true
+  saved.shop = { { name = "Full", lines = {}, recipes = many }, { name = "Mine", lines = {} }, { name = "Mine materials", lines = {} } }
+  login(saved)
+  local api = Auctionator.API.v1
+  local made, why = pcall(api.CreateShoppingList, "Mastercraft", "Full", { "Linen Cloth" })
+  ok(not made and why == "Tuppence made no list: a recipe list holds 40 recipes at most.", tostring(why))
+  made, why = pcall(api.CreateShoppingList, "Mastercraft", "Mine", { "Linen Cloth" })
+  ok(not made and why == "Tuppence made no list: Mine materials is a shopping list of your own.", tostring(why))
+  made, why = pcall(api.CreateShoppingList, "Mastercraft", "", { "Linen Cloth" })
+  ok(not made and why == "Tuppence made no list: a recipe list needs a name.", tostring(why))
+  ok(#TuppenceDB.shop == 3, "nothing made")
+""",
+"a shopping list with nothing in it that is known makes none, and the asker is told": r"""
+  local saved = seed({ H = { [2589] = 25 } })
+  saved.standIn = true
+  login(saved)
+  local api = Auctionator.API.v1
+  for _, args in ipairs({ { "Mine", { '"Unheard Of"' } }, { "Mine", {} }, { "", { "Linen Cloth" } }, { ("x"):rep(31), { "Linen Cloth" } }, { "Mine", 7 }, { nil, { "Linen Cloth" } } }) do
+    ok(not pcall(api.CreateShoppingList, "Mastercraft", args[1], args[2]), "an error, so it doesn't say it worked")
+  end
+  ok(#TuppenceDB.shop == 0, "no list")
+""",
 }
 
 def run_all():

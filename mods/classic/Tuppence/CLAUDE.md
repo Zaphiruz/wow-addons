@@ -495,6 +495,40 @@ bought counting until a mailbox is opened.
   listed, with `enough`, "-" and 0 to buy.
 - The website doesn't read `shop`, so nothing changes there.
 
+## Prices for other addons (0.10.0)
+
+The player asked whether Mastercraft could use Tuppence's prices, was told
+how, and said "1, and can we add 2 as a setting toggle in tuppence"
+(13 Dec 2026): 1 is a public way to ask for a price, 2 the stand-in for
+Auctionator.
+
+- `TuppenceAPI` (`VERSION` 1, `GetPrice(item, house)`, `OnScan(fn)`) is
+  public: other people's addons may rest on it, so nothing in it changes
+  meaning or goes. The comment above its block in `Tuppence.lua` is its
+  documentation. It is made as the file loads; prices come at
+  `PLAYER_LOGIN`.
+- **The stand-in is the one exception to "every global starts with the
+  addon's name"**, and the player asked for it: with `TuppenceDB.standIn`
+  on, `Auctionator` is a small table of Tuppence's own with the few calls
+  other addons make to it. It is off until ticked, never made when there is
+  an `Auctionator` already, and has `isTuppence = true`. Auctionator's code
+  was not read: the names, arguments and answers are those that Mastercraft
+  2.4.2, ForeverFishing and KillDex use when they call it.
+- Mastercraft asks for it at `PLAYER_LOGIN`, and its events reach it before
+  ours (it loads first), so `Share.put` runs at our `ADDON_LOADED`.
+- `GetAuctionPriceByItemID` and `...ByItemLink` give the price at the house
+  of the player's side; the `...Age...` pair gives whole days.
+  `RegisterForDBUpdate` hears of a whole scan of that house only, because
+  Mastercraft takes it for "everything was read just now" and stops
+  reminding the player to scan. It reads prices again every minute anyway.
+- `CreateShoppingList` becomes a recipe list with one entry, "Missing
+  materials" (`Shop.receive`). What is sent is what is still missing, while
+  a recipe list takes off what the player has, so that is added first. An
+  error from it tells Mastercraft that there is no list.
+- Checked outside the tests: Mastercraft's own price and list code, run in
+  the fake game against the stand-in, gave the price, "Auctionator (3d
+  old)", the refresh after a scan and the right amounts to buy.
+
 ## Sending prices to the website (0.7.0)
 
 The app session passed on the owner's words, "tell the addon session to add
@@ -552,6 +586,11 @@ three versions and picked "Link, steps, Save now" (12 Dec 2026).
 `/tuppence debug` prints the auctioneer, its faction, the map number, the
 zone and what Tuppence made of them when an auction window opens.
 
+- Nothing of 0.10.0: that Mastercraft shows its Auctionator switch and the
+  prices after a `/reload`, whether any addon is upset by an `Auctionator`
+  with so little in it, and how the settings page looks with its boxes
+  closer together (46 apart, where they were 56). With debug on, chat
+  names each addon the first time it asks.
 - Nothing of 0.9.0: where the button sits above each profession window
   and whether another addon's window hides it, whether the count of the
   bank is right away from the bank, and how the "To buy" column and the
@@ -648,7 +687,8 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 `{ name, filters }`), `window.filters` and, since 0.6.0, `shop`: a list
 of `{ name, lines }` where a line is `{ w = "words" }` or `{ i = item }`
 (60 lines at most; `Shop.clean` mends an odd shape on load). Since 0.9.0
-one with `recipes` is a recipe list. The export
+one with `recipes` is a recipe list. `standIn` (since 0.10.0) is the
+Auctionator setting. The export
 doesn't write `shop` yet. Loading 0.1's data turns its
 `window.both` tick box into the "two houses or more" filter.
 
@@ -677,4 +717,6 @@ searches from the page, `lotsOf(name)` clicks a result and waits, and
 opens a fake profession window ("craft" for enchanting), `addRecipe`
 picks a recipe, presses the button and picks from its menu, `bags` and
 `bank` are what the player has, and `toBuy()` reads that column. 50
-breakages of the recipe lists were all caught.
+breakages of the recipe lists were all caught, and 48 of 49 of the
+prices for other addons (the 49th takes out a check for a hidden house
+name, which the mock's secret value can't show).
