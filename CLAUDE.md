@@ -219,7 +219,8 @@ folder, and it stays out of the released zip because the `.toc` doesn't list
 it.
 
 - Pantry: its generated list of items for the macros, and the macros.
-- Shipshape: its generated list of trainer spells.
+- Shipshape: its generated lists of trainer spells and of what talents
+  change.
 - Tuppence: the auction house calls each game has, how it tells the Horde,
   Alliance and goblin houses apart, and what hasn't been seen in game.
 - Gander: everything about its database. Read `mods/classic/Gander/CLAUDE.md`

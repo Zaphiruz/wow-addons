@@ -1,5 +1,14 @@
 # Shipshape changelog
 
+## 0.12.0 (2026-12-13)
+
+- A spell's tooltip now says what your talents change on it, above the list of ranks: the talent, the points you have in it and the change, such as "Improved Renew (3/3)" and "+15% healing", or "Mental Agility (5/5)" and "-10% cost". Only talents you have points in are listed, and a spell none of them changes gets nothing.
+- A talent's tooltip in the talent window lists the spells it changes and by how much at the points you have. A talent you have no points in shows what one point would do, in grey. A talent that changes many spells names five and counts the rest.
+- This first version covers talents that change a number of a spell: its damage or healing, cost, cast time, cooldown, how long it lasts, range, and its chance to crit or hit. Talents that do something when a thing happens, such as a chance to stun, and talents that raise your own strength or health are not listed yet. A few talents the game works out in a hidden way are missing too, among them Improved Arcane Missiles and most totem talents.
+- Works on Classic Era and on Forever, each with its own talents.
+- A new box under "Your trainer" in Options > AddOns > Shipshape, "Spell and talent tooltips say what your talents change", switches these lines off.
+- /shipshape debug says how many of your talents it found and whether the game let it add to talents' tooltips.
+
 ## 0.11.0 (2026-12-13)
 
 - The ranks Shipshape lists in a spell's tooltip now come under a blank line and the name "Shipshape", so you can tell them from what other addons add. Shipshape's own icons are as before.

@@ -6,6 +6,8 @@ from lupa import lua51
 ADDON = open(sys.argv[1], encoding="utf-8").read()
 SPELLS_FILE = pathlib.Path(sys.argv[1]).parent / "ShipshapeSpells.lua"
 SPELLS_LUA = SPELLS_FILE.read_text(encoding="utf-8")
+TALENTS_FILE = pathlib.Path(sys.argv[1]).parent / "ShipshapeTalents.lua"
+TALENTS_LUA = TALENTS_FILE.read_text(encoding="utf-8")
 GUARD = (pathlib.Path(__file__).parent.parent / "guard_globals.lua").read_text(encoding="utf-8")
 
 MOCK = r'''
@@ -326,6 +328,42 @@ function carry(id) cursor = { "item", id, link(id) } end
 -- World of Warcraft: Forever: a weapon's enchants are asked for by slot.
 function forever()
   tocVersion = 16001
+  -- Talents are a tree of traits: a node has an entry, the entry a
+  -- definition, and the definition the talent's spell.
+  C_SpecializationInfo.GetTalentInfo = function() return nil end
+  C_SpecializationInfo.GetCombatConfigIDForSpecGroup = function(group)
+    must(group == 1, "asked for the talents of a set that isn't the active one")
+    return 77
+  end
+  C_Traits = {
+    GetConfigInfo = function(config)
+      must(config == 77, "asked about a set of talents that isn't yours")
+      return { ID = 77, treeIDs = { 1114 } }
+    end,
+    GetTreeNodes = function(tree)
+      must(tree == 1114, "asked for a tree that isn't yours")
+      talentAsks = talentAsks + 1
+      local t = {}
+      for i in ipairs(TALENTS) do t[i] = 5000 + i end
+      return t
+    end,
+    GetNodeInfo = function(config, node)
+      local t = TALENTS[node - 5000]
+      must(config == 77 and t, "asked about a node that isn't there")
+      return { ID = node, activeRank = secretRanks and SECRET or t.rank, currentRank = t.rank, ranksPurchased = t.rank,
+               entryIDs = { node + 1000 }, activeEntry = t.rank > 0 and { entryID = node + 1000, rank = t.rank } or nil }
+    end,
+    GetEntryInfo = function(config, entry)
+      local t = TALENTS[entry - 6000]
+      must(config == 77 and t, "asked about an entry that isn't there")
+      return { definitionID = entry + 1000, maxRanks = t.max }
+    end,
+    GetDefinitionInfo = function(def)
+      local t = TALENTS[def - 7000]
+      must(t, "asked about a definition that isn't there")
+      return { spellID = t.key }
+    end,
+  }
   ITEMS[250327] = { name = "Elixir of Tomorrow", spell = 17539, sub = 2 }  -- one of Forever's own
   GetWeaponEnchantInfo = nil
   C_Item.GetWeaponEnchantInfo = function(slot)
@@ -552,8 +590,8 @@ end
 -- The mouse goes over a spell in the spellbook or on a bar: the tooltip's lines.
 function spellTip(id)
   local sp = SPELLS[id]
-  GameTooltip.owner, GameTooltip.shown, GameTooltip.colour = "a spell", true, nil
-  GameTooltip.lines, GameTooltip.colours = { sp and sp.name or ("spell " .. tostring(id)) }, {}
+  GameTooltip.owner, GameTooltip.shown = "a spell", true
+  emptyTip(sp and sp.name or ("spell " .. tostring(id)))
   GameTooltip.spellName, GameTooltip.spellID = sp and sp.name, id
   for _, fn in ipairs(tipCalls[Enum.TooltipDataType.Spell] or {}) do fn(GameTooltip, { type = Enum.TooltipDataType.Spell, id = id }) end
   for _, fn in ipairs(GameTooltip.hooks.OnTooltipSetSpell or {}) do fn(GameTooltip) end
@@ -573,8 +611,8 @@ function macroTip(id, kind, data)
   local sp = SPELLS[id]
   local name = sp and sp.name or ("spell " .. tostring(id))
   local spell = kind == kinds.Spell
-  GameTooltip.owner, GameTooltip.shown, GameTooltip.colour = "a macro", true, nil
-  GameTooltip.lines, GameTooltip.colours = { name }, {}
+  GameTooltip.owner, GameTooltip.shown = "a macro", true
+  emptyTip(name)
   GameTooltip.spellName, GameTooltip.spellID = spell and name or nil, spell and id or nil
   data = data or { type = kinds.Macro, lines = { { leftText = name, tooltipType = kind, tooltipID = id } } }
   for _, fn in ipairs(tipCalls[kinds.Macro or "none"] or {}) do fn(GameTooltip, data) end
@@ -620,6 +658,115 @@ function macroLine(id, n)
 end
 function macroCount(id, kind) macroTip(id, kind); return #GameTooltip.lines - 1 end
 
+function colourOf(c) return colourName(c) end
+-- Talents. TALENTS is what your talent window holds: each { key, name, rank,
+-- max, tab, spell }. `key` is what the game knows the talent by: its ID on
+-- Classic Era, its spell on Forever. Classic Era is asked by tab and place;
+-- Forever is asked for its tree of traits. talentAsks counts how often the
+-- addon went through the lot.
+TALENTS, talentAsks = {}, 0
+secretRanks = false
+function talent(key, spell, name, rank, max, tab)
+  SPELLS[spell] = SPELLS[spell] or { name = name }
+  local t = { key = key, spell = spell, name = name, rank = rank, max = max, tab = tab or 1 }
+  table.insert(TALENTS, t)
+  return t
+end
+local function talentBy(key)
+  for _, t in ipairs(TALENTS) do if t.key == key then return t end end
+end
+function points(key, rank) talentBy(key).rank = rank end
+function GetNumTalentTabs() return 3 end
+function GetNumTalents(tab)
+  local n = 0
+  for _, t in ipairs(TALENTS) do if t.tab == tab then n = n + 1 end end
+  return n
+end
+C_SpecializationInfo = {
+  GetActiveSpecGroup = function() return 1 end,
+  GetTalentInfo = function(q)
+    must(type(q) == "table" and type(q.specializationIndex) == "number" and type(q.talentIndex) == "number",
+      "GetTalentInfo wants a table with the tab and the place")
+    if q.talentIndex == 1 and q.specializationIndex == 1 then talentAsks = talentAsks + 1 end
+    local n = 0
+    for _, t in ipairs(TALENTS) do
+      if t.tab == q.specializationIndex then
+        n = n + 1
+        if n == q.talentIndex then
+          return { talentID = t.key, name = t.name, rank = secretRanks and SECRET or t.rank, maxRank = t.max, tier = 1, column = n }
+        end
+      end
+    end
+  end,
+}
+function hooksecurefunc(obj, name, fn)
+  local old = obj[name]
+  must(type(old) == "function", "hooksecurefunc on something that isn't a function: " .. tostring(name))
+  obj[name] = function(...)
+    local r = { old(...) }
+    fn(...)
+    return unpack(r)
+  end
+end
+-- A tooltip is emptied before it is filled again, and says so.
+function emptyTip(first)
+  GameTooltip.lines, GameTooltip.colours, GameTooltip.colour = { first }, {}, nil
+  for _, fn in ipairs(GameTooltip.hooks.OnTooltipCleared or {}) do fn(GameTooltip) end
+end
+-- Classic Era's talent window fills its tooltip with SetTalent. Whether the
+-- game also runs the calls for spells on it isn't known: talentSpellCalls
+-- switches that on.
+talentSpellCalls = false
+function GameTooltip:SetTalent(id, inspect, pet, group)
+  local t = talentBy(id)
+  must(t, "SetTalent for a talent that isn't there: " .. tostring(id))
+  emptyTip(t.name)
+  table.insert(self.lines, format("Rank %d/%d", t.rank, t.max))
+  table.insert(self.lines, "What the talent does.")
+  if talentSpellCalls then
+    for _, fn in ipairs(tipCalls[Enum.TooltipDataType.Spell] or {}) do fn(self, { type = Enum.TooltipDataType.Spell, id = t.spell }) end
+  end
+end
+rawSetTalent = GameTooltip.SetTalent
+-- Forever's talent window builds the tooltip itself and then tells whoever
+-- listens, with the button the tooltip is for.
+EventRegistry = { callbacks = {} }
+function EventRegistry:RegisterCallback(event, fn, owner)
+  must(type(event) == "string" and type(fn) == "function", "RegisterCallback wants an event and a function")
+  must(type(owner) == "table", "RegisterCallback wants an owner")
+  self.callbacks[event] = self.callbacks[event] or {}
+  table.insert(self.callbacks[event], { fn, owner })
+end
+function EventRegistry:TriggerEvent(event, ...)
+  for _, c in ipairs(self.callbacks[event] or {}) do c[1](c[2], ...) end
+end
+-- The mouse goes over a talent in the talent window: the tooltip's lines.
+-- `pending` is a rank picked but not yet learned (Forever's window shows it).
+function talentTip(key, inspect, pending)
+  local t = talentBy(key)
+  GameTooltip.owner, GameTooltip.shown = "a talent", true
+  if tocVersion >= 16000 then
+    emptyTip(t.name)
+    table.insert(GameTooltip.lines, format("Rank %d/%d", t.rank, t.max))
+    table.insert(GameTooltip.lines, "What the talent does.")
+    local button = { nodeInfo = { activeRank = t.rank, currentRank = pending or t.rank } }
+    function button:GetSpellID() return t.key end
+    function button:GetNodeInfo() return self.nodeInfo end
+    EventRegistry:TriggerEvent("TalentDisplay.TooltipCreated", button, GameTooltip)
+  else
+    GameTooltip:SetTalent(key, inspect or false, false, 1)
+  end
+  tipColours, tipRaw = {}, {}
+  takeHeader(GameTooltip.lines, 4)
+  local out = {}
+  for i, l in ipairs(GameTooltip.lines) do
+    out[i] = plain(l)
+    tipRaw[i] = GameTooltip.colours[tipHeader and i >= 4 and i + 2 or i]
+    tipColours[i] = colourOf(tipRaw[i])
+  end
+  return list(out)
+end
+
 -- Your level. At a level-up the event comes first and UnitLevel moves after.
 level = 60
 function UnitLevel(u)
@@ -662,8 +809,12 @@ function login(saved, char)
   events, timers, categories, drivers = {}, {}, {}, {}
   subpages, subOrder = {}, {}
   tipCalls, GameTooltip.hooks = {}, {}
+  if EventRegistry then EventRegistry.callbacks = {} end
+  GameTooltip.SetTalent = rawSetTalent
   ShipshapeSpells = nil
   if SPELLS_SRC then assert(loadstring(SPELLS_SRC, "ShipshapeSpells.lua"))() end
+  ShipshapeTalents = nil
+  if TALENTS_SRC then assert(loadstring(TALENTS_SRC, "ShipshapeTalents.lua"))() end
   assert(loadstring(ADDON_SRC, "Shipshape.lua"))("Shipshape")
   fire("ADDON_LOADED", "Shipshape")
   fire("PLAYER_LOGIN")
@@ -3807,6 +3958,296 @@ SCENARIOS = {
   panel().trainTip:Click()
   ok(not hover(1):find("Rank 3", 1, true), "and not with the box unticked: " .. hover(1))
 ''',
+"a spell's tooltip says what your talents change, above its ranks": r'''
+  me("PRIEST"); level = 60
+  SPELLS[139] = { name = "Renew" }
+  learn(139)
+  talent(406, 14908, "Improved Renew", 3, 3)
+  talent(341, 14520, "Mental Agility", 4, 5)
+  talent(404, 14898, "Spiritual Healing", 0, 5)
+  login()
+  local t = spellTip(139)
+  ok(t:find("^Renew | Improved Renew %(3/3%) %- %+15%% healing | Mental Agility %(4/5%) %- %-8%% cost | Rank 1 %(level 8%) %- learned | Rank 2 "), t)
+  ok(not t:find("Spiritual Healing", 1, true), "a talent without a point says nothing: " .. t)
+  ok(tipHeader == "Shipshape" and colourOf(tipHeaderColour) == "gold", "one heading over both")
+  ok(rankLine(139, 1) == "Improved Renew (3/3) - +15% healing [grey/green]", rankLine(139, 1))
+  ok(GameTooltip.colours[2][1] == 1, "the talent's name is white")
+  -- Every rank of the spell has the lines.
+  SPELLS[6075] = { name = "Renew" }
+  ok(spellTip(6075):find("Improved Renew (3/3) - +15% healing", 1, true), spellTip(6075))
+''',
+"nothing is added to a spell no talent of yours changes": r'''
+  me("PRIEST"); level = 60
+  SPELLS[139], SPELLS[2006] = { name = "Renew" }, { name = "Resurrection" }
+  talent(406, 14908, "Improved Renew", 0, 3)
+  talent(481, 15273, "Improved Mind Blast", 5, 5)
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew" and tipHeader == nil, "no point in the talent: " .. spellTip(139))
+  ok(spellTip(2006) == "Resurrection" and tipHeader == nil, spellTip(2006))
+  points(406, 1)
+  fire("CHARACTER_POINTS_CHANGED", -1)
+  ok(spellTip(139) == "Renew | Improved Renew (1/3) - +5% healing" and tipHeader == "Shipshape", spellTip(139))
+''',
+"a talent that changes two things has a line for each, under its name once": r'''
+  TALENTS_SRC = 'ShipshapeTalents = { classic = { PRIEST = "139/6074,17#9:14908|healing~+5%/+10%~1|cost~-2%/-4%~1,2|range~+3 yd/+6 yd~2" } }'
+  me("PRIEST")
+  SPELLS[139], SPELLS[17] = { name = "Renew" }, { name = "Power Word: Shield" }
+  talent(9, 14908, "Improved Renew", 2, 2)
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew | Improved Renew (2/2) - +10% healing |   - -4% cost", spellTip(139))
+  ok(spellTip(17) == "Power Word: Shield | Improved Renew (2/2) - -4% cost |   - +6 yd range", spellTip(17))
+''',
+"your talents are asked for once, and again when they change": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 1, 3)
+  login({ trainTip = false })
+  ok(talentAsks == 0, "not asked before a tooltip needs them")
+  spellTip(139); spellTip(139); spellTip(139)
+  ok(talentAsks == 1, "asked " .. talentAsks .. " times for three tooltips")
+  points(406, 2)
+  ok(spellTip(139):find("(1/3)", 1, true), "what the game hasn't said yet isn't known")
+  for i, e in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "TRAIT_CONFIG_UPDATED" }) do
+    fire(e)
+    spellTip(139)
+    ok(talentAsks == 1 + i, e .. " didn't make it ask again")
+  end
+  ok(spellTip(139):find("(2/3) - +10% healing", 1, true), spellTip(139))
+  -- And in case the game never says: what it knows goes stale after a while.
+  points(406, 3)
+  advance(31)
+  ok(spellTip(139):find("(3/3) - +15% healing", 1, true), spellTip(139))
+''',
+"before the game has your talents, it is asked again": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew", spellTip(139))
+  talent(406, 14908, "Improved Renew", 3, 3)
+  ok(spellTip(139) == "Renew | Improved Renew (3/3) - +15% healing", "the talents came later: " .. spellTip(139))
+''',
+"a talent the game numbers differently is found by its name": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(0, 14908, "Improved Renew", 2, 3)
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew | Improved Renew (2/3) - +10% healing", spellTip(139))
+''',
+"a rank the game hides is no rank": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 2, 3)
+  secretRanks = true
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew", spellTip(139))
+  forever()
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew", "Forever: " .. spellTip(139))
+''',
+"a macro that shows a spell has the talent lines too": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 3, 3)
+  login({ trainTip = false })
+  ok(macroTip(139) == "Renew | Improved Renew (3/3) - +15% healing", macroTip(139))
+''',
+"Forever: talents are read from the tree of traits": r'''
+  forever(); me("PRIEST"); level = 60
+  SPELLS[139], SPELLS[17] = { name = "Renew" }, { name = "Power Word: Shield" }
+  talent(14908, 14908, "Improved Renew", 2, 3)
+  talent(14520, 14520, "Mental Agility", 3, 3)
+  talent(402000, 402000, "Soul Warding", 1, 1)
+  talent(15273, 15273, "Improved Mind Blast", 0, 5)
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew | Improved Renew (2/3) - +10% healing over time | Mental Agility (3/3) - -10% cost", spellTip(139))
+  ok(spellTip(17) == "Power Word: Shield | Mental Agility (3/3) - -10% cost | Soul Warding (1/1) - -4s cooldown |   - -15% cost", spellTip(17))
+  ok(talentAsks == 1, "asked " .. talentAsks .. " times")
+  points(14908, 3)
+  fire("TRAIT_CONFIG_UPDATED", 77)
+  ok(spellTip(139):find("Improved Renew (3/3) - +15% healing over time", 1, true), spellTip(139))
+''',
+"Forever: without the calls for traits nothing is added and nothing breaks": r'''
+  forever(); me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(14908, 14908, "Improved Renew", 2, 3)
+  C_Traits.GetNodeInfo = function() error("no such node") end
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew", spellTip(139))
+  C_Traits = nil
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew", spellTip(139))
+  for k in pairs(C_SpecializationInfo) do C_SpecializationInfo[k] = nil end
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew", spellTip(139))
+''',
+"a talent's tooltip lists the spells it changes": r'''
+  me("PRIEST")
+  SPELLS[139], SPELLS[14914], SPELLS[585], SPELLS[15237], SPELLS[596] = { name = "Renew" }, { name = "Holy Fire" }, { name = "Smite" }, { name = "Holy Nova" }, { name = "Prayer of Healing" }
+  talent(406, 14908, "Improved Renew", 2, 3)
+  talent(1635, 27789, "Holy Reach", 1, 2)
+  login()
+  ok(talentTip(406) == "Improved Renew | Rank 2/3 | What the talent does. | Renew - +10% healing", talentTip(406))
+  ok(tipHeader == "Shipshape", "under Shipshape's name")
+  ok(tipColours[4] == "grey/green" and tipRaw[4][1] == 1, "the spell in white, the change in green: " .. tipColours[4])
+  ok(GameTooltip.shown, "and the tooltip is drawn again, to fit the new lines")
+  ok(talentTip(1635) == "Holy Reach | Rank 1/2 | What the talent does. | Holy Fire - +10% range | Smite - +10% range | Holy Nova - +10% radius | Prayer of Healing - +10% radius", talentTip(1635))
+''',
+"a talent without a point shows its first rank, in grey": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 0, 3)
+  login()
+  ok(talentTip(406) == "Improved Renew | Rank 0/3 | What the talent does. | With one point: | Renew - +5% healing", talentTip(406))
+  ok(tipColours[4] == "grey" and tipColours[5] == "grey", tipColours[4] .. ", " .. tipColours[5])
+  ok(tipRaw[5][1] == 0.6 and tipRaw[5].right[1] == 0.6, "grey at both sides")
+''',
+"a talent that changes many spells lists five and counts the rest": r'''
+  me("PRIEST")
+  for _, id in ipairs({ 552, 528, 2944, 527, 14752, 2651, 586, 6346, 13896, 9035, 15237, 588, 453, 10060, 17, 27683, 27681, 8122, 139, 976, 589, 15473, 18137, 15487, 2652, 15286 }) do
+    SPELLS[id] = { name = "Spell " .. id }
+  end
+  talent(341, 14520, "Mental Agility", 5, 5)
+  login()
+  ok(talentTip(341) == "Mental Agility | Rank 5/5 | What the talent does. | Spell 552 - -10% cost | Spell 528 - -10% cost | Spell 2944 - -10% cost | Spell 527 - -10% cost | Spell 14752 - -10% cost | and 24 more", talentTip(341))
+  ok(tipColours[9] == "grey", tipColours[9])
+''',
+"six spells are listed whole": r'''
+  TALENTS_SRC = 'ShipshapeTalents = { classic = { PRIEST = "1,2,3,4,5,6,7#9:14908|cost~-2%~1,2,3,4,5,6;8:14520|cost~-2%~1,2,3,4,5,6,7" } }'
+  me("PRIEST")
+  for id = 1, 7 do SPELLS[id] = { name = "Spell " .. id } end
+  talent(9, 14908, "Six", 1, 1)
+  talent(8, 14520, "Seven", 1, 1)
+  login()
+  ok(talentTip(9) == "Six | Rank 1/1 | What the talent does. | Spell 1 - -2% cost | Spell 2 - -2% cost | Spell 3 - -2% cost | Spell 4 - -2% cost | Spell 5 - -2% cost | Spell 6 - -2% cost", talentTip(9))
+  ok(talentTip(8):find("Spell 5 %- %-2%% cost | and 2 more$"), talentTip(8))
+''',
+"a talent Shipshape has nothing on gets nothing": r'''
+  me("PRIEST")
+  talent(99001, 14892, "Inspiration", 3, 3)
+  talent(406, 14908, "Improved Renew", 3, 3)
+  login()
+  ok(talentTip(99001) == "Inspiration | Rank 3/3 | What the talent does." and tipHeader == nil, talentTip(99001))
+  -- Someone else's talents, in the inspect window: their points aren't yours.
+  ok(talentTip(406, true) == "Improved Renew | Rank 3/3 | What the talent does." and tipHeader == nil, talentTip(406, true))
+''',
+"a spell the game doesn't know is left off a talent's list": r'''
+  me("PRIEST")
+  SPELLS[14914], SPELLS[596] = { name = "Holy Fire" }, { name = "Prayer of Healing" }
+  SPELLS[585], SPELLS[591], SPELLS[598] = nil, nil, nil
+  talent(1635, 27789, "Holy Reach", 2, 2)
+  login()
+  local t = talentTip(1635)
+  ok(t:find("Holy Fire - +20% range", 1, true) and t:find("Prayer of Healing - +20% radius", 1, true), t)
+  ok(not t:find("Smite", 1, true), t)
+''',
+"if the game fills a talent's tooltip as a spell too, Shipshape's name is there once": r'''
+  -- Mind Flay is a talent and a spell with ranks: its first rank is the talent's.
+  TALENTS_SRC = 'ShipshapeTalents = { classic = { PRIEST = "15407/17311,17#501:15407|range~+3 yd~2;9:14908|cost~-5%~1" } }'
+  me("PRIEST"); level = 60
+  SPELLS[17] = { name = "Power Word: Shield" }
+  talent(501, 15407, "Mind Flay", 1, 1)
+  talent(9, 14908, "Cheaper", 1, 1)
+  learn(15407)
+  talentSpellCalls = true
+  login()
+  local t = talentTip(501)
+  ok(tipHeader == "Shipshape", "a heading")
+  local names = 0
+  for _, l in ipairs(GameTooltip.lines) do if plain(l) == "Shipshape" then names = names + 1 end end
+  ok(names == 0, "and only the one: " .. t)
+  ok(t:find("Cheaper (1/1) - -5% cost | Rank 1 - learned", 1, true), "the spell's lines: " .. t)
+  ok(t:find(" | Power Word: Shield %- %+3 yd range$"), "then the talent's: " .. t)
+  -- The next tooltip starts afresh.
+  ok(spellTip(15407):find("^Mind Flay | Cheaper %(1/1%) %- %-5%% cost | Rank 1") and tipHeader == "Shipshape", spellTip(15407))
+''',
+"Forever: a talent's tooltip lists the spells it changes": r'''
+  forever(); me("PRIEST")
+  SPELLS[139], SPELLS[17] = { name = "Renew" }, { name = "Power Word: Shield" }
+  talent(14908, 14908, "Improved Renew", 2, 3)
+  talent(402000, 402000, "Soul Warding", 0, 1)
+  talent(1311034, 1311034, "Iron Creed", 1, 3)
+  login()
+  ok(talentTip(14908) == "Improved Renew | Rank 2/3 | What the talent does. | Renew - +10% healing over time", talentTip(14908))
+  ok(tipHeader == "Shipshape" and GameTooltip.shown, "under Shipshape's name, and drawn again")
+  -- A rank you have picked and not yet learned is the one its window shows.
+  ok(talentTip(14908, nil, 3):find("Renew - +15% healing over time", 1, true), talentTip(14908, nil, 3))
+  ok(talentTip(402000) == "Soul Warding | Rank 0/1 | What the talent does. | With one point: | Power Word: Shield - -4s cooldown | Power Word: Shield - -15% cost", talentTip(402000))
+  ok(talentTip(1311034) == "Iron Creed | Rank 1/3 | What the talent does." and tipHeader == nil, "another class's talent: " .. talentTip(1311034))
+''',
+"the box in the settings switches the talent lines off": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 3, 3)
+  login({ trainTip = false })
+  ok(ShipshapeDB.talentTip == true and panel().talentTip:GetChecked() == true, "on to start with, and ticked")
+  ok(spellTip(139) == "Renew | Improved Renew (3/3) - +15% healing", spellTip(139))
+  panel().talentTip:Click()
+  ok(ShipshapeDB.talentTip == false, "saved")
+  ok(spellTip(139) == "Renew" and tipHeader == nil, spellTip(139))
+  ok(talentTip(406) == "Improved Renew | Rank 3/3 | What the talent does." and tipHeader == nil, talentTip(406))
+  ok(talentAsks == 1, "and the game isn't asked for nothing")
+  login({ talentTip = false, trainTip = false })
+  ok(ShipshapeDB.talentTip == false and panel().talentTip:GetChecked() == false, "kept, and the box shows it")
+  login({ talentTip = "no" })
+  ok(ShipshapeDB.talentTip == true, "nonsense is put right")
+''',
+"debug says what it knows of your talents": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 3, 3)
+  talent(99001, 14892, "Inspiration", 3, 3)
+  talent(404, 14898, "Spiritual Healing", 0, 5)
+  login({ trainTip = false })
+  local o = cmd("debug")
+  ok(o:find("Talents: %d+ in the list for your class %(Classic Era%); the game shows 3 of yours, 2 with points, 1 of those in the list. Talent tooltips: hooked."), o)
+  out = {}
+  spellTip(139)
+  ok(printed() == "Shipshape: spell 139: 1 talent line, the list of ranks is switched off", printed())
+  out = {}
+  talentTip(406)
+  ok(printed() == "Shipshape: talent 406 (Improved Renew), 3 points: 1 line", printed())
+  out = {}
+  talentTip(99001)
+  ok(printed() == "Shipshape: talent 99001 (Inspiration), 3 points: not in the list", printed())
+  out = {}
+  talentTip(99001)
+  ok(printed() == "", "said once: " .. printed())
+''',
+"Forever: debug says where the talents came from": r'''
+  forever(); me("PRIEST")
+  talent(14908, 14908, "Improved Renew", 2, 3)
+  login({ trainTip = false })
+  local o = cmd("debug")
+  ok(o:find("Talents: %d+ in the list for your class %(Forever%); the game shows 1 of yours, 1 with points, 1 of those in the list. Talent tooltips: hooked."), o)
+  C_Traits = nil
+  login({ trainTip = false })
+  o = cmd("debug")
+  ok(o:find("the game shows 0 of yours", 1, true) and o:find("this game has no calls for traits", 1, true), o)
+''',
+"a list of talents the addon can't read is no list": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 3, 3)
+  for _, bad in ipairs({ 'ShipshapeTalents = nil', 'ShipshapeTalents = "x"', 'ShipshapeTalents = { classic = 7 }',
+                         'ShipshapeTalents = { classic = { PRIEST = 42 } }', 'ShipshapeTalents = { classic = { PRIEST = "no hash" } }',
+                         'ShipshapeTalents = { classic = { PRIEST = "139#x;;406:14908;406:14908|healing~~1|~+5%~1|healing~+5%~9|a~b" } }',
+                         'ShipshapeTalents = { classic = { MAGE = "139#406:14908|healing~+5%/+10%/+15%~1" } }' }) do
+    TALENTS_SRC = bad
+    login({ trainTip = false })
+    ok(spellTip(139) == "Renew", bad .. ": " .. spellTip(139))
+    ok(talentTip(406) == "Improved Renew | Rank 3/3 | What the talent does.", bad .. ": " .. talentTip(406))
+    ok(cmd("debug"):find("Talents: 0 in the list", 1, true), bad)
+  end
+''',
+"a game without talent tooltips to add to still has the spell lines": r'''
+  me("PRIEST")
+  SPELLS[139] = { name = "Renew" }
+  talent(406, 14908, "Improved Renew", 3, 3)
+  rawSetTalent, hooksecurefunc, EventRegistry.RegisterCallback = nil, nil, nil
+  login({ trainTip = false })
+  ok(spellTip(139) == "Renew | Improved Renew (3/3) - +15% healing", spellTip(139))
+  ok(cmd("debug"):find("Talent tooltips: this game gave no way to add to them.", 1, true), "debug says so")
+''',
 "without the list of trainer spells nothing is added and nothing breaks": r'''
   SPELLS_SRC = nil
   me("PRIEST"); level = 11; learn(1243)
@@ -3864,6 +4305,7 @@ for name, body in SCENARIOS.items():
     L = lua51.LuaRuntime()
     L.globals().ADDON_SRC = ADDON
     L.globals().SPELLS_SRC = SPELLS_LUA
+    L.globals().TALENTS_SRC = TALENTS_LUA
     try:
         L.execute(MOCK)
         L.execute(GUARD)
@@ -3880,5 +4322,11 @@ if shipshape_spells.lua(shipshape_spells.load()) == SPELLS_LUA:
 else:
     failed += 1
     print("FAIL ShipshapeSpells.lua is what the tool makes of data/shipshape_spells.json -> run tools/shipshape_spells.py")
+import shipshape_talents
+if shipshape_talents.lua(shipshape_talents.load()) == TALENTS_LUA:
+    print("PASS ShipshapeTalents.lua is what the tool makes of data/shipshape_talents.json")
+else:
+    failed += 1
+    print("FAIL ShipshapeTalents.lua is what the tool makes of data/shipshape_talents.json -> run tools/shipshape_talents.py")
 print("failed:", failed)
 sys.exit(1 if failed else 0)

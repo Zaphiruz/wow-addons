@@ -7,7 +7,8 @@ for _, name in ipairs({ "StaticPopupDialogs", "UISpecialFrames", "SlashCmdList",
                          "ChatFrame1", "ChatFrame2", "Minimap", "ChatFrameUtil", "LootFrame",
                          "RAID_CLASS_COLORS", "LOCALIZED_CLASS_NAMES_MALE",
                          "BANK_CONTAINER", "NUM_BAG_SLOTS", "NUM_BANKBAGSLOTS", "MAX_ACCOUNT_MACROS",
-                         "ItemRefTooltip", "ITEM_QUALITY_COLORS" }) do
+                         "ItemRefTooltip", "ITEM_QUALITY_COLORS",
+                         "EventRegistry", "C_SpecializationInfo", "C_Traits" }) do
   owned[name] = rawget(_G, name)
   rawset(_G, name, nil)
 end

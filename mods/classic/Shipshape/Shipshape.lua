@@ -287,6 +287,7 @@ local function loadSettings()
   if db.theirs ~= false then db.theirs = true end  -- show buffs other players cast, greyed
   if db.trainTip ~= false then db.trainTip = true end  -- spell tooltips list every rank
   if db.trainSay ~= false then db.trainSay = true end  -- and a level-up says what is new there
+  if db.talentTip ~= false then db.talentTip = true end  -- tooltips say what your talents change
   local at = db.at
   if type(at) ~= "table" or type(at[1]) ~= "string" or type(at[2]) ~= "number" or type(at[3]) ~= "number" then
     db.at = { DEFAULT_AT[1], DEFAULT_AT[2], DEFAULT_AT[3] }
@@ -602,6 +603,333 @@ local function inDungeon()
 end
 
 ---------------------------------------------------------------------------
+-- What your talents change
+---------------------------------------------------------------------------
+-- ShipshapeTalents.lua (made by tools/shipshape_talents.py from the game's
+-- own tables, one set for each game) has, for every talent of a class that
+-- changes a number of a spell, what it changes, by how much at each rank
+-- and on which spells. A spell's tooltip gets a line for each change a
+-- talent you have points in makes to it, and a talent's tooltip in the
+-- talent window lists the spells it changes. Without the file both stay
+-- silent. A talent is known by its key: the talent's ID on Classic Era, its
+-- spell on Forever. One the game numbers differently is found by its name.
+do
+  local parsed                -- this class's list, read once your class is known
+  local mine, mineAt          -- what the game said of your talents, and when
+  local why                   -- why it said nothing, for debug
+  local hooked = false        -- whether a talent's tooltip can be added to
+  local lastSaid              -- the talent debug last wrote about
+  local headed = setmetatable({}, { __mode = "k" })   -- tooltips that have our name now
+  local cleared = setmetatable({}, { __mode = "k" })  -- tooltips that tell us when they are emptied
+  local WHITE, GREEN, GOLD, GREY = { 1, 1, 1 }, { 0.5, 0.9, 0.5 }, { 1, 0.82, 0 }, { 0.6, 0.6, 0.6 }
+  local STALE = 30            -- seconds the game's answer is kept, should it never say talents changed
+  local WHOLE = 6             -- a talent's tooltip lists this many spells whole; over that, one fewer and a count
+
+  -- A blank line and our name, so the lines stand apart from what other
+  -- addons have put above them: once for each time a tooltip is filled. A
+  -- tooltip that can't say when it is emptied gets them every time.
+  function W.heading(tip)
+    if headed[tip] then return end
+    if not cleared[tip] and tip.HookScript then
+      cleared[tip] = pcall(tip.HookScript, tip, "OnTooltipCleared", function(t) headed[t] = nil end) or nil
+    end
+    headed[tip] = cleared[tip]
+    tip:AddLine(" ")
+    tip:AddLine("Shipshape", GOLD[1], GOLD[2], GOLD[3])
+  end
+
+  -- The file's string for your class: its sets of spells, a '#', its talents.
+  local function read()
+    if parsed then return parsed end
+    local t = { list = {}, byKey = {}, bySpell = {} }
+    local _, class = UnitClass("player")
+    if type(class) ~= "string" then return t end
+    parsed = t
+    local all = type(ShipshapeTalents) == "table" and ShipshapeTalents[onForever and "forever" or "classic"]
+    local text = type(all) == "table" and all[class]
+    if type(text) ~= "string" then return t end
+    local setsText, talentsText = text:match("^([%d/,]*)#(.*)$")
+    if not setsText then return t end
+    local sets = {}
+    for set in setsText:gmatch("[^,]+") do
+      local ids = {}
+      for id in set:gmatch("%d+") do ids[#ids + 1] = tonumber(id) end
+      sets[#sets + 1] = ids
+    end
+    for one in talentsText:gmatch("[^;]+") do
+      local key, spell, rest = one:match("^(%d+):(%d+)(.*)$")
+      if key then
+        local talent = { key = tonumber(key), spell = tonumber(spell), changes = {} }
+        for label, values, at in rest:gmatch("|([^~|]+)~([^~|]+)~([%d,]+)") do
+          local c = { label = label, values = {}, sets = {} }
+          for v in values:gmatch("[^/]+") do c.values[#c.values + 1] = v end
+          for i in at:gmatch("%d+") do
+            local set = sets[tonumber(i)]
+            if set and #set > 0 then c.sets[#c.sets + 1] = set end
+          end
+          if #c.values > 0 and #c.sets > 0 then
+            talent.changes[#talent.changes + 1] = c
+            for _, set in ipairs(c.sets) do
+              for _, id in ipairs(set) do
+                local hits = t.bySpell[id]
+                if not hits then
+                  hits = {}
+                  t.bySpell[id] = hits
+                end
+                hits[#hits + 1] = { talent = talent, change = c }
+              end
+            end
+          end
+        end
+        if #talent.changes > 0 then
+          t.list[#t.list + 1] = talent
+          t.byKey[talent.key] = talent
+        end
+      end
+    end
+    return t
+  end
+
+  -- A talent goes by the name of its spell.
+  local function nameOf(talent)
+    if not talent.name then talent.name = spellName(talent.spell) end
+    return talent.name
+  end
+  local function byName(name)
+    if isSecret(name) or type(name) ~= "string" then return end
+    for _, talent in ipairs(read().list) do
+      if nameOf(talent) == name then return talent end
+    end
+  end
+
+  -- What the game says of your talents now: how many it listed (seen), how
+  -- many have points (spent) and how many of those are in the file (listed,
+  -- named of them found by name), the points in each talent of the file
+  -- (rank) and every talent it listed by its key (all).
+  local function ask()
+    local got = { seen = 0, spent = 0, listed = 0, named = 0, rank = {}, all = {} }
+    local t = read()
+    local function note(key, name, rank)
+      if isSecret(key) or type(key) ~= "number" then key = nil end
+      if isSecret(name) or type(name) ~= "string" then name = nil end
+      if isSecret(rank) or type(rank) ~= "number" then rank = nil end
+      got.seen = got.seen + 1
+      if key then got.all[key] = { name = name, rank = rank } end
+      local talent = key and t.byKey[key]
+      local found = talent or byName(name)
+      if rank and rank > 0 then
+        got.spent = got.spent + 1
+        if found then got.listed = got.listed + 1 end
+        if found and not talent then got.named = got.named + 1 end
+      end
+      if found and rank then got.rank[found] = rank end
+    end
+    why = nil
+    local spec = C_SpecializationInfo
+    local ok, err
+    if onForever then
+      -- Forever's talents are a tree of traits: a node has an entry, the
+      -- entry a definition, and the definition the talent's spell.
+      local tr = C_Traits
+      if not (tr and tr.GetConfigInfo and tr.GetTreeNodes and tr.GetNodeInfo and tr.GetEntryInfo and tr.GetDefinitionInfo) then
+        why = "this game has no calls for traits"
+        return got
+      end
+      ok, err = pcall(function()
+        local group = spec and spec.GetActiveSpecGroup and spec.GetActiveSpecGroup()
+        if isSecret(group) or type(group) ~= "number" then group = 1 end
+        local config = spec and spec.GetCombatConfigIDForSpecGroup and spec.GetCombatConfigIDForSpecGroup(group)
+        if not config and C_ClassTalents and C_ClassTalents.GetActiveConfigID then config = C_ClassTalents.GetActiveConfigID() end
+        if isSecret(config) or type(config) ~= "number" then
+          why = "the game named no set of talents"
+          return
+        end
+        local info = tr.GetConfigInfo(config)
+        for _, tree in ipairs(type(info) == "table" and info.treeIDs or {}) do
+          for _, node in ipairs(tr.GetTreeNodes(tree) or {}) do
+            local n = tr.GetNodeInfo(config, node)
+            local entry = type(n) == "table" and ((n.activeEntry and n.activeEntry.entryID) or (n.entryIDs and n.entryIDs[1]))
+            local e = entry and tr.GetEntryInfo(config, entry)
+            local d = type(e) == "table" and e.definitionID and tr.GetDefinitionInfo(e.definitionID)
+            if type(d) == "table" then
+              local id, name = d.spellID, d.overrideName
+              if not name and not isSecret(id) and type(id) == "number" then name = spellName(id) end
+              note(id, name, n.activeRank)
+            end
+          end
+        end
+      end)
+    else
+      local info = spec and spec.GetTalentInfo
+      if not info and not GetTalentInfo then
+        why = "this game has no calls for talents"
+        return got
+      end
+      ok, err = pcall(function()
+        local group = spec and spec.GetActiveSpecGroup and spec.GetActiveSpecGroup()
+        if isSecret(group) or type(group) ~= "number" then group = nil end
+        local tabs = GetNumTalentTabs and GetNumTalentTabs()
+        if isSecret(tabs) or type(tabs) ~= "number" then tabs = 0 end
+        for tab = 1, tabs do
+          local count = GetNumTalents and GetNumTalents(tab)
+          if isSecret(count) or type(count) ~= "number" then count = 0 end
+          for i = 1, count do
+            if info then
+              local r = info({ specializationIndex = tab, talentIndex = i, groupIndex = group, isInspect = false, isPet = false })
+              if not isSecret(r) and type(r) == "table" then note(r.talentID, r.name, r.rank) end
+            else
+              local name, _, _, _, rank = GetTalentInfo(tab, i)
+              note(nil, name, rank)
+            end
+          end
+        end
+      end)
+    end
+    if not ok then why = "asking failed: " .. tostring(err) end
+    return got
+  end
+
+  -- The same, kept until the game says talents changed. Before the game has
+  -- your talents it lists none, and then it is asked again next time.
+  local function myTalents()
+    local now = GetTime and GetTime() or 0
+    if mine and now - mineAt < STALE then return mine end
+    local got = ask()
+    if got.seen > 0 then
+      mine, mineAt = got, now
+    else
+      mine = nil
+    end
+    return got
+  end
+  local function forget() mine = nil end
+  for _, e in ipairs({ "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE", "ACTIVE_TALENT_GROUP_CHANGED", "TRAIT_CONFIG_UPDATED" }) do
+    on(e, forget)
+  end
+
+  -- What the talents you have points in change on a spell, for its tooltip:
+  -- a list of { left, right }. A talent's name and points come once, over
+  -- every change it makes. Empty when no talent of yours changes the spell,
+  -- or the box is unticked.
+  function W.talentLines(id)
+    local out = {}
+    if not db or not db.talentTip then return out end
+    local hits = read().bySpell[id]
+    if not hits then return out end
+    local rank, last = myTalents().rank, nil
+    for _, h in ipairs(hits) do
+      local r = rank[h.talent]
+      if r and r > 0 then
+        local values = h.change.values
+        r = math.min(r, #values)
+        out[#out + 1] = {
+          h.talent ~= last and format("%s (%d/%d)", nameOf(h.talent) or "A talent", r, #values) or " ",
+          values[r] .. " " .. h.change.label,
+        }
+        last = h.talent
+      end
+    end
+    return out
+  end
+
+  -- Adds those lines: the talent in white, what it changes in green.
+  function W.talentTip(tip, lines)
+    for _, l in ipairs(lines) do
+      if tip.AddDoubleLine then
+        tip:AddDoubleLine(l[1], l[2], WHITE[1], WHITE[2], WHITE[3], GREEN[1], GREEN[2], GREEN[3])
+      else
+        tip:AddLine(l[1] == " " and l[2] or (l[1] .. ": " .. l[2]), GREEN[1], GREEN[2], GREEN[3])
+      end
+    end
+  end
+
+  -- A talent's own tooltip in the talent window: each spell it changes and
+  -- by how much at the rank you have. Without a point it is the first rank,
+  -- in grey. `rank` is given when the window knows it (Forever, which counts
+  -- a rank you picked and haven't learned yet).
+  local function onTalentTip(tip, key, rank)
+    if isSecret(key) or type(key) ~= "number" or type(tip) ~= "table" then return end
+    if tip.IsForbidden and tip:IsForbidden() then return end
+    if not db or not db.talentTip or not tip.AddLine then return end
+    local got = myTalents()
+    local seen = got.all[key]
+    local talent = read().byKey[key] or (seen and byName(seen.name))
+    if isSecret(rank) or type(rank) ~= "number" then
+      rank = (talent and got.rank[talent]) or (seen and seen.rank) or 0
+    end
+    local rows = {}
+    for _, c in ipairs(talent and talent.changes or {}) do
+      local text = c.values[math.max(1, math.min(rank, #c.values))] .. " " .. c.label
+      for _, set in ipairs(c.sets) do
+        -- Any rank of the spell gives its name.
+        local name
+        for _, id in ipairs(set) do
+          name = spellName(id)
+          if name then break end
+        end
+        if name then rows[#rows + 1] = { name, text } end
+      end
+    end
+    if debugging and key ~= lastSaid then
+      lastSaid = key
+      dbg("talent %d (%s), %d point%s: %s", key, (talent and nameOf(talent)) or (seen and seen.name) or "no name", rank,
+        rank == 1 and "" or "s", talent and format("%d line%s", #rows, #rows == 1 and "" or "s") or "not in the list")
+    end
+    if #rows == 0 then return end
+    W.heading(tip)
+    local left, right = WHITE, GREEN
+    if rank < 1 then
+      left, right = GREY, GREY
+      tip:AddLine("With one point:", GREY[1], GREY[2], GREY[3])
+    end
+    local show = #rows > WHOLE and WHOLE - 1 or #rows
+    for i = 1, show do
+      if tip.AddDoubleLine then
+        tip:AddDoubleLine(rows[i][1], rows[i][2], left[1], left[2], left[3], right[1], right[2], right[3])
+      else
+        tip:AddLine(rows[i][1] .. ": " .. rows[i][2], right[1], right[2], right[3])
+      end
+    end
+    if #rows > show then tip:AddLine(format("and %d more", #rows - show), GREY[1], GREY[2], GREY[3]) end
+    -- The tooltip was drawn before these lines: draw it again, to fit them.
+    if tip.Show then tip:Show() end
+  end
+  local function safely(...)
+    local ok, err = pcall(onTalentTip, ...)
+    if not ok then dbg("a talent's tooltip: %s", tostring(err)) end
+  end
+
+  -- Classic Era's talent window fills its tooltip with SetTalent(talent,
+  -- inspecting, pet, set): someone else's talents and a pet's aren't yours.
+  if GameTooltip and type(GameTooltip.SetTalent) == "function" and hooksecurefunc then
+    hooked = pcall(hooksecurefunc, GameTooltip, "SetTalent", function(tip, id, inspect, pet)
+      if inspect or pet then return end
+      safely(tip, id)
+    end)
+  end
+  -- Forever's builds the tooltip line by line and then tells whoever
+  -- listens, with the talent's button: its spell, and the node it stands on.
+  if EventRegistry and EventRegistry.RegisterCallback then
+    local listening = pcall(EventRegistry.RegisterCallback, EventRegistry, "TalentDisplay.TooltipCreated",
+      function(_, button, tip)
+        if type(button) ~= "table" then return end
+        local node = button.GetNodeInfo and button:GetNodeInfo()
+        safely(tip, button.GetSpellID and button:GetSpellID(), type(node) == "table" and node.currentRank or nil)
+      end, W)
+    hooked = hooked or listening
+  end
+
+  -- For /shipshape debug. The game is asked afresh.
+  function W.talentState()
+    local t, got = read(), ask()
+    return format("Talents: %d in the list for your class (%s); the game shows %d of yours, %d with points, %d of those in the list%s%s. Talent tooltips: %s.",
+      #t.list, onForever and "Forever" or "Classic Era", got.seen, got.spent, got.listed,
+      got.named > 0 and format(" (%d found by name, not by number)", got.named) or "",
+      why and (" (" .. why .. ")") or "", hooked and "hooked" or "this game gave no way to add to them")
+  end
+end
+
+---------------------------------------------------------------------------
 -- What the trainer sells
 ---------------------------------------------------------------------------
 -- ShipshapeSpells.lua (made by tools/shipshape_spells.py from Wowhead's
@@ -763,15 +1091,13 @@ do
     if tip.IsForbidden and tip:IsForbidden() then return end
     if not db or not tip.AddLine then return end
     local said
+    -- What your talents change on it comes first, over the ranks.
+    local talents = W.talentLines(id)
+    local steps = db.trainTip and ladderFor(id)
+    local ranks = steps and steps[1].rank > 0
+    if #talents > 0 or ranks or W.trainLine(id) then W.heading(tip) end
+    W.talentTip(tip, talents)
     if db.trainTip then
-      local steps = ladderFor(id)
-      local ranks = steps and steps[1].rank > 0
-      if ranks or W.trainLine(id) then
-        -- A blank line and our name first, so the lines stand apart from
-        -- what other addons have put above them.
-        tip:AddLine(" ")
-        tip:AddLine("Shipshape", GOLD[1], GOLD[2], GOLD[3])
-      end
       if ranks then
         local n = rankTip(tip, steps)
         said = format("%d rank%s listed, %s", n, n == 1 and "" or "s", W.trainLine(id) or "nothing more to buy")
@@ -782,8 +1108,10 @@ do
     from = from or ""
     if debugging and id .. from ~= lastSaid then
       lastSaid = id .. from
-      dbg("spell %d%s: %s", id, from, said or (not db.trainTip and "the list of ranks is switched off")
-        or (ladderFor(id) and "nothing more to buy") or "not on your trainer's list")
+      said = said or (not db.trainTip and "the list of ranks is switched off")
+        or (ladderFor(id) and "nothing more to buy") or "not on your trainer's list"
+      if #talents > 0 then said = format("%d talent line%s, %s", #talents, #talents == 1 and "" or "s", said) end
+      dbg("spell %d%s: %s", id, from, said)
     end
   end
 
@@ -2007,6 +2335,7 @@ do
     panel.theirs:SetChecked(db.theirs)
     panel.trainTip:SetChecked(db.trainTip)
     panel.trainSay:SetChecked(db.trainSay)
+    panel.talentTip:SetChecked(db.talentTip)
     panel.move:SetText(moving and "Done moving" or "Move the window")
     panel.minimap:SetChecked(not db.minimap.hide)
     panel.debug:SetChecked(debugging)
@@ -2284,14 +2613,18 @@ do
       db.trainSay = v
     end)
 
-    heading(panel, "The minimap button", -388)
-    panel.minimap = tick(panel, "Show the minimap button", 14, -404, function(v) W.showMinimap(v) end)
+    panel.talentTip = tick(panel, "Spell and talent tooltips say what your talents change", 14, -370, function(v)
+      db.talentTip = v
+    end)
+
+    heading(panel, "The minimap button", -414)
+    panel.minimap = tick(panel, "Show the minimap button", 14, -430, function(v) W.showMinimap(v) end)
     local hint = words(panel, "Left-click it for a list that switches each kind on and off. /shipshape minimap hides and shows it too.",
-      44, -432, "GameFontDisableSmall")
+      44, -458, "GameFontDisableSmall")
     hint:SetWidth(WIDTH - 60)
     hint:SetJustifyH("LEFT")
 
-    panel.debug = tick(panel, "Debug messages", 14, -464, function(v) switchDebug(v) end)
+    panel.debug = tick(panel, "Debug messages", 14, -490, function(v) switchDebug(v) end)
 
     buildMenu()
     panel.menu, panel.catcher = menu, catcher
@@ -2615,6 +2948,7 @@ function switchDebug(on)
     say("In your bags, from Shipshape's lists: %s.", #known > 0 and table.concat(known, ", ") or "nothing")
   end
   say("%s", W.trainState())
+  say("%s", W.talentState())
   W.refresh()
   say("Now: %s.", shownAs ~= "" and shownAs or "not looked yet")
 end
