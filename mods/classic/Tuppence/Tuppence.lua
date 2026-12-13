@@ -2698,8 +2698,12 @@ do
                                 fn = toggles("g:" .. g.name) }
     end
     entries[#entries + 1] = { text = "New group with this...", fn = function() askGroup(key) end }
-    if #db.shop > 0 then entries[#entries + 1] = { text = "Shopping lists", title = true } end
+    local shopping = {}
     for _, list in ipairs(db.shop) do
+      if not list.recipes then shopping[#shopping + 1] = list end
+    end
+    if #shopping > 0 then entries[#entries + 1] = { text = "Shopping lists", title = true } end
+    for _, list in ipairs(shopping) do
       local at = Shop.has(list, { i = key })
       entries[#entries + 1] = { text = (at and "Take off " or "Add to ") .. list.name, fn = function()
         if at then
@@ -3104,6 +3108,7 @@ do
   local SIDE_ROWS, SIDE_HEIGHT, SIDE_WIDTH = 14, 16, 170
   local WHEEL_STEP = 3              -- rows per notch of the mouse wheel
   local MOST_LINES, WORDS_MAX = 60, 63
+  local MOST_RECIPES, MOST_TIMES = 40, 999
   local QUIET, WAIT, TICK = 30, 10, 0.1   -- seconds: a silent search, a silent purchase, between looks
   local HIGHLIGHT = "Interface\\QuestFrame\\UI-QuestTitleHighlight"
   local WHITE, DIM = { 1, 1, 1 }, { 0.5, 0.5, 0.5 }
@@ -3112,6 +3117,7 @@ do
   local SCAN_RUNNING = "A scan is running: wait for it, or stop it with its button."
   local HOUSE_BUSY = "Wait for the auction house to answer first."
   local TABLE_X, TABLE_WIDTH = 6 + SIDE_WIDTH + 10, 590
+  local NEED_X, NEED_WIDTH = 156, 70      -- the "To buy" column, out of the names' room
   local COLUMNS = { { x = 0, width = 226 }, { x = 226, width = 76, align = "RIGHT" }, { x = 302, width = 96, align = "RIGHT" },
                     { x = 398, width = 96, align = "RIGHT" }, { x = 494, width = 96, align = "RIGHT" } }
   local HEADS = { lots = { "Lots", "", "Each", "For the lot", "" },
@@ -3137,6 +3143,9 @@ do
   local results = { rows = {}, offset = 0, note = "" }
   local lots = { rows = {}, offset = 0, note = "", total = 0 }
   local side = { rows = {}, entries = {}, offset = 0 }
+  -- How many of an item were bought since a mailbox was last open: they are
+  -- in the mail, where the game's own count doesn't see them.
+  local mailed = {}
   local draw, drawSide, drawBuy, readLots, shut, letGo   -- set further down
 
   local function capital(text) return text:sub(1, 1):upper() .. text:sub(2) end
@@ -3154,14 +3163,17 @@ do
     end
   end
 
-  -- The new list, or nil and why not.
-  function Shop.newList(name)
+  -- The new list, or nil and why not. A recipe list is one with recipes:
+  -- a list of { name =, n = how often it is made, mats = { { i =, n = } } }.
+  function Shop.newList(name, ofRecipes)
     name = strtrim(tostring(name or ""))
-    local bad = Lists.badName(name, "shopping list")
+    local bad = Lists.badName(name, ofRecipes and "recipe list" or "shopping list")
     if bad then return nil, bad end
     local there = Shop.list(name)
-    if there then return nil, format("there is already a shopping list called %s.", there.name) end
-    local list = { name = name, lines = {} }
+    if there then
+      return nil, format("there is already a %s list called %s.", there.recipes and "recipe" or "shopping", there.name)
+    end
+    local list = { name = name, lines = {}, recipes = ofRecipes and {} or nil }
     tinsert(db.shop, list)
     return list
   end
@@ -3188,6 +3200,27 @@ do
     return true
   end
 
+  -- One more of a recipe on a recipe list. Gives how many times it is made
+  -- now, or nil and why not.
+  function Shop.addRecipe(list, recipe)
+    for _, r in ipairs(list.recipes) do
+      if r.name == recipe.name then
+        r.n, r.mats = math.min(MOST_TIMES, r.n + 1), recipe.mats
+        Shop.refresh()
+        return r.n
+      end
+    end
+    if #list.recipes >= MOST_RECIPES then return nil, format("a recipe list holds %d recipes at most.", MOST_RECIPES) end
+    tinsert(list.recipes, { name = recipe.name, n = 1, mats = recipe.mats })
+    Shop.refresh()
+    return 1
+  end
+
+  function Shop.recipesOnly(list)
+    return format("%s holds %s: add them with the button on your profession window.", list.name,
+                  #list.recipes == 0 and "no recipes yet" or "recipes")
+  end
+
   -- Words as a search takes them, or nil and (unless there are none) why not.
   function Shop.words(text)
     text = strtrim(tostring(text or ""))
@@ -3202,13 +3235,29 @@ do
     return type(key) == "string" and key:find("^%d+:%-?%d+$") ~= nil
   end
 
+  local function whole(n, most) return type(n) == "number" and n >= 1 and n <= most and n == math.floor(n) end
+
+  local function cleanRecipes(saved)
+    local kept = {}
+    for _, r in ipairs(saved) do
+      if type(r) == "table" and type(r.name) == "string" and r.name ~= "" and #kept < MOST_RECIPES then
+        local mats = {}
+        for _, m in ipairs(type(r.mats) == "table" and r.mats or NOTHING) do
+          if type(m) == "table" and goodKey(m.i) and whole(m.n, 1e6) then mats[#mats + 1] = { i = m.i, n = m.n } end
+        end
+        if #mats > 0 then kept[#kept + 1] = { name = r.name, n = whole(r.n, MOST_TIMES) and r.n or 1, mats = mats } end
+      end
+    end
+    return kept
+  end
+
   -- The saved lists with everything that isn't sound left out.
   function Shop.clean(saved)
     local kept = {}
     for _, list in ipairs(type(saved) == "table" and saved or NOTHING) do
       if type(list) == "table" and type(list.name) == "string" and list.name ~= "" then
-        local lines = {}
-        for _, line in ipairs(type(list.lines) == "table" and list.lines or NOTHING) do
+        local lines, recipes = {}, type(list.recipes) == "table" and cleanRecipes(list.recipes) or nil
+        for _, line in ipairs(not recipes and type(list.lines) == "table" and list.lines or NOTHING) do
           if type(line) == "table" and #lines < MOST_LINES then
             if goodKey(line.i) then
               lines[#lines + 1] = { i = line.i }
@@ -3217,15 +3266,50 @@ do
             end
           end
         end
-        kept[#kept + 1] = { name = list.name, lines = lines }
+        kept[#kept + 1] = { name = list.name, lines = lines, recipes = recipes }
       end
     end
     return kept
   end
 
-  -- The lists changed somewhere else (a command, the price window's menu).
+  -- What recipes take ------------------------------------------------------
+  -- How many of each material in all, and the materials in order.
+  local function needs(recipes)
+    local need, order = {}, {}
+    for _, r in ipairs(recipes) do
+      for _, m in ipairs(r.mats) do
+        if not need[m.i] then need[m.i], order[#order + 1] = 0, m.i end
+        need[m.i] = need[m.i] + m.n * r.n
+      end
+    end
+    return need, order
+  end
+
+  -- How many the player has in the bags and the bank, by the game's count.
+  local function owned(key)
+    local count = (type(C_Item) == "table" and C_Item.GetItemCount) or GetItemCount
+    if type(count) ~= "function" then return 0 end
+    return num(count((splitKey(key)), true)) or 0
+  end
+
+  local function leftToBuy(need, key)
+    return math.max(0, (need[key] or 0) - owned(key) - (mailed[key] or 0))
+  end
+
+  -- For the results on show: how many more of an item to buy, or nil when
+  -- they aren't a recipe list's.
+  local function toBuy(key)
+    if results.need and key then return leftToBuy(results.need, key) end
+  end
+
+  -- A mailbox is open: what was bought goes from there into the bags.
+  function Shop.collected() mailed = {} end
+
+  -- The lists changed: here, or somewhere else (a command, the price
+  -- window's menu, a profession window).
   function Shop.refresh()
-    if page and page:IsShown() then drawSide() end
+    if results.of then results.need = needs(results.of) end
+    if page and page:IsShown() then draw() end
   end
 
   -- Searching --------------------------------------------------------------
@@ -3274,6 +3358,12 @@ do
     end
     for key in pairs(s.wanted) do add(key) end
     for key in pairs(s.byWords) do add(key) end
+    for key in pairs(results.need or NOTHING) do
+      if not seen[key] then      -- the player has enough: it wasn't looked for
+        local name, quality = nameOf(key, s)
+        rows[#rows + 1] = { key = key, name = name, quality = quality, enough = true }
+      end
+    end
     for _, search in ipairs(s.searches) do
       if search.words and search.found == 0 then
         rows[#rows + 1] = { words = search.text, name = search.text }
@@ -3328,6 +3418,7 @@ do
     })
     if started then
       st.view, results.rows, results.offset, results.note = "results", {}, 0, ""
+      results.of, results.need = pick.recipes, pick.need
       lots.rows, lots.chosen = {}, nil
       draw()
     end
@@ -3342,10 +3433,30 @@ do
     runSearch({ k = "shop", label = '"' .. words .. '"', lines = { { w = words } } })
   end
 
+  -- Looks for what recipes take and the player doesn't have yet.
+  local function searchRecipes(label, recipes)
+    local need, order = needs(recipes)
+    local lines = {}
+    for _, key in ipairs(order) do
+      if leftToBuy(need, key) > 0 then lines[#lines + 1] = { i = key } end
+    end
+    if #lines == 0 then
+      setStatus(format("You have everything %s takes, in your bags and bank.", label))
+      return
+    end
+    runSearch({ k = "shop", label = label, lines = lines, recipes = recipes, need = need })
+  end
+
   local function searchList()
     local picked = st.picked
     if not picked then
       setStatus("Pick a list at the left first.")
+    elseif picked.shop and picked.shop.recipes then
+      if #picked.shop.recipes == 0 then
+        setStatus(Shop.recipesOnly(picked.shop))
+      else
+        searchRecipes(picked.shop.name, picked.shop.recipes)
+      end
     elseif picked.shop then
       runSearch({ k = "shop", label = picked.shop.name, lines = picked.shop.lines })
     else
@@ -3363,6 +3474,13 @@ do
       parts[1] = own == 1 and "1 lot is your own" or (commas(own) .. " lots are your own")
     end
     return table.concat(parts, " and ") .. ": not listed."
+  end
+
+  -- After the lots of an item from a recipe list: how many are needed.
+  local function needed()
+    local n = toBuy(lots.key)
+    if not n then return "" end
+    return n > 0 and format(" You need %s.", commas(n)) or " You have all you need."
   end
 
   -- The lots just read say how things stand now, so the item's line among
@@ -3402,7 +3520,7 @@ do
     lots.rows, lots.offset, lots.chosen, lots.total, lots.goods = groups, 0, nil, n, false
     lots.note = (own > 0 or bare > 0) and leftOut(bare, own) or (n > 0 and "Click a line, then Buy." or "")
     lots.status = format("%s at the %s house: %s to buy.", lots.name, LABEL[lots.market] or "?",
-                         n == 0 and "no lots" or plural(n, "lot", "lots"))
+                         n == 0 and "no lots" or plural(n, "lot", "lots")) .. needed()
     st.view = "lots"
     dbg("shopping: %s of %s read (%d your own, %d with no buyout).", plural(#all, "lot", "lots"), lots.name, own, bare)
     setStatus((prefix or "") .. lots.status)
@@ -3493,8 +3611,12 @@ do
     lots.rows, lots.offset, lots.chosen, lots.total, lots.goods = rows, 0, nil, total, true
     lots.note = table.concat(notes, " ")
     lots.status = format("%s at the %s house: %s to buy.", lots.name, LABEL[lots.market] or "?",
-                         total == 0 and "none" or commas(total))
+                         total == 0 and "none" or commas(total)) .. needed()
     st.view = "goods"
+    -- A recipe list says how many: as many of them as there are.
+    local want = lots.fill and toBuy(lots.key) or 0
+    lots.fill = false
+    if want > 0 and total > 0 then page.many:SetText(tostring(math.min(want, total))) end
     setStatus((prefix or "") .. lots.status)
     draw()
   end
@@ -3598,6 +3720,7 @@ do
     lots.key, lots.name, lots.itemKey, lots.market = rec.key, rec.name, rec.itemKey, results.market
     lots.rows, lots.offset, lots.chosen, lots.total, lots.note = {}, 0, nil, 0, ""
     if not keep then page.many:SetText("") end
+    lots.fill = not keep
     if st.view == "results" then st.view = "lots" end
     setStatus(format("Reading the lots of %s...", rec.name))
     if game == "forever" then readModern(prefix) else readLegacy(prefix) end
@@ -3677,7 +3800,10 @@ do
     local b = st.buying
     st.buying = nil
     if st.busy == "buying" then st.busy = nil end
-    if not wrong then say("bought %s %s for %s.", commas(b.n), b.name, coins(b.cost)) end
+    if not wrong then
+      mailed[b.key] = (mailed[b.key] or 0) + b.n
+      say("bought %s %s for %s.", commas(b.n), b.name, coins(b.cost))
+    end
     if not page or not page:IsShown() then return end
     if st.view ~= "results" and b.key == lots.key and not st.busy then
       again(wrong, wrong ~= nil)
@@ -3747,6 +3873,7 @@ do
       if not canPay(p.cost) then return end
       dbg("shopping: PlaceAuctionBid(list, %d, %d).", i, p.cost)
       if not purchase(PlaceAuctionBid, "list", i, p.cost) then return again(BLOCKED) end
+      mailed[lots.key] = (mailed[lots.key] or 0) + p.n
       say("buyout sent for %s %s: %s.", commas(p.n), lots.name, coins(p.cost))
       again()
     end
@@ -3930,7 +4057,9 @@ do
     local c = type(ITEM_QUALITY_COLORS) == "table" and ITEM_QUALITY_COLORS[rec.quality]
     cells[1]:SetText(rec.name)
     if c then cells[1]:SetTextColor(c.r, c.g, c.b) else cells[1]:SetTextColor(1, 1, 1) end
-    paint(cells[2], rec.qty and commas(rec.qty) or "none", rec.qty and WHITE or DIM)
+    paint(cells[2], rec.qty and commas(rec.qty) or rec.enough and "-" or "none", rec.qty and WHITE or DIM)
+    local need = toBuy(rec.key)
+    paint(row.need, need and commas(need), need and need > 0 and WHITE or DIM)
     for i, m in ipairs(MARKETS) do
       local price, old = nil, false
       if m == results.market then
@@ -3958,6 +4087,22 @@ do
     page.buy:SetEnabled(can and st.busy == nil)
   end
 
+  -- What the rest of a recipe list would cost.
+  local function wholeCost()
+    local cost, gone = 0, false
+    for _, rec in ipairs(results.rows) do
+      local need = toBuy(rec.key)
+      if need > 0 and rec.qty and rec.price then
+        cost = cost + need * rec.price
+      elseif need > 0 then
+        gone = true
+      end
+    end
+    if cost == 0 then return "" end
+    return format(gone and "About %s for what is on sale, at its lowest prices."
+                  or "About %s for all of it, at the lowest prices.", coins(cost, true))
+  end
+
   local function drawTable()
     local view = st.view
     local list = view == "results" and results or lots
@@ -3972,6 +4117,8 @@ do
         head:SetText(i == 1 and "Item" or "On sale")
       end
     end
+    local withNeed = view == "results" and results.need ~= nil
+    page.needHead:SetText(withNeed and "To buy" or "")
     local many = view == "goods" and howMany() or 0
     for i, row in ipairs(page.rows) do
       local rec = items[list.offset + i]
@@ -3979,6 +4126,8 @@ do
       if not rec then
         row:Hide()
       else
+        row.cells[1]:SetWidth((withNeed and NEED_X or COLUMNS[1].width) - 8)
+        row.need:SetText("")
         if view == "results" then
           drawResult(row, rec)
         elseif view == "lots" then
@@ -4004,7 +4153,7 @@ do
     if #items > ROWS then
       range = format("%d to %d of %d. ", list.offset + 1, math.min(#items, list.offset + ROWS), #items)
     end
-    page.note:SetText(range .. list.note)
+    page.note:SetText(range .. (withNeed and wholeCost() or list.note))
     page.back:SetShown(view ~= "results")
     page.buy:SetShown(view ~= "results")
     page.many:SetShown(view == "goods")
@@ -4016,8 +4165,16 @@ do
   -- under them what the picked one holds.
   function drawSide()
     local picked, e = st.picked, { { text = "Shopping lists", header = true } }
-    for _, list in ipairs(db.shop) do e[#e + 1] = { text = list.name, shop = list } end
+    local function those(ofRecipes)
+      for _, list in ipairs(db.shop) do
+        if (list.recipes ~= nil) == ofRecipes then e[#e + 1] = { text = list.name, shop = list } end
+      end
+    end
+    those(false)
     e[#e + 1] = { text = "+ New list...", new = true }
+    e[#e + 1] = { text = "Recipe lists", header = true }
+    those(true)
+    e[#e + 1] = { text = "+ New recipe list...", new = true, ofRecipes = true }
     e[#e + 1] = { text = "Your item lists", header = true }
     e[#e + 1] = { text = Lists.label("fav"), list = "fav" }
     e[#e + 1] = { text = Lists.label("watch"), list = "watch" }
@@ -4029,6 +4186,9 @@ do
       e[#e + 1] = { text = "In " .. picked.shop.name, header = true }
       for i, line in ipairs(picked.shop.lines) do
         e[#e + 1] = { text = line.w or Lists.nameOf(line.i), line = line, at = i }
+      end
+      for i, r in ipairs(picked.shop.recipes or NOTHING) do
+        e[#e + 1] = { text = format("%dx %s", r.n, r.name), recipe = r, at = i }
       end
     elseif picked then
       local lines = {}
@@ -4050,7 +4210,10 @@ do
       else
         row.label:SetText(entry.header and ("|cffffd100" .. entry.text .. "|r") or entry.text)
         row.label:ClearAllPoints()
-        row.label:SetPoint("LEFT", entry.line and 14 or 4, 0)
+        row.label:SetPoint("LEFT", (entry.line or entry.recipe) and 14 or 4, 0)
+        row.label:SetWidth(SIDE_WIDTH - (entry.recipe and 52 or 18))
+        row.less:SetShown(entry.recipe ~= nil)
+        row.plus:SetShown(entry.recipe ~= nil)
         row.on = picked ~= nil and ((entry.shop ~= nil and entry.shop == picked.shop)
                                     or (entry.list ~= nil and entry.list == picked.list))
         row.mark:SetShown(row.on)
@@ -4077,12 +4240,21 @@ do
     local e = row.entry
     if e == NOTHING or e.header then return end
     if e.new then
-      askName("A name for the shopping list", function(name)
-        local list, why = Shop.newList(name)
+      askName(e.ofRecipes and "A name for the recipe list" or "A name for the shopping list", function(name)
+        local list, why = Shop.newList(name, e.ofRecipes)
         if not list then return why end
         st.picked = { shop = list }
+        if list.recipes then setStatus(Shop.recipesOnly(list)) end
         drawSide()
       end, page)
+    elseif e.recipe then
+      if button ~= "RightButton" then return searchRecipes(e.recipe.name, { e.recipe }) end
+      local list = st.picked.shop
+      showMenu(row, { { text = e.text, title = true },
+                      { text = "Take off the list", fn = function()
+                        if list.recipes[e.at] == e.recipe then tremove(list.recipes, e.at) end
+                        Shop.refresh()
+                      end } })
     elseif e.line then
       if button ~= "RightButton" then
         if linkClick(e.line.i) then return end
@@ -4110,11 +4282,22 @@ do
     end
   end
 
+  -- The - and + beside a recipe: how often it is made.
+  local function timesClick(b)
+    local r = b:GetParent().entry.recipe
+    if not r then return end
+    r.n = math.max(1, math.min(MOST_TIMES, r.n + b.by))
+    Shop.refresh()
+  end
+
   -- Words typed into the box under the list, or an item's link put there.
   local function addLine(text)
     local list = st.picked and st.picked.shop
     if not list then
       setStatus("Pick one of your shopping lists first, or make one.")
+      return false
+    elseif list.recipes then
+      setStatus(Shop.recipesOnly(list))
       return false
     end
     local line, label
@@ -4150,6 +4333,11 @@ do
     if linkClick(st.view == "results" and rec.key or st.view ~= "results" and lots.key) or st.busy then return end
     if st.view == "results" then
       if rec.words then return end
+      if rec.enough then
+        setStatus(toBuy(rec.key) == 0 and format("You have all the %s you need: it wasn't looked for.", rec.name)
+                  or format("%s wasn't looked for yet: press Search the list again.", rec.name))
+        return
+      end
       if not rec.qty then
         setStatus(format("%s isn't on sale here.", rec.name))
         return
@@ -4229,7 +4417,8 @@ do
     page.goList = button(band, "Search the list", 130)
     page.goList:SetPoint("LEFT", page.go, "RIGHT", 8, 0)
     page.goList:SetScript("OnClick", searchList)
-    hint(page.goList, "Search the list", "Looks for every line of the list picked at the left, one after another.")
+    hint(page.goList, "Search the list", "Looks for every line of the list picked at the left, one after another.",
+         "For a recipe list, that is the materials you don't have enough of in your bags and bank.")
   end
 
   local function buildSide()
@@ -4255,6 +4444,18 @@ do
       row.label:SetWidth(SIDE_WIDTH - 18)
       row.label:SetJustifyH("LEFT")
       row.label:SetWordWrap(false)
+      row.less, row.plus = CreateFrame("Button", nil, row), CreateFrame("Button", nil, row)
+      for n, b in ipairs({ row.less, row.plus }) do
+        b:SetSize(16, SIDE_HEIGHT)
+        b:SetPoint("RIGHT", n == 1 and -17 or 0, 0)
+        b:SetHighlightTexture(HIGHLIGHT, "ADD")
+        local sign = b:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        sign:SetPoint("CENTER")
+        sign:SetText(n == 1 and "-" or "+")
+        b.by = n == 1 and -1 or 1
+        b:SetScript("OnClick", timesClick)
+        b:Hide()
+      end
       row.entry, row.on = NOTHING, false
       row:SetScript("OnClick", sideClick)
       row:Hide()
@@ -4292,6 +4493,10 @@ do
       head:SetJustifyH(column.align or "LEFT")
       page.headers[i] = head
     end
+    page.needHead = page:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
+    page.needHead:SetPoint("TOPLEFT", TABLE_X + NEED_X + 4, -36)
+    page.needHead:SetWidth(NEED_WIDTH - 8)
+    page.needHead:SetJustifyH("RIGHT")
     local frame = CreateFrame("Frame", nil, page)
     frame:SetPoint("TOPLEFT", TABLE_X, -52)
     frame:SetSize(TABLE_WIDTH, ROWS * ROW_HEIGHT)
@@ -4324,6 +4529,10 @@ do
         cell:SetWordWrap(false)
         row.cells[n] = cell
       end
+      row.need = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+      row.need:SetPoint("LEFT", NEED_X + 4, 0)
+      row.need:SetWidth(NEED_WIDTH - 8)
+      row.need:SetJustifyH("RIGHT")
       row.rec, row.on = NOTHING, false
       row:SetScript("OnClick", rowClick)
       -- A result has its item's own tooltip, which carries the three price lines.
@@ -4331,6 +4540,11 @@ do
         if st.view ~= "results" or self.rec == NOTHING or not self.rec.key then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         pcall(GameTooltip.SetHyperlink, GameTooltip, itemString(self.rec.key))
+        local need, sent = results.need and results.need[self.rec.key], mailed[self.rec.key]
+        if not need then return end
+        GameTooltip:AddLine(format("The recipes take %s. You have %s%s.", commas(need), commas(owned(self.rec.key)),
+                                   sent and format(", and %s you bought are in the mail", commas(sent)) or ""), 1, 1, 1, true)
+        GameTooltip:Show()
       end)
       row:SetScript("OnLeave", function() GameTooltip:Hide() end)
       row:Hide()
@@ -4519,7 +4733,154 @@ do
     shut()
     st.view, st.busy, st.pending, st.reading, st.quoting, st.fresh = "results", nil, nil, nil, nil, true
     results.rows, results.offset, results.note, results.status = {}, 0, "", nil
+    results.of, results.need = nil, nil
     lots.rows, lots.offset, lots.note, lots.chosen, lots.status = {}, 0, "", nil, nil
+  end
+end
+
+---------------------------------------------------------------------------
+-- Recipes, from the profession windows
+---------------------------------------------------------------------------
+-- A button on the game's profession window puts the recipe picked there on
+-- a recipe list. Each way of reading a window gives the recipe's name, how
+-- many materials it has, a function that gives one's item number and how
+-- many it takes, and what the profession is called. No name: no recipe is
+-- picked.
+do
+  -- Classic Era: one window for enchanting, one for the rest.
+  local function readTrade()
+    local at = num(GetTradeSkillSelectionIndex()) or 0
+    if at < 1 then return end
+    local name, kind = GetTradeSkillInfo(at)
+    if kind == "header" then return end
+    return str(name), num(GetTradeSkillNumReagents(at)) or 0, function(i)
+      local _, _, n = GetTradeSkillReagentInfo(at, i)
+      return (itemOf(GetTradeSkillReagentItemLink(at, i))), num(n)
+    end, str((GetTradeSkillLine()))
+  end
+
+  local function readCraft()
+    local at = num(GetCraftSelectionIndex()) or 0
+    if at < 1 then return end
+    local name, _, kind = GetCraftInfo(at)
+    if kind == "header" then return end
+    return str(name), num(GetCraftNumReagents(at)) or 0, function(i)
+      local _, _, n = GetCraftReagentInfo(at, i)
+      return (itemOf(GetCraftReagentItemLink(at, i))), num(n)
+    end, str((GetCraftDisplaySkillLine()))
+  end
+
+  -- Forever: what can be left out of a recipe isn't counted.
+  local function readForever()
+    local info = ProfessionsFrame.CraftingPage.SchematicForm:GetRecipeInfo()
+    if type(info) ~= "table" or not num(info.recipeID) then return end
+    local slots = {}
+    for _, slot in ipairs(C_TradeSkillUI.GetRecipeSchematic(info.recipeID, false).reagentSlotSchematics) do
+      if slot.required == true then slots[#slots + 1] = slot end
+    end
+    local line = C_TradeSkillUI.GetBaseProfessionInfo()
+    return str(info.name), #slots, function(i)
+      local first = slots[i].reagents[1]
+      return first and num(first.itemID), num(slots[i].quantityRequired)
+    end, type(line) == "table" and str(line.professionName)
+  end
+
+  -- The windows: the button's own name, what it is a child of and what it
+  -- is put on, how far in from the top right, and how the window is read.
+  -- It sits above the window, so it covers nothing there. Worked out from
+  -- Blizzard's layout files, not yet seen in game.
+  local WINDOWS = {
+    { name = "TuppenceRecipeTrade", x = -36, y = -12, read = readTrade,
+      on = function() return TradeSkillFrame, TradeSkillFrame end },
+    { name = "TuppenceRecipeCraft", x = -36, y = -12, read = readCraft,
+      on = function() return CraftFrame, CraftFrame end },
+    { name = "TuppenceRecipeForever", x = -4, y = 2, read = readForever,
+      on = function() return type(ProfessionsFrame) == "table" and ProfessionsFrame.CraftingPage, ProfessionsFrame end },
+  }
+
+  -- The recipe picked in a window and its profession, or nil and why not.
+  local function recipeFrom(read)
+    local name, count, mat, profession = read()
+    if not name then return nil, "pick a recipe in the window first." end
+    local mats, byKey = {}, {}
+    for i = 1, count do
+      local id, n = mat(i)
+      if not id or not n or n < 1 then
+        return nil, format("the game hasn't loaded what %s takes yet. Try again in a moment.", name)
+      end
+      if byKey[id] then
+        byKey[id].n = byKey[id].n + n
+      else
+        byKey[id] = { i = id, n = n }
+        mats[#mats + 1] = byKey[id]
+      end
+    end
+    if #mats == 0 then return nil, format("%s takes no materials.", name) end
+    return { name = name, mats = mats }, profession
+  end
+
+  local function put(recipe, list)
+    local n, why = Shop.addRecipe(list, recipe)
+    if not n then
+      say("%s", why)
+    elseif n == 1 then
+      say("%s is on %s now.", recipe.name, list.name)
+    else
+      say("%s has %s %d times now.", list.name, recipe.name, n)
+    end
+  end
+
+  local function click(b)
+    local worked, recipe, other = pcall(recipeFrom, b.read)
+    if not worked then
+      dbg("the recipe couldn't be read: %s", tostring(recipe))
+      say("this profession window is one Tuppence can't read.")
+      return
+    elseif not recipe then
+      say("%s", other)
+      return
+    end
+    local entries = { { text = recipe.name, title = true } }
+    for _, list in ipairs(db.shop) do
+      if list.recipes then
+        entries[#entries + 1] = { text = "Add to " .. list.name, fn = function() put(recipe, list) end }
+      end
+    end
+    if other and not Lists.badName(other, "recipe list") and not Shop.list(other) then
+      entries[#entries + 1] = { text = "New list: " .. other, fn = function() put(recipe, Shop.newList(other, true)) end }
+    end
+    entries[#entries + 1] = { text = "New recipe list...", fn = function()
+      askName("A name for the recipe list", function(name)
+        local list, why = Shop.newList(name, true)
+        if not list then return why end
+        put(recipe, list)
+      end, b)
+    end }
+    showMenu(b, entries)
+  end
+
+  -- The game loads its profession windows as they are first opened.
+  function Shop.ensureRecipeButtons()
+    for _, w in ipairs(WINDOWS) do
+      local parent, frame = w.on()
+      if not w.button and type(parent) == "table" then
+        local b = CreateFrame("Button", w.name, parent, "UIPanelButtonTemplate")
+        w.button, b.read = b, w.read
+        b:SetSize(130, 22)
+        b:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", w.x, w.y)
+        b:SetText("Add to Tuppence")
+        b:SetScript("OnClick", click)
+        b:SetScript("OnEnter", function(self)
+          GameTooltip:SetOwner(self, "ANCHOR_TOP")
+          GameTooltip:AddLine("Tuppence")
+          GameTooltip:AddLine("Puts this recipe on a recipe list. The Shopping tab at an auction house adds up what "
+                              .. "the list takes, leaves out what you have, and finds the rest.", 1, 1, 1, true)
+          GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        dbg("recipes: %s is on its window.", w.name)
+      end
+    end
   end
 end
 
@@ -4797,6 +5158,7 @@ local HELP = {
   "/tuppence stop  -  stop a scan; nothing is saved",
   "/tuppence shop  -  open or close the shopping page on the auction window (its Shopping tab does the same)",
   "/tuppence shop Name [item]  -  make a shopping list, or put a shift-clicked item on it or take it off",
+  "Recipe lists: press Add to Tuppence on your profession window, then search the list on the shopping page",
   "/tuppence market horde, alliance, shared or auto  -  say which auction house this place is, if Tuppence has it wrong",
   "/tuppence status  -  what has been scanned on this realm, and when",
   "/tuppence old 3  -  how many days before a price turns grey",
@@ -4890,6 +5252,13 @@ local function shopCommand(text)
     list, why = Shop.newList(name)
     if not list then say("%s", why) return end
     if not item then say("made the shopping list %s.", list.name) end
+  elseif list.recipes then
+    if item then
+      say("%s", Shop.recipesOnly(list))
+    else
+      say("%s has %s.", list.name, #list.recipes == 0 and "no recipes" or plural(#list.recipes, "recipe", "recipes"))
+    end
+    return
   elseif not item then
     say("%s has %s.", list.name, #list.lines == 0 and "no lines" or plural(#list.lines, "line", "lines"))
   end
@@ -5044,6 +5413,7 @@ do
   -- last look.
   function Ledger.read()
     if not mailboxOpen() then return end
+    Shop.collected()
     local saved = TuppenceCharDB
     local total = num((GetInboxNumItems())) or 0
     if total == 0 then
@@ -5236,7 +5606,7 @@ local events = CreateFrame("Frame")
 for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "AUCTION_HOUSE_SHOW", "AUCTION_HOUSE_CLOSED",
                      "AUCTION_ITEM_LIST_UPDATE", "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
                      "AUCTION_HOUSE_BROWSE_RESULTS_ADDED", "AUCTION_HOUSE_BROWSE_FAILURE",
-                     "GET_ITEM_INFO_RECEIVED", "MAIL_INBOX_UPDATE" }) do
+                     "GET_ITEM_INFO_RECEIVED", "MAIL_INBOX_UPDATE", "TRADE_SKILL_SHOW", "CRAFT_SHOW" }) do
   pcall(events.RegisterEvent, events, e)   -- each game knows only some of these
 end
 for _, e in ipairs(Shop.EVENTS) do pcall(events.RegisterEvent, events, e) end   -- Forever's, for the shopping page
@@ -5283,6 +5653,15 @@ events:SetScript("OnEvent", function(self, event, arg1, arg2)
     local made, err = pcall(Shop.ensureTab)     -- an extra: /tuppence shop works without it
     if not made then dbg("no Shopping tab: %s", tostring(err)) end
     if debugging then tellWhere() end
+  elseif event == "TRADE_SKILL_SHOW" or event == "CRAFT_SHOW" then
+    -- An extra, like the tab. Once more a moment later, in case the game
+    -- hears the event after us and its window isn't loaded yet.
+    local function buttons()
+      local made, err = pcall(Shop.ensureRecipeButtons)
+      if not made then dbg("no button on the profession window: %s", tostring(err)) end
+    end
+    buttons()
+    C_Timer.After(0, buttons)
   elseif event == "AUCTION_HOUSE_CLOSED" then
     shownByEvent = false
     stopScan("the auction window closed")

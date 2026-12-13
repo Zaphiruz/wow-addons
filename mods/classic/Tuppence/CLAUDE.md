@@ -464,6 +464,37 @@ layout and wording. Nothing of the other addon was read.
   only name outside it (`showMenu` and `askName` were lifted out of the
   price window's block for it).
 
+## Recipe lists (0.9.0)
+
+The player asked to "support a recipe list, which pulls all needed mats
+into one group". Shown three versions, they picked the shopping list with
+amounts, and "Bags and bank" for what to leave out (12 Dec 2026). My
+calls: the button's place and words, - and + stopping at one, what was
+bought counting until a mailbox is opened.
+
+- A recipe list is an entry of `TuppenceDB.shop` with `recipes`:
+  `{ name, n = times, mats = { { i =, n = } } }` (40 at most). Its `lines`
+  stay empty. `list.recipes ~= nil` is the test for one everywhere. A
+  recipe is known by its name, as the game writes it.
+- The button (`Shop.ensureRecipeButtons`) is made on `TRADE_SKILL_SHOW` or
+  `CRAFT_SHOW`, at once and again a moment later, since the game loads its
+  window on the same event. Classic Era: `TradeSkillFrame` and, for
+  enchanting, `CraftFrame`, each with its own calls (`GetTradeSkill...`,
+  `GetCraft...`). Forever: `ProfessionsFrame.CraftingPage`, whose
+  `SchematicForm:GetRecipeInfo()` is the recipe picked, and
+  `C_TradeSkillUI.GetRecipeSchematic(recipeID, false)` for its slots. Only
+  `required` slots count, and the first reagent of each.
+- `needs` adds the recipes up; `leftToBuy` takes off
+  `GetItemCount(item, true)` (bags and bank; `C_Item` first) and `mailed`.
+  It is worked out as it is drawn, so - and + change the numbers at once.
+- `mailed` is what was bought since a mailbox was last open: it is in the
+  mail, where the game's count doesn't see it, and without it a second
+  search would buy it all again. It is forgotten at `/reload`. Classic Era
+  gives no answer to a buyout, so there it counts what was sent.
+- A material the player has enough of isn't searched for. It is still
+  listed, with `enough`, "-" and 0 to buy.
+- The website doesn't read `shop`, so nothing changes there.
+
 ## Sending prices to the website (0.7.0)
 
 The app session passed on the owner's words, "tell the addon session to add
@@ -521,6 +552,10 @@ three versions and picked "Link, steps, Save now" (12 Dec 2026).
 `/tuppence debug` prints the auctioneer, its faction, the map number, the
 zone and what Tuppence made of them when an auction window opens.
 
+- Nothing of 0.9.0: where the button sits above each profession window
+  and whether another addon's window hides it, whether the count of the
+  bank is right away from the bank, and how the "To buy" column and the
+  - and + look.
 - Nothing of 0.7.0: how the settings page looks with the new section
   (worked out to end 526 down a window some 569 high), whether a click in
   an address box leaves the address picked (a mouse click may move the
@@ -612,7 +647,8 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 `true`), `groups` (a list of `{ name, items }`), `sets` (a list of
 `{ name, filters }`), `window.filters` and, since 0.6.0, `shop`: a list
 of `{ name, lines }` where a line is `{ w = "words" }` or `{ i = item }`
-(60 lines at most; `Shop.clean` mends an odd shape on load). The export
+(60 lines at most; `Shop.clean` mends an odd shape on load). Since 0.9.0
+one with `recipes` is a recipe list. The export
 doesn't write `shop` yet. Loading 0.1's data turns its
 `window.both` tick box into the "two houses or more" filter.
 
@@ -637,4 +673,8 @@ have the cursor, and `hooksecurefunc` with both link calls (`shiftClick`
 is the game's own use of them). `shopFor(words)`
 searches from the page, `lotsOf(name)` clicks a result and waits, and
 `shopRows()`, `shopSide()`, `shopStatus()`, `shopNote()`, `buyText()` and
-`asking()` read the page back.
+`asking()` read the page back. `openProfession(name, recipes, window)`
+opens a fake profession window ("craft" for enchanting), `addRecipe`
+picks a recipe, presses the button and picks from its menu, `bags` and
+`bank` are what the player has, and `toBuy()` reads that column. 50
+breakages of the recipe lists were all caught.

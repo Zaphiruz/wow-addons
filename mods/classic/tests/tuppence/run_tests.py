@@ -399,8 +399,8 @@ function forever()
   modern = true
   QueryAuctionItems, CanSendAuctionQuery, GetNumAuctionItems, GetAuctionItemInfo, GetAuctionItemLink = nil
   PlaceAuctionBid = nil
-  C_Item = { GetItemInfo = GetItemInfo, GetItemInfoInstant = GetItemInfoInstant }
-  GetItemInfo, GetItemInfoInstant = nil
+  C_Item = { GetItemInfo = GetItemInfo, GetItemInfoInstant = GetItemInfoInstant, GetItemCount = GetItemCount }
+  GetItemInfo, GetItemInfoInstant, GetItemCount = nil
   player.realm = ""
   issecretvalue = function(v) return rawequal(v, SECRET) end
   Enum.AuctionHouseSortOrder = { Price = 0, Name = 1, Level = 2, Bid = 3, Buyout = 4, TimeRemaining = 5 }
@@ -619,7 +619,7 @@ function widget(kind, name, parent)
   function w:SetChecked(v) self.checked = not not v end
   function w:GetChecked() return self.checked end
   function w:RegisterEvent(e)
-    if (modern and e == "AUCTION_ITEM_LIST_UPDATE")
+    if (modern and (e == "AUCTION_ITEM_LIST_UPDATE" or e == "CRAFT_SHOW"))
        or (not modern and (e:find("^AUCTION_HOUSE_BROWSE") or e:find("^COMMODITY_") or e:find("^ITEM_SEARCH_")
                            or e == "AUCTION_HOUSE_PURCHASE_COMPLETED" or e == "AUCTION_HOUSE_SHOW_ERROR")) then
       error("Attempt to register unknown event \"" .. e .. "\"")
@@ -1078,6 +1078,104 @@ function lotsOf(name)
   shopRow(name):Click()
   advance(30)
 end
+-- The profession windows. Classic Era's are loaded the first time one is
+-- opened and hold the recipe picked in them; enchanting has a window and
+-- calls of its own. Forever's is one window that knows its recipe.
+bags, bank = {}, {}                    -- how many of an item the player has in each
+function GetItemCount(id, withBank)
+  must(type(id) == "number", "counted something that isn't an item")
+  return (bags[id] or 0) + (withBank and bank[id] or 0)
+end
+local craft = { name = "", recipes = {}, at = 0, loaded = true }
+local function reagentsOf(i) return craft.recipes[i].mats or {} end
+local function oldCalls(prefix, line, info)
+  setGlobal("Get" .. prefix .. "SelectionIndex", function() return craft.at end)
+  setGlobal(line, function() return craft.name, 300, 300 end)
+  setGlobal("Get" .. prefix .. "Info", info)
+  setGlobal("Get" .. prefix .. "NumReagents", function(i) return #reagentsOf(i) end)
+  setGlobal("Get" .. prefix .. "ReagentInfo", function(i, n)
+    local m = reagentsOf(i)[n]
+    return craft.loaded and ITEMS[m[1]].name or nil, 134400, m[2], 0
+  end)
+  setGlobal("Get" .. prefix .. "ReagentItemLink", function(i, n) return craft.loaded and link(reagentsOf(i)[n][1]) or nil end)
+end
+-- recipes: { name = "Linen Bag", mats = { { item, how many }, ... } }, or
+-- { name =, header = true }. On Forever a material can have optional = true.
+function openProfession(name, recipes, window)
+  craft.name, craft.recipes, craft.at, craft.loaded = name, recipes, 0, true
+  if modern then
+    Enum.CraftingReagentType = { Modifying = 0, Basic = 1, Finishing = 2, Automatic = 3 }
+    if not ProfessionsFrame then
+      local frame = CreateFrame("Frame", "ProfessionsFrame", UIParent)
+      frame.CraftingPage = CreateFrame("Frame", nil, frame)
+      frame.CraftingPage.SchematicForm = CreateFrame("Frame", nil, frame.CraftingPage)
+      frame.CraftingPage.SchematicForm.GetRecipeInfo = function()
+        return craft.at > 0 and { recipeID = 1000 + craft.at, name = craft.recipes[craft.at].name } or nil
+      end
+    end
+    C_TradeSkillUI = {
+      GetBaseProfessionInfo = function() return { professionName = craft.name, professionID = 197 } end,
+      GetRecipeSchematic = function(id, isRecraft)
+        must(type(id) == "number" and type(isRecraft) == "boolean", "GetRecipeSchematic takes a recipe's number and whether it is a recraft")
+        local slots = {}
+        for i, m in ipairs(reagentsOf(id - 1000)) do
+          slots[i] = { reagents = { { itemID = m[1] } }, quantityRequired = m[2], required = not m.optional,
+                       reagentType = m.optional and 0 or 1, slotIndex = i, dataSlotIndex = i }
+        end
+        return { recipeID = id, name = craft.recipes[id - 1000].name, reagentSlotSchematics = slots }
+      end,
+    }
+    fire("TRADE_SKILL_SHOW")
+  elseif window == "craft" then
+    oldCalls("Craft", "GetCraftDisplaySkillLine", function(i)
+      local r = craft.recipes[i]
+      return r.name, "", r.header and "header" or "optimal", 0
+    end)
+    if not CraftFrame then CreateFrame("Frame", "CraftFrame", UIParent) end
+    fire("CRAFT_SHOW")
+  else
+    oldCalls("TradeSkill", "GetTradeSkillLine", function(i)
+      local r = craft.recipes[i]
+      return r.name, r.header and "header" or "optimal", 0
+    end)
+    if not TradeSkillFrame then CreateFrame("Frame", "TradeSkillFrame", UIParent) end
+    fire("TRADE_SKILL_SHOW")
+  end
+end
+function unloaded(yes) craft.loaded = not yes end
+-- Picks a recipe in the window, and presses Tuppence's button on it.
+function pickRecipe(name)
+  craft.at = 0
+  for i, r in ipairs(craft.recipes) do if r.name == name then craft.at = i end end
+end
+function recipeButton(window) return _G[window or (modern and "TuppenceRecipeForever" or "TuppenceRecipeTrade")] end
+function addRecipe(name, list, window)
+  pickRecipe(name)
+  recipeButton(window):Click()
+  out = {}
+  if list then pick(list) end
+  return printed()
+end
+item(2320, "Coarse Thread", 1, true, 7, 5); item(2604, "Red Dye", 1, true, 7, 5); item(10940, "Strange Dust", 1, true, 7, 5)
+TAILOR = { { name = "Cloth", header = true },
+           { name = "Red Linen Robe", mats = { { 2589, 8 }, { 2320, 1 }, { 2604, 1 } } },
+           { name = "Linen Bag", mats = { { 2589, 6 }, { 2320, 1 } } } }
+-- A recipe list as it is saved.
+function robes(n, bagsToo)
+  local list = { name = "Tailoring", lines = {}, recipes = {
+    { name = "Red Linen Robe", n = n or 2, mats = { { i = 2589, n = 8 }, { i = 2320, n = 1 }, { i = 2604, n = 1 } } } } }
+  if bagsToo then list.recipes[2] = { name = "Linen Bag", n = bagsToo, mats = { { i = 2589, n = 6 }, { i = 2320, n = 1 } } } end
+  return list
+end
+-- The "To buy" column, top to bottom.
+function toBuy()
+  local l = {}
+  for _, row in ipairs(TuppenceShopping.rows) do
+    if row.shown then l[#l + 1] = plain(row.cells[1]:GetText()) .. " " .. plain(row.need:GetText()) end
+  end
+  return table.concat(l, ", ")
+end
+
 -- The rows the window shows, a line each: name | Horde | Alliance | Shared | spread | percent.
 function rows()
   local t = {}
@@ -4208,12 +4306,12 @@ SCENARIOS = {
   ok(o == "Tuppence: a shopping list's name can't have quotes or | in it.", o)
   openAH("org", {})
   TuppenceShoppingTab:Click()
-  ok(shopSide() == "Shopping lists\nTailoring mats\nNew one\n+ New list...\nYour item lists\nFavourites\nWatch list", shopSide())
+  ok(shopSide() == "Shopping lists\nTailoring mats\nNew one\n+ New list...\nRecipe lists\n+ New recipe list...\nYour item lists\nFavourites\nWatch list", shopSide())
   local page = TuppenceShopping
   page.add:Enter("fine thread")
   ok(shopStatus() == "Pick one of your shopping lists first, or make one.", shopStatus())
   shopSideRow("Tailoring mats"):Click()
-  ok(shopSide() == "Shopping lists\nTailoring mats <\nNew one\n+ New list...\nYour item lists\nFavourites\nWatch list\nIn Tailoring mats\nLinen Cloth", shopSide())
+  ok(shopSide() == "Shopping lists\nTailoring mats <\nNew one\n+ New list...\nRecipe lists\n+ New recipe list...\nYour item lists\nFavourites\nWatch list\nIn Tailoring mats\nLinen Cloth", shopSide())
   page.add:Enter("  fine thread ")
   ok(shopStatus() == "fine thread is on Tailoring mats now.", shopStatus())
   ok(page.add:GetText() == "", "the box is emptied")
@@ -4239,7 +4337,7 @@ SCENARIOS = {
   ok(menu() == "Tailoring mats\nDelete this list", menu())
   pick("Delete this list")
   ok(#TuppenceDB.shop == 1 and TuppenceDB.shop[1].name == "New one", "deleted")
-  ok(shopSide() == "Shopping lists\nNew one\n+ New list...\nYour item lists\nFavourites\nWatch list", shopSide())
+  ok(shopSide() == "Shopping lists\nNew one\n+ New list...\nRecipe lists\n+ New recipe list...\nYour item lists\nFavourites\nWatch list", shopSide())
   shopSideRow("+ New list..."):Click()
   ok(TuppencePrompt:IsShown(), "asks for a name")
   TuppencePrompt.box:Enter("new ONE")
@@ -4352,7 +4450,7 @@ SCENARIOS = {
   login(saved)
   openAH("org", { lot(2589, 20, 500), lot(12359, 1, 6000) })
   TuppenceShoppingTab:Click()
-  ok(shopSide() == "Shopping lists\n+ New list...\nYour item lists\nFavourites\nWatch list\nBars", shopSide())
+  ok(shopSide() == "Shopping lists\n+ New list...\nRecipe lists\n+ New recipe list...\nYour item lists\nFavourites\nWatch list\nBars", shopSide())
   shopSideRow("Favourites"):Click()
   out = {}
   TuppenceShopping.goList:Click()
@@ -5228,6 +5326,308 @@ SCENARIOS = {
   ok(reloads == 0, "it only tells")
   ok(cmd("help"):find("/tuppence export  -  ", 1, true), "help lists it")
 ''',
+"a recipe picked in the profession window goes onto a recipe list": r"""
+  login(nil)
+  ok(recipeButton() == nil, "no window, no button")
+  openProfession("Tailoring", TAILOR)
+  local b = recipeButton()
+  ok(b and b:GetParent() == TradeSkillFrame and b:GetText() == "Add to Tuppence", "a button on the window")
+  openProfession("Tailoring", TAILOR)
+  ok(recipeButton() == b, "one button, however often the window opens")
+  out = {}
+  b:Click()
+  ok(printed() == "Tuppence: pick a recipe in the window first." and menu() == "", printed())
+  pickRecipe("Cloth")
+  out = {}
+  b:Click()
+  ok(printed() == "Tuppence: pick a recipe in the window first.", "a heading isn't a recipe: " .. printed())
+  pickRecipe("Red Linen Robe")
+  b:Click()
+  ok(menu() == "Red Linen Robe\nNew list: Tailoring\nNew recipe list...", menu())
+  out = {}
+  pick("New list: Tailoring")
+  ok(printed() == "Tuppence: Red Linen Robe is on Tailoring now.", printed())
+  local list = TuppenceDB.shop[1]
+  ok(list.name == "Tailoring" and #list.lines == 0 and #list.recipes == 1, "a list of its own kind")
+  local r = list.recipes[1]
+  ok(r.name == "Red Linen Robe" and r.n == 1 and #r.mats == 3 and r.mats[1].i == 2589 and r.mats[1].n == 8 and r.mats[3].i == 2604, "with its materials")
+  -- Again is one more of it. Another goes beside it.
+  b:Click()
+  ok(menu() == "Red Linen Robe\nAdd to Tailoring\nNew recipe list...", menu())
+  out = {}
+  pick("Add to Tailoring")
+  ok(printed() == "Tuppence: Tailoring has Red Linen Robe 2 times now.", printed())
+  ok(#list.recipes == 1 and list.recipes[1].n == 2, "counted, not listed twice")
+  local o = addRecipe("Linen Bag", "Add to Tailoring")
+  ok(o == "Tuppence: Linen Bag is on Tailoring now." and #list.recipes == 2, o)
+  -- A list by a name of the player's own.
+  addRecipe("Linen Bag", "New recipe list...")
+  TuppencePrompt.box:SetText("tailoring")
+  TuppencePrompt.ok:Click()
+  ok(TuppencePrompt.error:GetText() == "there is already a recipe list called Tailoring.", TuppencePrompt.error:GetText())
+  TuppencePrompt.box:SetText("Bags")
+  TuppencePrompt.ok:Click()
+  ok(TuppenceDB.shop[2].name == "Bags" and TuppenceDB.shop[2].recipes[1].name == "Linen Bag", "made and given the recipe")
+""",
+"a recipe's materials are added up, and what the game can't tell yet is said": r"""
+  login(nil)
+  openProfession("Tailoring", { { name = "Odd", mats = { { 2589, 2 }, { 2320, 1 }, { 2589, 3 } } }, { name = "Nothing", mats = {} } })
+  addRecipe("Odd", "New list: Tailoring")
+  local mats = TuppenceDB.shop[1].recipes[1].mats
+  ok(#mats == 2 and mats[1].n == 5 and mats[2].n == 1, "one line for each material")
+  local o = addRecipe("Nothing")
+  ok(menu() == "", "no menu for a recipe that takes nothing")
+  pickRecipe("Nothing")
+  out = {}
+  recipeButton():Click()
+  ok(printed() == "Tuppence: Nothing takes no materials.", printed())
+  unloaded(true)
+  pickRecipe("Odd")
+  out = {}
+  recipeButton():Click()
+  ok(printed() == "Tuppence: the game hasn't loaded what Odd takes yet. Try again in a moment." and menu() == "", printed())
+""",
+"enchanting's own window has the button too": r"""
+  login(nil)
+  openProfession("Enchanting", { { name = "Enchant Bracer", mats = { { 10940, 2 } } } }, "craft")
+  ok(recipeButton() == nil and recipeButton("TuppenceRecipeCraft"):GetParent() == CraftFrame, "on that window only")
+  local o = addRecipe("Enchant Bracer", "New list: Enchanting", "TuppenceRecipeCraft")
+  ok(o == "Tuppence: Enchant Bracer is on Enchanting now.", o)
+  local m = TuppenceDB.shop[1].recipes[1].mats
+  ok(#m == 1 and m[1].i == 10940 and m[1].n == 2, "with its dust")
+""",
+"on Forever the recipe comes from its one window, without the optional materials": r"""
+  forever()
+  login(nil)
+  openProfession("Tailoring", { { name = "Red Linen Robe", mats = { { 2589, 8 }, { 14047, 1, optional = true }, { 2604, 1 } } } })
+  local b = recipeButton()
+  ok(b and b:GetParent() == ProfessionsFrame.CraftingPage, "shown with the page of recipes only")
+  b:Click()
+  ok(menu() == "", "nothing is picked")
+  local o = addRecipe("Red Linen Robe", "New list: Tailoring")
+  ok(o == "Tuppence: Red Linen Robe is on Tailoring now.", o)
+  local m = TuppenceDB.shop[1].recipes[1].mats
+  ok(#m == 2 and m[1].i == 2589 and m[1].n == 8 and m[2].i == 2604, "what it must have")
+""",
+"a window the game doesn't have as expected gets no button and no error": r"""
+  forever()
+  login(nil)
+  fire("TRADE_SKILL_SHOW")
+  advance(1)
+  ok(recipeButton() == nil, "nothing to put it on")
+  ProfessionsFrame = CreateFrame("Frame", "ProfessionsFrame", UIParent)
+  ProfessionsFrame.CraftingPage = false
+  fire("TRADE_SKILL_SHOW")
+  ok(recipeButton() == nil, "nor here")
+""",
+"searching a recipe list says how many of each material to buy": r"""
+  local saved = seed(MARKET)
+  saved.shop = { robes(2, 4) }
+  login(saved)
+  bags, bank = { [2589] = 10, [2320] = 6 }, { [2589] = 5, [2320] = 3 }
+  openAH("org", { lot(2589, 20, 500), lot(2589, 10, 300), lot(2320, 5, 50) })
+  TuppenceShoppingTab:Click()
+  ok(shopSide() == "Shopping lists\n+ New list...\nRecipe lists\nTailoring\n+ New recipe list...\nYour item lists\nFavourites\nWatch list", shopSide())
+  shopSideRow("Tailoring"):Click()
+  ok(shopSide():find("\nTailoring <\n", 1, true) and shopSide():find("In Tailoring\n2x Red Linen Robe\n4x Linen Bag", 1, true), shopSide())
+  TuppenceShopping.goList:Click()
+  advance(30)
+  -- 40 cloth less 15; 6 thread, and 9 are there; 2 dye, none on sale.
+  ok(shopStatus() == "Tailoring at the Horde house: 1 item on sale, 1 not.", shopStatus())
+  ok(toBuy() == "Coarse Thread 0, Linen Cloth 25, Red Dye 2", toBuy())
+  ok(TuppenceShopping.needHead:GetText() == "To buy", "the column has a heading")
+  ok(shopRows() == "Coarse Thread | - | - | - | -\nLinen Cloth | 30 | 25c | - | -\nRed Dye | none | - | - | -", shopRows())
+  ok(#queries == 2, "what the player has enough of isn't looked for: " .. #queries)
+  ok(shopNote() == "About 6s 25c for what is on sale, at its lowest prices.", shopNote())
+  shopRow("Coarse Thread"):Click()
+  ok(shopStatus() == "You have all the Coarse Thread you need: it wasn't looked for.", shopStatus())
+  TuppenceDB.shop[1].recipes[2].n = 20
+  shopSideRow("4x Linen Bag").plus:Click()
+  shopRow("Coarse Thread"):Click()
+  ok(shopStatus() == "Coarse Thread wasn't looked for yet: press Search the list again.", shopStatus())
+  TuppenceDB.shop[1].recipes[2].n = 5
+  shopSideRow("21x Linen Bag").less:Click()
+  -- The tooltip says where the number comes from.
+  shopRow("Linen Cloth").scripts.OnEnter(shopRow("Linen Cloth"))
+  ok(tipOf(GameTooltip):find("The recipes take 40. You have 15.", 1, true), tipOf(GameTooltip))
+  -- A search of another kind has no such column.
+  shopFor("linen")
+  ok(toBuy() == "Linen Cloth " and TuppenceShopping.needHead:GetText() == "" and shopNote() == "Click an item for its lots.", toBuy() .. shopNote())
+""",
+"with everything on sale the note has the price of it all": r"""
+  local saved = seed({})
+  saved.shop = { robes(1) }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(2320, 5, 50), lot(2604, 1, 200) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Tailoring"):Click()
+  TuppenceShopping.goList:Click()
+  advance(30)
+  ok(shopNote() == "About 4s 10c for all of it, at the lowest prices.", shopNote())
+""",
+"how often each recipe is made is changed on the page, and the numbers follow": r"""
+  local saved = seed({})
+  saved.shop = { robes(2, 4) }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(2320, 5, 50), lot(2604, 1, 200) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Tailoring"):Click()
+  TuppenceShopping.goList:Click()
+  advance(30)
+  ok(toBuy() == "Coarse Thread 6, Linen Cloth 40, Red Dye 2", toBuy())
+  local row = shopSideRow("2x Red Linen Robe")
+  ok(row.less:IsShown() and row.plus:IsShown() and not shopSideRow("Tailoring").less:IsShown(), "only a recipe has the two buttons")
+  row.plus:Click()
+  ok(TuppenceDB.shop[1].recipes[1].n == 3 and toBuy() == "Coarse Thread 7, Linen Cloth 48, Red Dye 3", toBuy())
+  row = shopSideRow("3x Red Linen Robe")
+  row.less:Click() row.less:Click() row.less:Click()
+  ok(TuppenceDB.shop[1].recipes[1].n == 1 and toBuy() == "Coarse Thread 5, Linen Cloth 32, Red Dye 1", "one at the least: " .. toBuy())
+  shopSideRow("4x Linen Bag"):Click("RightButton")
+  ok(menu() == "4x Linen Bag\nTake off the list", menu())
+  pick("Take off the list")
+  ok(#TuppenceDB.shop[1].recipes == 1 and toBuy() == "Coarse Thread 1, Linen Cloth 8, Red Dye 1", toBuy())
+  -- One recipe by itself.
+  TuppenceDB.shop[1].recipes[2] = { name = "Linen Bag", n = 2, mats = { { i = 2589, n = 6 } } }
+  shopSideRow("Tailoring"):Click()
+  shopSideRow("2x Linen Bag"):Click()
+  advance(30)
+  ok(toBuy() == "Linen Cloth 12" and shopStatus() == "Linen Bag at the Horde house: 1 item on sale.", toBuy() .. shopStatus())
+  -- Added in the profession window while the page is open.
+  openProfession("Tailoring", TAILOR)
+  addRecipe("Linen Bag", "Add to Tailoring")
+  ok(shopSideRow("3x Linen Bag") and toBuy() == "Linen Cloth 18", toBuy())
+""",
+"on Forever Buy starts at how many are needed, and what was bought counts until a mailbox is opened": r"""
+  forever()
+  login({ shop = { robes(2) } })
+  money = 1000000
+  bags = { [2589] = 4 }
+  openAH("org", { lot(2589, 5, 100), lot(2589, 200, 5000), lot(2320, 1, 10), lot(2604, 1, 200) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Tailoring"):Click()
+  TuppenceShopping.goList:Click()
+  advance(30)
+  ok(toBuy() == "Coarse Thread 2, Linen Cloth 12, Red Dye 2", toBuy())
+  lotsOf("Linen Cloth")
+  local page = TuppenceShopping
+  ok(page.many:GetText() == "12" and shopStatus() == "Linen Cloth at the Horde house: 205 to buy. You need 12.", page.many:GetText() .. shopStatus())
+  page.many:SetText("10")
+  refuse = true
+  page.buy:Click()
+  advance(1)
+  TuppenceBuy.ok:Click()
+  advance(30)
+  ok(#bought == 0 and page.many:GetText() == "10" and shopStatus():find("You need 12.", 1, true),
+     "refused: what was typed stays, and nothing is in the mail: " .. page.many:GetText() .. shopStatus())
+  refuse = false
+  page.buy:Click()
+  advance(1)
+  TuppenceBuy.ok:Click()
+  advance(30)
+  ok(#bought > 0, "bought")
+  ok(page.many:GetText() == "2" and shopStatus():find("You need 2.", 1, true), page.many:GetText() .. shopStatus())
+  page.buy:Click()
+  advance(1)
+  TuppenceBuy.ok:Click()
+  advance(30)
+  ok(page.many:GetText() == "" and shopStatus():find("You have all you need.", 1, true), shopStatus())
+  page.back:Click()
+  ok(toBuy() == "Coarse Thread 2, Linen Cloth 0, Red Dye 2", toBuy())
+  shopRow("Linen Cloth").scripts.OnEnter(shopRow("Linen Cloth"))
+  ok(tipOf(GameTooltip):find("The recipes take 16. You have 4, and 12 you bought are in the mail.", 1, true), tipOf(GameTooltip))
+  -- Only so many on sale as there are.
+  lotsOf("Red Dye")
+  ok(page.many:GetText() == "1" and shopStatus():find("You need 2.", 1, true), page.many:GetText() .. shopStatus())
+  closeAH()
+  bags[2589] = 16
+  mail({})
+  openAH("org", { lot(2589, 200, 5000) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Tailoring"):Click()
+  page.goList:Click()
+  advance(30)
+  ok(toBuy():find("Linen Cloth 0", 1, true), toBuy())
+  bags[2589] = 0
+  page.goList:Click()
+  advance(30)
+  ok(toBuy():find("Linen Cloth 16", 1, true), "what the mail held is in the bags' count now: " .. toBuy())
+""",
+"on Classic Era a lot bought counts towards what is needed": r"""
+  login({ shop = { robes(1) } })
+  openAH("org", { lot(2589, 5, 100), lot(2589, 20, 800) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Tailoring"):Click()
+  TuppenceShopping.goList:Click()
+  advance(30)
+  lotsOf("Linen Cloth")
+  ok(shopStatus() == "Linen Cloth at the Horde house: 2 lots to buy. You need 8.", shopStatus())
+  shopRow("1 lot of 5"):Click()
+  TuppenceShopping.buy:Click()
+  TuppenceBuy.ok:Click()
+  advance(30)
+  ok(#bought == 1 and shopStatus():find("You need 3.", 1, true), shopStatus())
+  -- One the game blocks isn't in the mail.
+  PlaceAuctionBid = function() fire("ADDON_ACTION_BLOCKED", "Tuppence", "UNKNOWN()") end
+  shopRow("1 lot of 20"):Click()
+  TuppenceShopping.buy:Click()
+  TuppenceBuy.ok:Click()
+  advance(30)
+  ok(shopStatus():find("You need 3.", 1, true), shopStatus())
+""",
+"a recipe list says when there is nothing to look for, and takes recipes only": r"""
+  login({ shop = { robes(1), { name = "Empty", lines = {}, recipes = {} } } })
+  bags = { [2589] = 8, [2320] = 1, [2604] = 1 }
+  openAH("org", { lot(2589, 20, 500) })
+  TuppenceShoppingTab:Click()
+  shopSideRow("Tailoring"):Click()
+  TuppenceShopping.goList:Click()
+  ok(shopStatus() == "You have everything Tailoring takes, in your bags and bank." and #queries == 0, shopStatus())
+  TuppenceShopping.add:Enter("linen")
+  ok(shopStatus() == "Tailoring holds recipes: add them with the button on your profession window.", shopStatus())
+  ok(#TuppenceDB.shop[1].lines == 0, "no words on it")
+  shopSideRow("Empty"):Click()
+  TuppenceShopping.goList:Click()
+  ok(shopStatus() == "Empty holds no recipes yet: add them with the button on your profession window.", shopStatus())
+  local o = cmd("shop Tailoring")
+  ok(o == "Tuppence: Tailoring has 1 recipe.", o)
+  o = cmd("shop Empty")
+  ok(o == "Tuppence: Empty has no recipes.", o)
+  o = cmd("shop Tailoring " .. link(2589))
+  ok(o == "Tuppence: Tailoring holds recipes: add them with the button on your profession window.", o)
+  shopSideRow("+ New recipe list..."):Click()
+  TuppencePrompt.box:SetText("More")
+  TuppencePrompt.ok:Click()
+  ok(TuppenceDB.shop[3].name == "More" and #TuppenceDB.shop[3].recipes == 0, "made from the page")
+  ok(shopStatus() == "More holds no recipes yet: add them with the button on your profession window.", shopStatus())
+  shopSideRow("More"):Click("RightButton")
+  pick("Delete this list")
+  ok(#TuppenceDB.shop == 2, "and taken away")
+""",
+"the price window's row menu leaves recipe lists out": r"""
+  local saved = seed(MARKET)
+  saved.shop = { robes(1) }
+  login(saved)
+  cmd("")
+  rowOf("Runecloth"):Click("RightButton")
+  ok(menu() ~= "" and not menu():find("Tailoring", 1, true) and not menu():find("Shopping lists", 1, true), menu())
+""",
+"saved recipe lists of an odd shape are mended": r"""
+  local many = {}
+  for i = 1, 45 do many[i] = { name = "R" .. i, n = 1, mats = { { i = 2589, n = 1 } } } end
+  login({ shop = { { name = "A", lines = { { w = "x" } }, recipes = {
+      { name = "Good", n = 2, mats = { { i = 2589, n = 8 }, { i = "x", n = 1 }, { i = 2320, n = 0 }, 7 } },
+      { name = "No count", mats = { { i = 2589, n = 1 } } }, { name = "", n = 1, mats = { { i = 2589, n = 1 } } },
+      { name = "No mats", n = 1, mats = {} }, { name = "Huge", n = 1e9, mats = { { i = 2589, n = 1 } } }, "x" } },
+    { name = "B", lines = {}, recipes = many }, { name = "C", lines = { { w = "cloth" } }, recipes = 5 } } })
+  local shop = TuppenceDB.shop
+  ok(#shop[1].recipes == 3 and #shop[1].recipes[1].mats == 1 and shop[1].recipes[2].n == 1 and shop[1].recipes[3].n == 1, "only what is sound")
+  ok(#shop[1].lines == 0, "a recipe list has no lines")
+  ok(#shop[2].recipes == 40, "40 at most")
+  ok(shop[3].recipes == nil and #shop[3].lines == 1, "a shopping list as before")
+  openProfession("Tailoring", TAILOR)
+  local o = addRecipe("Linen Bag", "Add to B")
+  ok(o == "Tuppence: a recipe list holds 40 recipes at most." and #shop[2].recipes == 40, o)
+""",
 }
 
 def run_all():

@@ -1,5 +1,13 @@
 # Tuppence changelog
 
+## 0.9.0 (2026-12-12)
+
+- Recipe lists. Pick a recipe in your profession window, press Add to Tuppence above it, and choose a list. Enchanting works too.
+- On the Shopping tab, a recipe list adds up the materials for everything on it and leaves out what is in your bags and bank. "Search the list" looks for all the rest in one go, with a "To buy" column and about what it will cost.
+- The - and + beside a recipe set how many times you want to make it. Right-click a recipe to take it off.
+- Click a material to buy it. On Forever, "How many" starts at the number you still need.
+- What you buy counts as yours at once, until you next open a mailbox (after that it is counted from your bags).
+
 ## 0.8.0 (2026-12-12)
 
 - Buying from the shopping page on Forever: the game was blocking every purchase ("tried to call the protected function"), because the Buy button greyed out, or the question closed, a moment before the purchase was sent. It is now sent first. If the game does block one, the page says so at once.
