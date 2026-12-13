@@ -1,5 +1,10 @@
 # Tuppence changelog
 
+## 0.7.2 (2026-12-12)
+
+- Sending your prices to the website no longer needs a script: the website now takes the game's own `Tuppence.lua`. Scan, press "Save now" (or type `/reload`), then sign in and upload that file on the Imports page.
+- Tuppence's page in Options > AddOns and `/tuppence export` say where the file is, and that the small `Tuppence.lua` in a character's own folder isn't the one.
+
 ## 0.7.1 (2026-12-12)
 
 - The website links on Tuppence's page in Options > AddOns, and in `/tuppence export`, now go to pages anyone can open: what the website is, and the steps in full. The address to upload at is still there, marked as the one that asks you to sign in.

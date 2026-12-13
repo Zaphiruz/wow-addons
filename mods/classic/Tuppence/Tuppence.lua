@@ -4480,12 +4480,18 @@ end
 ---------------------------------------------------------------------------
 -- Settings page (Options > AddOns > Tuppence)
 ---------------------------------------------------------------------------
--- The website that keeps the prices of every scan sent to it. The game lets
--- an addon neither write a file of its own nor open a web page, so the page
--- and /tuppence export say how, and Save now has the game write its file.
+-- The website that keeps the prices of every scan sent to it. It takes the
+-- game's own saved file. The game lets an addon neither send that nor open a
+-- web page, so the page and /tuppence export say how, and Save now has the
+-- game write the file.
 local SITE = "https://tuppence.wispy-nook.casa"     -- asks for a sign-in; its docs pages don't
 local ABOUT = SITE .. "/docs/"
 local GUIDE = SITE .. "/docs/importing/"
+-- Asked for when it is shown: which game this is isn't known until login.
+local function savedPath()
+  return (game == "forever" and "_forever_" or "_classic_era_")
+         .. "/WTF/Account/<your account>/SavedVariables/Tuppence.lua"
+end
 
 -- From a click only. The game writes the saved files as it reloads.
 local function saveNow()
@@ -4591,22 +4597,23 @@ local function buildPanel()
   page.steps:SetSpacing(3)
   page.steps:SetText("1. Scan an auction house.\n"
                      .. "2. Press Save now (or type /reload, or log out): the game then writes Tuppence's file.\n"
-                     .. "3. Run the export script, tuppence_export.py, on your computer.\n"
-                     .. "4. Sign in to the website and upload the file it makes on the Imports page.")
+                     .. "3. Sign in to the website and upload Tuppence.lua on the Imports page. In the game's folder it is\n"
+                     .. "    " .. savedPath() .. "\n"
+                     .. "    (A character's own folder has a small Tuppence.lua too. That one has no prices.)")
   page.save = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
   page.save:SetSize(100, 22)
-  page.save:SetPoint("TOPLEFT", 18, -376)
+  page.save:SetPoint("TOPLEFT", 18, -390)
   page.save:SetText("Save now")
   page.save:SetScript("OnClick", saveNow)
   local saves = page:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
   saves:SetPoint("LEFT", page.save, "RIGHT", 8, 0)
   saves:SetText("Reloads the game's windows, as /reload does.")
   local guide = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  guide:SetPoint("TOPLEFT", 20, -412)
+  guide:SetPoint("TOPLEFT", 20, -424)
   guide:SetText("To copy an address, click it and press Ctrl+C:")
-  page.about = address(-430, ABOUT, "What the website is")
-  page.guide = address(-454, GUIDE, "The steps in full, and where the script is")
-  page.site = address(-478, SITE, "Where to upload (asks you to sign in)")
+  page.about = address(-442, ABOUT, "What the website is")
+  page.guide = address(-466, GUIDE, "The steps in full")
+  page.site = address(-490, SITE, "Where to upload (asks you to sign in)")
 
   page:SetScript("OnShow", function()
     page.tip:SetChecked(db.tip)
@@ -5130,8 +5137,9 @@ SlashCmdList.TUPPENCE = function(msg)
     forget(rest)
   elseif word == "export" then
     say("the website keeps the prices of every scan you send it: %s", ABOUT)
-    say("scan, then /reload so the game writes Tuppence's file, then run the export script (tuppence_export.py), "
-        .. "sign in at %s and upload the file it makes on the Imports page.", SITE)
+    say("scan, then /reload so the game writes Tuppence's file, then sign in at %s and upload Tuppence.lua on the "
+        .. "Imports page.", SITE)
+    say("the file is %s in the game's folder. The small one in a character's own folder has no prices.", savedPath())
     say("the steps in full: %s  /tuppence settings has the addresses to copy.", GUIDE)
   elseif word == "settings" or word == "options" then
     openSettings()

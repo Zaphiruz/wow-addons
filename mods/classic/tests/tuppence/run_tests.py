@@ -4968,6 +4968,15 @@ SCENARIOS = {
   ok(shopRows() == "1 lot of 1 | 50s | 50s" and shopNote() == "1 lot is your own: not listed.", shopRows() .. " / " .. shopNote())
 """,
 # ---- 0.7.0: sending the prices to the website ----
+"on Forever the file to upload is said to be in Forever's folder": r'''
+  forever()
+  login(nil)
+  panel():Show()
+  for _, o in ipairs({ panel().steps:GetText(), cmd("export") }) do
+    ok(o:find("_forever_/WTF/Account/<your account>/SavedVariables/Tuppence.lua", 1, true), o)
+    ok(not o:find("_classic_era_", 1, true), o)
+  end
+''',
 "the settings page has the website's address to copy, the steps and Save now": r'''
   login(seed(THREE))
   panel():Show()
@@ -4976,9 +4985,11 @@ SCENARIOS = {
   ok(p.site:GetText() == "https://tuppence.wispy-nook.casa", "where to upload: " .. p.site:GetText())
   ok(p.guide:GetText() == "https://tuppence.wispy-nook.casa/docs/importing/", p.guide:GetText())
   local steps = p.steps:GetText()
-  for _, w in ipairs({ "Scan", "Save now", "/reload", "tuppence_export.py", "Imports page" }) do
+  for _, w in ipairs({ "Scan", "Save now", "/reload", "upload Tuppence.lua", "Imports page",
+                       "_classic_era_/WTF/Account/<your account>/SavedVariables/Tuppence.lua", "no prices" }) do
     ok(steps:find(w, 1, true), w .. " is in the steps: " .. steps)
   end
+  ok(not steps:find("script"), "no script to run: " .. steps)
   ok(p.save:GetText() == "Save now", p.save:GetText())
   out = {}
   p.save:Click()
@@ -5034,9 +5045,11 @@ SCENARIOS = {
   local o = cmd("export")
   for _, w in ipairs({ "https://tuppence.wispy-nook.casa/docs/\n", "https://tuppence.wispy-nook.casa/docs/importing/", "/reload",
                        "sign in at https://tuppence.wispy-nook.casa and",
-                       "tuppence_export.py", "Imports page", "/tuppence settings" }) do
+                       "upload Tuppence.lua", "Imports page", "/tuppence settings", "no prices",
+                       "_classic_era_/WTF/Account/<your account>/SavedVariables/Tuppence.lua" }) do
     ok(o:find(w, 1, true), w .. " is said: " .. o)
   end
+  ok(not o:find("script"), "no script to run: " .. o)
   for _, l in ipairs(out) do ok(#l <= 255, "fits a chat line") end
   ok(reloads == 0, "it only tells")
   ok(cmd("help"):find("/tuppence export  -  ", 1, true), "help lists it")
