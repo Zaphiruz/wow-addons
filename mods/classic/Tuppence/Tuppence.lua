@@ -4440,11 +4440,9 @@ do
     if tabbed then
       tab:SetText("Shopping")
       tab:ClearAllPoints()
-      if game == "forever" then
-        tab:SetPoint("LEFT", last, "RIGHT", -15, 0)
-      else
-        tab:SetPoint("TOPLEFT", last, "TOPRIGHT", -8, 0)
-      end
+      -- As far apart as the game's own. Forever's XML says -15, but the
+      -- game moves its tabs to 3 as the window loads (PanelTemplates_AnchorTabs).
+      tab:SetPoint("TOPLEFT", last, "TOPRIGHT", game == "forever" and 3 or -8, 0)
       pcall(PanelTemplates_TabResize, tab, 0)
       pcall(PanelTemplates_DeselectTab, tab)
       tab:SetScript("OnClick", open)

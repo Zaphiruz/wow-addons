@@ -1,5 +1,9 @@
 # Tuppence changelog
 
+## 0.7.4 (2026-12-12)
+
+- Forever: the Shopping tab on the auction window no longer covers the end of the Auctions tab. It is spaced as the game's own tabs are.
+
 ## 0.7.3 (2026-12-12)
 
 - The website has a page on the words you can filter with, with examples: https://tuppence.wispy-nook.casa/docs/filters/ (no sign-in). `/tuppence help filters` and `/tuppence filter` with nothing after it now name it, and Tuppence's page in Options > AddOns has the address to copy.

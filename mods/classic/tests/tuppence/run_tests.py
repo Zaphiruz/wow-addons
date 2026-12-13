@@ -674,6 +674,8 @@ function CreateFrame(kind, name, parent, template)
   if template and badTemplates[template] then error("Couldn't find inherited node: " .. template) end
   local w = widget(kind, name, parent)
   w.isTab = template ~= nil and TAB_TEMPLATES[template] == true
+  -- Forever's tab templates put each new tab into its parent's list of tabs.
+  if modern and w.isTab and parent and rawget(parent, "Tabs") then table.insert(rawget(parent, "Tabs"), w) end
   w.selected = false
   if template and template:find("BasicFrameTemplate") then
     w.TitleText = widget("FontString", nil, w)
@@ -719,6 +721,9 @@ function openAH(where, lots)
         end
       end
       tabs[i] = t
+      -- Where the game leaves them. Forever's XML says LEFT to RIGHT, -15, but
+      -- PanelTemplates_AnchorTabs moves them as the window loads.
+      if i > 1 then t:SetPoint("TOPLEFT", tabs[i - 1], "TOPRIGHT", modern and 3 or -8, 0) end
       if not modern then setGlobal(name .. "Tab" .. i, t) end
     end
     rawset(f, "selectedTab", 1)
@@ -907,6 +912,13 @@ function price(market, key, realmKey)
   return r and r[market] and r[market].p[key]
 end
 function count(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
+-- Our tab follows the game's last one exactly as that follows the one before it.
+function spacedAlike(ours, last)
+  local a, b = ours.points[1], last.points[1]
+  ok(#ours.points == 1 and a[2] == last, "after the game's last tab")
+  ok(a[1] == b[1] and a[3] == b[3] and a[4] == b[4] and a[5] == b[5],
+     "spaced as the game's own are: " .. table.concat({ a[1], a[3], a[4], a[5] }, " "))
+end
 function scanningNow() return TuppenceScanButton:GetText():find("^Stop") ~= nil end
 -- Press Scan and let it run.
 function scan(seconds) local o = cmd("scan"); advance(seconds or 30); return o end
@@ -4080,7 +4092,7 @@ SCENARIOS = {
   openAH("org", {})
   local tab = TuppenceShoppingTab
   ok(tab and tab:GetText() == "Shopping" and tab.isTab == true, "a tab of the game's kind")
-  ok(tab.points[1][2] == AuctionFrameTab3, "after the game's last tab")
+  spacedAlike(tab, AuctionFrameTab3)
   ok(TuppenceShopping == nil, "the page isn't made until it is wanted")
   ok(tab.selected == false and tab:IsEnabled(), "not picked to start with")
   tab:Click()
@@ -4102,14 +4114,19 @@ SCENARIOS = {
   login(nil)
   openAH("org", {})
   local tab, tabs = TuppenceShoppingTab, AuctionHouseFrame.Tabs
-  ok(tab and tab.isTab == true and tab.points[1][2] == tabs[3], "after the game's last tab")
+  ok(tab and tab.isTab == true, "a tab of the game's kind")
+  spacedAlike(tab, tabs[3])
   tab:Click()
   ok(TuppenceShopping:IsShown() and TuppenceShopping.parent == AuctionHouseFrame, "the page is up")
   ok(tab.selected == true and tabs[1].selected == false, "its tab is the picked one")
   ok(#TuppenceShopping.rows == 17 and #TuppenceShopping.side.rows == 21, "Forever's taller window has more rows")
   tabs[1]:Click()     -- the window is on that page already, so the game does nothing
   ok(not TuppenceShopping:IsShown() and tabs[1].selected == true and tab.selected == false, "shut, and the game's tab is picked again")
-  ok(#tabs == 3 and AuctionHouseFrame.selectedTab == 1, "the game's tabs are as they were")
+  ok(AuctionHouseFrame.selectedTab == 1, "the window is on the page it was on")
+  closeAH()
+  openAH("org", {})
+  ok(#tabs == 4 and tabs[4] == tab, "the game's three and ours, once")
+  spacedAlike(tab, tabs[3])
 """,
 "without the game's tab template the Shopping button is a plain one beside Quick scan": r"""
   badTemplates = { CharacterFrameTabButtonTemplate = true }

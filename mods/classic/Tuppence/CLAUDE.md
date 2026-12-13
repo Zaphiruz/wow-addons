@@ -380,11 +380,16 @@ layout and wording. Nothing of the other addon was read.
 - The tab (`TuppenceShoppingTab`) is made from the game's tab template
   under `pcall`: `CharacterFrameTabButtonTemplate` on Classic Era (what
   `AuctionTabTemplate` inherits), `AuctionHouseFrameTabTemplate` then
-  `PanelTabButtonTemplate` on Forever (the first wasn't in the fetched
-  source; it is taken to be the base of
-  `AuctionHouseFrameDisplayModeTabTemplate`). It goes after the last of
-  `AuctionFrameTab1..N` or `AuctionHouseFrame.Tabs`, so another addon's
-  tab made later may sit on it. The window's own tab count is not
+  `PanelTabButtonTemplate` on Forever (the first is the base of
+  `AuctionHouseFrameDisplayModeTabTemplate`, in Blizzard_AuctionHouseTab.xml,
+  and inherits the second). That template has `parentArray="Tabs"`, so our
+  tab joins `AuctionHouseFrame.Tabs` by itself, and another addon's tab
+  made later goes after it. It goes after the last of
+  `AuctionFrameTab1..N` or `AuctionHouseFrame.Tabs`, 3 units on for
+  Forever: its XML says -15, but `PanelTemplates_AnchorTabs` moves the
+  game's tabs to 3 as the window loads (0.6.0 to 0.7.3 used -15 and
+  covered the end of Auctions: a screenshot, 12 Dec 2026). On Classic Era
+  it is -8 and nothing moves them. The window's own tab count is not
   touched. With no template the button is a plain one left of Quick scan.
 - Opening the page draws the game's picked tab as not picked
   (`PanelTemplates_DeselectTab`) and ours as picked. A click on any of
@@ -491,6 +496,10 @@ three versions and picked "Link, steps, Save now" (12 Dec 2026).
   quantities reach the tooltip there. The player then asked for "just the
   price" (12 Dec 2026), so 0.3.2 took the count off the tooltip. Quantities
   are still saved and still filter the window.
+
+- Forever, 12 Dec 2026 (a screenshot of the tab row, 0.7.0 installed): the
+  Shopping tab is made from the game's template and looks picked while the
+  page is open, and Mastercraft's own tab sits after it.
 
 ## Not seen in game yet
 
