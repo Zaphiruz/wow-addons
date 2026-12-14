@@ -3478,6 +3478,565 @@
    "received": "2026-12-14",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {
+    "3039": {
+     "minutes": 172.03,
+     "name": "Krol'dok Stronghold"
+    }
+   },
+   "mobs": {
+    "10759": {
+     "levels": {},
+     "name": "Grimtotem Stomper",
+     "spells": {
+      "13281": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    },
+    "251451": {
+     "levels": {},
+     "name": "Al'Aketh Ambusher",
+     "spells": {
+      "1270462": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 4
+      }
+     }
+    },
+    "257885": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Krol'dok Centurion",
+     "spells": {
+      "15548": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 232,
+       "spawns": 32
+      },
+      "16244": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 173,
+       "spawns": 31
+      },
+      "16856": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 173,
+       "spawns": 32
+      }
+     }
+    },
+    "257888": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Krol'dok Shaman",
+     "spells": {
+      "12167": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 236,
+       "spawns": 23
+      },
+      "12550": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 352,
+       "spawns": 51
+      },
+      "6742": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 50,
+       "spawns": 22
+      }
+     }
+    },
+    "258038": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Shadowhide Bully",
+     "spells": {
+      "11428": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 74,
+       "spawns": 30
+      }
+     }
+    },
+    "258040": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Shadowhide Curseweaver",
+     "spells": {
+      "13338": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 31,
+       "spawns": 12
+      },
+      "9613": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 71,
+       "spawns": 12
+      }
+     }
+    },
+    "258042": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Twilight Grunt",
+     "spells": {
+      "1307067": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 508,
+       "spawns": 132
+      },
+      "15572": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 550,
+       "spawns": 132
+      }
+     }
+    },
+    "258100": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Twilight Warlock",
+     "spells": {
+      "20754": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 134,
+       "spawns": 22
+      },
+      "20787": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 385,
+       "spawns": 28
+      }
+     }
+    },
+    "258102": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Twilight Outrider",
+     "spells": {
+      "14030": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 148,
+       "spawns": 36
+      },
+      "14443": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 61,
+       "spawns": 24
+      },
+      "6660": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 328,
+       "spawns": 36
+      }
+     }
+    },
+    "258104": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Twilight Lieutenant",
+     "spells": {
+      "1277424": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 78,
+       "spawns": 39
+      },
+      "6713": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 110,
+       "spawns": 39
+      },
+      "9128": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 180,
+       "spawns": 39
+      }
+     }
+    },
+    "258687": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Krol'dok Brute",
+     "spells": {
+      "12057": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 403,
+       "spawns": 131
+      },
+      "15663": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 271,
+       "spawns": 131
+      }
+     }
+    },
+    "258964": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Nar'gurk",
+     "spells": {
+      "1280259": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 3
+      },
+      "1280356": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 3
+      }
+     }
+    },
+    "258966": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Slavecrusher Grox",
+     "spells": {
+      "11428": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 12,
+       "spawns": 3
+      },
+      "1280085": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      },
+      "21049": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      }
+     }
+    },
+    "258968": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Overlord Mugg",
+     "spells": {
+      "1282387": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 3
+      },
+      "1282393": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      },
+      "1282394": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      },
+      "1282397": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 30,
+       "spawns": 3
+      }
+     }
+    },
+    "258972": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Twilight Commander Zarmok",
+     "spells": {
+      "12057": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 3
+      },
+      "1280011": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 21,
+       "spawns": 3
+      },
+      "1296130": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 3
+      },
+      "8599": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 6,
+       "spawns": 3
+      }
+     }
+    },
+    "259281": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "War Handler Ashka",
+     "spells": {
+      "12057": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 3
+      },
+      "1282076": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 3
+      },
+      "9128": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 14,
+       "spawns": 3
+      }
+     }
+    },
+    "259283": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Snarlfang",
+     "spells": {
+      "1282082": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 3
+      },
+      "13445": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 11,
+       "spawns": 3
+      }
+     }
+    },
+    "259285": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Terrorhowl",
+     "spells": {
+      "1282071": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 19,
+       "spawns": 3
+      },
+      "1282082": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 5,
+       "spawns": 3
+      }
+     }
+    },
+    "262065": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Riding Wolf",
+     "spells": {
+      "13443": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 39,
+       "spawns": 14
+      }
+     }
+    },
+    "264773": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Bossman Toof",
+     "spells": {
+      "15548": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 16,
+       "spawns": 2
+      },
+      "16244": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 8,
+       "spawns": 2
+      },
+      "16856": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 13,
+       "spawns": 3
+      }
+     }
+    },
+    "268423": {
+     "in": [
+      "3039"
+     ],
+     "levels": {},
+     "name": "Zalfan Moonshadow",
+     "spells": {
+      "20754": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 15,
+       "spawns": 2
+      },
+      "20787": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 24,
+       "spawns": 2
+      }
+     }
+    },
+    "3384": {
+     "levels": {},
+     "name": "Southsea Privateer",
+     "spells": {
+      "6660": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "The Barrens"
+     ]
+    },
+    "5422": {
+     "levels": {},
+     "name": "Scorpid Hunter",
+     "spells": {
+      "7992": {
+       "at": "2026-12-13",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     }
+    }
+   },
+   "received": "2026-12-14",
+   "sender": "acd0d078eb62",
+   "spells": {
+    "11428": "Knockdown",
+    "12057": "Strike",
+    "12167": "Lightning Bolt",
+    "12550": "Lightning Shield",
+    "1270462": "Lightning Shield",
+    "1277424": "Shield Wall",
+    "1280011": "Rending Whirl",
+    "1280085": "Force Compliance",
+    "1280259": "Convert",
+    "1280356": "Shadow Bolt Volley",
+    "1282071": "Frightening Howl",
+    "1282076": "Command: Kill!",
+    "1282082": "Command: Kill!",
+    "1282387": "Mugg's Fury",
+    "1282393": "Set of Maces",
+    "1282394": "Set of Mauls",
+    "1282397": "Crushing Slam",
+    "1296130": "Rending Whirl",
+    "1307067": "Bladestorm",
+    "13281": "Earth Shock",
+    "13338": "Curse of Tongues",
+    "13443": "Rend",
+    "13445": "Rend",
+    "14030": "Hooked Net",
+    "14443": "Multi-Shot",
+    "15548": "Thunderclap",
+    "15572": "Sunder Armor",
+    "15663": "Cleave",
+    "16244": "Demoralizing Shout",
+    "16856": "Mortal Strike",
+    "20754": "Rain of Fire",
+    "20787": "Immolate",
+    "21049": "Bloodlust",
+    "6660": "Shoot",
+    "6713": "Disarm",
+    "6742": "Bloodlust",
+    "7992": "Slowing Poison",
+    "8599": "Enrage",
+    "9128": "Battle Shout",
+    "9613": "Shadow Bolt"
+   }
   }
  ],
  "seen": [
@@ -3582,7 +4141,8 @@
   "2096db5fa91e5128",
   "8df1ec2a9918190a",
   "0965474e6db3d760",
-  "ec27df7fae86fb92"
+  "ec27df7fae86fb92",
+  "a638e775dd0ba451"
  ],
  "version": 1
 }
