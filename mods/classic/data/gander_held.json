@@ -41,6 +41,132 @@
    "received": "2026-12-03",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "11912": {
+     "levels": {
+      "16": {
+       "at": 1797203910,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2.5,
+        "ty": "Humanoid",
+        "z": "Stonetalon Mountains"
+       }
+      }
+     },
+     "name": "Grimtotem Brute",
+     "spells": {}
+    },
+    "1495": {
+     "levels": {
+      "22": {
+       "at": 1797203296,
+       "v": {
+        "dmax": 50.91,
+        "dmin": 38.37
+       }
+      }
+     },
+     "name": "Deathguard Linnea",
+     "spells": {}
+    },
+    "251001": {
+     "levels": {
+      "55": {
+       "at": 1797203297,
+       "v": {
+        "dmax": 149.63,
+        "dmin": 112.85
+       }
+      }
+     },
+     "name": "Deathguard Kristof",
+     "spells": {}
+    },
+    "262033": {
+     "levels": {
+      "60": {
+       "at": 1797203723,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Suspicious Adventurer",
+     "spells": {}
+    },
+    "3549": {
+     "levels": {
+      "25": {
+       "at": 1797203295,
+       "v": {
+        "dmax": 57.01,
+        "dmin": 42.96
+       }
+      }
+     },
+     "name": "Shelene Rhobart",
+     "spells": {}
+    },
+    "4376": {
+     "levels": {
+      "36": {
+       "at": 1797210809,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Darkmist Spider",
+     "spells": {}
+    },
+    "5390": {
+     "levels": {
+      "49": {
+       "at": 1797205243,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Sage Palerunner",
+     "spells": {}
+    },
+    "6289": {
+     "levels": {
+      "13": {
+       "at": 1797203298,
+       "v": {
+        "dmax": 29.34,
+        "dmin": 22.08
+       }
+      }
+     },
+     "name": "Rand Rhobart",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-14",
+   "sender": "8d7775f94f5d",
+   "spells": {}
   }
  ],
  "seen": [
@@ -146,7 +272,8 @@
   "8df1ec2a9918190a",
   "0965474e6db3d760",
   "ec27df7fae86fb92",
-  "a638e775dd0ba451"
+  "a638e775dd0ba451",
+  "e804d1d423472b4c"
  ],
  "version": 1
 }

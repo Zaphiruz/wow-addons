@@ -4290,7 +4290,7 @@
        }
       },
       "35": {
-       "at": 1795749731,
+       "at": 1797204112,
        "v": {
         "class": "WARRIOR",
         "n": "Drysnap Pincer",
@@ -6111,7 +6111,7 @@
     "12031": {
      "levels": {
       "30": {
-       "at": 1795749743,
+       "at": 1797204125,
        "v": {
         "armor": 1212,
         "class": "WARRIOR",
@@ -9037,7 +9037,7 @@
     "1495": {
      "levels": {
       "22": {
-       "at": 1795841786,
+       "at": 1797203296,
        "v": {
         "armor": 1118,
         "class": "WARRIOR",
@@ -11677,6 +11677,17 @@
         "ty": "Undead",
         "z": "Western Plaguelands"
        }
+      },
+      "52": {
+       "at": 1797203636,
+       "v": {
+        "class": "PALADIN",
+        "n": "Skeletal Sorcerer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Western Plaguelands"
+       }
       }
      },
      "name": "Skeletal Sorcerer",
@@ -11999,6 +12010,17 @@
      "levels": {
       "53": {
        "at": 1796876307,
+       "v": {
+        "class": "PALADIN",
+        "n": "Scarlet Invoker",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Western Plaguelands"
+       }
+      },
+      "54": {
+       "at": 1797203477,
        "v": {
         "class": "PALADIN",
         "n": "Scarlet Invoker",
@@ -18065,7 +18087,7 @@
     "251001": {
      "levels": {
       "55": {
-       "at": 1795846614,
+       "at": 1797203297,
        "v": {
         "armor": 3950,
         "class": "WARRIOR",
@@ -35359,6 +35381,17 @@
         "z": "Orgrimmar"
        }
       },
+      "54": {
+       "at": 1797203817,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
+       }
+      },
       "60": {
        "at": 1796355272,
        "v": {
@@ -45202,7 +45235,7 @@
        }
       },
       "18": {
-       "at": 1795495842,
+       "at": 1797203875,
        "v": {
         "class": "WARRIOR",
         "fam": "Raptor",
@@ -49413,7 +49446,7 @@
     "3549": {
      "levels": {
       "25": {
-       "at": 1796173632,
+       "at": 1797203295,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -49433,7 +49466,7 @@
     "3550": {
      "levels": {
       "15": {
-       "at": 1795906213,
+       "at": 1797203307,
        "v": {
         "class": "WARRIOR",
         "n": "Martine Tramblay",
@@ -53004,7 +53037,7 @@
        }
       },
       "27": {
-       "at": 1795755870,
+       "at": 1797203999,
        "v": {
         "class": "PALADIN",
         "n": "Burning Destroyer",
@@ -54380,6 +54413,18 @@
      "levels": {
       "33": {
        "at": 1797125720,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "n": "Salt Flats Vulture",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Thousand Needles"
+       }
+      },
+      "34": {
+       "at": 1797206115,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -56671,7 +56716,7 @@
        }
       },
       "43": {
-       "at": 1795615481,
+       "at": 1797206540,
        "v": {
         "class": "WARRIOR",
         "fam": "Turtle",
@@ -56815,7 +56860,19 @@
      }
     },
     "4404": {
-     "levels": {},
+     "levels": {
+      "42": {
+       "at": 1797206588,
+       "v": {
+        "class": "PALADIN",
+        "n": "Muckshell Scrabbler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
      "name": "Muckshell Scrabbler",
      "spells": {
       "9532": {
@@ -56914,7 +56971,20 @@
      "spells": {}
     },
     "4414": {
-     "levels": {},
+     "levels": {
+      "38": {
+       "at": 1797206390,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Darkfang Venomspitter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
      "name": "Darkfang Venomspitter",
      "spells": {
       "7951": {
@@ -57892,7 +57962,7 @@
     "4502": {
      "levels": {
       "44": {
-       "at": 1796177556,
+       "at": 1797210780,
        "v": {
         "armor": 2574,
         "class": "WARRIOR",
@@ -59921,6 +59991,17 @@
     },
     "4656": {
      "levels": {
+      "38": {
+       "at": 1797204080,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Maraudine Mauler",
+        "run": 10,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Desolace"
+       }
+      },
       "39": {
        "at": 1796504494,
        "v": {
@@ -62187,7 +62268,7 @@
     "4883": {
      "levels": {
       "43": {
-       "at": 1796177572,
+       "at": 1797210790,
        "v": {
         "armor": 2414,
         "class": "WARRIOR",
@@ -68871,7 +68952,7 @@
     "6289": {
      "levels": {
       "13": {
-       "at": 1795961788,
+       "at": 1797203298,
        "v": {
         "armor": 615,
         "class": "WARRIOR",
