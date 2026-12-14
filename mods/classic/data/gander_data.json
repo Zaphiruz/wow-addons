@@ -5775,6 +5775,23 @@
      "name": "Mangy Mountain Boar",
      "spells": {}
     },
+    "11912": {
+     "levels": {
+      "16": {
+       "at": 1797203910,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Grimtotem Brute",
+        "run": 8,
+        "spd": 2.5,
+        "ty": "Humanoid",
+        "z": "Stonetalon Mountains"
+       }
+      }
+     },
+     "name": "Grimtotem Brute",
+     "spells": {}
+    },
     "1192": {
      "levels": {
       "16": {
@@ -9041,8 +9058,8 @@
        "v": {
         "armor": 1118,
         "class": "WARRIOR",
-        "dmax": 42.41,
-        "dmin": 31.99,
+        "dmax": 50.91,
+        "dmin": 38.37,
         "n": "Deathguard Linnea",
         "run": 8,
         "spd": 2,
@@ -18091,8 +18108,8 @@
        "v": {
         "armor": 3950,
         "class": "WARRIOR",
-        "dmax": 124.7,
-        "dmin": 94.04,
+        "dmax": 149.63,
+        "dmin": 112.85,
         "n": "Deathguard Kristof",
         "run": 10,
         "spd": 2,
@@ -28929,6 +28946,23 @@
       }
      },
      "name": "Fallen Adventurer",
+     "spells": {}
+    },
+    "262033": {
+     "levels": {
+      "60": {
+       "at": 1797203723,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Suspicious Adventurer",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Western Plaguelands"
+       }
+      }
+     },
+     "name": "Suspicious Adventurer",
      "spells": {}
     },
     "262065": {
@@ -49450,8 +49484,8 @@
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
-        "dmax": 49.5,
-        "dmin": 37.81,
+        "dmax": 57.01,
+        "dmin": 42.96,
         "n": "Shelene Rhobart",
         "run": 8,
         "spd": 2,
@@ -56363,6 +56397,24 @@
       }
      },
      "name": "Strashaz Hydra",
+     "spells": {}
+    },
+    "4376": {
+     "levels": {
+      "36": {
+       "at": 1797210809,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Spider",
+        "n": "Darkmist Spider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Dustwallow Marsh"
+       }
+      }
+     },
+     "name": "Darkmist Spider",
      "spells": {}
     },
     "4386": {
@@ -63340,6 +63392,23 @@
       "Duskwood"
      ]
     },
+    "5390": {
+     "levels": {
+      "49": {
+       "at": 1797205243,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sage Palerunner",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Feralas"
+       }
+      }
+     },
+     "name": "Sage Palerunner",
+     "spells": {}
+    },
     "5394": {
      "levels": {
       "45": {
@@ -68956,8 +69025,8 @@
        "v": {
         "armor": 615,
         "class": "WARRIOR",
-        "dmax": 24.45,
-        "dmin": 18.4,
+        "dmax": 29.34,
+        "dmin": 22.08,
         "n": "Rand Rhobart",
         "run": 8,
         "spd": 2,
