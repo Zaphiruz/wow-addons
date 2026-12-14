@@ -13,9 +13,11 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
   healthstones, for each game. To gather it again, paste
   `mods/classic/tools/pantry_items.js` into the browser console on a Wowhead
   page and give the text to `pantry_items.py take <game> <file>`. The tool's
-  first lines say what it keeps and what it leaves out on purpose (food with
-  a buff, food that restores a share of your health, potions that restore
-  both, battleground-only items).
+  first lines say what it keeps and what it leaves out on purpose (food that
+  restores a share of your health, potions that restore both,
+  battleground-only items).
+- Food and drink with a buff are on it since 0.8.0, marked `:b`, or `:f` when
+  the buff only raises Fishing or Herbalism.
 - An item's level is the tooltip's "Requires Level", not the list page's
   `reqlevel`, which is wrong for some (Tough Jerky: 6).
 - The same item restores different amounts in the two games (Tough Jerky: 61
@@ -56,6 +58,19 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
 - The macro text is `#showtooltip` and `/use item:<number>`. That the button
   then shows the item's picture and count is from other addons' practice,
   not yet seen in game here.
+- Food: one with a buff while you aren't Well Fed, ordinary food once you
+  are. Conjured food and water go before bought ones even when weaker. The
+  player agreed to both (13 Dec 2026). A drink with a buff is used only when
+  it is the only drink: its buff is called Well Fed too, so it is expected to
+  put out the food's (a guess, not seen in game).
+- Every food and drink buff on Forever is called "Well Fed" (from its spell
+  tables), and so are most on Classic Era. The others there have names that
+  potions and scrolls share ("Increased Stamina"), so they are told by spell
+  number (`FOOD_BUFFS`).
+- That Pantry can read your own buffs on Forever outside a fight, and that
+  the button changes when Well Fed comes and goes, is not yet seen in game.
+  While the game hides them the last answer counts, and ordinary food is used
+  before there was one. `/pantry debug` says what it sees.
 - A bandage needs First Aid, which the list doesn't have. Pantry asks
   `C_Item.IsUsableItem` (in both games' documentation); that it answers
   false for a bandage above your skill is a guess. `/pantry debug` names the

@@ -1,5 +1,13 @@
 # Pantry changelog
 
+## 0.8.0 (2026-12-13)
+
+- The Food button now uses food with a buff while you aren't Well Fed, and ordinary food once you are, so buff food isn't wasted. With only buff food in your bags it eats that either way. Of several buff foods it picks the one that restores the most health; food that only helps fishing goes last.
+- Conjured food and water go first, even when what you bought is stronger. Before, the Water button skipped conjured water when you carried something better.
+- Drinks with a buff are used only when you have no other drink.
+- The button can't change in a fight: if Well Fed runs out in one, it catches up when the fight ends.
+- /pantry debug says which food buff Pantry sees on you.
+
 ## 0.7.1 (2026-12-13)
 
 - A merchant who doesn't sell the version for your level no longer sells you an older one in its place. With 30 of 40 Morning Glory Dew in your bags, a merchant whose water stopped at Moonberry Juice sold you 10 of that; now Pantry buys nothing there and fills up where the right one is sold.

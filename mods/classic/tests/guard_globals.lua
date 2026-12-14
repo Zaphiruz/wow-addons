@@ -8,7 +8,8 @@ for _, name in ipairs({ "StaticPopupDialogs", "UISpecialFrames", "SlashCmdList",
                          "RAID_CLASS_COLORS", "LOCALIZED_CLASS_NAMES_MALE",
                          "BANK_CONTAINER", "NUM_BAG_SLOTS", "NUM_BANKBAGSLOTS", "MAX_ACCOUNT_MACROS",
                          "ItemRefTooltip", "ITEM_QUALITY_COLORS",
-                         "EventRegistry", "C_SpecializationInfo", "C_Traits" }) do
+                         "EventRegistry", "C_SpecializationInfo", "C_Traits",
+                         "C_UnitAuras" }) do
   owned[name] = rawget(_G, name)
   rawset(_G, name, nil)
 end

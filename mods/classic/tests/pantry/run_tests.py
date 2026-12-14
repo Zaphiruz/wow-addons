@@ -71,6 +71,12 @@ ITEMS = {
   [1113] = { name = "Conjured Bread", stack = 20, level = 5 },
   [3770] = { name = "Mutton Chop", stack = 20, level = 15 },
   [2680] = { name = "Spiced Wolf Meat", stack = 20 },
+  [724] = { name = "Goretusk Liver Pie", stack = 20, level = 5 },
+  [1082] = { name = "Redridge Goulash", stack = 20, level = 10 },
+  [6316] = { name = "Loch Frenzy Delight", stack = 20, level = 5 },
+  [2136] = { name = "Conjured Purified Water", stack = 20, level = 15 },
+  [2288] = { name = "Conjured Fresh Water", stack = 20, level = 5 },
+  [249866] = { name = "Royal Tea", stack = 20, level = 5 },
   [5350] = { name = "Conjured Water", stack = 20 },
   [252031] = { name = "Crisp Spring Water", stack = 20 },
   [118] = { name = "Minor Healing Potion", stack = 5 },
@@ -531,8 +537,8 @@ USE = "#showtooltip" .. string.char(10) .. "/use item:"
 -- What the macros choose from. Scenarios use this short list unless they set another.
 ITEMS_SRC = [[PantryItems = {
   classic = {
-    food = "117:1:61;4540:1:61;5349:1:61:c;2287:5:244;1113:5:244:c;3770:15:552",
-    water = "159:1:151;5350:1:151:c;1179:5:437;1205:15:835",
+    food = "117:1:61;4540:1:61;5349:1:61:c;2287:5:244;1113:5:244:c;3770:15:552;2680:1:61:b;724:5:244:b;1082:10:552:b;6316:5:900:f",
+    water = "159:1:151;5350:1:151:c;1179:5:437;2288:5:437:c;1205:15:835;249866:5:900:b",
     potion = "118:1:80;858:3:160;929:12:320",
     mana = "2455:5:160;3385:14:320",
     stone = "5512:1:100;19004:1:110;5511:12:250",
@@ -547,6 +553,27 @@ ITEMS_SRC = [[PantryItems = {
     bandage = "1251:1:84",
   },
 }]]
+
+-- The buffs on you, and what the game answers about them. On Forever the
+-- answer can be a value addons may not look at.
+buffs, SECRET = {}, {}
+hidden = false
+issecretvalue = function(v) return v == SECRET end
+spellNames = { [19705] = "Well Fed" }
+C_Spell = { GetSpellName = function(id) return spellNames[id] end }
+C_UnitAuras = { GetAuraDataByIndex = function(unit, i, filter)
+  must(unit == "player" and filter == "HELPFUL", "looked at somebody else's buffs")
+  local b = buffs[i]
+  if not b then return nil end
+  if hidden then return { name = SECRET, spellId = SECRET } end
+  return { name = b[1], spellId = b[2] }
+end }
+-- Buffs come and go: buffed("Well Fed", 19705), or buffed() for none.
+function buffed(name, id)
+  buffs = { { "Mark of the Wild", 1126 } }
+  if name then buffs[2] = { name, id or 19705 } end
+  fire("UNIT_AURA", "player", {})
+end
 
 categories, opened = {}, nil
 subpages = {}   -- the pages under Pantry's: title -> frame
@@ -1983,16 +2010,156 @@ SCENARIOS = {
   advance(1)
   ok(macroCalls == 3, "and not for other things in the bags: " .. macroCalls)
 ''',
-"conjured food comes first when it is as good, and not when it is worse": r'''
-  bag[117], bag[5349] = 5, 3
+"conjured food and water go first, even when what you bought is stronger": r'''
+  level = 20
+  bag[2287], bag[3770], bag[1113], bag[5349] = 5, 5, 2, 3
+  bag[1205], bag[1179], bag[5350], bag[2288] = 5, 5, 4, 2
+  login()
+  tick("food"); tick("water")
+  ok(macro("Food (Pantry)") == USE .. "1113", "the stronger of the two conjured: " .. macro("Food (Pantry)"))
+  ok(macro("Water (Pantry)") == USE .. "2288", "the stronger of the two conjured: " .. macro("Water (Pantry)"))
+  have(1113, 0); have(2288, 0)
+  ok(macro("Food (Pantry)") == USE .. "5349" and macro("Water (Pantry)") == USE .. "5350", "then the weaker one")
+  have(5349, 0); have(5350, 0)
+  ok(macro("Food (Pantry)") == USE .. "3770" and macro("Water (Pantry)") == USE .. "1205", "then the best of what you bought")
+''',
+"conjured water above your level waits for it": r'''
+  level = 5
+  bag[1179], bag[5350] = 5, 5
+  ITEMS_SRC = ITEMS_SRC:gsub("2288:5:437:c", "2288:15:437:c")
+  bag[2288] = 5
+  login()
+  tick("water")
+  ok(macro("Water (Pantry)") == USE .. "5350", macro("Water (Pantry)"))
+  levelUp(15)
+  ok(macro("Water (Pantry)") == USE .. "2288", macro("Water (Pantry)"))
+''',
+"food with a buff is used until you are Well Fed, and ordinary food while you are": r'''
+  level = 20
+  bag[724], bag[3770], bag[5349] = 2, 5, 3
   login()
   tick("food")
-  ok(macro("Food (Pantry)") == USE .. "5349", "the muffin restores as much: " .. macro("Food (Pantry)"))
-  levelUp(5)
-  have(2287, 2)
-  ok(macro("Food (Pantry)") == USE .. "2287", "the meat restores more: " .. macro("Food (Pantry)"))
-  have(1113, 1)
-  ok(macro("Food (Pantry)") == USE .. "1113", "conjured bread is as good as the meat: " .. macro("Food (Pantry)"))
+  ok(macro("Food (Pantry)") == USE .. "724", "not Well Fed: " .. macro("Food (Pantry)"))
+  buffed("Well Fed")
+  ok(macro("Food (Pantry)") == USE .. "5349", "Well Fed, the conjured one: " .. macro("Food (Pantry)"))
+  have(5349, 0)
+  ok(macro("Food (Pantry)") == USE .. "3770", "Well Fed: " .. macro("Food (Pantry)"))
+  buffed()
+  ok(macro("Food (Pantry)") == USE .. "724", "it ran out: " .. macro("Food (Pantry)"))
+  have(724, 0)
+  ok(macro("Food (Pantry)") == USE .. "3770", "no food with a buff left: " .. macro("Food (Pantry)"))
+  have(724, 1); buffed("Well Fed"); have(3770, 0)
+  ok(macro("Food (Pantry)") == USE .. "724", "Well Fed with nothing else to eat: " .. macro("Food (Pantry)"))
+''',
+"the food with a buff that restores the most, and fishing food last": r'''
+  level = 5
+  bag[2680], bag[724], bag[1082], bag[6316], bag[2287] = 5, 5, 5, 5, 5
+  login()
+  tick("food")
+  ok(macro("Food (Pantry)") == USE .. "724", "at level 5: " .. macro("Food (Pantry)"))
+  levelUp(10)
+  ok(macro("Food (Pantry)") == USE .. "1082", "at level 10: " .. macro("Food (Pantry)"))
+  have(1082, 0); have(724, 0); have(2680, 0)
+  ok(macro("Food (Pantry)") == USE .. "6316", "only fishing food has a buff: " .. macro("Food (Pantry)"))
+  buffed("Well Fed")
+  ok(macro("Food (Pantry)") == USE .. "2287", macro("Food (Pantry)"))
+''',
+"buffs from food that aren't called Well Fed count, and others of that name don't": r'''
+  bag[2680], bag[117] = 5, 5
+  login()
+  tick("food")
+  buffed("Increased Stamina", 18191)
+  ok(macro("Food (Pantry)") == USE .. "117", "Mightfish Steak's: " .. macro("Food (Pantry)"))
+  buffed("Increased Stamina", 99999)
+  ok(macro("Food (Pantry)") == USE .. "2680", "not from food: " .. macro("Food (Pantry)"))
+''',
+"Well Fed is looked for by the game's own word for it": r'''
+  spellNames[19705] = "Satt"
+  bag[2680], bag[117] = 5, 5
+  login()
+  tick("food")
+  buffed("Satt", 1248406)
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+  spellNames[19705] = nil
+  reload()
+  buffed("Well Fed", 1248406)
+  ok(macro("Food (Pantry)") == USE .. "117", "English while the game gives no name: " .. macro("Food (Pantry)"))
+''',
+"Well Fed at login is seen without waiting for a buff to change": r'''
+  macros = { { name = "Food (Pantry)", icon = 1, body = "#showtooltip" } }
+  buffs = { { "Well Fed", 19705 } }
+  bag[2680], bag[117] = 5, 5
+  login({ macros = { food = true } })
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+''',
+"Well Fed running out in a fight waits for its end": r'''
+  bag[2680], bag[117] = 5, 5
+  login()
+  tick("food")
+  buffed("Well Fed")
+  fighting = true
+  buffed()
+  ok(macro("Food (Pantry)") == USE .. "117", "changed in a fight")
+  fighting = false
+  fire("PLAYER_REGEN_ENABLED")
+  ok(macro("Food (Pantry)") == USE .. "2680", macro("Food (Pantry)"))
+''',
+"while the game hides your buffs, what was last seen counts, and ordinary food before that": r'''
+  forever()
+  bag[117], bag[2680] = 5, 5
+  ITEMS_SRC = ITEMS_SRC:gsub("117:1:73;", "117:1:73;2680:1:73:b;")
+  buffs, hidden = { { "Mark of the Wild", 1126 } }, true
+  login()
+  tick("food")
+  ok(macro("Food (Pantry)") == USE .. "117", "never seen: " .. macro("Food (Pantry)"))
+  hidden = false
+  buffed()
+  ok(macro("Food (Pantry)") == USE .. "2680", "seen: " .. macro("Food (Pantry)"))
+  hidden = true
+  buffed("Well Fed")
+  have(117, 4)
+  ok(macro("Food (Pantry)") == USE .. "2680", "as last seen: " .. macro("Food (Pantry)"))
+  local said = cmd("debug")
+  ok(said:find("Pantry: food buff on you: the game hides your buffs", 1, true), said)
+''',
+"a game that can't be asked about buffs uses ordinary food": r'''
+  C_UnitAuras.GetAuraDataByIndex = nil
+  bag[117], bag[2680] = 5, 5
+  login()
+  tick("food")
+  ok(macro("Food (Pantry)") == USE .. "117", macro("Food (Pantry)"))
+''',
+"other buffs, and other people's, change nothing": r'''
+  bag[117], bag[2680] = 5, 5
+  login({ debug = true })
+  tick("food")
+  printed()
+  local before = macroCalls
+  buffed(); buffed("Arcane Intellect", 1459)
+  fire("UNIT_AURA", "party1", {})
+  ok(macroCalls == before and printed() == "", "written again: " .. printed())
+  buffed("Well Fed")
+  ok(printed() == 'Pantry (debug): food buff on you: Well Fed\nPantry (debug): macro "Food (Pantry)": now Tough Jerky (item 117)', "debug says so")
+''',
+"the Macros page follows Well Fed while it is open": r'''
+  bag[117], bag[2680] = 5, 4
+  login()
+  tick("food")
+  local row = macroPage().rows.food
+  ok(row.now:GetText() == "now: Spiced Wolf Meat, 4", row.now:GetText())
+  buffed("Well Fed")
+  ok(row.now:GetText() == "now: Tough Jerky, 5", row.now:GetText())
+''',
+"a drink with a buff is only used when it is all you have": r'''
+  level = 20
+  bag[249866], bag[159] = 5, 5
+  login()
+  tick("water")
+  ok(macro("Water (Pantry)") == USE .. "159", "weaker, but ordinary: " .. macro("Water (Pantry)"))
+  have(159, 0)
+  ok(macro("Water (Pantry)") == USE .. "249866", macro("Water (Pantry)"))
+  buffed("Well Fed")
+  ok(macro("Water (Pantry)") == USE .. "249866", "Well Fed or not: " .. macro("Water (Pantry)"))
 ''',
 "of two as good, the one with the lower number, whatever the order of the list": r'''
   ITEMS_SRC = 'PantryItems = { classic = { food = "4540:1:61;117:1:61;3770:15:552;2287:5:244" } }'
@@ -2004,8 +2171,8 @@ SCENARIOS = {
   have(2287, 1); have(3770, 1)
   ok(macro("Food (Pantry)") == USE .. "3770", "the most health first: " .. macro("Food (Pantry)"))
 ''',
-"food that isn't on the list, such as food with a buff, is never used": r'''
-  bag[2680] = 10
+"food that isn't on the list is never used": r'''
+  bag[17029] = 10
   login()
   tick("food")
   ok(macro("Food (Pantry)") == "#showtooltip", macro("Food (Pantry)"))
@@ -2184,7 +2351,7 @@ SCENARIOS = {
 ''',
 "water, potions and stones: the strongest your level can use": r'''
   level = 5
-  bag[159], bag[1179], bag[1205], bag[5350] = 5, 5, 5, 5
+  bag[159], bag[1179], bag[1205] = 5, 5, 5
   bag[118], bag[858], bag[929] = 1, 1, 1
   bag[2455], bag[3385] = 2, 2
   bag[5512], bag[19004], bag[5511] = 1, 1, 1
@@ -2313,6 +2480,7 @@ SCENARIOS = {
   local said = cmd("debug")
   local nl = string.char(10)
   ok(said == "Pantry: debug is on." .. nl
+    .. 'Pantry: food buff on you: none' .. nl
     .. 'Pantry: macro "Food (Pantry)" (number 2): Tough Jerky (item 117), 5 in your bags' .. nl
     .. 'Pantry: macro "Water (Pantry)" (number 4): nothing in your bags for it' .. nl
     .. 'Pantry: macro "Potion (Pantry)": there is no macro of that name in the General tab' .. nl
@@ -2337,6 +2505,22 @@ SCENARIOS = {
   ok(printed() == "Pantry: debug is on. /pantry debug or the settings page switches it off." .. string.char(10)
      .. "Pantry: no Macros page: this game has no pages under a settings page", "and at login: " .. printed())
 ''',
+"the real list: buff food and conjured water at level 45, in both games": r'''
+  ITEMS_SRC = REAL_ITEMS_SRC
+  level = 45
+  for _, id in ipairs({ 4457, 8077, 13935 }) do ITEMS[id] = ITEMS[id] or { name = "Item " .. id, stack = 20 } end
+  bag[4457], bag[3770], bag[8766], bag[8077] = 5, 5, 30, 10
+  for _, game in ipairs({ 11509, 16001 }) do
+    tocVersion, macros = game, {}
+    buffs = {}
+    login()
+    tick("food"); tick("water")
+    ok(macro("Food (Pantry)") == USE .. "4457", game .. " Barbecued Buzzard Wing: " .. macro("Food (Pantry)"))
+    ok(macro("Water (Pantry)") == USE .. "8077", game .. " Conjured Mineral Water: " .. macro("Water (Pantry)"))
+    buffed("Well Fed")
+    ok(macro("Food (Pantry)") == USE .. "3770", game .. " Mutton Chop: " .. macro("Food (Pantry)"))
+  end
+''',
 "macro names fit the game's 16 letters, and the real list has every kind for both games": r'''
   ITEMS_SRC = REAL_ITEMS_SRC
   level = 60
@@ -2353,7 +2537,8 @@ SCENARIOS = {
       local text = PantryItems[game][key]
       ok(type(text) == "string" and text:find("^%d+:%d+:%d+"), game .. " " .. key)
       for entry in text:gmatch("[^;]+") do
-        ok(entry:match("^%d+:%d+:%d+$") or entry:match("^%d+:%d+:%d+:c$"), game .. " " .. key .. ": " .. entry)
+        ok(entry:match("^%d+:%d+:%d+$") or entry:match("^%d+:%d+:%d+:c$")
+           or ((key == "food" or key == "water") and entry:match("^%d+:%d+:%d+:[bf]$")), game .. " " .. key .. ": " .. entry)
       end
     end
   end
@@ -2849,10 +3034,11 @@ def check_plain():
 
 
 def check_left_out():
-    buff = "Use: Restores 552 health over 24 sec. Must remain seated while eating. If you spend at least 10 seconds eating you will become well fed and gain 6 Stamina and Spirit for 15 min."
+    fed = " If you spend at least 10 seconds eating you will become well fed and gain 2 Stamina and Spirit for 15 min."
     for extra, kind in [
-        (row(2680, "food-and-drinks", "Spiced Wolf Meat", buff), "food"),
-        (row(13931, "food-and-drinks", "Nightfin Soup", "Use: Restores 874.8 health over 27 sec. Must remain seated while eating. Also restores 8 Mana every 5 seconds for 10 min."), "food"),
+        (row(17198, "food-and-drinks", "Egg Nog", EAT + fed + " Also packs quite a kick."), "food"),
+        (row(13810, "food-and-drinks", "Blessed Sunfruit", "Requires Level 45", "Requires Argent Dawn - Revered", EAT + " Also increases your Strength by 10 for 10 min."), "food"),
+        (row(903, "food-and-drinks", "Odd Pie", EAT + " Also turns you into a frog for 10 min."), "food"),
         (row(19994, "food-and-drinks", "Harvest Fruit", "Use: Restores 2% of your health per second for 25 sec. Must remain seated while eating."), "food"),
         (row(11951, "food-and-drinks", "Whipper Root Tuber", "Use: Restores 700 to 900 health. (2 Min Cooldown)"), "potion"),
         (row(17348, "potions", "Major Healing Draught", "Use: Restores 980 to 1260 health. This item may only be used in PvP Battlegrounds. (2 Min Cooldown)"), "potion"),
@@ -2876,6 +3062,33 @@ def check_both():
     assert (5349, 1, 61, True) in kept(extra, "food"), kept(extra, "food")
 
 
+def check_buffs():
+    def got(extra, kind):
+        return [(i["id"], i["level"], i["amount"], i.get("buff")) for i in pantry_items.parse(FULL + "\n" + extra)[kind]][1:]
+
+    eat = "Use: Restores 665 health over 24 sec. Must remain seated while eating."
+    drink = "Use: Restores 1,679.4 mana over 27 sec. Must remain seated while drinking."
+    xp = " for 15 min. Additionally, experience gained from kills is increased by 5%."
+    for extra, kind, want in [
+        (row(1017, "food-and-drinks", "Seasoned Wolf Kabob", "Requires Level 15", eat + " If you spend at least 10 seconds eating you will become well fed and gain 6 Stamina and Spirit for 15 min."), "food", (1017, 15, 665, "fed")),
+        (row(1017, "food-and-drinks", "Seasoned Wolf Kabob", "Requires Level 15", eat + " If you spend at least 10 sec eating, you will become well fed and gain 5 Agility" + xp), "food", (1017, 15, 665, "fed")),
+        (row(13928, "food-and-drinks", "Grilled Squid", "Requires Level 35", eat + " If you spend at least 10 sec eating, you will become well fed and gain 1% Critical Strike chance" + xp), "food", (13928, 35, 665, "fed")),
+        (row(4593, "food-and-drinks", "Bristle Whisker Catfish", "Requires Level 15", eat + " If you spend at least 10 sec eating, you will become well fed and gain 8 Fishing Skill" + xp), "food", (4593, 15, 665, "skill")),
+        (row(13934, "food-and-drinks", "Mightfish Steak", "Requires Level 45", eat + " Also increases your Stamina by 10 for 10 min."), "food", (13934, 45, 665, "fed")),
+        (row(13928, "food-and-drinks", "Grilled Squid", "Requires Level 35", eat + " If you eat for 10 seconds will also increase your Agility by 10 for 10 min."), "food", (13928, 35, 665, "fed")),
+        (row(13931, "food-and-drinks", "Nightfin Soup", "Requires Level 35", eat + " Also restores 8 Mana every 5 seconds for 10 min."), "food", (13931, 35, 665, "fed")),
+        (row(249868, "food-and-drinks", "Triage Tea", "Requires Level 25", drink + " If you spend at least 10 sec eating, you will become well fed and gain 22 Healing Power" + xp), "water", (249868, 25, 1679, "fed")),
+        (row(10841, "food-and-drinks", "Goldthorn Tea", "Requires Level 25", drink + " If you spend at least 10 sec drinking, you will become well fed and gain 15 Herbalism skill" + xp), "water", (10841, 25, 1679, "skill")),
+    ]:
+        assert got(extra, kind) == [want], "%s: %r" % (kind, got(extra, kind))
+    both = row(21072, "food-and-drinks", "Smoked Sagefish", "Requires Level 10", "Use: Restores 378.0 health and 567 mana over 21 sec. Must remain seated while eating. If you spend at least 10 seconds eating you will become well fed and gain 3 Mana every 5 seconds for 15 min.")
+    assert got(both, "food") == [(21072, 10, 378, "fed")] and got(both, "water") == [(21072, 10, 567, "fed")], got(both, "food")
+    expiring = row(268912, "food-and-drinks", "Expiring Crab Cake", "Conjured Item", eat + " If you spend at least 10 sec eating, you will become well fed and gain 3 Stamina" + xp)
+    assert pantry_items.packed(pantry_items.parse(FULL + "\n" + expiring)["food"]) == "117:1:61;268912:1:665:b", "conjured, and the buff counts"
+    everything = pantry_items.parse(FULL + "\n" + both + "\n" + row(4593, "food-and-drinks", "Catfish", eat + " If you spend at least 10 sec eating, you will become well fed and gain 8 Fishing Skill" + xp))
+    assert pantry_items.packed(everything["food"]) == "117:1:61;4593:1:665:f;21072:10:378:b", pantry_items.packed(everything["food"])
+
+
 def check_packed():
     got = pantry_items.parse(FULL + "\n" + row(5349, "food-and-drinks", "Conjured Muffin", "Conjured Item", EAT))
     assert pantry_items.packed(got["food"]) == "117:1:61;5349:1:61:c", pantry_items.packed(got["food"])
@@ -2896,7 +3109,8 @@ def check_refuses():
 
 tool("PantryItems.lua is what the tool makes of data/pantry_items.json", check_file)
 tool("the tool keeps plain food, water, potions, stones and bandages", check_plain)
-tool("the tool leaves out food with a buff and anything with a catch", check_left_out)
+tool("the tool leaves out anything with a catch", check_left_out)
+tool("the tool marks food and drink with a buff, and apart from it what only helps a skill", check_buffs)
 tool("the tool puts what restores both in both lists, and marks conjured items", check_both)
 tool("the tool writes each item as id:level:amount", check_packed)
 tool("the tool refuses text that isn't a list of items, or that lacks a kind", check_refuses)

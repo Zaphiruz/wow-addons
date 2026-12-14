@@ -14,24 +14,29 @@ that text is one item: its number, the list it was on, and its tooltip with
 " | " between the lines.
 
 What `take` keeps, by what the tooltip's one "Use:" line says and nothing
-more. An item whose line says anything else is left out, so buff food and
-anything with a catch never gets into a macro:
+more. An item whose line says anything else is left out, so anything with a
+catch never gets into a macro:
 
 - food:    "Restores N health over S sec. Must remain seated while eating."
 - water:   "Restores N mana over S sec. Must remain seated while drinking."
            An item that restores both at once is in both lists.
+           Food and drink may also give a buff, in the words of BUFF below.
+           That is marked "fed", or "skill" when all it raises is Fishing or
+           Herbalism.
 - potion:  on the potions list, "Restores N to M health." with a cooldown.
 - mana:    the same for mana.
 - stone:   a Healthstone: "Instantly restores N life."
 - bandage: on the bandages list, "Heals N damage over S sec."
 
-Left out on purpose: food and drink with a buff ("well fed", "Also ..."),
-food that restores a share of your health (its worth depends on who eats
-it), potions that restore both health and mana, potions and bandages for
+Left out on purpose: food that restores a share of your health (its worth
+depends on who eats it), food that also makes you drunk, food and drink with
+a buff that asks for more than a level (Blessed Sunfruit: the Argent Dawn),
+potions that restore both health and mana, potions and bandages for
 battlegrounds only, and potions that hurt you afterwards.
 
 For each item the Lua file has its number, the level it needs, how much it
-restores (the middle of a range, rounded) and whether it is conjured.
+restores (the middle of a range, rounded), and whether it is conjured or has
+a buff.
 """
 import json
 import pathlib
@@ -46,9 +51,16 @@ KINDS = ("food", "water", "potion", "mana", "stone", "bandage")
 PAGES = ("food-and-drinks", "potions", "bandages", "name:Healthstone")
 
 N = r"([\d,]+(?:\.\d+)?)"
-FOOD = re.compile(r"^Use: Restores %s health over [\d.]+ sec\. Must remain seated while eating\.$" % N)
-WATER = re.compile(r"^Use: Restores %s mana over [\d.]+ sec\. Must remain seated while drinking\.$" % N)
-BOTH = re.compile(r"^Use: Restores %s health and %s mana over [\d.]+ sec\. Must remain seated while (?:eating|drinking)\.$" % (N, N))
+# The buff some food and drink gives, after what it restores.
+BUFF = (r"(?P<buff> If you spend at least \d+ sec(?:onds)? (?:eating|drinking),? you will become well fed and gain [^.]+\."
+        r"(?: Additionally, experience gained from kills is increased by \d+%\.)?"
+        r"| Also increases your \w+ by \d+ for \d+ min\."
+        r"| Also restores \d+ (?:mana|health) every \d+ seconds for \d+ min\."
+        r"| If you eat for \d+ seconds will also increase your \w+ by \d+ for \d+ min\.)?$")
+SKILL = re.compile(r"\b(?:Fishing|Herbalism) skill\b", re.I)
+FOOD = re.compile((r"^Use: Restores %s health over [\d.]+ sec\. Must remain seated while eating\." % N) + BUFF, re.I)
+WATER = re.compile((r"^Use: Restores %s mana over [\d.]+ sec\. Must remain seated while drinking\." % N) + BUFF, re.I)
+BOTH = re.compile((r"^Use: Restores %s health and %s mana over [\d.]+ sec\. Must remain seated while (?:eating|drinking)\." % (N, N)) + BUFF, re.I)
 HEALTH = re.compile(r"^Use: Restores %s(?: to %s)? health\. \(\d+ Min Cooldown\)$" % (N, N))
 MANA = re.compile(r"^Use: Restores %s(?: to %s)? mana\. \(\d+ Min Cooldown\)$" % (N, N))
 STONE = re.compile(r"^Use: Instantly restores %s life\. \(\d+ Min Cooldown\)$" % N)
@@ -74,7 +86,8 @@ def amount(lo, hi=None):
 
 def parse(text):
     """The text the browser snippet gives -> {kind: [item, ...]}.
-    An item is {"id", "name", "level", "amount", "conjured"}."""
+    An item is {"id", "name", "level", "amount", "conjured"}, and "buff"
+    ("fed" or "skill") for food and drink that gives one."""
     out = {k: {} for k in KINDS}
     seen = 0
     for line in text.splitlines():
@@ -102,23 +115,28 @@ def parse(text):
             if m:
                 level = int(m.group(1))
 
-        def keep(kind, n):
+        def keep(kind, n, buff=None):
             if n < 1:
                 raise ItemsError("%s (%d) restores nothing" % (name, item))
-            out[kind][item] = {"id": item, "name": name, "level": level, "amount": n,
-                               "conjured": "Conjured Item" in parts}
+            kept = {"id": item, "name": name, "level": level, "amount": n,
+                    "conjured": "Conjured Item" in parts}
+            if buff:
+                if any(p.startswith("Requires ") and not re.match(r"^Requires Level \d+$", p) for p in parts):
+                    return
+                kept["buff"] = "skill" if SKILL.search(buff) else "fed"
+            out[kind][item] = kept
 
         if page == "food-and-drinks":
             m = FOOD.match(use)
             if m:
-                keep("food", amount(m.group(1)))
+                keep("food", amount(m.group(1)), m.group("buff"))
             m = WATER.match(use)
             if m:
-                keep("water", amount(m.group(1)))
+                keep("water", amount(m.group(1)), m.group("buff"))
             m = BOTH.match(use)
             if m:
-                keep("food", amount(m.group(1)))
-                keep("water", amount(m.group(2)))
+                keep("food", amount(m.group(1)), m.group("buff"))
+                keep("water", amount(m.group(2)), m.group("buff"))
         elif page == "potions":
             m = HEALTH.match(use)
             if m:
@@ -145,17 +163,21 @@ def parse(text):
 
 
 def packed(items):
-    """One kind's items as the Lua file writes them: id:level:amount, and :c
-    after a conjured one."""
-    return ";".join("%d:%d:%d%s" % (i["id"], i["level"], i["amount"], ":c" if i["conjured"] else "")
-                    for i in items)
+    """One kind's items as the Lua file writes them: id:level:amount, then :c
+    after a conjured one, :b after one with a buff and :f after one whose buff
+    only helps a skill such as Fishing. For one that is conjured and has a
+    buff (Forever's Expiring Crab Cake) the buff is what counts."""
+    def mark(i):
+        return {"fed": ":b", "skill": ":f"}.get(i.get("buff"), ":c" if i["conjured"] else "")
+    return ";".join("%d:%d:%d%s" % (i["id"], i["level"], i["amount"], mark(i)) for i in items)
 
 
 def lua(data):
     lines = [
         "-- What restores health and mana, for Pantry's macros.",
         "-- Generated by tools/pantry_items.py from data/pantry_items.json: never edit it by hand.",
-        "-- Each item is id:level:amount, with :c after a conjured one.",
+        "-- Each item is id:level:amount, with :c after a conjured one, :b after food or",
+        "-- drink with a buff, and :f after one whose buff only helps a skill (Fishing).",
         "PantryItems = {",
     ]
     for game in GAMES:

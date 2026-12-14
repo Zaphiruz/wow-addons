@@ -25,6 +25,11 @@ local macrosError           -- why there is no Macros page, when there isn't
 local windowError
 local W = {}                -- what one part of the file needs from a later one
 
+-- On Forever the game can answer with a "secret" value that addons may show
+-- but not look at: comparing one is an error. So everything that can be one
+-- is checked first. Classic Era has no issecretvalue.
+local function isSecret(v) return issecretvalue ~= nil and issecretvalue(v) end
+
 local function say(fmt, ...) print("|cffe6c15aPantry|r: " .. format(fmt, ...)) end
 local function dbg(fmt, ...)
   if debugging then print("|cffe6c15aPantry|r |cff999999(debug)|r: " .. format(fmt, ...)) end
@@ -1022,17 +1027,23 @@ end
 -- fight, so those wait for it to end.
 --
 -- What each chooses from is PantryItems.lua, made by tools/pantry_items.py:
--- plain food and drink, potions that only heal or only restore mana,
--- healthstones and bandages. The best is what restores the most among what
--- you carry and your level can use, a conjured one first when it is as good.
+-- food and drink, potions that only heal or only restore mana, healthstones
+-- and bandages. The best is what restores the most among what you carry and
+-- your level can use. Conjured food and water go before what you bought,
+-- even when they are weaker: they cost nothing and are gone after you log out.
+--
+-- Food with a buff is used while you aren't Well Fed, and ordinary food once
+-- you are, or when there is none with a buff; with nothing but buff food in
+-- the bags it is eaten either way. A drink with a buff would put out the
+-- food's, so it is only used when there is no other.
 --
 -- A macro is only ever made by ticking its box. While the game is still
 -- loading the macros it says there are none, and one made then would be
 -- there twice.
 do
   local KINDS = {
-    { key = "food", macro = "Food (Pantry)", title = "Food", what = "food" },
-    { key = "water", macro = "Water (Pantry)", title = "Water", what = "drinks" },
+    { key = "food", macro = "Food (Pantry)", title = "Food", what = "food", free = true },
+    { key = "water", macro = "Water (Pantry)", title = "Water", what = "drinks", free = true },
     { key = "potion", macro = "Potion (Pantry)", title = "Health potion", what = "healing potions" },
     { key = "mana", macro = "Mana (Pantry)", title = "Mana potion", what = "mana potions" },
     { key = "stone", macro = "Stone (Pantry)", title = "Healthstone", what = "healthstones" },
@@ -1041,9 +1052,48 @@ do
   }
   local ICON = "INV_MISC_QUESTIONMARK"  -- the picture that follows what the macro uses
   local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
-  local lists            -- kind -> { { id, level, amount, conjured }, ... }, the best first
+  local lists            -- kind -> { { id, level, amount, conjured, buff }, ... }, the best first
   local waiting = false  -- a fight is holding a change back
   local page
+
+  -- Whether you are Well Fed. Nearly every food's buff has that name, in both
+  -- games; these, on Classic Era, have names that other buffs have too.
+  local WELL_FED = 19705
+  local FOOD_BUFFS = {
+    [18125] = true,  -- Blessed Sunfruit
+    [18191] = true,  -- Increased Stamina (Mightfish Steak)
+    [18192] = true,  -- Increased Agility (Grilled Squid)
+    [18193] = true,  -- Increased Spirit (Hot Smoked Bass)
+    [18194] = true,  -- Mana Regeneration (Nightfin Soup)
+    [18222] = true,  -- Health Regeneration (Poached Sunscale Salmon)
+    [22730] = true,  -- Increased Intellect (Runn Tum Tuber Surprise)
+    [25661] = true,  -- Increased Stamina (Dirge's Kickin' Chimaerok Chops)
+  }
+  -- The buff's name as last seen, false for none, nil while it was never seen.
+  local fed
+
+  -- The same from the game now, with nil when it won't say (Forever can hide
+  -- buffs from addons).
+  local function readFed()
+    local get = C_UnitAuras and C_UnitAuras.GetAuraDataByIndex
+    if not get then return nil end
+    local called = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(WELL_FED)
+      or (GetSpellInfo and GetSpellInfo(WELL_FED)) or "Well Fed"
+    for i = 1, 40 do
+      local ok, a = pcall(get, "player", i, "HELPFUL")
+      if not ok or isSecret(a) then return nil end
+      if a == nil then break end
+      if isSecret(a.name) or isSecret(a.spellId) then return nil end
+      if a.name == called or FOOD_BUFFS[a.spellId] then return a.name end
+    end
+    return false
+  end
+  local function lookFed()
+    local now = readFed()
+    if now == nil or now == fed then return end
+    if fed ~= nil then dbg("food buff on you: %s", now or "none") end
+    fed = now
+  end
 
   local function readLists()
     lists = {}
@@ -1056,12 +1106,14 @@ do
       if type(text) == "string" then
         for entry in text:gmatch("[^;]+") do
           local id, lvl, amount, c = entry:match("^(%d+):(%d+):(%d+)(.*)$")
-          if id and (c == "" or c == ":c") then
-            t[#t + 1] = { id = tonumber(id), level = tonumber(lvl), amount = tonumber(amount), conjured = c == ":c" }
+          if id and (c == "" or c == ":c" or c == ":b" or c == ":f") then
+            t[#t + 1] = { id = tonumber(id), level = tonumber(lvl), amount = tonumber(amount), conjured = c == ":c",
+                          buff = c == ":b" and "fed" or c == ":f" and "skill" or "" }
           end
         end
       end
       table.sort(t, function(a, b)
+        if k.free and a.conjured ~= b.conjured then return a.conjured end
         if a.amount ~= b.amount then return a.amount > b.amount end
         if a.conjured ~= b.conjured then return a.conjured end
         return a.id < b.id
@@ -1078,18 +1130,25 @@ do
     return not (ok and yes == false)
   end
 
+  -- Which go first: those without a buff, those with one, or those whose
+  -- buff only helps a skill such as Fishing.
+  local PLAIN_FIRST = { "", "fed", "skill" }
+  local BUFF_FIRST = { "fed", "skill", "" }
+
   -- The best of a kind that you carry and can use: its number and how many
   -- you have, and after them the ones passed over because the game says you
   -- can't use them.
   local function best(k)
     local passed
-    for _, it in ipairs(lists[k.key]) do
-      if it.level <= level then
-        local n = itemCount(it.id)
-        if n > 0 then
-          if not k.ask or canUse(it.id) then return it.id, n, passed end
-          passed = passed or {}
-          passed[#passed + 1] = it.id
+    for _, buff in ipairs((k.key == "food" and fed == false) and BUFF_FIRST or PLAIN_FIRST) do
+      for _, it in ipairs(lists[k.key]) do
+        if it.buff == buff and it.level <= level then
+          local n = itemCount(it.id)
+          if n > 0 then
+            if not k.ask or canUse(it.id) then return it.id, n, passed end
+            passed = passed or {}
+            passed[#passed + 1] = it.id
+          end
         end
       end
     end
@@ -1145,9 +1204,21 @@ do
       return
     end
     waiting = false
+    lookFed()
     for _, k in ipairs(KINDS) do
       if db.macros[k.key] then point(k) end
     end
+  end
+
+  -- Your buffs changed: the food to use is another once you are Well Fed, and
+  -- again when that runs out. In a fight it waits with the rest.
+  function W.fedLook()
+    if not db.macros.food or InCombatLockdown() then return end
+    local was = fed
+    lookFed()
+    if fed == was then return end
+    W.macrosLook()
+    W.refreshMacros()
   end
 
   -- A box on the Macros page was ticked or unticked.
@@ -1162,6 +1233,7 @@ do
     elseif #lists[k.key] == 0 then
       say("there is no list of %s for this game, so there is nothing to point a macro at.", k.what)
     else
+      lookFed()
       local there = indexOf(k.macro) ~= nil
       if there then
         say('the macro "%s" was already there. Pantry keeps it up to date from now on.', k.macro)
@@ -1198,6 +1270,10 @@ do
   -- For debug: what each macro that is switched on points at.
   function W.macrosSay()
     if not lists then readLists() end
+    if db.macros.food then
+      local now = readFed()
+      say("food buff on you: %s", now == nil and "the game hides your buffs" or now or "none")
+    end
     for _, k in ipairs(KINDS) do
       if db.macros[k.key] then
         local at = indexOf(k.macro)
@@ -1278,9 +1354,11 @@ do
     end
 
     words(p, "The game lets no macro change in a fight: the button catches up when the fight ends.", 20, -370)
-    words(p, "Food and drink with a buff are never used, nor potions that restore both health and mana.", 20, -388)
-    words(p, "The General tab is shared by all your characters: each one's buttons use what that character carries.", 20, -406)
-    words(p, "Unticking a box removes its macro. Pantry leaves every other macro alone.", 20, -424)
+    words(p, "Food with a buff is used while you aren't Well Fed, and ordinary food once you are.", 20, -388)
+    words(p, "Conjured food and water go before what you bought, even when weaker. A drink with a buff goes last.", 20, -406)
+    words(p, "Potions that restore both health and mana are never used.", 20, -424)
+    words(p, "The General tab is shared by all your characters: each one's buttons use what that character carries.", 20, -442)
+    words(p, "Unticking a box removes its macro. Pantry leaves every other macro alone.", 20, -460)
 
     p:SetScript("OnShow", function() W.refreshMacros() end)
     Settings.RegisterCanvasLayoutSubcategory(category, p, "Macros")
@@ -1856,6 +1934,8 @@ local HANDLERS = {
     W.macrosLook()
     refresh()
   end,
+  -- A buff on you came, went or changed.
+  UNIT_AURA = function(unit) if not isSecret(unit) and unit == "player" then W.fedLook() end end,
   -- A fight ended: the macros that had to wait are brought up to date.
   PLAYER_REGEN_ENABLED = function() W.macrosLook() end,
   -- The macros changed, or the game has now loaded them.

@@ -138,10 +138,26 @@
    },
    {
     "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2680,
+    "level": 1,
+    "name": "Spiced Wolf Meat"
+   },
+   {
+    "amount": 61,
     "conjured": false,
     "id": 2681,
     "level": 1,
     "name": "Roasted Boar Meat"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2888,
+    "level": 1,
+    "name": "Beer Basted Boar Ribs"
    },
    {
     "amount": 61,
@@ -187,10 +203,34 @@
    },
    {
     "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5472,
+    "level": 1,
+    "name": "Kaldorei Spider Kabob"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5474,
+    "level": 1,
+    "name": "Roasted Kodo Meat"
+   },
+   {
+    "amount": 61,
     "conjured": false,
     "id": 6290,
     "level": 1,
     "name": "Brilliant Smallfish"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 6888,
+    "level": 1,
+    "name": "Herb Baked Egg"
    },
    {
     "amount": 61,
@@ -201,10 +241,66 @@
    },
    {
     "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 7806,
+    "level": 1,
+    "name": "Lollipop"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 7807,
+    "level": 1,
+    "name": "Candy Bar"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 7808,
+    "level": 1,
+    "name": "Chocolate Square"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 11584,
+    "level": 1,
+    "name": "Cactus Apple Surprise"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12224,
+    "level": 1,
+    "name": "Crispy Bat Wing"
+   },
+   {
+    "amount": 61,
     "conjured": false,
     "id": 16166,
     "level": 1,
     "name": "Bean Soup"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 17197,
+    "level": 1,
+    "name": "Gingerbread Cookie"
+   },
+   {
+    "amount": 61,
+    "buff": "fed",
+    "conjured": false,
+    "id": 17199,
+    "level": 1,
+    "name": "Bad Egg Nog"
    },
    {
     "amount": 61,
@@ -257,6 +353,14 @@
    },
    {
     "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 724,
+    "level": 5,
+    "name": "Goretusk Liver Pie"
+   },
+   {
+    "amount": 244,
     "conjured": true,
     "id": 1113,
     "level": 5,
@@ -268,6 +372,46 @@
     "id": 2287,
     "level": 5,
     "name": "Haunch of Meat"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2683,
+    "level": 5,
+    "name": "Crab Cake"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2684,
+    "level": 5,
+    "name": "Coyote Steak"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2687,
+    "level": 5,
+    "name": "Dry Pork Ribs"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3220,
+    "level": 5,
+    "name": "Blood Sausage"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3662,
+    "level": 5,
+    "name": "Crocolisk Steak"
    },
    {
     "amount": 244,
@@ -310,6 +454,30 @@
     "id": 5095,
     "level": 5,
     "name": "Rainbow Fin Albacore"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5476,
+    "level": 5,
+    "name": "Fillet of Frenzy"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5477,
+    "level": 5,
+    "name": "Strider Stew"
+   },
+   {
+    "amount": 244,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5525,
+    "level": 5,
+    "name": "Boiled Clams"
    },
    {
     "amount": 244,
@@ -382,6 +550,22 @@
     "name": "Westfall Stew"
    },
    {
+    "amount": 378,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21072,
+    "level": 10,
+    "name": "Smoked Sagefish"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 1082,
+    "level": 10,
+    "name": "Redridge Goulash"
+   },
+   {
     "amount": 552,
     "conjured": false,
     "id": 2685,
@@ -404,6 +588,14 @@
    },
    {
     "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5479,
+    "level": 12,
+    "name": "Crispy Lizard Tail"
+   },
+   {
+    "amount": 552,
     "conjured": false,
     "id": 422,
     "level": 15,
@@ -411,10 +603,66 @@
    },
    {
     "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 1017,
+    "level": 15,
+    "name": "Seasoned Wolf Kabob"
+   },
+   {
+    "amount": 552,
     "conjured": true,
     "id": 1114,
     "level": 15,
     "name": "Conjured Rye"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3663,
+    "level": 15,
+    "name": "Murloc Fin Soup"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3664,
+    "level": 15,
+    "name": "Crocolisk Gumbo"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3665,
+    "level": 15,
+    "name": "Curiously Tasty Omelet"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3666,
+    "level": 15,
+    "name": "Gooey Spider Cake"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3726,
+    "level": 15,
+    "name": "Big Bear Steak"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3727,
+    "level": 15,
+    "name": "Hot Lion Chops"
    },
    {
     "amount": 552,
@@ -453,10 +701,34 @@
    },
    {
     "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5480,
+    "level": 15,
+    "name": "Lean Venison"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5527,
+    "level": 15,
+    "name": "Goblin Deviled Clams"
+   },
+   {
+    "amount": 552,
     "conjured": false,
     "id": 7228,
     "level": 15,
     "name": "Tigule's Strawberry Ice Cream"
+   },
+   {
+    "amount": 552,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12209,
+    "level": 15,
+    "name": "Lean Wolf Steak"
    },
    {
     "amount": 552,
@@ -474,6 +746,22 @@
    },
    {
     "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3728,
+    "level": 20,
+    "name": "Tasty Lion Steak"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 20074,
+    "level": 20,
+    "name": "Heavy Crocolisk Stew"
+   },
+   {
+    "amount": 875,
     "conjured": true,
     "id": 1487,
     "level": 25,
@@ -488,10 +776,26 @@
    },
    {
     "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3729,
+    "level": 25,
+    "name": "Soothing Turtle Bisque"
+   },
+   {
+    "amount": 875,
     "conjured": false,
     "id": 3771,
     "level": 25,
     "name": "Wild Hog Shank"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 4457,
+    "level": 25,
+    "name": "Barbecued Buzzard Wing"
    },
    {
     "amount": 875,
@@ -523,6 +827,14 @@
    },
    {
     "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 6038,
+    "level": 25,
+    "name": "Giant Clam Scorcho"
+   },
+   {
+    "amount": 875,
     "conjured": false,
     "id": 8364,
     "level": 25,
@@ -534,6 +846,54 @@
     "id": 8543,
     "level": 25,
     "name": "Underwater Mushroom Cap"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12210,
+    "level": 25,
+    "name": "Roast Raptor"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12211,
+    "level": 25,
+    "name": "Spiced Wolf Ribs"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12212,
+    "level": 25,
+    "name": "Jungle Stew"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12213,
+    "level": 25,
+    "name": "Carrion Surprise"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12214,
+    "level": 25,
+    "name": "Mystery Stew"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13851,
+    "level": 25,
+    "name": "Hot Wolf Ribs"
    },
    {
     "amount": 875,
@@ -571,11 +931,59 @@
     "name": "Bloodbelly Fish"
    },
    {
+    "amount": 840,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21217,
+    "level": 30,
+    "name": "Sagefish Delight"
+   },
+   {
     "amount": 875,
     "conjured": false,
     "id": 13755,
     "level": 35,
     "name": "Winter Squid"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13927,
+    "level": 35,
+    "name": "Cooked Glossy Mightfish"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13928,
+    "level": 35,
+    "name": "Grilled Squid"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13929,
+    "level": 35,
+    "name": "Hot Smoked Bass"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13931,
+    "level": 35,
+    "name": "Nightfin Soup"
+   },
+   {
+    "amount": 875,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13932,
+    "level": 35,
+    "name": "Poached Sunscale Salmon"
    },
    {
     "amount": 1392,
@@ -635,6 +1043,14 @@
    },
    {
     "amount": 1392,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12215,
+    "level": 35,
+    "name": "Heavy Kodo Stew"
+   },
+   {
+    "amount": 1392,
     "conjured": false,
     "id": 13930,
     "level": 35,
@@ -653,6 +1069,14 @@
     "id": 16766,
     "level": 35,
     "name": "Undermine Clam Chowder"
+   },
+   {
+    "amount": 1392,
+    "buff": "fed",
+    "conjured": false,
+    "id": 17222,
+    "level": 35,
+    "name": "Spider Sausage"
    },
    {
     "amount": 1392,
@@ -691,6 +1115,38 @@
    },
    {
     "amount": 1392,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12216,
+    "level": 40,
+    "name": "Spiced Chili Crab"
+   },
+   {
+    "amount": 1392,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12218,
+    "level": 40,
+    "name": "Monster Omelet"
+   },
+   {
+    "amount": 1392,
+    "buff": "fed",
+    "conjured": false,
+    "id": 16971,
+    "level": 40,
+    "name": "Clamlette Surprise"
+   },
+   {
+    "amount": 1392,
+    "buff": "fed",
+    "conjured": false,
+    "id": 18045,
+    "level": 40,
+    "name": "Tender Wolf Steak"
+   },
+   {
+    "amount": 1392,
     "conjured": false,
     "id": 13893,
     "level": 45,
@@ -702,6 +1158,22 @@
     "id": 18255,
     "level": 45,
     "name": "Runn Tum Tuber"
+   },
+   {
+    "amount": 1933,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13934,
+    "level": 45,
+    "name": "Mightfish Steak"
+   },
+   {
+    "amount": 1933,
+    "buff": "fed",
+    "conjured": false,
+    "id": 18254,
+    "level": 45,
+    "name": "Runn Tum Tuber Surprise"
    },
    {
     "amount": 2148,
@@ -810,6 +1282,14 @@
    },
    {
     "amount": 2148,
+    "buff": "fed",
+    "conjured": false,
+    "id": 20452,
+    "level": 45,
+    "name": "Smoked Desert Dumplings"
+   },
+   {
+    "amount": 2148,
     "conjured": false,
     "id": 21031,
     "level": 45,
@@ -849,6 +1329,14 @@
     "id": 20031,
     "level": 55,
     "name": "Essence Mango"
+   },
+   {
+    "amount": 2550,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21023,
+    "level": 55,
+    "name": "Dirge's Kickin' Chimaerok Chops"
    },
    {
     "amount": 3180,
@@ -1146,6 +1634,14 @@
     "name": "Blended Bean Brew"
    },
    {
+    "amount": 567,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21072,
+    "level": 10,
+    "name": "Smoked Sagefish"
+   },
+   {
     "amount": 835,
     "conjured": false,
     "id": 1205,
@@ -1200,6 +1696,14 @@
     "id": 10841,
     "level": 25,
     "name": "Goldthorn Tea"
+   },
+   {
+    "amount": 1260,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21217,
+    "level": 30,
+    "name": "Sagefish Delight"
    },
    {
     "amount": 1992,
@@ -1412,6 +1916,38 @@
    },
    {
     "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2680,
+    "level": 1,
+    "name": "Spiced Wolf Meat"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2681,
+    "level": 1,
+    "name": "Roasted Boar Meat"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2682,
+    "level": 1,
+    "name": "Cooked Crab Claw"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2888,
+    "level": 1,
+    "name": "Beer Basted Boar Ribs"
+   },
+   {
+    "amount": 73,
     "conjured": false,
     "id": 4536,
     "level": 1,
@@ -1454,6 +1990,62 @@
    },
    {
     "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5472,
+    "level": 1,
+    "name": "Kaldorei Spider Kabob"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5474,
+    "level": 1,
+    "name": "Roasted Kodo Meat"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5477,
+    "level": 1,
+    "name": "Strider Stew"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5525,
+    "level": 1,
+    "name": "Boiled Clams"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 6290,
+    "level": 1,
+    "name": "Brilliant Smallfish"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 6888,
+    "level": 1,
+    "name": "Herb Baked Egg"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 6890,
+    "level": 1,
+    "name": "Smoked Bear Meat"
+   },
+   {
+    "amount": 73,
     "conjured": false,
     "id": 7097,
     "level": 1,
@@ -1461,10 +2053,58 @@
    },
    {
     "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 7806,
+    "level": 1,
+    "name": "Lollipop"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 7807,
+    "level": 1,
+    "name": "Candy Bar"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 7808,
+    "level": 1,
+    "name": "Chocolate Square"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 11584,
+    "level": 1,
+    "name": "Cactus Apple Surprise"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12224,
+    "level": 1,
+    "name": "Crispy Bat Wing"
+   },
+   {
+    "amount": 73,
     "conjured": false,
     "id": 16166,
     "level": 1,
     "name": "Bean Soup"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 17197,
+    "level": 1,
+    "name": "Gingerbread Cookie"
    },
    {
     "amount": 73,
@@ -1479,6 +2119,14 @@
     "id": 19223,
     "level": 1,
     "name": "Darkmoon Dog"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250079,
+    "level": 1,
+    "name": "Tasty Raptor Bites"
    },
    {
     "amount": 73,
@@ -1531,10 +2179,26 @@
    },
    {
     "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 787,
+    "level": 1,
+    "name": "Slitherskin Mackerel"
+   },
+   {
+    "amount": 295,
     "conjured": false,
     "id": 1326,
     "level": 1,
     "name": "Sauteed Sunfish"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3663,
+    "level": 1,
+    "name": "Murloc Fin Soup"
    },
    {
     "amount": 665,
@@ -1551,11 +2215,27 @@
     "name": "Frog Leg Stew"
    },
    {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 287973,
+    "level": 1,
+    "name": "Tender Wolf Steak"
+   },
+   {
     "amount": 2585,
     "conjured": false,
     "id": 287963,
     "level": 1,
     "name": "Roasted Quail"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 287974,
+    "level": 1,
+    "name": "Grilled Squid"
    },
    {
     "amount": 5302,
@@ -1565,11 +2245,67 @@
     "name": "Ketharas' Hyjal Stew"
    },
    {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5095,
+    "level": 5,
+    "name": "Rainbow Fin Albacore"
+   },
+   {
+    "amount": 73,
+    "buff": "skill",
+    "conjured": false,
+    "id": 6316,
+    "level": 5,
+    "name": "Loch Frenzy Delight"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 263509,
+    "level": 5,
+    "name": "Skywall Souffle"
+   },
+   {
+    "amount": 73,
+    "buff": "fed",
+    "conjured": false,
+    "id": 263512,
+    "level": 5,
+    "name": "Pincer Bites"
+   },
+   {
     "amount": 295,
     "conjured": false,
     "id": 414,
     "level": 5,
     "name": "Dalaran Sharp"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 724,
+    "level": 5,
+    "name": "Goretusk Liver Pie"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 733,
+    "level": 5,
+    "name": "Westfall Stew"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 1082,
+    "level": 5,
+    "name": "Redridge Goulash"
    },
    {
     "amount": 295,
@@ -1584,6 +2320,54 @@
     "id": 2287,
     "level": 5,
     "name": "Haunch of Meat"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2683,
+    "level": 5,
+    "name": "Crab Cake"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2684,
+    "level": 5,
+    "name": "Coyote Steak"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2687,
+    "level": 5,
+    "name": "Dry Pork Ribs"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3220,
+    "level": 5,
+    "name": "Blood Sausage"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3662,
+    "level": 5,
+    "name": "Crocolisk Steak"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3726,
+    "level": 5,
+    "name": "Big Bear Steak"
    },
    {
     "amount": 295,
@@ -1612,6 +2396,38 @@
     "id": 5066,
     "level": 5,
     "name": "Fissure Plant"
+   },
+   {
+    "amount": 295,
+    "buff": "skill",
+    "conjured": false,
+    "id": 5476,
+    "level": 5,
+    "name": "Fillet of Frenzy"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5479,
+    "level": 5,
+    "name": "Crispy Lizard Tail"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5526,
+    "level": 5,
+    "name": "Clam Chowder"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12213,
+    "level": 5,
+    "name": "Carrion Surprise"
    },
    {
     "amount": 295,
@@ -1657,6 +2473,22 @@
    },
    {
     "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250077,
+    "level": 5,
+    "name": "Twice-Spiced Raptor Slice"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250080,
+    "level": 5,
+    "name": "Breakfast Omelette"
+   },
+   {
+    "amount": 295,
     "conjured": false,
     "id": 252026,
     "level": 5,
@@ -1685,10 +2517,42 @@
    },
    {
     "amount": 295,
+    "buff": "fed",
+    "conjured": true,
+    "id": 268912,
+    "level": 5,
+    "name": "Expiring Crab Cake"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": true,
+    "id": 268913,
+    "level": 5,
+    "name": "Expiring Crocolisk Steak"
+   },
+   {
+    "amount": 295,
     "conjured": false,
     "id": 278117,
     "level": 5,
     "name": "Hard Boiled Eggs"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 4592,
+    "level": 5,
+    "name": "Longjaw Mud Snapper"
+   },
+   {
+    "amount": 295,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21072,
+    "level": 10,
+    "name": "Smoked Sagefish"
    },
    {
     "amount": 665,
@@ -1699,10 +2563,66 @@
    },
    {
     "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 1017,
+    "level": 15,
+    "name": "Seasoned Wolf Kabob"
+   },
+   {
+    "amount": 665,
     "conjured": true,
     "id": 1114,
     "level": 15,
     "name": "Conjured Rye"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 2685,
+    "level": 15,
+    "name": "Succulent Pork Ribs"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3664,
+    "level": 15,
+    "name": "Crocolisk Gumbo"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3665,
+    "level": 15,
+    "name": "Curiously Tasty Omelet"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3666,
+    "level": 15,
+    "name": "Gooey Spider Cake"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3727,
+    "level": 15,
+    "name": "Hot Lion Chops"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3729,
+    "level": 15,
+    "name": "Soothing Turtle Bisque"
    },
    {
     "amount": 665,
@@ -1727,6 +2647,14 @@
    },
    {
     "amount": 665,
+    "buff": "skill",
+    "conjured": false,
+    "id": 4593,
+    "level": 15,
+    "name": "Bristle Whisker Catfish"
+   },
+   {
+    "amount": 665,
     "conjured": false,
     "id": 4606,
     "level": 15,
@@ -1741,10 +2669,50 @@
    },
    {
     "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5480,
+    "level": 15,
+    "name": "Lean Venison"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 5527,
+    "level": 15,
+    "name": "Goblin Deviled Clams"
+   },
+   {
+    "amount": 665,
     "conjured": false,
     "id": 7228,
     "level": 15,
     "name": "Tigule's Strawberry Ice Cream"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12209,
+    "level": 15,
+    "name": "Lean Wolf Steak"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12210,
+    "level": 15,
+    "name": "Roast Raptor"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12214,
+    "level": 15,
+    "name": "Mystery Stew"
    },
    {
     "amount": 665,
@@ -1790,10 +2758,26 @@
    },
    {
     "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 3728,
+    "level": 25,
+    "name": "Tasty Lion Steak"
+   },
+   {
+    "amount": 1054,
     "conjured": false,
     "id": 3771,
     "level": 25,
     "name": "Wild Hog Shank"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 4457,
+    "level": 25,
+    "name": "Barbecued Buzzard Wing"
    },
    {
     "amount": 1054,
@@ -1811,6 +2795,14 @@
    },
    {
     "amount": 1054,
+    "buff": "skill",
+    "conjured": false,
+    "id": 4594,
+    "level": 25,
+    "name": "Rockscale Cod"
+   },
+   {
+    "amount": 1054,
     "conjured": false,
     "id": 4607,
     "level": 25,
@@ -1818,10 +2810,50 @@
    },
    {
     "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 6038,
+    "level": 25,
+    "name": "Giant Clam Scorcho"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 8364,
+    "level": 25,
+    "name": "Mithril Head Trout"
+   },
+   {
+    "amount": 1054,
     "conjured": false,
     "id": 8543,
     "level": 25,
     "name": "Underwater Mushroom Cap"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12215,
+    "level": 25,
+    "name": "Heavy Kodo Stew"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12216,
+    "level": 25,
+    "name": "Spiced Chili Crab"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13851,
+    "level": 25,
+    "name": "Hot Wolf Ribs"
    },
    {
     "amount": 1054,
@@ -1853,10 +2885,58 @@
    },
    {
     "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 20074,
+    "level": 25,
+    "name": "Heavy Crocolisk Stew"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250073,
+    "level": 25,
+    "name": "Raging Raptor Ribs"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250074,
+    "level": 25,
+    "name": "Bear Brisket"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250078,
+    "level": 25,
+    "name": "Giant Scrambled Eggs"
+   },
+   {
+    "amount": 1054,
     "conjured": false,
     "id": 260623,
     "level": 25,
     "name": "Candied Fruit Sampler"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 274971,
+    "level": 25,
+    "name": "Briny Seafood Stew"
+   },
+   {
+    "amount": 1054,
+    "buff": "fed",
+    "conjured": false,
+    "id": 274976,
+    "level": 25,
+    "name": "Plain Ol' Paletusk"
    },
    {
     "amount": 1054,
@@ -1878,6 +2958,14 @@
     "id": 13546,
     "level": 25,
     "name": "Bloodbelly Fish"
+   },
+   {
+    "amount": 665,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21217,
+    "level": 30,
+    "name": "Sagefish Delight"
    },
    {
     "amount": 1054,
@@ -1923,6 +3011,14 @@
    },
    {
     "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 6887,
+    "level": 35,
+    "name": "Spotted Yellowtail"
+   },
+   {
+    "amount": 1673,
     "conjured": true,
     "id": 8075,
     "level": 35,
@@ -1937,6 +3033,46 @@
    },
    {
     "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12212,
+    "level": 35,
+    "name": "Jungle Stew"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 12218,
+    "level": 35,
+    "name": "Monster Omelet"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13927,
+    "level": 35,
+    "name": "Cooked Glossy Mightfish"
+   },
+   {
+    "amount": 1673,
+    "buff": "skill",
+    "conjured": false,
+    "id": 13930,
+    "level": 35,
+    "name": "Filet of Redgill"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13931,
+    "level": 35,
+    "name": "Nightfin Soup"
+   },
+   {
+    "amount": 1673,
     "conjured": false,
     "id": 16168,
     "level": 35,
@@ -1944,10 +3080,42 @@
    },
    {
     "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 16766,
+    "level": 35,
+    "name": "Undermine Clam Chowder"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 17222,
+    "level": 35,
+    "name": "Spider Sausage"
+   },
+   {
+    "amount": 1673,
     "conjured": false,
     "id": 17408,
     "level": 35,
     "name": "Spicy Beefstick"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 18045,
+    "level": 35,
+    "name": "Tender Wolf Steak"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 18254,
+    "level": 35,
+    "name": "Runn Tum Tuber Surprise"
    },
    {
     "amount": 1673,
@@ -1979,6 +3147,22 @@
    },
    {
     "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250065,
+    "level": 35,
+    "name": "Savory Stag Sliders"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250076,
+    "level": 35,
+    "name": "Raptor Rouladen"
+   },
+   {
+    "amount": 1673,
     "conjured": false,
     "id": 260624,
     "level": 35,
@@ -1990,6 +3174,54 @@
     "id": 260625,
     "level": 35,
     "name": "Garnished Rice Cake"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 286152,
+    "level": 35,
+    "name": "Plated Armorfish"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13928,
+    "level": 35,
+    "name": "Grilled Squid"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13929,
+    "level": 35,
+    "name": "Hot Smoked Bass"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13932,
+    "level": 35,
+    "name": "Poached Sunscale Salmon"
+   },
+   {
+    "amount": 1673,
+    "buff": "fed",
+    "conjured": false,
+    "id": 16971,
+    "level": 40,
+    "name": "Clamlette Surprise"
+   },
+   {
+    "amount": 1673,
+    "buff": "skill",
+    "conjured": false,
+    "id": 8957,
+    "level": 45,
+    "name": "Spinefin Halibut"
    },
    {
     "amount": 1673,
@@ -2084,6 +3316,30 @@
    },
    {
     "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13933,
+    "level": 45,
+    "name": "Lobster Stew"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13934,
+    "level": 45,
+    "name": "Mightfish Steak"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 13935,
+    "level": 45,
+    "name": "Baked Salmon"
+   },
+   {
+    "amount": 2585,
     "conjured": false,
     "id": 16171,
     "level": 45,
@@ -2095,6 +3351,14 @@
     "id": 19225,
     "level": 45,
     "name": "Deep Fried Candybar"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 20452,
+    "level": 45,
+    "name": "Smoked Desert Dumplings"
    },
    {
     "amount": 2585,
@@ -2126,6 +3390,78 @@
    },
    {
     "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250066,
+    "level": 45,
+    "name": "Soaring Pamplona"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250067,
+    "level": 45,
+    "name": "Bat Hachee"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250068,
+    "level": 45,
+    "name": "Savory Turtle Stew"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250069,
+    "level": 45,
+    "name": "Flank au Poivre"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250070,
+    "level": 45,
+    "name": "Bear Bruscitti"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250071,
+    "level": 45,
+    "name": "Steaming Stag Steak"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250072,
+    "level": 45,
+    "name": "Swiftstrike Steak"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250075,
+    "level": 45,
+    "name": "Prehistoric Pulled Raptor"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 250081,
+    "level": 45,
+    "name": "Clam Linguine"
+   },
+   {
+    "amount": 2585,
     "conjured": false,
     "id": 260627,
     "level": 45,
@@ -2146,6 +3482,14 @@
     "name": "Carrot Salad"
    },
    {
+    "amount": 3063,
+    "buff": "fed",
+    "conjured": false,
+    "id": 21023,
+    "level": 45,
+    "name": "Dirge's Kickin' Chimaerok Chops"
+   },
+   {
     "amount": 4240,
     "conjured": false,
     "id": 19301,
@@ -2158,6 +3502,22 @@
     "id": 20031,
     "level": 55,
     "name": "Essence Mango"
+   },
+   {
+    "amount": 2452,
+    "buff": "fed",
+    "conjured": false,
+    "id": 238638,
+    "level": 55,
+    "name": "Filet o' Flank"
+   },
+   {
+    "amount": 2585,
+    "buff": "fed",
+    "conjured": false,
+    "id": 267341,
+    "level": 55,
+    "name": "Sweetpaw Jam"
    },
    {
     "amount": 3825,
@@ -2470,6 +3830,22 @@
    },
    {
     "amount": 191,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249865,
+    "level": 1,
+    "name": "Peace Tea"
+   },
+   {
+    "amount": 191,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249871,
+    "level": 1,
+    "name": "Venomous Smoothie"
+   },
+   {
+    "amount": 191,
     "conjured": false,
     "id": 252031,
     "level": 1,
@@ -2519,6 +3895,22 @@
    },
    {
     "amount": 546,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249866,
+    "level": 5,
+    "name": "Royal Tea"
+   },
+   {
+    "amount": 546,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249872,
+    "level": 5,
+    "name": "Slimy Smoothie"
+   },
+   {
+    "amount": 546,
     "conjured": false,
     "id": 252027,
     "level": 5,
@@ -2553,6 +3945,22 @@
     "name": "Fizzy Faire Drink"
    },
    {
+    "amount": 1046,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249867,
+    "level": 15,
+    "name": "Root Tea"
+   },
+   {
+    "amount": 1046,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249873,
+    "level": 15,
+    "name": "Mrrggl Smrrthle"
+   },
+   {
     "amount": 1679,
     "conjured": false,
     "id": 1708,
@@ -2572,6 +3980,30 @@
     "id": 4791,
     "level": 25,
     "name": "Enchanted Water"
+   },
+   {
+    "amount": 1679,
+    "buff": "skill",
+    "conjured": false,
+    "id": 10841,
+    "level": 25,
+    "name": "Goldthorn Tea"
+   },
+   {
+    "amount": 1679,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249868,
+    "level": 25,
+    "name": "Triage Tea"
+   },
+   {
+    "amount": 1679,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249874,
+    "level": 25,
+    "name": "Calcified Smoothie"
    },
    {
     "amount": 2394,
@@ -2595,6 +4027,22 @@
     "name": "Bottled Winterspring Water"
    },
    {
+    "amount": 2394,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249869,
+    "level": 35,
+    "name": "Sunny Tea"
+   },
+   {
+    "amount": 2394,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249875,
+    "level": 35,
+    "name": "Spicy Smoothie"
+   },
+   {
     "amount": 3525,
     "conjured": true,
     "id": 8078,
@@ -2607,6 +4055,22 @@
     "id": 8766,
     "level": 45,
     "name": "Morning Glory Dew"
+   },
+   {
+    "amount": 3525,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249870,
+    "level": 45,
+    "name": "Sage's Tea"
+   },
+   {
+    "amount": 3525,
+    "buff": "fed",
+    "conjured": false,
+    "id": 249876,
+    "level": 45,
+    "name": "Wicked Smoothie"
    },
    {
     "amount": 3525,
