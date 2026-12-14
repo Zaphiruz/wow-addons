@@ -18241,7 +18241,7 @@
     "251902": {
      "levels": {
       "20": {
-       "at": 1796085610,
+       "at": 1797187345,
        "v": {
         "armor": 697,
         "class": "PALADIN",
@@ -19507,7 +19507,7 @@
     "253474": {
      "levels": {
       "10": {
-       "at": 1795822500,
+       "at": 1797187358,
        "v": {
         "armor": 419,
         "class": "PALADIN",
@@ -19900,7 +19900,7 @@
     "254082": {
      "levels": {
       "10": {
-       "at": 1796085788,
+       "at": 1797187343,
        "v": {
         "armor": 419,
         "class": "PALADIN",
@@ -19960,7 +19960,7 @@
     "254089": {
      "levels": {
       "10": {
-       "at": 1796085624,
+       "at": 1797187332,
        "v": {
         "armor": 419,
         "class": "PALADIN",
@@ -22769,7 +22769,7 @@
     "256930": {
      "levels": {
       "10": {
-       "at": 1796084847,
+       "at": 1797187363,
        "v": {
         "armor": 518,
         "class": "WARRIOR",
@@ -23005,7 +23005,7 @@
     "257018": {
      "levels": {
       "10": {
-       "at": 1796084869,
+       "at": 1797187364,
        "v": {
         "armor": 419,
         "class": "PALADIN",
@@ -25859,6 +25859,17 @@
         "z": "Silverpine Forest"
        }
       },
+      "19": {
+       "at": 1797208506,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Musical Gustjumper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "20": {
        "at": 1795924222,
        "v": {
@@ -26560,7 +26571,7 @@
     "260359": {
      "levels": {
       "41": {
-       "at": 1796100691,
+       "at": 1797202740,
        "v": {
         "armor": 2117,
         "class": "WARRIOR",
@@ -26819,7 +26830,7 @@
     "260561": {
      "levels": {
       "39": {
-       "at": 1795980342,
+       "at": 1797184007,
        "v": {
         "class": "WARRIOR",
         "n": "Dina Mite",
@@ -31289,6 +31300,17 @@
         "ty": "Non-combat Pet",
         "z": "Thunder Bluff"
        }
+      },
+      "8": {
+       "at": 1797187331,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Prairie Wolf Pup",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Zephras Isle"
+       }
       }
      },
      "name": "Prairie Wolf Pup",
@@ -33421,7 +33443,7 @@
     "272329": {
      "levels": {
       "1": {
-       "at": 1796593612,
+       "at": 1797190409,
        "v": {
         "class": "WARRIOR",
         "n": "Zergling",
@@ -34478,7 +34500,7 @@
     "273264": {
      "levels": {
       "12": {
-       "at": 1796085786,
+       "at": 1797187357,
        "v": {
         "class": "WARRIOR",
         "n": "Talisara Valewind",
@@ -37892,7 +37914,7 @@
        }
       },
       "7": {
-       "at": 1795909135,
+       "at": 1797191393,
        "v": {
         "class": "WARRIOR",
         "fam": "Tallstrider",
@@ -38337,7 +38359,7 @@
     "2970": {
      "levels": {
       "7": {
-       "at": 1795802343,
+       "at": 1797191357,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -38361,7 +38383,7 @@
        }
       },
       "9": {
-       "at": 1796016484,
+       "at": 1797191438,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -38466,7 +38488,7 @@
     "2973": {
      "levels": {
       "10": {
-       "at": 1795794635,
+       "at": 1797191023,
        "v": {
         "class": "WARRIOR",
         "n": "Kodo Bull",
@@ -38483,7 +38505,7 @@
     "2974": {
      "levels": {
       "11": {
-       "at": 1795909122,
+       "at": 1797191023,
        "v": {
         "class": "WARRIOR",
         "n": "Kodo Matriarch",
@@ -38950,7 +38972,7 @@
     "2996": {
      "levels": {
       "45": {
-       "at": 1796084452,
+       "at": 1797190387,
        "v": {
         "class": "WARRIOR",
         "n": "Torn",
@@ -42526,6 +42548,18 @@
     },
     "3226": {
      "levels": {
+      "10": {
+       "at": 1797201167,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Scorpid",
+        "n": "Corrupted Scorpid",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Durotar"
+       }
+      },
       "11": {
        "at": 1796593828,
        "v": {
@@ -43584,7 +43618,7 @@
        }
       },
       "19": {
-       "at": 1796016438,
+       "at": 1797183044,
        "v": {
         "class": "PALADIN",
         "n": "Bristleback Thornweaver",
@@ -44208,13 +44242,18 @@
     "3296": {
      "levels": {
       "55": {
-       "at": 1796390854,
+       "at": 1797208910,
        "v": {
         "armor": 3292,
         "class": "WARRIOR",
         "dmax": 299.26,
         "dmin": 225.7,
         "n": "Orgrimmar Grunt",
+        "r2": 20,
+        "r3": 20,
+        "r4": 20,
+        "r5": 20,
+        "r6": 20,
         "run": 8,
         "spd": 2,
         "ty": "Humanoid",
@@ -44336,7 +44375,7 @@
     "3309": {
      "levels": {
       "45": {
-       "at": 1797098782,
+       "at": 1797208507,
        "v": {
         "armor": 2742,
         "class": "WARRIOR",
@@ -51805,7 +51844,7 @@
     "4114": {
      "levels": {
       "27": {
-       "at": 1795893847,
+       "at": 1797183207,
        "v": {
         "class": "WARRIOR",
         "n": "Gravelsnout Forager",
@@ -52004,7 +52043,7 @@
        }
       },
       "29": {
-       "at": 1795759125,
+       "at": 1797183213,
        "v": {
         "class": "WARRIOR",
         "n": "Thundering Boulderkin",
@@ -71294,6 +71333,17 @@
         "z": "Tirisfal Glades"
        }
       },
+      "48": {
+       "at": 1797190423,
+       "v": {
+        "class": "WARRIOR",
+        "n": "White Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      },
       "55": {
        "at": 1796603989,
        "v": {
@@ -72189,6 +72239,17 @@
         "z": "Riverglades"
        }
       },
+      "44": {
+       "at": 1797204072,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Windfury Totem II",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Riverglades"
+       }
+      },
       "45": {
        "at": 1796694016,
        "v": {
@@ -72709,6 +72770,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Ashenvale"
+       }
+      },
+      "40": {
+       "at": 1797201022,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Crimson Snake",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       }
      },
@@ -74507,7 +74579,7 @@
     "8356": {
      "levels": {
       "45": {
-       "at": 1796084393,
+       "at": 1797190388,
        "v": {
         "class": "WARRIOR",
         "n": "Chesmu",
@@ -77786,6 +77858,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Riverglades"
+       }
+      },
+      "55": {
+       "at": 1797200874,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Corrupted Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "56": {
