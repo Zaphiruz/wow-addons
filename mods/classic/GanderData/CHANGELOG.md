@@ -1,5 +1,9 @@
 # GanderData changelog
 
+## 1.0.32 (2026-12-19)
+
+- Refreshed the stats of mobs already in the database.
+
 ## 1.0.31 (2026-12-15)
 
 - Forever: stats for 4 more mobs.
