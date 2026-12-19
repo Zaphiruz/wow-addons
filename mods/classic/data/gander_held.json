@@ -41,6 +41,2337 @@
    "received": "2026-12-03",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "10262": {
+     "levels": {
+      "40": {
+       "at": 1797299285,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Opus",
+     "spells": {}
+    },
+    "10302": {
+     "levels": {
+      "60": {
+       "at": 1797385401,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Krakle",
+     "spells": {}
+    },
+    "10583": {
+     "levels": {
+      "55": {
+       "at": 1797473601,
+       "v": {
+        "armor": 3292,
+        "class": "WARRIOR",
+        "dmax": 299.26,
+        "dmin": 225.7,
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Gryfe",
+     "spells": {}
+    },
+    "10920": {
+     "levels": {
+      "57": {
+       "at": 1797391575,
+       "v": {
+        "armor": 2755,
+        "class": "PALADIN",
+        "dmax": 144.91,
+        "dmin": 109.27,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Kelek Skykeeper",
+     "spells": {}
+    },
+    "11019": {
+     "levels": {
+      "50": {
+       "at": 1797391505,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Jessir Moonbow",
+     "spells": {}
+    },
+    "11084": {
+     "levels": {
+      "36": {
+       "at": 1797650146,
+       "v": {
+        "dmax": 79.22,
+        "dmin": 59.72
+       }
+      }
+     },
+     "name": "Tarn",
+     "spells": {}
+    },
+    "11703": {
+     "levels": {
+      "58": {
+       "at": 1797299023,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Graw Cornerstone",
+     "spells": {}
+    },
+    "13418": {
+     "levels": {
+      "30": {
+       "at": 1797711386,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Kaymard Copperpinch",
+     "spells": {}
+    },
+    "13420": {
+     "levels": {
+      "30": {
+       "at": 1797711385,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Penney Copperpinch",
+     "spells": {}
+    },
+    "13431": {
+     "levels": {
+      "30": {
+       "at": 1797650229,
+       "v": {
+        "armor": 1300,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Whulwert Copperpinch",
+     "spells": {}
+    },
+    "13432": {
+     "levels": {
+      "30": {
+       "at": 1797649670,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Seersa Copperpinch",
+     "spells": {}
+    },
+    "13445": {
+     "levels": {
+      "30": {
+       "at": 1797711435,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Great-father Winter",
+     "spells": {}
+    },
+    "14728": {
+     "levels": {
+      "35": {
+       "at": 1797650148,
+       "v": {
+        "dmax": 77.32,
+        "dmin": 58.31
+       }
+      }
+     },
+     "name": "Rumstag Proudstrider",
+     "spells": {}
+    },
+    "14990": {
+     "levels": {
+      "40": {
+       "at": 1797711079,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Defilers Emissary",
+     "spells": {}
+    },
+    "15732": {
+     "levels": {
+      "30": {
+       "at": 1797711512,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Durotar"
+       }
+      }
+     },
+     "name": "Wonderform Operator",
+     "spells": {}
+    },
+    "2651": {
+     "levels": {
+      "42": {
+       "at": 1797389832,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      },
+      "43": {
+       "at": 1797389482,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Witherbark Hideskinner",
+     "spells": {}
+    },
+    "2652": {
+     "levels": {
+      "43": {
+       "at": 1797389545,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Witherbark Venomblood",
+     "spells": {}
+    },
+    "2674": {
+     "levels": {
+      "37": {
+       "at": 1797649650,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Mechanical",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Advanced Target Dummy",
+     "spells": {}
+    },
+    "2926": {
+     "levels": {
+      "48": {
+       "at": 1797390295,
+       "v": {
+        "run": 4
+       }
+      }
+     },
+     "name": "Silvermane Stalker",
+     "spells": {}
+    },
+    "2927": {
+     "levels": {
+      "42": {
+       "at": 1797389576,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      },
+      "43": {
+       "at": 1797389544,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Vicious Owlbeast",
+     "spells": {}
+    },
+    "2995": {
+     "levels": {
+      "55": {
+       "at": 1797710738,
+       "v": {
+        "armor": 3292,
+        "dmax": 523.7,
+        "dmin": 394.97
+       }
+      }
+     },
+     "name": "Tal",
+     "spells": {}
+    },
+    "3007": {
+     "levels": {
+      "46": {
+       "at": 1797650131,
+       "v": {
+        "dmax": 122.84,
+        "dmin": 92.66
+       }
+      }
+     },
+     "name": "Una",
+     "spells": {}
+    },
+    "3008": {
+     "levels": {
+      "24": {
+       "at": 1797650145,
+       "v": {
+        "dmax": 54.87,
+        "dmin": 41.39
+       }
+      }
+     },
+     "name": "Mak",
+     "spells": {}
+    },
+    "3230": {
+     "levels": {
+      "62": {
+       "at": 1797711222,
+       "v": {
+        "dmax": 1716.98,
+        "dmin": 1295.13
+       }
+      }
+     },
+     "name": "Nazgrel",
+     "spells": {}
+    },
+    "3464": {
+     "levels": {
+      "25": {
+       "at": 1797384030,
+       "v": {
+        "armor": 1240
+       }
+      }
+     },
+     "name": "Gazrog",
+     "spells": {}
+    },
+    "3834": {
+     "levels": {
+      "27": {
+       "at": 1797391373,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Ashenvale"
+       }
+      }
+     },
+     "name": "Crazed Ancient",
+     "spells": {}
+    },
+    "3934": {
+     "levels": {
+      "30": {
+       "at": 1797384017,
+       "v": {
+        "armor": 1212
+       }
+      }
+     },
+     "name": "Innkeeper Boorand Plainswind",
+     "spells": {}
+    },
+    "5224": {
+     "levels": {
+      "45": {
+       "at": 1797718833,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Murk Slitherer",
+     "spells": {}
+    },
+    "5225": {
+     "levels": {
+      "46": {
+       "at": 1797719177,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "47": {
+       "at": 1797718707,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Murk Spitter",
+     "spells": {}
+    },
+    "5243": {
+     "levels": {
+      "45": {
+       "at": 1797719161,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "46": {
+       "at": 1797718806,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Cursed Atal'ai",
+     "spells": {}
+    },
+    "5261": {
+     "levels": {
+      "45": {
+       "at": 1797718805,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "46": {
+       "at": 1797718930,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Enthralled Atal'ai",
+     "spells": {}
+    },
+    "5263": {
+     "levels": {
+      "46": {
+       "at": 1797719184,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "47": {
+       "at": 1797719163,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Undead",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Mummified Atal'ai",
+     "spells": {}
+    },
+    "5269": {
+     "levels": {
+      "47": {
+       "at": 1797719161,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Atal'ai Priest",
+     "spells": {}
+    },
+    "5416": {
+     "levels": {
+      "40": {
+       "at": 1797711945,
+       "v": {
+        "dmax": 89.16,
+        "dmin": 67.25
+       }
+      }
+     },
+     "name": "Infiltrator Marksen",
+     "spells": {}
+    },
+    "5421": {
+     "levels": {
+      "49": {
+       "at": 1797213889,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Glasshide Petrifier",
+     "spells": {}
+    },
+    "5424": {
+     "levels": {
+      "47": {
+       "at": 1797214407,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Scorpid",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Scorpid Dunestalker",
+     "spells": {}
+    },
+    "5427": {
+     "levels": {
+      "47": {
+       "at": 1797384670,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Hyena",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      },
+      "48": {
+       "at": 1797214452,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Hyena",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Rabid Blisterpaw",
+     "spells": {}
+    },
+    "5430": {
+     "levels": {
+      "47": {
+       "at": 1797214308,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      },
+      "48": {
+       "at": 1797214240,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      },
+      "49": {
+       "at": 1797214113,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Carrion Bird",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Searing Roc",
+     "spells": {}
+    },
+    "5431": {
+     "levels": {
+      "49": {
+       "at": 1797213127,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Turtle",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Surf Glider",
+     "spells": {}
+    },
+    "5441": {
+     "levels": {
+      "47": {
+       "at": 1797213284,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Hazzali Wasp",
+     "spells": {}
+    },
+    "5466": {
+     "levels": {
+      "48": {
+       "at": 1797213226,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 10,
+        "spd": 2.6,
+        "ty": "Giant",
+        "z": "Tanaris"
+       }
+      },
+      "49": {
+       "at": 1797213152,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 10,
+        "spd": 2.6,
+        "ty": "Giant",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Coast Strider",
+     "spells": {}
+    },
+    "5472": {
+     "levels": {
+      "47": {
+       "at": 1797214176,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Dunemaul Enforcer",
+     "spells": {}
+    },
+    "5473": {
+     "levels": {
+      "46": {
+       "at": 1797384682,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "47": {
+       "at": 1797214369,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Dunemaul Ogre Mage",
+     "spells": {}
+    },
+    "5490": {
+     "levels": {
+      "48": {
+       "at": 1797213918,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Gnarled Thistleshrub",
+     "spells": {}
+    },
+    "5854": {
+     "levels": {
+      "48": {
+       "at": 1797299095,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Heavy War Golem",
+     "spells": {}
+    },
+    "5913": {
+     "levels": {
+      "53": {
+       "at": 1797385450,
+       "v": {
+        "z": "Un'Goro Crater"
+       }
+      },
+      "54": {
+       "at": 1797385083,
+       "v": {
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Tremor Totem",
+     "spells": {}
+    },
+    "6499": {
+     "levels": {
+      "54": {
+       "at": 1797473319,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 12,
+        "spd": 2.8,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "55": {
+       "at": 1797473101,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 12,
+        "spd": 2.8,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "56": {
+       "at": 1797385445,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 12,
+        "spd": 2.8,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Ironhide Devilsaur",
+     "spells": {}
+    },
+    "6501": {
+     "levels": {
+      "53": {
+       "at": 1797385248,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Stegodon",
+     "spells": {}
+    },
+    "6502": {
+     "levels": {
+      "53": {
+       "at": 1797385300,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Plated Stegodon",
+     "spells": {}
+    },
+    "6505": {
+     "levels": {
+      "48": {
+       "at": 1797473033,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "49": {
+       "at": 1797384944,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Ravasaur",
+     "spells": {}
+    },
+    "6506": {
+     "levels": {
+      "49": {
+       "at": 1797384931,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 10,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "50": {
+       "at": 1797384988,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 10,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Ravasaur Runner",
+     "spells": {}
+    },
+    "6507": {
+     "levels": {
+      "49": {
+       "at": 1797473145,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "50": {
+       "at": 1797473147,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Ravasaur Hunter",
+     "spells": {}
+    },
+    "6508": {
+     "levels": {
+      "50": {
+       "at": 1797473202,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "51": {
+       "at": 1797473147,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Raptor",
+        "run": 8,
+        "spd": 1.5,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Venomhide Ravasaur",
+     "spells": {}
+    },
+    "6509": {
+     "levels": {
+      "48": {
+       "at": 1797386204,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "49": {
+       "at": 1797473243,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Bloodpetal Lasher",
+     "spells": {}
+    },
+    "6510": {
+     "levels": {
+      "51": {
+       "at": 1797472995,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "52": {
+       "at": 1797473352,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Bloodpetal Flayer",
+     "spells": {}
+    },
+    "6511": {
+     "levels": {
+      "49": {
+       "at": 1797385947,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "50": {
+       "at": 1797473249,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Bloodpetal Thresher",
+     "spells": {}
+    },
+    "6512": {
+     "levels": {
+      "52": {
+       "at": 1797385491,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "53": {
+       "at": 1797385458,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Bloodpetal Trapper",
+     "spells": {}
+    },
+    "6517": {
+     "levels": {
+      "50": {
+       "at": 1797472764,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "51": {
+       "at": 1797385557,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Tar Beast",
+     "spells": {}
+    },
+    "6518": {
+     "levels": {
+      "53": {
+       "at": 1797385694,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "54": {
+       "at": 1797472651,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Tar Lurker",
+     "spells": {}
+    },
+    "6519": {
+     "levels": {
+      "53": {
+       "at": 1797472658,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Tar Lord",
+     "spells": {}
+    },
+    "6527": {
+     "levels": {
+      "51": {
+       "at": 1797386313,
+       "v": {
+        "class": "PALADIN",
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Tar Creeper",
+     "spells": {}
+    },
+    "6551": {
+     "levels": {
+      "51": {
+       "at": 1797385001,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Gorishi Wasp",
+     "spells": {}
+    },
+    "6552": {
+     "levels": {
+      "51": {
+       "at": 1797385031,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2.8,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "52": {
+       "at": 1797384991,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2.8,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Gorishi Worker",
+     "spells": {}
+    },
+    "6553": {
+     "levels": {
+      "51": {
+       "at": 1797384978,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Gorishi Reaver",
+     "spells": {}
+    },
+    "6556": {
+     "levels": {
+      "48": {
+       "at": 1797386023,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Muculent Ooze",
+     "spells": {}
+    },
+    "6557": {
+     "levels": {
+      "50": {
+       "at": 1797472965,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "51": {
+       "at": 1797472838,
+       "v": {
+        "class": "WARRIOR",
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Primal Ooze",
+     "spells": {}
+    },
+    "6559": {
+     "levels": {
+      "52": {
+       "at": 1797385263,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "53": {
+       "at": 1797385491,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "54": {
+       "at": 1797385452,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Glutinous Ooze",
+     "spells": {}
+    },
+    "6560": {
+     "levels": {
+      "60": {
+       "at": 1797473240,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Stone Guardian",
+     "spells": {}
+    },
+    "7026": {
+     "levels": {
+      "55": {
+       "at": 1797299362,
+       "v": {
+        "class": "MAGE",
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Blackrock Sorcerer",
+     "spells": {}
+    },
+    "7027": {
+     "levels": {
+      "57": {
+       "at": 1797299463,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2.7,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Blackrock Slayer",
+     "spells": {}
+    },
+    "7028": {
+     "levels": {
+      "57": {
+       "at": 1797299362,
+       "v": {
+        "class": "MAGE",
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Blackrock Warlock",
+     "spells": {}
+    },
+    "7040": {
+     "levels": {
+      "52": {
+       "at": 1797298375,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2.8,
+        "ty": "Dragonkin",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Black Dragonspawn",
+     "spells": {}
+    },
+    "7046": {
+     "levels": {
+      "56": {
+       "at": 1797299521,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Searscale Drake",
+     "spells": {}
+    },
+    "7400": {
+     "levels": {
+      "54": {
+       "at": 1797386362,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Searing Totem V",
+     "spells": {}
+    },
+    "746": {
+     "levels": {
+      "45": {
+       "at": 1797387733,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Elder Dragonkin",
+     "spells": {}
+    },
+    "7484": {
+     "levels": {
+      "54": {
+       "at": 1797385082,
+       "v": {
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Windfury Totem III",
+     "spells": {}
+    },
+    "7487": {
+     "levels": {
+      "60": {
+       "at": 1797711080,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Grace of Air Totem II",
+     "spells": {}
+    },
+    "7733": {
+     "levels": {
+      "30": {
+       "at": 1797648738,
+       "v": {
+        "dmax": 67.58,
+        "dmin": 50.95
+       }
+      }
+     },
+     "name": "Innkeeper Fizzgrimble",
+     "spells": {}
+    },
+    "7771": {
+     "levels": {
+      "40": {
+       "at": 1797392376,
+       "v": {
+        "armor": 1980,
+        "class": "WARRIOR",
+        "dmax": 89.16,
+        "dmin": 67.25,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Marvon Rivetseeker",
+     "spells": {}
+    },
+    "7847": {
+     "levels": {
+      "46": {
+       "at": 1797211284,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Caliph Scorpidsting",
+     "spells": {}
+    },
+    "8125": {
+     "levels": {
+      "43": {
+       "at": 1797214715,
+       "v": {
+        "dmax": 105.91,
+        "dmin": 79.89
+       }
+      }
+     },
+     "name": "Dirge Quikcleave",
+     "spells": {}
+    },
+    "8439": {
+     "levels": {
+      "48": {
+       "at": 1797299032,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Nilith Lokrav",
+     "spells": {}
+    },
+    "8441": {
+     "levels": {
+      "48": {
+       "at": 1797299035,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Raze",
+     "spells": {}
+    },
+    "8617": {
+     "levels": {
+      "45": {
+       "at": 1797211619,
+       "v": {
+        "armor": 2742,
+        "class": "WARRIOR",
+        "dmax": 120.38,
+        "dmin": 90.78,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Zalashji",
+     "spells": {}
+    },
+    "865": {
+     "levels": {
+      "51": {
+       "at": 1797711999,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Stonard Wayfinder",
+     "spells": {}
+    },
+    "8737": {
+     "levels": {
+      "40": {
+       "at": 1797473434,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Linken",
+     "spells": {}
+    },
+    "9116": {
+     "levels": {
+      "57": {
+       "at": 1797391592,
+       "v": {
+        "armor": 3402,
+        "class": "WARRIOR",
+        "dmax": 155.82,
+        "dmin": 117.5,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Eridan Bluewind",
+     "spells": {}
+    },
+    "9118": {
+     "levels": {
+      "51": {
+       "at": 1797386385,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Larion",
+     "spells": {}
+    },
+    "9157": {
+     "levels": {
+      "40": {
+       "at": 1797473605,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Bloodpetal Pest",
+     "spells": {}
+    },
+    "9162": {
+     "levels": {
+      "50": {
+       "at": 1797473248,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Young Diemetradon",
+     "spells": {}
+    },
+    "9163": {
+     "levels": {
+      "51": {
+       "at": 1797473014,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "52": {
+       "at": 1797473362,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Diemetradon",
+     "spells": {}
+    },
+    "9164": {
+     "levels": {
+      "54": {
+       "at": 1797385493,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "55": {
+       "at": 1797385523,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Elder Diemetradon",
+     "spells": {}
+    },
+    "9165": {
+     "levels": {
+      "48": {
+       "at": 1797473655,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "50": {
+       "at": 1797473655,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Fledgling Pterrordax",
+     "spells": {}
+    },
+    "9166": {
+     "levels": {
+      "51": {
+       "at": 1797385911,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Pterrordax",
+     "spells": {}
+    },
+    "9167": {
+     "levels": {
+      "52": {
+       "at": 1797385428,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "53": {
+       "at": 1797385403,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      },
+      "54": {
+       "at": 1797385524,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Frenzied Pterrordax",
+     "spells": {}
+    },
+    "9176": {
+     "levels": {
+      "54": {
+       "at": 1797299500,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Gor'tesh",
+     "spells": {}
+    },
+    "9270": {
+     "levels": {
+      "48": {
+       "at": 1797385740,
+       "v": {
+        "armor": 2907,
+        "class": "WARRIOR",
+        "dmax": 128.41,
+        "dmin": 96.85,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Williden Marshal",
+     "spells": {}
+    },
+    "9273": {
+     "levels": {
+      "46": {
+       "at": 1797385734,
+       "v": {
+        "class": "WARRIOR",
+        "run": 5.8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Petra Grossen",
+     "spells": {}
+    },
+    "9274": {
+     "levels": {
+      "45": {
+       "at": 1797385734,
+       "v": {
+        "class": "WARRIOR",
+        "run": 5.8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Dadanga",
+     "spells": {}
+    },
+    "9550": {
+     "levels": {
+      "41": {
+       "at": 1797711079,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Furmund",
+     "spells": {}
+    },
+    "9600": {
+     "levels": {
+      "1": {
+       "at": 1797473067,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Parrot",
+     "spells": {}
+    },
+    "9697": {
+     "levels": {
+      "55": {
+       "at": 1797299531,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Giant Ember Worg",
+     "spells": {}
+    },
+    "9699": {
+     "levels": {
+      "1": {
+       "at": 1797299045,
+       "v": {
+        "class": "WARRIOR",
+        "run": 5,
+        "spd": 2,
+        "ty": "Critter",
+        "z": "Searing Gorge"
+       }
+      }
+     },
+     "name": "Fire Beetle",
+     "spells": {}
+    },
+    "9778": {
+     "levels": {
+      "54": {
+       "at": 1797299397,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Burning Steppes"
+       }
+      },
+      "55": {
+       "at": 1797299318,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Burning Steppes"
+       }
+      },
+      "56": {
+       "at": 1797299355,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Burning Steppes"
+       }
+      }
+     },
+     "name": "Flamekin Torcher",
+     "spells": {}
+    },
+    "981": {
+     "levels": {
+      "45": {
+       "at": 1797711932,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Hartash",
+     "spells": {}
+    },
+    "9998": {
+     "levels": {
+      "40": {
+       "at": 1797385721,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Shizzle",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-19",
+   "sender": "338980892879",
+   "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "15760": {
+     "levels": {
+      "31": {
+       "at": 1797648738,
+       "v": {
+        "armor": 1247,
+        "class": "WARRIOR",
+        "dmax": 69.28,
+        "dmin": 52.23,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "33": {
+       "at": 1797711441,
+       "v": {
+        "armor": 1317,
+        "class": "WARRIOR",
+        "dmax": 73.18,
+        "dmin": 55.17,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "34": {
+       "at": 1797473737,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "35": {
+       "at": 1797648764,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 77.32,
+        "dmin": 58.31,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      },
+      "36": {
+       "at": 1797472461,
+       "v": {
+        "armor": 1494,
+        "class": "WARRIOR",
+        "dmax": 79.22,
+        "dmin": 59.72,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "37": {
+       "at": 1797711429,
+       "v": {
+        "armor": 1607,
+        "class": "WARRIOR",
+        "dmax": 81.69,
+        "dmin": 61.6,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Winter Reveler",
+     "spells": {}
+    },
+    "222856": {
+     "levels": {
+      "1": {
+       "at": 1797212841,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 2.13,
+        "dmin": 1.56,
+        "run": 7,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Odd Totem",
+     "spells": {}
+    },
+    "222857": {
+     "levels": {
+      "1": {
+       "at": 1797212866,
+       "v": {
+        "armor": 20,
+        "class": "WARRIOR",
+        "dmax": 2.13,
+        "dmin": 1.56,
+        "run": 7,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Tanaris"
+       }
+      }
+     },
+     "name": "Odd Totem",
+     "spells": {}
+    },
+    "259585": {
+     "levels": {
+      "60": {
+       "at": 1797391524,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Master Mycologist Shurome",
+     "spells": {}
+    },
+    "262306": {
+     "levels": {
+      "62": {
+       "at": 1797387636,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Mukomonji",
+     "spells": {}
+    },
+    "262379": {
+     "levels": {
+      "53": {
+       "at": 1797387274,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Bullets Bigblast",
+     "spells": {}
+    },
+    "270772": {
+     "levels": {
+      "49": {
+       "at": 1797389791,
+       "v": {
+        "class": "MAGE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Witch Doctor Ti'ik",
+     "spells": {}
+    },
+    "270807": {
+     "levels": {
+      "45": {
+       "at": 1797389698,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "The Hinterlands"
+       }
+      },
+      "46": {
+       "at": 1797389765,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "The Hinterlands"
+       }
+      }
+     },
+     "name": "Hexed Larva",
+     "spells": {}
+    },
+    "271368": {
+     "levels": {
+      "34": {
+       "at": 1797297352,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Shadowgale Squirrel",
+     "spells": {}
+    },
+    "273554": {
+     "levels": {
+      "60": {
+       "at": 1797711399,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Thunder Bluff"
+       }
+      }
+     },
+     "name": "Shen'dorei Wisp",
+     "spells": {}
+    },
+    "274795": {
+     "levels": {
+      "45": {
+       "at": 1797472686,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Viktor Walker",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-19",
+   "sender": "338980892879",
+   "spells": {}
   }
  ],
  "seen": [
@@ -147,7 +2478,9 @@
   "0965474e6db3d760",
   "ec27df7fae86fb92",
   "a638e775dd0ba451",
-  "e804d1d423472b4c"
+  "e804d1d423472b4c",
+  "9c7618f5259cafb5",
+  "feeefefdf102c46f"
  ],
  "version": 1
 }
