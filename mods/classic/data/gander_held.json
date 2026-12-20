@@ -2372,6 +2372,492 @@
    "received": "2026-12-19",
    "sender": "338980892879",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "11556": {
+     "levels": {
+      "55": {
+       "at": 1797727677,
+       "v": {
+        "armor": 3292,
+        "class": "WARRIOR",
+        "dmax": 149.63,
+        "dmin": 112.85,
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Winterspring"
+       }
+      }
+     },
+     "name": "Salfa",
+     "spells": {}
+    },
+    "13636": {
+     "levels": {
+      "35": {
+       "at": 1797723143,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 77.32,
+        "dmin": 58.31,
+        "run": 7,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Alterac Mountains"
+       }
+      }
+     },
+     "name": "Strange Snowman",
+     "spells": {}
+    },
+    "14467": {
+     "levels": {
+      "55": {
+       "at": 1797725020,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 3,
+        "ty": "Demon",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Kroshius",
+     "spells": {}
+    },
+    "15304": {
+     "levels": {
+      "54": {
+       "at": 1797727083,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Ancient Mana Spring Totem",
+     "spells": {}
+    },
+    "3000": {
+     "levels": {
+      "45": {
+       "at": 1797723933,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Gibbert",
+     "spells": {}
+    },
+    "3834": {
+     "levels": {
+      "28": {
+       "at": 1797724532,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Ashenvale"
+       }
+      }
+     },
+     "name": "Crazed Ancient",
+     "spells": {}
+    },
+    "5235": {
+     "levels": {
+      "45": {
+       "at": 1797721410,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "46": {
+       "at": 1797721449,
+       "v": {
+        "class": "WARRIOR",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Fungal Ooze",
+     "spells": {}
+    },
+    "5269": {
+     "levels": {
+      "46": {
+       "at": 1797721081,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Atal'ai Priest",
+     "spells": {}
+    },
+    "5401": {
+     "levels": {
+      "48": {
+       "at": 1797720746,
+       "v": {
+        "class": "PALADIN",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Kazkaz the Unholy",
+     "spells": {}
+    },
+    "6519": {
+     "levels": {
+      "54": {
+       "at": 1797724075,
+       "v": {
+        "class": "PALADIN",
+        "run": 8,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Tar Lord",
+     "spells": {}
+    },
+    "659": {
+     "levels": {
+      "50": {
+       "at": 1797725177,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "El Pollo Grande",
+     "spells": {}
+    },
+    "7153": {
+     "levels": {
+      "48": {
+       "at": 1797726164,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      },
+      "49": {
+       "at": 1797726196,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Deadwood Warrior",
+     "spells": {}
+    },
+    "7154": {
+     "levels": {
+      "48": {
+       "at": 1797726204,
+       "v": {
+        "class": "PALADIN",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      },
+      "49": {
+       "at": 1797726241,
+       "v": {
+        "class": "PALADIN",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Deadwood Gardener",
+     "spells": {}
+    },
+    "7155": {
+     "levels": {
+      "49": {
+       "at": 1797726219,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      },
+      "50": {
+       "at": 1797726207,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Deadwood Pathfinder",
+     "spells": {}
+    },
+    "7156": {
+     "levels": {
+      "53": {
+       "at": 1797727321,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      },
+      "54": {
+       "at": 1797727350,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Deadwood Den Watcher",
+     "spells": {}
+    },
+    "7157": {
+     "levels": {
+      "54": {
+       "at": 1797727424,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      },
+      "55": {
+       "at": 1797727430,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Deadwood Avenger",
+     "spells": {}
+    },
+    "7412": {
+     "levels": {
+      "54": {
+       "at": 1797726073,
+       "v": {
+        "class": "WARRIOR",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Frost Resistance Totem II",
+     "spells": {}
+    },
+    "742": {
+     "levels": {
+      "41": {
+       "at": 1797721524,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Dragonkin",
+        "z": "Swamp of Sorrows"
+       }
+      }
+     },
+     "name": "Green Wyrmkin",
+     "spells": {}
+    },
+    "9118": {
+     "levels": {
+      "51": {
+       "at": 1797724334,
+       "v": {
+        "armor": 3072,
+        "class": "WARRIOR",
+        "dmax": 137.26,
+        "dmin": 103.51,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Larion",
+     "spells": {}
+    },
+    "9162": {
+     "levels": {
+      "49": {
+       "at": 1797724119,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Young Diemetradon",
+     "spells": {}
+    },
+    "9464": {
+     "levels": {
+      "51": {
+       "at": 1797726222,
+       "v": {
+        "class": "WARRIOR",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Overlord Ror",
+     "spells": {}
+    },
+    "9598": {
+     "levels": {
+      "56": {
+       "at": 1797726618,
+       "v": {
+        "armor": 3348,
+        "class": "WARRIOR",
+        "dmax": 228.85,
+        "dmin": 172.64,
+        "run": 6.5,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Arei",
+     "spells": {}
+    },
+    "9618": {
+     "levels": {
+      "49": {
+       "at": 1797724244,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "Karna Remtravel",
+     "spells": {}
+    },
+    "9623": {
+     "levels": {
+      "48": {
+       "at": 1797724241,
+       "v": {
+        "class": "WARRIOR",
+        "run": 8,
+        "spd": 2,
+        "ty": "Mechanical",
+        "z": "Un'Goro Crater"
+       }
+      }
+     },
+     "name": "A-Me 01",
+     "spells": {}
+    },
+    "9879": {
+     "levels": {
+      "54": {
+       "at": 1797725132,
+       "v": {
+        "class": "WARRIOR",
+        "run": 10,
+        "spd": 2,
+        "ty": "Elemental",
+        "z": "Felwood"
+       }
+      }
+     },
+     "name": "Entropic Horror",
+     "spells": {}
+    }
+   },
+   "received": "2026-12-20",
+   "sender": "338980892879",
+   "spells": {}
   }
  ],
  "seen": [
@@ -2480,7 +2966,8 @@
   "a638e775dd0ba451",
   "e804d1d423472b4c",
   "9c7618f5259cafb5",
-  "feeefefdf102c46f"
+  "feeefefdf102c46f",
+  "fb4868f262360d8d"
  ],
  "version": 1
 }
