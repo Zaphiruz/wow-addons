@@ -4076,6 +4076,17 @@
         "ty": "Humanoid",
         "z": "Felwood"
        }
+      },
+      "53": {
+       "at": 1797727599,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Timbermaw Mystic",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
       }
      },
      "name": "Timbermaw Mystic",
@@ -4083,6 +4094,17 @@
     },
     "11553": {
      "levels": {
+      "52": {
+       "at": 1797727548,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Timbermaw Woodbender",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      },
       "53": {
        "at": 1796588608,
        "v": {
@@ -8503,10 +8525,12 @@
     "14469": {
      "levels": {
       "56": {
-       "at": 1796951277,
+       "at": 1797725139,
        "v": {
         "class": "WARRIOR",
         "n": "Niby the Almighty",
+        "run": 8,
+        "spd": 2,
         "ty": "Humanoid",
         "z": "Felwood"
        }
@@ -8518,10 +8542,12 @@
     "14470": {
      "levels": {
       "56": {
-       "at": 1796951281,
+       "at": 1797725138,
        "v": {
         "class": "PALADIN",
         "n": "Impsy",
+        "run": 8,
+        "spd": 2,
         "ty": "Demon",
         "z": "Felwood"
        }
@@ -9932,9 +9958,12 @@
     "15395": {
      "levels": {
       "55": {
-       "at": 1796588512,
+       "at": 1797727524,
        "v": {
+        "armor": 3292,
         "class": "WARRIOR",
+        "dmax": 149.63,
+        "dmin": 112.85,
         "n": "Nafien",
         "run": 6.94,
         "spd": 2,
@@ -10843,6 +10872,18 @@
      "levels": {
       "14": {
        "at": 1796442918,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Crocolisk",
+        "n": "Loch Crocolisk",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Loch Modan"
+       }
+      },
+      "15": {
+       "at": 1797721981,
        "v": {
         "class": "WARRIOR",
         "fam": "Crocolisk",
@@ -15103,7 +15144,7 @@
     "2250": {
      "levels": {
       "32": {
-       "at": 1795937268,
+       "at": 1797723193,
        "v": {
         "class": "WARRIOR",
         "n": "Mountain Yeti",
@@ -15114,7 +15155,7 @@
        }
       },
       "33": {
-       "at": 1795937308,
+       "at": 1797723194,
        "v": {
         "class": "WARRIOR",
         "n": "Mountain Yeti",
@@ -15131,7 +15172,7 @@
     "2251": {
      "levels": {
       "33": {
-       "at": 1795786610,
+       "at": 1797723186,
        "v": {
         "class": "WARRIOR",
         "n": "Giant Yeti",
@@ -15142,7 +15183,7 @@
        }
       },
       "34": {
-       "at": 1795937207,
+       "at": 1797723196,
        "v": {
         "class": "WARRIOR",
         "n": "Giant Yeti",
@@ -15808,7 +15849,7 @@
        }
       },
       "21": {
-       "at": 1795787335,
+       "at": 1797722887,
        "v": {
         "class": "WARRIOR",
         "fam": "Spider",
@@ -16490,7 +16531,7 @@
        }
       },
       "31": {
-       "at": 1795802276,
+       "at": 1797722887,
        "v": {
         "class": "WARRIOR",
         "fam": "Turtle",
@@ -27152,6 +27193,17 @@
         "z": "Thunder Bluff"
        }
       },
+      "23": {
+       "at": 1797723218,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Musical Gustjumper",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "The Barrens"
+       }
+      },
       "26": {
        "at": 1795908992,
        "v": {
@@ -30791,6 +30843,17 @@
     },
     "2650": {
      "levels": {
+      "41": {
+       "at": 1797722713,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Witherbark Zealot",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Hinterlands"
+       }
+      },
       "42": {
        "at": 1797109648,
        "v": {
@@ -35541,6 +35604,15 @@
         "z": "Orgrimmar"
        }
       },
+      "53": {
+       "at": 1797720882,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Zergling",
+        "ty": "Non-combat Pet",
+        "z": "Swamp of Sorrows"
+       }
+      },
       "54": {
        "at": 1797203817,
        "v": {
@@ -39395,6 +39467,18 @@
         "ty": "Beast",
         "z": "The Hinterlands"
        }
+      },
+      "42": {
+       "at": 1797722733,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Mangy Silvermane",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "The Hinterlands"
+       }
       }
      },
      "name": "Mangy Silvermane",
@@ -39463,7 +39547,7 @@
     "2926": {
      "levels": {
       "47": {
-       "at": 1797390280,
+       "at": 1797722403,
        "v": {
         "class": "WARRIOR",
         "fam": "Wolf",
@@ -40348,7 +40432,7 @@
     "2971": {
      "levels": {
       "10": {
-       "at": 1796076824,
+       "at": 1797727935,
        "v": {
         "class": "WARRIOR",
         "fam": "Carrion Bird",
@@ -45483,7 +45567,7 @@
        }
       },
       "18": {
-       "at": 1796591847,
+       "at": 1797727861,
        "v": {
         "class": "WARRIOR",
         "n": "Bristleback Hunter",
@@ -48810,7 +48894,7 @@
     "3464": {
      "levels": {
       "25": {
-       "at": 1797384030,
+       "at": 1797724353,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -51056,7 +51140,7 @@
     "3810": {
      "levels": {
       "25": {
-       "at": 1795927483,
+       "at": 1797724484,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -54493,7 +54577,7 @@
     "4150": {
      "levels": {
       "34": {
-       "at": 1796592048,
+       "at": 1797723521,
        "v": {
         "class": "WARRIOR",
         "n": "Saltstone Gazer",
@@ -71977,7 +72061,7 @@
     "7092": {
      "levels": {
       "51": {
-       "at": 1795928489,
+       "at": 1797724591,
        "v": {
         "class": "WARRIOR",
         "n": "Tainted Ooze",
@@ -72066,7 +72150,19 @@
     "7098": {
      "levels": {
       "52": {
-       "at": 1796178438,
+       "at": 1797726637,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Bird of Prey",
+        "n": "Ironbeak Screecher",
+        "run": 8,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Felwood"
+       }
+      },
+      "53": {
+       "at": 1797726679,
        "v": {
         "class": "WARRIOR",
         "fam": "Bird of Prey",
@@ -72096,7 +72192,7 @@
        }
       },
       "51": {
-       "at": 1795928268,
+       "at": 1797726418,
        "v": {
         "class": "WARRIOR",
         "fam": "Bird of Prey",
@@ -72281,6 +72377,18 @@
         "ty": "Demon",
         "z": "Felwood"
        }
+      },
+      "54": {
+       "at": 1797724875,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Infernal Bodyguard",
+        "rk": "ELITE",
+        "run": 8,
+        "spd": 2,
+        "ty": "Demon",
+        "z": "Felwood"
+       }
       }
      },
      "name": "Infernal Bodyguard",
@@ -72341,7 +72449,30 @@
      "spells": {}
     },
     "7158": {
-     "levels": {},
+     "levels": {
+      "53": {
+       "at": 1797727461,
+       "v": {
+        "class": "PALADIN",
+        "n": "Deadwood Shaman",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      },
+      "54": {
+       "at": 1797727289,
+       "v": {
+        "class": "PALADIN",
+        "n": "Deadwood Shaman",
+        "run": 6.94,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Felwood"
+       }
+      }
+     },
      "name": "Deadwood Shaman",
      "spells": {
       "13585": {
@@ -75137,6 +75268,26 @@
         "ty": "Totem",
         "z": "The Hinterlands"
        }
+      },
+      "53": {
+       "at": 1797720129,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem III",
+        "ty": "Totem",
+        "z": "Swamp of Sorrows"
+       }
+      },
+      "54": {
+       "at": 1797724899,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mana Spring Totem III",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Felwood"
+       }
       }
      },
      "name": "Mana Spring Totem III",
@@ -75522,6 +75673,17 @@
         "spd": 2,
         "ty": "Totem",
         "z": "Western Plaguelands"
+       }
+      },
+      "54": {
+       "at": 1797726087,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Grace of Air Totem",
+        "run": 7,
+        "spd": 2,
+        "ty": "Totem",
+        "z": "Felwood"
        }
       }
      },
@@ -77904,7 +78066,7 @@
     "8137": {
      "levels": {
       "40": {
-       "at": 1795573915,
+       "at": 1797723715,
        "v": {
         "class": "WARRIOR",
         "n": "Gikkix",
@@ -79793,7 +79955,7 @@
        }
       },
       "52": {
-       "at": 1796178481,
+       "at": 1797726649,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -79833,7 +79995,7 @@
     "8958": {
      "levels": {
       "49": {
-       "at": 1795928270,
+       "at": 1797726402,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -79845,7 +80007,7 @@
        }
       },
       "50": {
-       "at": 1796177957,
+       "at": 1797725262,
        "v": {
         "class": "WARRIOR",
         "fam": "Bear",
@@ -79907,6 +80069,18 @@
         "ty": "Beast",
         "z": "Felwood"
        }
+      },
+      "50": {
+       "at": 1797726506,
+       "v": {
+        "class": "WARRIOR",
+        "fam": "Wolf",
+        "n": "Felpaw Scavenger",
+        "run": 10,
+        "spd": 2,
+        "ty": "Beast",
+        "z": "Felwood"
+       }
       }
      },
      "name": "Felpaw Scavenger",
@@ -79931,7 +80105,7 @@
     "8961": {
      "levels": {
       "51": {
-       "at": 1796178447,
+       "at": 1797727468,
        "v": {
         "class": "WARRIOR",
         "fam": "Wolf",
