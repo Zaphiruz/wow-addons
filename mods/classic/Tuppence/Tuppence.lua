@@ -223,6 +223,8 @@ local function tidy()
   end
   db.sets = sets
   db.shop = Shop.clean(db.shop)
+  db.recent = Shop.cleanRecent(db.recent)
+  if db.shopTab ~= "recent" then db.shopTab = "lists" end
   if type(db.places) ~= "table" then db.places = {} end
   for key, market in pairs(db.places) do
     if not LABEL[market] then db.places[key] = nil end
@@ -3110,8 +3112,10 @@ do
   -- Rows of the table and of the list at its left. Forever's auction window
   -- is the taller one and gets more of each (set when the page is made).
   local ROWS, ROW_HEIGHT = 12, 20
-  local SIDE_ROWS, SIDE_HEIGHT, SIDE_WIDTH = 14, 16, 170
+  local SIDE_ROWS, SIDE_HEIGHT, SIDE_WIDTH = 12, 16, 170
+  local SIDE_TOP = 34               -- room for the two tabs above the list
   local WHEEL_STEP = 3              -- rows per notch of the mouse wheel
+  local MOST_RECENT = 20            -- searches the Recent tab keeps
   local MOST_LINES, WORDS_MAX = 60, 63
   local MOST_RECIPES, MOST_TIMES = 40, 999
   local RECEIVED = "Missing materials"    -- the entry that holds what another addon sent
@@ -3368,6 +3372,31 @@ do
     return list, #mats, unknown
   end
 
+  -- Recent searches: what was typed into the search box, newest first, each
+  -- once, as it was last typed. TuppenceDB.recent = { "linen", "rune" }.
+  function Shop.cleanRecent(saved)
+    local kept, seen = {}, {}
+    for _, words in ipairs(type(saved) == "table" and saved or NOTHING) do
+      words = type(words) == "string" and Shop.words(words)
+      if words and not seen[words:lower()] and #kept < MOST_RECENT then
+        seen[words:lower()], kept[#kept + 1] = true, words
+      end
+    end
+    return kept
+  end
+
+  local function forget(words)
+    for i, other in ipairs(db.recent) do
+      if other:lower() == words:lower() then tremove(db.recent, i) return end
+    end
+  end
+
+  local function remember(words)
+    forget(words)
+    tinsert(db.recent, 1, words)
+    while #db.recent > MOST_RECENT do tremove(db.recent) end
+  end
+
   -- The lists changed: here, or somewhere else (a command, the price
   -- window's menu, a profession window).
   function Shop.refresh()
@@ -3485,6 +3514,7 @@ do
       lots.rows, lots.chosen = {}, nil
       draw()
     end
+    return started
   end
 
   local function searchWords()
@@ -3493,7 +3523,10 @@ do
       setStatus(why or "Type what to search for first.")
       return
     end
-    runSearch({ k = "shop", label = '"' .. words .. '"', lines = { { w = words } } })
+    if runSearch({ k = "shop", label = '"' .. words .. '"', lines = { { w = words } } }) then
+      remember(words)
+      if page then drawSide() end
+    end
   end
 
   -- Looks for what recipes take and the player doesn't have yet.
@@ -4224,9 +4257,25 @@ do
     drawBuy()
   end
 
-  -- The list at the left: the shopping lists, the player's item lists, and
-  -- under them what the picked one holds.
+  -- The Recent tab: the searches, and a line to forget them all.
+  local function recentEntries()
+    local e = {}
+    for _, words in ipairs(db.recent) do e[#e + 1] = { text = words, recent = words } end
+    if #e == 0 then return { { text = "Nothing searched for yet.", dim = true } } end
+    e[#e + 1] = { text = "Clear recent", clear = true }
+    return e
+  end
+
+  -- The list at the left: on the Lists tab the shopping lists, the player's
+  -- item lists, and under them what the picked one holds.
   function drawSide()
+    local recent = db.shopTab == "recent"
+    for _, b in ipairs({ page.tabLists, page.tabRecent }) do
+      b.on = (b == page.tabRecent) == recent
+      if b.on then b:LockHighlight() else b:UnlockHighlight() end
+    end
+    page.add:SetShown(not recent)
+    page.addLabel:SetShown(not recent)
     local picked, e = st.picked, { { text = "Shopping lists", header = true } }
     local function those(ofRecipes)
       for _, list in ipairs(db.shop) do
@@ -4263,6 +4312,7 @@ do
       e[#e + 1] = { text = "In " .. Lists.label(picked.list), header = true }
       for _, line in ipairs(lines) do e[#e + 1] = line end
     end
+    if recent then e = recentEntries() end
     side.entries = e
     side.offset = math.max(0, math.min(side.offset, #e - SIDE_ROWS))
     for i, row in ipairs(side.rows) do
@@ -4272,6 +4322,7 @@ do
         row:Hide()
       else
         row.label:SetText(entry.header and ("|cffffd100" .. entry.text .. "|r") or entry.text)
+        if entry.dim then row.label:SetTextColor(DIM[1], DIM[2], DIM[3]) else row.label:SetTextColor(1, 1, 1) end
         row.label:ClearAllPoints()
         row.label:SetPoint("LEFT", (entry.line or entry.recipe) and 14 or 4, 0)
         row.label:SetWidth(SIDE_WIDTH - (entry.recipe and 52 or 18))
@@ -4280,7 +4331,7 @@ do
         row.on = picked ~= nil and ((entry.shop ~= nil and entry.shop == picked.shop)
                                     or (entry.list ~= nil and entry.list == picked.list))
         row.mark:SetShown(row.on)
-        row:SetEnabled(not entry.header)
+        row:SetEnabled(not entry.header and not entry.dim)
         row:Show()
       end
     end
@@ -4299,9 +4350,60 @@ do
     return Lists.nameOf(line.i)
   end
 
+  -- A line onto a shopping list, saying how that went. True when it went on.
+  local function put(list, line, label)
+    if Shop.has(list, line) then
+      setStatus(format("%s is already on %s.", label, list.name))
+      return false
+    end
+    local added, why = Shop.add(list, line)
+    if not added then
+      setStatus(capital(why))
+      return false
+    end
+    setStatus(format("%s is on %s now.", label, list.name))
+    drawSide()
+    return true
+  end
+
+  -- A recent search: the left button searches again, the right one offers
+  -- to put it on a shopping list or forget it.
+  local function recentClick(row, words, button)
+    if button ~= "RightButton" then
+      page.search:SetText(words)
+      return searchWords()
+    end
+    local entries = { { text = words, title = true } }
+    for _, list in ipairs(db.shop) do
+      if not list.recipes then
+        entries[#entries + 1] = { text = "Add to " .. list.name, fn = function() put(list, { w = words }, words) end }
+      end
+    end
+    entries[#entries + 1] = { text = "Add to a new list...", fn = function()
+      askName("A name for the shopping list", function(name)
+        local list, why = Shop.newList(name)
+        if not list then return why end
+        st.picked = { shop = list }
+        put(list, { w = words }, words)
+      end, page)
+    end }
+    entries[#entries + 1] = { text = "Forget this one", fn = function()
+      forget(words)
+      drawSide()
+    end }
+    showMenu(row, entries)
+  end
+
   local function sideClick(row, button)
     local e = row.entry
-    if e == NOTHING or e.header then return end
+    if e == NOTHING or e.header or e.dim then return end
+    if e.recent then return recentClick(row, e.recent, button) end
+    if e.clear then
+      if button == "RightButton" then return end
+      wipe(db.recent)
+      setStatus("Recent searches cleared.")
+      return drawSide()
+    end
     if e.new then
       askName(e.ofRecipes and "A name for the recipe list" or "A name for the shopping list", function(name)
         local list, why = Shop.newList(name, e.ofRecipes)
@@ -4376,18 +4478,7 @@ do
       end
       line, label = { w = words }, words
     end
-    if Shop.has(list, line) then
-      setStatus(format("%s is already on %s.", label, list.name))
-      return false
-    end
-    local added, why = Shop.add(list, line)
-    if not added then
-      setStatus(capital(why))
-      return false
-    end
-    setStatus(format("%s is on %s now.", label, list.name))
-    drawSide()
-    return true
+    return put(list, line, label)
   end
 
   local function rowClick(row)
@@ -4484,16 +4575,30 @@ do
          "For a recipe list, that is the materials you don't have enough of in your bags and bank.")
   end
 
+  local function pickTab(which)
+    db.shopTab, side.offset = which, 0
+    drawSide()
+  end
+
   local function buildSide()
+    page.tabLists = button(page, "Lists", 83)
+    page.tabLists:SetPoint("TOPLEFT", 6, -6)
+    page.tabLists:SetScript("OnClick", function() pickTab("lists") end)
+    hint(page.tabLists, "Lists", "Your shopping lists, recipe lists, favourites, watch list and groups.")
+    page.tabRecent = button(page, "Recent", 83)
+    page.tabRecent:SetPoint("LEFT", page.tabLists, "RIGHT", 4, 0)
+    page.tabRecent:SetScript("OnClick", function() pickTab("recent") end)
+    hint(page.tabRecent, "Recent", format("Your last %d searches from the box above. Click one to search again.", MOST_RECENT),
+         "Right-click one to put it on a shopping list, or to forget it.")
     local frame = CreateFrame("Frame", nil, page)
-    frame:SetPoint("TOPLEFT", 6, -8)
+    frame:SetPoint("TOPLEFT", 6, -SIDE_TOP)
     frame:SetSize(SIDE_WIDTH, SIDE_ROWS * SIDE_HEIGHT)
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel", function(_, delta)
       side.offset = side.offset - delta * WHEEL_STEP
       drawSide()
     end)
-    page.side = side
+    page.side, side.frame = side, frame
     for i = 1, SIDE_ROWS do
       local row = CreateFrame("Button", nil, frame)
       row:SetSize(SIDE_WIDTH, SIDE_HEIGHT)
@@ -4531,6 +4636,7 @@ do
     local label = page:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     label:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 4, -18)
     label:SetText("Add to the picked list")
+    page.addLabel = label
     page.add = editBox(page, SIDE_WIDTH - 10, 200)
     page.add:SetPoint("TOPLEFT", label, "BOTTOMLEFT", 4, -4)
     page.add:SetScript("OnEnterPressed", function(self)
@@ -4637,7 +4743,7 @@ do
 
   local function build(parent)
     local inset = INSETS[game]
-    if game == "forever" then ROWS, SIDE_ROWS = 17, 21 end
+    if game == "forever" then ROWS, SIDE_ROWS = 17, 19 end
     page = CreateFrame("Frame", "TuppenceShopping", parent)
     page:Hide()
     page:SetPoint("TOPLEFT", parent, "TOPLEFT", inset.left, inset.top)

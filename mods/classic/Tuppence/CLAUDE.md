@@ -529,6 +529,31 @@ Auctionator.
   the fake game against the stand-in, gave the price, "Auctionator (3d
   old)", the refresh after a scan and the right amounts to buy.
 
+## Recent searches (0.11.0)
+
+The player asked to "have a tab or 'recent searches'" on the shopping
+page, was shown a sketch and said "Yes, build it" (21 Dec 2026). My calls,
+told beforehand: two tabs above the list at the left, 20 searches, a repeat
+moves to the top, kept for the account, the page opens on the tab used last.
+
+- `TuppenceDB.recent` is a list of words, newest first, each once (case
+  aside, as last typed). `Shop.cleanRecent` mends it on load.
+  `TuppenceDB.shopTab` is `"lists"` or `"recent"`. Neither the export nor
+  the website reads them.
+- Only a search typed into the search box (or a shift-clicked item's name
+  put there) is kept, and only once it has started: a list, a line of one
+  or a search the house was too busy for isn't.
+- The Recent tab hides the "Add to the picked list" box. Right-click gives
+  "Add to <list>" for each shopping list (not recipe lists), "Add to a new
+  list..." and "Forget this one"; Clear recent asks nothing.
+- The tabs are two `UIPanelButtonTemplate` buttons, 83 wide, the picked one
+  held lit (`LockHighlight`). The list starts 34 down instead of 8, with two
+  rows fewer (12 on Classic Era, 19 on Forever), so it ends higher than
+  before. How the tabs look is not seen in game.
+- 44 of 45 breakages were caught. The 45th takes `e.dim` out of
+  `sideClick`'s first check; the grey line can't be clicked anyway, since
+  its row is switched off, as a heading's is.
+
 ## Sending prices to the website (0.7.0)
 
 The app session passed on the owner's words, "tell the addon session to add
@@ -586,6 +611,9 @@ three versions and picked "Link, steps, Save now" (12 Dec 2026).
 `/tuppence debug` prints the auctioneer, its faction, the map number, the
 zone and what Tuppence made of them when an auction window opens.
 
+- Nothing of 0.11.0: how the Lists and Recent tabs look above the list at
+  the left, whether the picked one is plain to see, and whether the list
+  and the box under it still fit.
 - Nothing of 0.10.0: that Mastercraft shows its Auctionator switch and the
   prices after a `/reload`, whether any addon is upset by an `Auctionator`
   with so little in it, and how the settings page looks with its boxes
@@ -688,7 +716,7 @@ For the whole account, not by realm (`v = 2`): `fav` and `watch` (item to
 of `{ name, lines }` where a line is `{ w = "words" }` or `{ i = item }`
 (60 lines at most; `Shop.clean` mends an odd shape on load). Since 0.9.0
 one with `recipes` is a recipe list. `standIn` (since 0.10.0) is the
-Auctionator setting. The export
+Auctionator setting. `recent` and `shopTab` (since 0.11.0) are the Recent tab's. The export
 doesn't write `shop` yet. Loading 0.1's data turns its
 `window.both` tick box into the "two houses or more" filter.
 

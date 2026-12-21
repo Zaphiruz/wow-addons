@@ -1,5 +1,12 @@
 # Tuppence changelog
 
+## 0.11.0 (2026-12-21)
+
+- The Shopping tab has two tabs at its left: Lists, as before, and Recent, with your last 20 searches from the search box, newest first.
+- Click a recent search to run it again. Right-click it to put it on one of your shopping lists or a new one, or to forget it. Clear recent empties the tab.
+- The page opens on whichever of the two tabs you used last.
+- The list at the left shows two fewer lines to make room for the tabs: turn the mouse wheel for the rest.
+
 ## 0.10.0 (2026-12-13)
 
 - Addons that only know Auctionator's prices, such as Mastercraft, can use Tuppence's. Tick "Answer for Auctionator" on Tuppence's page in Options > AddOns, then `/reload`. It is off until you tick it, and it does nothing while Auctionator itself is installed.

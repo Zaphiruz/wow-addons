@@ -4250,7 +4250,7 @@ SCENARIOS = {
   tab:Click()
   ok(TuppenceShopping:IsShown() and TuppenceShopping.parent == AuctionHouseFrame, "the page is up")
   ok(tab.selected == true and tabs[1].selected == false, "its tab is the picked one")
-  ok(#TuppenceShopping.rows == 17 and #TuppenceShopping.side.rows == 21, "Forever's taller window has more rows")
+  ok(#TuppenceShopping.rows == 17 and #TuppenceShopping.side.rows == 19, "Forever's taller window has more rows")
   tabs[1]:Click()     -- the window is on that page already, so the game does nothing
   ok(not TuppenceShopping:IsShown() and tabs[1].selected == true and tab.selected == false, "shut, and the game's tab is picked again")
   ok(AuctionHouseFrame.selectedTab == 1, "the window is on the page it was on")
@@ -4328,6 +4328,8 @@ SCENARIOS = {
   page.add:Enter(link(12359))
   local list = TuppenceDB.shop[1]
   ok(#list.lines == 3 and list.lines[1].i == 2589 and list.lines[2].w == "fine thread" and list.lines[3].i == 12359, "saved")
+  ok(not shopSide():find("Thorium Bar", 1, true) and page.more:IsShown(), "the thirteenth line is below the twelve rows")
+  page.side.frame:Wheel(-1)
   ok(shopSide():find("In Tailoring mats\nLinen Cloth\nfine thread\nThorium Bar", 1, true), shopSide())
   shopSideRow("fine thread"):Click("RightButton")
   ok(menu() == "fine thread\nTake off the list", menu())
@@ -4495,7 +4497,7 @@ SCENARIOS = {
   openAH("org", lots)
   shopFor("widget")
   local page = TuppenceShopping
-  ok(#page.rows == 12 and #page.side.rows == 14, "twelve rows: " .. #page.rows)
+  ok(#page.rows == 12 and #page.side.rows == 12, "twelve rows: " .. #page.rows)
   ok(shopRows():match("^(.-)\n") == "Widget 01 | 1 | 1s | - | -" and shopNote() == "1 to 12 of 30. Click an item for its lots.", shopNote())
   page.table:Wheel(-1)
   ok(shopRows():match("^(.-)\n") == "Widget 04 | 1 | 4s | - | -", shopRows())
@@ -4985,6 +4987,174 @@ SCENARIOS = {
   ok(printed():find("shopping: COMMODITY_PRICE_UPDATED", 1, true), printed())
   TuppenceBuy.ok:Click()
   ok(printed():find("shopping: ConfirmCommoditiesPurchase(2589, 5).", 1, true), printed())
+""",
+"the page has two tabs at its left, Lists and Recent, and keeps the one used last": r"""
+  login(seed(MARKET))
+  openAH("org", {})
+  TuppenceShoppingTab:Click()
+  local page = TuppenceShopping
+  ok(page.tabLists:GetText() == "Lists" and page.tabRecent:GetText() == "Recent", "two tabs")
+  ok(page.tabLists.on == true and page.tabRecent.on == false, "Lists to start with")
+  ok(shopSide():find("^Shopping lists"), shopSide())
+  ok(page.add:IsShown() and page.addLabel:IsShown(), "the box for adding to a list is there")
+  shopSideRow("Favourites"):Click()
+  page.tabRecent:Click()
+  ok(page.tabLists.on == false and page.tabRecent.on == true, "Recent is picked")
+  ok(shopSide() == "Nothing searched for yet.", shopSide())
+  ok(colorOf(shopSideRow("Nothing searched for yet.").label) == "0.5,0.5,0.5", "in grey")
+  shopSideRow("Nothing searched for yet."):Click()
+  shopSideRow("Nothing searched for yet."):Click("RightButton")
+  ok(menu() == "" and #queries == 0, "and it does nothing")
+  page.tabLists:Click()
+  ok(shopSide():find("Favourites <", 1, true), "the list picked before is still picked: " .. shopSide())
+  page.tabRecent:Click()
+  ok(not page.add:IsShown() and not page.addLabel:IsShown(), "no box for adding to a list on Recent")
+  ok(TuppenceDB.shopTab == "recent", "remembered")
+  AuctionFrameTab1:Click()
+  TuppenceShoppingTab:Click()
+  ok(page.tabRecent.on == true and shopSide() == "Nothing searched for yet.", "still on Recent: " .. shopSide())
+  local saved = TuppenceDB
+  login(saved)
+  openAH("org", {})
+  TuppenceShoppingTab:Click()
+  ok(TuppenceShopping.tabRecent.on == true and shopSide() == "Nothing searched for yet.", "and after a reload")
+  TuppenceShopping.tabLists:Click()
+  ok(TuppenceDB.shopTab == "lists" and shopSide():find("^Shopping lists"), shopSide())
+  ok(TuppenceShopping.add:IsShown(), "the box is back")
+  local odd = seed(MARKET)
+  odd.shopTab = "junk"
+  login(odd)
+  ok(TuppenceDB.shopTab == "lists", "an odd tab is Lists")
+""",
+"a search typed into the box is remembered, newest first, once each, and twenty at most": r"""
+  local saved = seed(MARKET)
+  saved.shop = { { name = "Mats", lines = { { i = 2589 }, { w = "bar" } } } }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(14047, 20, 9000) })
+  shopFor("rune")
+  shopFor("linen")
+  local page = TuppenceShopping
+  page.tabRecent:Click()
+  ok(shopSide() == "linen\nrune\nClear recent", shopSide())
+  shopFor("  RUNE ")
+  ok(shopSide() == "RUNE\nlinen\nClear recent", "once each, as last typed: " .. shopSide())
+  ok(#TuppenceDB.recent == 2 and TuppenceDB.recent[1] == "RUNE" and TuppenceDB.recent[2] == "linen", "saved")
+  page.search:SetText("")
+  page.go:Click()
+  page.search:SetText(string.rep("x", 64))
+  page.go:Click()
+  ok(shopSide() == "RUNE\nlinen\nClear recent", "nothing that wasn't searched for: " .. shopSide())
+  page.search:Enter("cloth")
+  page.search:Enter("thorium")
+  ok(shopStatus() == "A scan is running: wait for it, or stop it with its button.", shopStatus())
+  advance(30)
+  ok(shopSide() == "cloth\nRUNE\nlinen\nClear recent", "a search the house was too busy for isn't kept: " .. shopSide())
+  page.tabLists:Click()
+  shopSideRow("Mats"):Click()
+  page.goList:Click()
+  advance(30)
+  shopSideRow("bar"):Click()
+  advance(30)
+  ok(#TuppenceDB.recent == 3, "searching a list or a line of one isn't kept: " .. #TuppenceDB.recent)
+  shiftClick(link(12359))
+  page.go:Click()
+  advance(30)
+  ok(TuppenceDB.recent[1] == "Thorium Bar", "a shift-clicked item's name is: " .. tostring(TuppenceDB.recent[1]))
+  for i = 1, 22 do
+    page.search:Enter("word " .. i)
+    advance(30)
+  end
+  ok(#TuppenceDB.recent == 20 and TuppenceDB.recent[1] == "word 22" and TuppenceDB.recent[20] == "word 3", "twenty, newest first")
+  page.tabRecent:Click()
+  ok(shopSide():find("^word 22\nword 21\n"), shopSide())
+  ok(#TuppenceShopping.side.rows == 12, "twelve rows on Classic Era: " .. #TuppenceShopping.side.rows)
+  page.side.frame:Wheel(-1)
+  ok(shopSide():find("^word 19\n"), "it scrolls: " .. shopSide())
+  page.side.frame:Wheel(-10)
+  ok(shopSide():find("word 3\nClear recent$"), "to Clear recent at the end: " .. shopSide())
+""",
+"a recent search runs again with a click, and the right button adds it to a list or forgets it": r"""
+  local saved = seed(MARKET)
+  saved.shop = { { name = "Mats", lines = { { w = "bar" } } }, { name = "Bags", lines = {}, recipes = {} } }
+  saved.recent = { "rune", "linen" }
+  login(saved)
+  openAH("org", { lot(2589, 20, 500), lot(14047, 20, 9000) })
+  TuppenceShoppingTab:Click()
+  local page = TuppenceShopping
+  page.tabRecent:Click()
+  ok(shopSide() == "rune\nlinen\nClear recent", shopSide())
+  shopSideRow("linen"):Click()
+  ok(page.search:GetText() == "linen" and shopStatus() == "Searching the Horde house...", shopStatus())
+  ok(shopSide() == "linen\nrune\nClear recent", "to the top at once: " .. shopSide())
+  advance(30)
+  ok(shopRows() == "Linen Cloth | 20 | 25c | - | -", shopRows())
+  ok(shopSide() == "linen\nrune\nClear recent", "to the top: " .. shopSide())
+  shopSideRow("rune"):Click("RightButton")
+  ok(menu() == "rune\nAdd to Mats\nAdd to a new list...\nForget this one", "shopping lists, not recipe lists: " .. menu())
+  pick("Add to Mats")
+  ok(shopStatus() == "rune is on Mats now.", shopStatus())
+  ok(#TuppenceDB.shop[1].lines == 2 and TuppenceDB.shop[1].lines[2].w == "rune", "added")
+  shopSideRow("rune"):Click("RightButton")
+  pick("Add to Mats")
+  ok(shopStatus() == "rune is already on Mats." and #TuppenceDB.shop[1].lines == 2, shopStatus())
+  shopSideRow("rune"):Click("RightButton")
+  pick("Add to a new list...")
+  ok(TuppencePrompt:IsShown(), "asks for a name")
+  TuppencePrompt.box:Enter("mats")
+  ok(TuppencePrompt.error:GetText() == "there is already a shopping list called Mats.", TuppencePrompt.error:GetText())
+  TuppencePrompt.box:Enter("Cloth")
+  ok(not TuppencePrompt:IsShown() and #TuppenceDB.shop == 3, "made")
+  local cloth = TuppenceDB.shop[3]
+  ok(cloth.name == "Cloth" and #cloth.lines == 1 and cloth.lines[1].w == "rune", "with the search on it")
+  ok(shopStatus() == "rune is on Cloth now.", shopStatus())
+  ok(page.tabRecent.on == true and shopSide() == "linen\nrune\nClear recent", "still on Recent: " .. shopSide())
+  page.tabLists:Click()
+  ok(shopSide():find("Cloth <", 1, true), "and the new list is picked: " .. shopSide())
+  page.tabRecent:Click()
+  local lines = {}
+  for i = 1, 59 do lines[i] = { w = "w" .. i } end
+  lines[60] = { w = "w60" }
+  TuppenceDB.shop[1].lines = lines
+  shopSideRow("linen"):Click("RightButton")
+  pick("Add to Mats")
+  ok(shopStatus() == "A shopping list holds 60 lines at most.", shopStatus())
+  shopSideRow("linen"):Click("RightButton")
+  pick("Forget this one")
+  ok(shopSide() == "rune\nClear recent" and #TuppenceDB.recent == 1, shopSide())
+  shopSideRow("Clear recent"):Click()
+  ok(shopSide() == "Nothing searched for yet." and #TuppenceDB.recent == 0, shopSide())
+  ok(shopStatus() == "Recent searches cleared.", shopStatus())
+""",
+"a search the game won't start isn't kept as a recent one": r"""
+  login(nil)
+  openAH("odd", {})
+  shopFor("linen")
+  ok(shopStatus():find("can't tell which auction house", 1, true), shopStatus())
+  ok(#TuppenceDB.recent == 0, "not kept")
+""",
+"saved recent searches of an odd shape are mended": r"""
+  local saved = seed(MARKET)
+  saved.recent = { "Ok", 5, "", string.rep("x", 64), "OK", "a|b", {}, "  padded  " }
+  for i = 1, 25 do saved.recent[#saved.recent + 1] = "more " .. i end
+  login(saved)
+  local r = TuppenceDB.recent
+  ok(#r == 20 and r[1] == "Ok" and r[2] == "padded" and r[3] == "more 1" and r[20] == "more 18", table.concat(r, ","))
+  saved = seed(MARKET)
+  saved.recent = "junk"
+  login(saved)
+  ok(type(TuppenceDB.recent) == "table" and #TuppenceDB.recent == 0, "a list to start with")
+  login(nil)
+  ok(type(TuppenceDB.recent) == "table" and #TuppenceDB.recent == 0, "and for a new player")
+""",
+"Forever's page has the tabs too": r"""
+  forever()
+  login(seed(MARKET))
+  openAH("org", {})
+  TuppenceShoppingTab:Click()
+  local page = TuppenceShopping
+  ok(#page.side.rows == 19, "nineteen rows on Forever: " .. #page.side.rows)
+  page.tabRecent:Click()
+  ok(shopSide() == "Nothing searched for yet.", shopSide())
 """,
 "a shift-clicked item goes onto the picked list while the box under it has the cursor": r"""
   login(seed(THREE))
