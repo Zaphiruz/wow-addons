@@ -1322,7 +1322,7 @@
     "10598": {
      "levels": {
       "1": {
-       "at": 1797196975,
+       "at": 1797253057,
        "v": {
         "class": "WARRIOR",
         "n": "Smolderweb Hatchling",
@@ -4487,9 +4487,12 @@
     "11624": {
      "levels": {
       "60": {
-       "at": 1795749832,
+       "at": 1797253643,
        "v": {
+        "armor": 3566,
         "class": "WARRIOR",
+        "dmax": 165.42,
+        "dmin": 124.76,
         "n": "Taiga Wisemane",
         "run": 8,
         "spd": 2,
@@ -4740,7 +4743,7 @@
     "11756": {
      "levels": {
       "35": {
-       "at": 1795573651,
+       "at": 1797339241,
        "v": {
         "armor": 707,
         "class": "MAGE",
@@ -5385,7 +5388,7 @@
        }
       },
       "14": {
-       "at": 1796871487,
+       "at": 1797342047,
        "v": {
         "class": "WARRIOR",
         "fam": "Spider",
@@ -5856,7 +5859,7 @@
        }
       },
       "17": {
-       "at": 1796869600,
+       "at": 1797342071,
        "v": {
         "class": "WARRIOR",
         "fam": "Boar",
@@ -7610,7 +7613,7 @@
     "13417": {
      "levels": {
       "50": {
-       "at": 1797140175,
+       "at": 1797340154,
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
@@ -7625,6 +7628,76 @@
       }
      },
      "name": "Sagorne Creststrider",
+     "spells": {}
+    },
+    "13418": {
+     "levels": {
+      "30": {
+       "at": 1797861677,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "n": "Kaymard Copperpinch",
+        "r2": 7,
+        "r3": 7,
+        "r4": 7,
+        "r5": 7,
+        "r6": 7,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Kaymard Copperpinch",
+     "spells": {}
+    },
+    "13420": {
+     "levels": {
+      "30": {
+       "at": 1797861678,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "n": "Penney Copperpinch",
+        "r2": 14,
+        "r3": 14,
+        "r4": 14,
+        "r5": 14,
+        "r6": 14,
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Penney Copperpinch",
+     "spells": {}
+    },
+    "13445": {
+     "levels": {
+      "30": {
+       "at": 1797861631,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "n": "Great-father Winter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Great-father Winter",
      "spells": {}
     },
     "13476": {
@@ -7642,6 +7715,26 @@
       }
      },
      "name": "Balai Lok'Wein",
+     "spells": {}
+    },
+    "13636": {
+     "levels": {
+      "35": {
+       "at": 1797723143,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 77.32,
+        "dmin": 58.31,
+        "n": "Strange Snowman",
+        "run": 7,
+        "spd": 2,
+        "ty": "Not specified",
+        "z": "Alterac Mountains"
+       }
+      }
+     },
+     "name": "Strange Snowman",
      "spells": {}
     },
     "13656": {
@@ -7689,7 +7782,7 @@
     "13699": {
      "levels": {
       "40": {
-       "at": 1796789546,
+       "at": 1797253701,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
@@ -7750,7 +7843,7 @@
     "13737": {
      "levels": {
       "36": {
-       "at": 1796500810,
+       "at": 1797253704,
        "v": {
         "class": "PALADIN",
         "n": "Marandis' Sister",
@@ -9178,12 +9271,12 @@
     "14990": {
      "levels": {
       "40": {
-       "at": 1797711079,
+       "at": 1797862255,
        "v": {
         "armor": 1980,
         "class": "WARRIOR",
-        "dmax": 74.32,
-        "dmin": 56.02,
+        "dmax": 89.16,
+        "dmin": 67.25,
         "n": "Defilers Emissary",
         "r2": 7,
         "r3": 7,
@@ -10540,6 +10633,110 @@
       }
      },
      "name": "Thorgrum Borrelson",
+     "spells": {}
+    },
+    "15760": {
+     "levels": {
+      "30": {
+       "at": 1797343183,
+       "v": {
+        "armor": 1212,
+        "class": "WARRIOR",
+        "dmax": 67.58,
+        "dmin": 50.95,
+        "n": "Winter Reveler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      },
+      "31": {
+       "at": 1797648738,
+       "v": {
+        "armor": 1247,
+        "class": "WARRIOR",
+        "dmax": 69.28,
+        "dmin": 52.23,
+        "n": "Winter Reveler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "33": {
+       "at": 1797711441,
+       "v": {
+        "armor": 1317,
+        "class": "WARRIOR",
+        "dmax": 73.18,
+        "dmin": 55.17,
+        "n": "Winter Reveler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "34": {
+       "at": 1797473737,
+       "v": {
+        "armor": 1353,
+        "class": "WARRIOR",
+        "dmax": 75.29,
+        "dmin": 56.76,
+        "n": "Winter Reveler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "35": {
+       "at": 1797648764,
+       "v": {
+        "armor": 1387,
+        "class": "WARRIOR",
+        "dmax": 77.32,
+        "dmin": 58.31,
+        "n": "Winter Reveler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
+       }
+      },
+      "36": {
+       "at": 1797472461,
+       "v": {
+        "armor": 1494,
+        "class": "WARRIOR",
+        "dmax": 79.22,
+        "dmin": 59.72,
+        "n": "Winter Reveler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
+      "37": {
+       "at": 1797711429,
+       "v": {
+        "armor": 1607,
+        "class": "WARRIOR",
+        "dmax": 81.69,
+        "dmin": 61.6,
+        "n": "Winter Reveler",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Winter Reveler",
      "spells": {}
     },
     "16014": {
@@ -30766,6 +30963,17 @@
         "z": "Riverglades"
        }
       },
+      "46": {
+       "at": 1797341161,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Hawk",
+        "run": 9,
+        "spd": 2.25,
+        "ty": "Beast",
+        "z": "Tanaris"
+       }
+      },
       "48": {
        "at": 1797389068,
        "v": {
@@ -34994,7 +35202,7 @@
     "272328": {
      "levels": {
       "1": {
-       "at": 1795832839,
+       "at": 1797779895,
        "v": {
         "class": "WARRIOR",
         "n": "Mini Diablo",
@@ -35255,6 +35463,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Badlands"
+       }
+      },
+      "49": {
+       "at": 1797339259,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Mini Diablo",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Tanaris"
        }
       },
       "50": {
@@ -40492,7 +40711,7 @@
        }
       },
       "8": {
-       "at": 1795802334,
+       "at": 1797340779,
        "v": {
         "class": "WARRIOR",
         "n": "Kodo Calf",
@@ -40537,7 +40756,7 @@
        }
       },
       "12": {
-       "at": 1795802333,
+       "at": 1797340779,
        "v": {
         "class": "WARRIOR",
         "n": "Kodo Matriarch",
@@ -41949,7 +42168,7 @@
     "3057": {
      "levels": {
       "-1": {
-       "at": 1796996260,
+       "at": 1797340675,
        "v": {
         "armor": 3731,
         "class": "WARRIOR",
@@ -46043,12 +46262,14 @@
     "3282": {
      "levels": {
       "15": {
-       "at": 1795403876,
+       "at": 1797340302,
        "v": {
         "class": "WARRIOR",
         "n": "Venture Co. Mercenary",
         "run": 8,
-        "spd": 2
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "The Barrens"
        }
       },
       "16": {
@@ -46109,7 +46330,7 @@
        }
       },
       "15": {
-       "at": 1797124553,
+       "at": 1797340301,
        "v": {
         "class": "WARRIOR",
         "n": "Venture Co. Drudger",
@@ -46396,7 +46617,7 @@
     "3309": {
      "levels": {
       "45": {
-       "at": 1797208507,
+       "at": 1797779994,
        "v": {
         "armor": 3066,
         "class": "WARRIOR",
@@ -47294,7 +47515,7 @@
     "3373": {
      "levels": {
       "35": {
-       "at": 1796019395,
+       "at": 1797253086,
        "v": {
         "armor": 1387,
         "class": "WARRIOR",
@@ -48245,7 +48466,7 @@
     "3426": {
      "levels": {
       "17": {
-       "at": 1795909220,
+       "at": 1797253260,
        "v": {
         "class": "WARRIOR",
         "run": 9.03,
@@ -60237,7 +60458,7 @@
     "4654": {
      "levels": {
       "37": {
-       "at": 1796504359,
+       "at": 1797253817,
        "v": {
         "class": "WARRIOR",
         "n": "Maraudine Scout",
@@ -60304,7 +60525,7 @@
        }
       },
       "39": {
-       "at": 1796504494,
+       "at": 1797253820,
        "v": {
         "class": "WARRIOR",
         "n": "Maraudine Mauler",
@@ -61104,7 +61325,7 @@
     "4721": {
      "levels": {
       "25": {
-       "at": 1797086926,
+       "at": 1797340680,
        "v": {
         "armor": 1037,
         "class": "WARRIOR",
@@ -63347,7 +63568,7 @@
     "5286": {
      "levels": {
       "40": {
-       "at": 1795659933,
+       "at": 1797254185,
        "v": {
         "class": "WARRIOR",
         "fam": "Wolf",
@@ -63575,7 +63796,7 @@
     "5317": {
      "levels": {
       "61": {
-       "at": 1796505562,
+       "at": 1797254058,
        "v": {
         "class": "PALADIN",
         "n": "Jademir Oracle",
@@ -63593,7 +63814,7 @@
     "5319": {
      "levels": {
       "60": {
-       "at": 1796505562,
+       "at": 1797254058,
        "v": {
         "class": "WARRIOR",
         "n": "Jademir Tree Warder",
@@ -63611,7 +63832,7 @@
     "5320": {
      "levels": {
       "62": {
-       "at": 1796015610,
+       "at": 1797254058,
        "v": {
         "class": "WARRIOR",
         "n": "Jademir Boughguard",
@@ -64634,7 +64855,7 @@
        }
       },
       "42": {
-       "at": 1797140825,
+       "at": 1797341160,
        "v": {
         "class": "WARRIOR",
         "n": "Wastewander Bandit",
@@ -70127,7 +70348,7 @@
     "6568": {
      "levels": {
       "50": {
-       "at": 1795662805,
+       "at": 1797339227,
        "v": {
         "armor": 3018,
         "class": "WARRIOR",
@@ -74433,6 +74654,17 @@
         "z": "Tirisfal Glades"
        }
       },
+      "30": {
+       "at": 1797339579,
+       "v": {
+        "class": "WARRIOR",
+        "n": "White Kitten",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
+       }
+      },
       "32": {
        "at": 1795922908,
        "v": {
@@ -74663,6 +74895,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Loch Modan"
+       }
+      },
+      "35": {
+       "at": 1797343232,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Senegal",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "40": {
@@ -76674,7 +76917,19 @@
      "spells": {}
     },
     "7725": {
-     "levels": {},
+     "levels": {
+      "43": {
+       "at": 1797254168,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Grimtotem Raider",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Feralas"
+       }
+      }
+     },
      "name": "Grimtotem Raider",
      "spells": {
       "7366": {
@@ -76691,7 +76946,7 @@
     "7726": {
      "levels": {
       "42": {
-       "at": 1796505662,
+       "at": 1797254174,
        "v": {
         "class": "PALADIN",
         "n": "Grimtotem Naturalist",
@@ -77387,6 +77642,17 @@
     },
     "7856": {
      "levels": {
+      "44": {
+       "at": 1797341394,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Southsea Freebooter",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Tanaris"
+       }
+      },
       "45": {
        "at": 1796867772,
        "v": {
@@ -77760,7 +78026,7 @@
     "7997": {
      "levels": {
       "43": {
-       "at": 1796505662,
+       "at": 1797254168,
        "v": {
         "class": "PALADIN",
         "n": "Captured Sprite Darter",
@@ -81202,6 +81468,26 @@
      "name": "Borand",
      "spells": {}
     },
+    "9550": {
+     "levels": {
+      "41": {
+       "at": 1797861700,
+       "v": {
+        "armor": 2117,
+        "class": "WARRIOR",
+        "dmax": 93.42,
+        "dmin": 70.47,
+        "n": "Furmund",
+        "run": 8,
+        "spd": 2,
+        "ty": "Humanoid",
+        "z": "Orgrimmar"
+       }
+      }
+     },
+     "name": "Furmund",
+     "spells": {}
+    },
     "9551": {
      "levels": {
       "37": {
@@ -81430,6 +81716,17 @@
         "spd": 2,
         "ty": "Non-combat Pet",
         "z": "Undercity"
+       }
+      },
+      "43": {
+       "at": 1797862235,
+       "v": {
+        "class": "WARRIOR",
+        "n": "Sprite Darter Hatchling",
+        "run": 8,
+        "spd": 2,
+        "ty": "Non-combat Pet",
+        "z": "Orgrimmar"
        }
       },
       "44": {
