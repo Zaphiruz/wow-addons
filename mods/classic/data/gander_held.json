@@ -2850,6 +2850,109 @@
    "received": "2026-12-21",
    "sender": "acd0d078eb62",
    "spells": {}
+  },
+  {
+   "game": "forever",
+   "instances": {},
+   "mobs": {
+    "11782": {
+     "levels": {},
+     "name": "Ambershard Destroyer",
+     "spells": {
+      "19701": {
+       "at": "2026-12-14",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 1
+      }
+     }
+    },
+    "11786": {
+     "levels": {},
+     "name": "Ambereye Reaver",
+     "spells": {
+      "17685": {
+       "at": "2026-12-14",
+       "build": "1.60.1",
+       "n": 2,
+       "spawns": 1
+      }
+     }
+    },
+    "1222": {
+     "levels": {},
+     "name": "Dark Iron Sapper",
+     "spells": {
+      "3204": {
+       "at": "2026-12-15",
+       "build": "1.60.1",
+       "n": 1,
+       "spawns": 1
+      }
+     },
+     "zones": [
+      "Loch Modan"
+     ]
+    },
+    "15685": {
+     "levels": {},
+     "name": "Southsea Kidnapper",
+     "spells": {
+      "6713": {
+       "at": "2026-12-15",
+       "build": "1.60.1",
+       "n": 4,
+       "spawns": 2
+      }
+     },
+     "zones": [
+      "Tanaris"
+     ]
+    },
+    "15730": {
+     "levels": {},
+     "name": "Pat's Snowcloud Guy",
+     "spells": {
+      "26000": {
+       "at": "2026-12-21",
+       "build": "1.60.1",
+       "n": 10,
+       "spawns": 10
+      }
+     },
+     "zones": [
+      "Riverglades",
+      "Stormwind City",
+      "Stranglethorn Vale",
+      "Tanaris"
+     ]
+    },
+    "7857": {
+     "levels": {},
+     "name": "Southsea Dock Worker",
+     "spells": {
+      "3148": {
+       "at": "2026-12-15",
+       "build": "1.60.1",
+       "n": 9,
+       "spawns": 4
+      }
+     },
+     "zones": [
+      "Tanaris"
+     ]
+    }
+   },
+   "received": "2026-12-21",
+   "sender": "acd0d078eb62",
+   "spells": {
+    "17685": "Cleave",
+    "19701": "Boulder",
+    "26000": "Snowball Cloud",
+    "3148": "Head Crack",
+    "3204": "Sapper Explode",
+    "6713": "Disarm"
+   }
   }
  ],
  "seen": [
@@ -2960,7 +3063,8 @@
   "9c7618f5259cafb5",
   "feeefefdf102c46f",
   "fb4868f262360d8d",
-  "103d8ea9ef81ba43"
+  "103d8ea9ef81ba43",
+  "02f26ce431b073cf"
  ],
  "version": 1
 }
