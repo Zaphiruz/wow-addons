@@ -226,6 +226,37 @@ end
 -- Health Regeneration, Blessed Sunfruit). Any one on you means you have eaten.
 local WELL_FED = 19705
 local FOOD_BUFFS = { 18191, 18192, 18193, 18194, 18222, 22730, 18125 }
+
+-- How much buffs give, from ShipshapeBuffs.lua (made by tools/shipshape_buffs.py
+-- from the game's own tables): spell number -> what it raises and by how much,
+-- as { { key, amount }, ... }. item = true marks a spell that only stands for
+-- an item (food's eating), not a buff on you. An amount the list can't give
+-- is read from the buff on you: its index-th number. Read when first needed.
+local buffList             -- spell number -> its text in the list
+local buffGiven = {}       -- spell number -> what it gives, or false
+local function buffGives(spell)
+  if type(spell) ~= "number" then return nil end
+  if buffGiven[spell] ~= nil then return buffGiven[spell] or nil end
+  if not buffList then
+    buffList = {}
+    local text = type(ShipshapeBuffs) == "table" and ShipshapeBuffs[onForever and "forever" or "classic"]
+    if type(text) == "string" then
+      for id, gives in text:gmatch("(%d+)=([^;]+)") do buffList[tonumber(id)] = gives end
+    end
+  end
+  local text, gives = buffList[spell], false
+  if text then
+    gives = { item = text:sub(1, 1) == "@" }
+    for key, n in text:gmatch("(%w+):([%d.?]+)") do
+      local index = n:match("^%?(%d+)$")
+      gives[#gives + 1] = { key = key, amount = tonumber(n), index = index and tonumber(index) }
+    end
+    if #gives == 0 then gives = false end
+  end
+  buffGiven[spell] = gives
+  return gives or nil
+end
+
 local ITEM_KIND = {}        -- item number -> the kind above it belongs to
 for _, kind in ipairs(ITEM_KINDS) do
   for _, id in ipairs(kind.ids) do ITEM_KIND[id] = kind end
@@ -525,7 +556,16 @@ local function aurasOf(unit)
     if isSecret(a) then return nil end
     local name, id, dur, ends = a.name, a.spellId, a.duration, a.expirationTime
     if isSecret(name) or isSecret(id) or isSecret(dur) or isSecret(ends) then return nil end
-    local entry = { left = math.huge }
+    local entry = { left = math.huge, name = name }
+    -- The numbers that go with it, for a buff whose amount only the game knows.
+    local pts = a.points
+    if type(pts) == "table" and not isSecret(pts) then
+      entry.points = {}
+      for k, v in ipairs(pts) do
+        if isSecret(v) then break end
+        entry.points[k] = v
+      end
+    end
     if type(dur) == "number" and dur > 0 and type(ends) == "number" and ends > 0 then
       entry.left, entry.dur = ends - GetTime(), dur
     end
@@ -1258,7 +1298,40 @@ do
     return has
   end
 
-  -- The row for an item in your bags, or nil when what it gives is on you.
+  -- The most each thing is raised by one buff on you, and which buff that
+  -- is: { key -> amount }, { key -> name }. A buff about to run out doesn't
+  -- count.
+  local function raised(mine)
+    local most, by = {}, {}
+    for id, e in pairs(mine.byId) do
+      local gives = not runningOut(e.left, e.dur) and buffGives(id)
+      if gives and not gives.item then
+        for _, g in ipairs(gives) do
+          local n = g.amount or (e.points and e.points[g.index])
+          if g.key ~= "x" and type(n) == "number" and n > (most[g.key] or 0) then
+            most[g.key], by[g.key] = n, e.name
+          end
+        end
+      end
+    end
+    return most, by
+  end
+
+  -- The name of a buff on you that gives at least as much of everything the
+  -- spell would, or nil. Something the list can't compare ("x") is never
+  -- matched.
+  local function matchedBy(spell, mine)
+    local gives = buffGives(spell)
+    if not gives then return nil end
+    if not mine.most then mine.most, mine.mostBy = raised(mine) end
+    for _, g in ipairs(gives) do
+      if g.key == "x" or not g.amount or (mine.most[g.key] or 0) < g.amount then return nil end
+    end
+    return mine.mostBy[gives[1].key]
+  end
+
+  -- The row for an item in your bags, or nil when what it gives is on you,
+  -- or a buff on you gives as much (mine.matched then says so, for debug).
   -- how is "weapon" for one that goes on your main hand, "food" for food.
   local function itemRow(id, count, how, mine)
     local name = itemName(id)
@@ -1287,6 +1360,13 @@ do
       has = (spell and mine.byId[spell]) or mine.byName[cast]
     end
     if has and not runningOut(has.left, has.dur) then return nil end
+    local _, spell = itemSpell(id)
+    local by = not isSecret(spell) and matchedBy(spell, mine)
+    if by then
+      mine.matched = mine.matched or {}
+      mine.matched[#mine.matched + 1] = format("%s (%s)", name, by)
+      return nil
+    end
     row.names = "you"
     row.who = { { name = "you", left = has and has.left } }
     return row
@@ -1478,6 +1558,7 @@ do
         end
       end
     end
+    want.matched = mine.matched
     return want
   end
 
@@ -1685,6 +1766,7 @@ do
     end
     local words = #t == 0 and "nothing is missing" or table.concat(t, "; ")
     if want.low and #want.low > 0 then words = words .. "; too low level: " .. table.concat(want.low, "; ") end
+    if want.matched then words = words .. "; a buff on you gives as much: " .. table.concat(want.matched, ", ") end
     return words
   end
 

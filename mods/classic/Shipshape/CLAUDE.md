@@ -42,6 +42,29 @@ repository. This file is not in the `.toc`, so it isn't in the released zip.
   reads them that way, not yet seen in game. `/shipshape debug` says "spell
   N in a macro" or "a macro's tooltip shows no spell (kind, number)".
 
+## The list of how much buffs give
+
+- `ShipshapeBuffs.lua` is generated: never edit it by hand.
+  `python mods/classic/tools/shipshape_buffs.py` makes it from
+  `mods/classic/data/shipshape_buffs.json`; the tool tests fail when the two
+  disagree. Its data is the same game tables as the talents', from
+  wago.tools (`fetch`, then `take <game> <folder>`, with `python -I`). The
+  tool's first lines say what it keeps.
+- An item isn't asked for while one buff on you gives at least as much of
+  each thing the item's buff would (0.13.0). The player asked for this for
+  every consumable, scrolls too (21 Dec 2026), and chose it over "only when
+  they don't stack": an elixir that would add on top of a class buff is
+  left out too.
+- Classic Era keeps an amount as `EffectBasePoints + EffectDieSides`;
+  Forever as `EffectBasePointsF`, with armor as aura 674. Food gives its buff
+  through another spell; Forever's food passes its amount to one Well Fed
+  spell for every level (aura 227), so that Well Fed's amount is read in game
+  from the aura's `points`. That `points` holds it is from the modern
+  `AuraData`, not yet seen in game; without it nothing is matched by that
+  buff.
+- Not compared: a buff given as a share (Blessing of Kings), and an effect
+  of an item the tool has no word for (marked "x", so the item still shows).
+
 ## The list of what talents change
 
 - `ShipshapeTalents.lua` is generated: never edit it by hand.

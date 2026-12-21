@@ -8,6 +8,7 @@ SPELLS_FILE = pathlib.Path(sys.argv[1]).parent / "ShipshapeSpells.lua"
 SPELLS_LUA = SPELLS_FILE.read_text(encoding="utf-8")
 TALENTS_FILE = pathlib.Path(sys.argv[1]).parent / "ShipshapeTalents.lua"
 TALENTS_LUA = TALENTS_FILE.read_text(encoding="utf-8")
+BUFFS_LUA = (pathlib.Path(sys.argv[1]).parent / "ShipshapeBuffs.lua").read_text(encoding="utf-8")
 GUARD = (pathlib.Path(__file__).parent.parent / "guard_globals.lua").read_text(encoding="utf-8")
 
 MOCK = r'''
@@ -67,7 +68,7 @@ spell("Prayer of Shadow Protection", 1200, { 27683 }, true)
 spell("Fear Ward", 600, { 6346 })
 spell("Inner Fire", 600, { 588, 7128, 602, 1006, 10951, 10952 })
 spell("Touch of Weakness", 120, { 2652, 19261, 19262, 19264, 19265, 19266 })
-spell("Arcane Intellect", 1800, { 1459 })
+spell("Arcane Intellect", 1800, { 1459, 10157 })
 spell("Arcane Brilliance", 3600, { 23028 }, true)
 spell("Dampen Magic", 600, { 604 })
 spell("Mage Armor", 1800, { 6117 }); spell("Ice Armor", 1800, { 7302 }); spell("Frost Armor", 1800, { 168 })
@@ -80,11 +81,16 @@ spell("Windfury Weapon", 0, { 8232 }); spell("Rockbiter Weapon", 0, { 8017 })
 SPELLS[8232].enchants, SPELLS[8017].enchants = true, true  -- these go on your weapon, not on you
 spell("Battle Shout", 120, { 6673 })
 -- What food leaves: Well Fed (many spells share the name) or a buff of its own.
-spell("Well Fed", 900, { 19705, 24799 })
+spell("Well Fed", 900, { 19705, 24799, 1248421 })
 spell("Increased Agility", 600, { 18192 })
 spell("Food", 0, { 433 })
 spell("Fire Protection", 3600, { 17543 })
 spell("Strength", 1800, { 12179 })
+spell("Intellect", 1800, { 8098 })
+spell("Greater Agility", 3600, { 11334 })
+spell("Mark of the Wild", 1800, { 9885 })
+spell("Enlarge", 3600, { 8212 })
+spell("Nutritious Food", 0, { 1248392 })
 -- Spells that are here for what the trainer sells, not for their buffs.
 spell("Renew", 15, { 139, 6074, 6075, 6076, 6077, 6078, 10927, 10928, 10929, 25315 })
 spell("Power Word: Shield", 30, { 17, 592 })
@@ -192,7 +198,7 @@ LOCALIZED_CLASS_NAMES_MALE = { WARRIOR = "Warrior", PALADIN = "Paladin", HUNTER 
 function InCombatLockdown() return fighting end
 
 -- Buffs. auraReads counts how often the addon asks.
-auraReads, secretAuras, secretSource = 0, false, false
+auraReads, secretAuras, secretSource, secretPoints = 0, false, false, false
 C_UnitAuras = {
   GetAuraDataByIndex = function(unit, i, filter)
     assert(filter == "HELPFUL", "asked for auras that aren't buffs: " .. tostring(filter))
@@ -203,7 +209,9 @@ C_UnitAuras = {
     if secretAuras then return { name = SECRET, spellId = SECRET, duration = SECRET, expirationTime = SECRET } end
     local by = a.by
     if secretSource and by then by = SECRET end
-    return { name = a.name, spellId = a.id, duration = a.dur, expirationTime = a.ends, sourceUnit = by }
+    local points = a.points
+    if secretPoints and points then points = SECRET end
+    return { name = a.name, spellId = a.id, duration = a.dur, expirationTime = a.ends, sourceUnit = by, points = points }
   end,
 }
 -- A unit gets a buff; left is the minutes it has left (its full time if not given).
@@ -217,6 +225,11 @@ function buff(unit, name, left, id, by)
   local u = assert(units[unit], "nobody is " .. unit)
   for i = #u.auras, 1, -1 do if u.auras[i].name == name then table.remove(u.auras, i) end end
   table.insert(u.auras, { name = name, id = id or lowestId(name), dur = s.dur, ends = now + (left and left * 60 or s.dur), by = by })
+  fire("UNIT_AURA", unit)
+end
+-- The numbers the game gives with a buff on a unit (Forever's Well Fed: how much).
+function auraPoints(unit, name, list)
+  for _, a in ipairs(units[unit].auras) do if a.name == name then a.points = list end end
   fire("UNIT_AURA", unit)
 end
 -- The same, and the game says who cast it: by is the caster's unit. A buff
@@ -265,6 +278,13 @@ ITEMS[13930] = { name = "Filet of Redgill", spell = 433, sub = 5, buff = "Well F
 SCROLLS = { 954, 955, 1180, 1181, 1477, 1478, 1711, 1712, 2289, 2290, 3012, 3013, 4419, 4421, 4422, 4424, 4425, 4426,
             10305, 10306, 10307, 10308, 10309, 10310 }
 for i, id in ipairs(SCROLLS) do ITEMS[id] = { name = format("Scroll %02d", i), spell = 12179, sub = 4 } end
+ITEMS[4419].spell = 8098  -- Scroll of Intellect III
+
+-- How much buffs give (ShipshapeBuffs.lua). Scenarios use this short list unless they set another.
+BUFFS_SRC = [[ShipshapeBuffs = {
+  classic = "433=@s1:10;1243=s2:3;1459=s3:2;8098=s3:12;8212=s0:8,x:1;9885=s0:12,s1:12,s2:12,s3:12,s4:12;10157=s3:31;11334=s1:25;12179=s0:17;17538=cr:2,s1:25",
+  forever = "1248392=@s3:10;1248421=s3:?1;8098=s3:12;10157=s3:31",
+}]]
 -- Items that are on none of Shipshape's lists.
 for i = 1, 9 do ITEMS[9000 + i] = { name = "Elixir number " .. i, spell = 17538, sub = 2 } end
 ITEMS[9101] = { name = "Strange Oil", spell = 25122, sub = 6, weapon = true }
@@ -815,6 +835,8 @@ function login(saved, char)
   if SPELLS_SRC then assert(loadstring(SPELLS_SRC, "ShipshapeSpells.lua"))() end
   ShipshapeTalents = nil
   if TALENTS_SRC then assert(loadstring(TALENTS_SRC, "ShipshapeTalents.lua"))() end
+  ShipshapeBuffs = nil
+  if BUFFS_SRC then assert(loadstring(BUFFS_SRC, "ShipshapeBuffs.lua"))() end
   assert(loadstring(ADDON_SRC, "Shipshape.lua"))("Shipshape")
   fire("ADDON_LOADED", "Shipshape")
   fire("PLAYER_LOGIN")
@@ -1572,6 +1594,98 @@ SCENARIOS = {
   ok(rows() == "Elixir of Fortitude: you", rows())
   buff("player", "Health II")
   ok(rows() == "", "Health II is the elixir's buff: " .. rows())
+''',
+"a scroll isn't asked for while a buff on you gives as much": r'''
+  priest()
+  allBuffed()
+  have(4419, 1)
+  enter("party")
+  ok(rows() == "Scroll 13: you", rows())
+  buff("player", "Arcane Intellect", nil, 10157)
+  ok(rows() == "", "Arcane Intellect gives 31, the scroll 12: " .. rows())
+  buff("player", "Arcane Intellect", nil, 1459)
+  ok(rows() == "Scroll 13: you", "rank 1 gives 2: " .. rows())
+  buff("player", "Arcane Intellect", 1, 10157)
+  ok(rows() == "Scroll 13: you", "about to run out: " .. rows())
+  join("party1", "Bob", "MAGE")
+  unbuff("player", "Arcane Intellect")
+  local u = units.player
+  table.insert(u.auras, { name = "Arcane Intellect", id = 10157, dur = 1800, ends = now + 1800, by = "party1" })
+  fire("UNIT_AURA", "player")
+  ok(not rows():find("Scroll 13", 1, true), "cast by someone else counts too: " .. rows())
+''',
+"an item is only left out when everything it gives is matched": r'''
+  ITEMS[6662] = { name = "Elixir of Giant Growth", spell = 8212, sub = 2 }
+  priest()
+  allBuffed()
+  have(13452, 1); have(6662, 1)
+  enter("party")
+  ok(rows() == "Elixir of Giant Growth: you | Elixir of the Mongoose: you", rows())
+  buff("player", "Greater Agility")
+  buff("player", "Mark of the Wild")
+  ok(rows() == "Elixir of Giant Growth: you | Elixir of the Mongoose: you",
+     "the mongoose's crit and the giant's size aren't matched: " .. rows())
+  buff("player", "Elixir of the Mongoose")
+  ok(rows() == "Elixir of Giant Growth: you", rows())
+''',
+"food isn't asked for while a buff on you gives as much as its own": r'''
+  priest()
+  allBuffed()
+  have(13928, 1)
+  enter("party")
+  ok(rows() == "Grilled Squid: you", rows())
+  buff("player", "Food")
+  ok(rows() == "Grilled Squid: you", "eating isn't a buff that matches: " .. rows())
+  buff("player", "Greater Agility")
+  ok(rows() == "", "25 Agility is more than the squid's 10: " .. rows())
+''',
+"Forever: how much Well Fed gives is read from the buff": r'''
+  forever()
+  priest()
+  allBuffed()
+  have(4419, 1)
+  enter("party")
+  ok(rows() == "Scroll 13: you", rows())
+  buff("player", "Well Fed", nil, 1248421)
+  ok(rows() == "Scroll 13: you", "the game didn't say how much: " .. rows())
+  auraPoints("player", "Well Fed", { 20 })
+  ok(rows() == "", "20 Intellect: " .. rows())
+  auraPoints("player", "Well Fed", { 5 })
+  ok(rows() == "Scroll 13: you", "5 Intellect: " .. rows())
+  secretPoints = true
+  auraPoints("player", "Well Fed", { 20 })
+  ok(rows() == "Scroll 13: you", "hidden numbers match nothing: " .. rows())
+''',
+"debug says which item a buff on you matches": r'''
+  priest()
+  allBuffed()
+  have(4419, 1); have(13452, 1)
+  enter("party")
+  cmd("debug")
+  out = {}
+  buff("player", "Arcane Intellect", nil, 10157)
+  advance(4)
+  local o = printed()
+  ok(o:find("Elixir of the Mongoose: you; a buff on you gives as much: Scroll 13 (Arcane Intellect)", 1, true), o)
+''',
+"the real list matches scrolls and food in both games": r'''
+  BUFFS_SRC = REAL_BUFFS_SRC
+  for _, game in ipairs({ "classic", "forever" }) do
+    if game == "forever" then forever() end
+    priest()
+    allBuffed()
+    have(4419, 1)
+    enter("party")
+    ok(rows() == "Scroll 13: you", game .. ": " .. rows())
+    buff("player", "Arcane Intellect", nil, 10157)
+    ok(rows() == "", game .. ": " .. rows())
+    unbuff("player", "Arcane Intellect")
+    if game == "forever" then
+      buff("player", "Well Fed", nil, 1248421)
+      auraPoints("player", "Well Fed", { 12 })
+      ok(rows() == "", "Forever's Intellect food: " .. rows())
+    end
+  end
 ''',
 "an item's buff about to run out is asked for again": r'''
   priest()
@@ -4317,6 +4431,7 @@ for name, body in SCENARIOS.items():
     L.globals().ADDON_SRC = ADDON
     L.globals().SPELLS_SRC = SPELLS_LUA
     L.globals().TALENTS_SRC = TALENTS_LUA
+    L.globals().REAL_BUFFS_SRC = BUFFS_LUA
     try:
         L.execute(MOCK)
         L.execute(GUARD)

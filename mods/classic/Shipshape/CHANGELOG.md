@@ -1,5 +1,13 @@
 # Shipshape changelog
 
+## 0.13.0 (2026-12-21)
+
+- An elixir, scroll or buff food isn't asked for while a buff on you already gives as much of the same thing. With Arcane Intellect (+31 Intellect) on you, a Scroll of Intellect (+12) or an Elixir of Wisdom no longer shows; with only rank 1 of it, the scroll still does. Power Word: Fortitude does the same for Stamina scrolls, Inner Fire and Devotion Aura for armor scrolls, Mark of the Wild for every stat, Blessing of Wisdom for Mageblood, and so on.
+- An item that gives more than one thing, such as the Elixir of the Mongoose (Agility and critical strike), is only left out when you already have as much of each. One that does something that can't be compared, such as growing bigger, is always shown.
+- A buff that is about to run out doesn't count, and a buff someone else cast on you counts as much as your own. Buffs given as a share (Blessing of Kings) don't count.
+- On Forever the amount of your Well Fed buff is read from the buff itself, since one Well Fed stands for every level of food.
+- /shipshape debug says which item a buff on you matched.
+
 ## 0.12.1 (2026-12-13)
 
 - A spell whose damage or healing is done by a hidden spell of the same name now shows the talents that change it. On Forever, Prayer of Mending and Penance said nothing of Twin Disciplines, and Holy Shock, Mutilate and the hunter's traps were missing talents the same way. On Classic Era the same went for Lightning Shield, Holy Nova's healing, Touch of Weakness, Shadowguard and Execute.
